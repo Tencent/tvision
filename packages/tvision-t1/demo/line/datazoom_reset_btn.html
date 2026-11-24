@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <title>dataZoom 重置按钮展示（showResetBtn 默认值）</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            background: #f5f7fa;
+            border-left: 4px solid #006eff;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            line-height: 1.9;
+            font-size: 13px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .cell {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #e5e6eb;
+            border-radius: 4px;
+            padding: 8px;
+        }
+
+        .cell h3 {
+            font-size: 14px;
+            margin: 4px 0 8px;
+        }
+
+        .chart {
+            height: 300px;
+            width: 100%;
+        }
+
+        .actions {
+            margin: 0 0 16px;
+        }
+
+        button {
+            padding: 6px 16px;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：dataZoom「重置按钮」默认不展示（对齐 v2 a9b318ba）</b><br />
+        1. 左图（<b>未配置</b> showResetBtn）→ 重置按钮<b>不创建</b>。这是本次修复核心：修复前默认值是 true，会凭空多出一个重置按钮<br />
+        2. 中图（showResetBtn: <b>true</b>）→ 重置按钮<b>创建</b>；点「触发缩放」后在图表右上角<b>可见</b><br />
+        3. 右图（showResetBtn: <b>false</b>）→ 重置按钮<b>不创建</b><br />
+        判定：读 optionManager.showResetBtn() 返回值 + dataContainer 附件中是否存在 id 为 resetBtn 的节点。
+        「不创建」与「创建后因未缩放而隐藏」是两层，后者用缩放按钮区分。
+    </div>
+    <div class="actions">
+        <button onclick="zoomAll()">触发缩放（left=0.2, right=0.8）</button>
+        <button onclick="resetAll()">重置缩放（left=0, right=1）</button>
+    </div>
+    <div class="row">
+        <div class="cell">
+            <h3>1. 未配置 showResetBtn</h3>
+            <div id="chartUndefined" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>2. showResetBtn: true</h3>
+            <div id="chartTrue" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>3. showResetBtn: false</h3>
+            <div id="chartFalse" class="chart"></div>
+        </div>
+    </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // 三图共用同一份数据，确保差异只来自 dataZoom 配置
+        const xAxisData = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+        const seriesData = [42, 55, 61, 48, 70, 66, 58, 72, 80, 75, 63, 57,
+            68, 74, 82, 78, 65, 59, 71, 77, 84, 79, 66, 60];
+
+        // resetBtn 传 undefined 时，整个字段不写进配置，以复现"用户未配置"的场景
+        const buildDataZoom = resetBtn => {
+            const zoom1 = {
+                type: 'inside',
+                show: true,
+                resetText: '重置',
+                enable: true,
+            };
+            if (resetBtn !== undefined) {
+                zoom1.showResetBtn = resetBtn;
+            }
+            return [{ start: 0 }, zoom1];
+        };
+
+        const buildOption = resetBtn => ({
+            animation: false,
+            dataZoom: buildDataZoom(resetBtn),
+            grid: { top: 20, left: 40, right: 20, bottom: 60 },
+            xAxis: { type: 'category', data: xAxisData },
+            yAxis: { type: 'value' },
+            series: [{
+                name: 'CPU使用率',
+                type: 'line',
+                smooth: true,
+                showSymbol: false,
+                data: seriesData,
+            }],
+        });
+
+        const chartUndefined = new TCharts('line', document.getElementById('chartUndefined'));
+        chartUndefined.setOption(buildOption(undefined), 'default');
+
+        const chartTrue = new TCharts('line', document.getElementById('chartTrue'));
+        chartTrue.setOption(buildOption(true), 'default');
+
+        const chartFalse = new TCharts('line', document.getElementById('chartFalse'));
+        chartFalse.setOption(buildOption(false), 'default');
+
+        // 必须挂到 window，供自动化验证读取
+        window.charts = { chartUndefined, chartTrue, chartFalse };
+    };
+
+    function zoomAll() {
+        Object.keys(window.charts).forEach(key => window.charts[key].changeProgress(0.2, 0.8));
+    }
+
+    function resetAll() {
+        Object.keys(window.charts).forEach(key => window.charts[key].changeProgress(0, 1));
+    }
+</script>
+
+</html>

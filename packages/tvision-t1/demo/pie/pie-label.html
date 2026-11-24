@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="myFunction()">测试高亮显示曲线</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="downplayFunction()">取消高亮</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="saveAsImage()">导出图片</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="changeColor()">设置颜色</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="changeMarkLine()">设置markLine</button></div>
+    <div id="test" style="height:350px;width: 1300px;position:absolute;padding:10px;margin: 100px;border:1px solid black;"></div>
+    <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var donutPieOption = {
+        tooltip: {
+         trigger: 'item',
+         // formatter: "{a} <br/>{b}: {c} ({d}%)"
+        },
+        "title": {
+            text: "55660",
+            show: true,
+            //subtext: '总量',
+            // x: 'center',
+            // y: 'center',
+            textStyle: {
+                fontSize: 20,
+                color: 'red',
+            },
+            subtextStyle: {
+                fontSize: 16,
+                color: 'blue',
+            }
+        },
+        // legend: {
+        //     orient: 'vertical',
+        //     x: 'left',
+        //     data: ['直接访问', '邮件营销', '联盟广告', '视频广告', '搜索引擎']
+        // },
+        series: [
+            {
+                name: '访问来源',
+                type: 'pie',
+                animation: false,
+                radius: [ '80%'],
+                label: {
+                    show: true,
+                    layout: 'outer',
+                    formatters: {
+                        'normal': function (param) {
+                            // if (param.data.name !== '直接访问') {
+                            //     return;
+                            //    }
+                            return [
+                               
+                                // [
+                                //     { text: param.seriesName , textStyle: {fontSize: '20px'}, color: 'blue'  },
+                                //     { text:  100 + '%' , textStyle: {fontSize: '20px'}, color: 'green'  },
+                                // ],
+                                //   // 换行
+                                // [
+                                //     { text: '测试' , textStyle: {fontSize: '15px', fontFamily: 'yahei'}, color: 'green'  }
+                                // ]   
+                                '',
+                                param.seriesName,
+                                param.seriesName,
+                                '',
+                            ];
+
+                        }
+                    }
+                },
+                labelLine: {
+                    normal: {
+                        show: true
+                    }
+                },
+                data: [
+                { value: 335, name: '内置编排工具' },
+                    { value: 310, name: '自定义编排工具' },
+                    { value: 234, name: '内置公共工具' },
+                    { value: 135, name: '自定义公共工具' },
+                    { value: 1548, name: '自定义私有工具1' },
+                    { value: 1548, name: '自定义私有工具2' },
+                    { value: 1548, name: '自定义私有工具3' },
+                    { value: 1548, name: '自定义私有工具4' },
+                    { value: 1548, name: '自定义私有工具5' },
+                    { value: 1548, name: '自定义私有工具6' },
+                    { value: 1548, name: '自定义私有工具7' },
+                    { value: 1548, name: '自定义私有工具8' },
+                    { value: 1548, name: '自定义私有工具9' },
+                    { value: 1548, name: '自定义私有工具10' },
+                    { value: 1548, name: '自定义私有工具11' },
+                    { value: 1548, name: '自定义私有工具12' },
+                    { value: 1548, name: '自定义私有工具13' },
+                    { value: 1548, name: '自定义私有工具14' },
+                    { value: 1548, name: '自定义私有工具15' },
+                    { value: 1548, name: '自定义私有工具16' },
+                    { value: 1548, name: '自定义私有工具17' },
+                ],
+                // 饼图按块划分时是否需要用线隔开，不需要注释即可
+                itemStyle: {        
+                    normal: {
+                        dividerWidth: 5,
+                    }
+                }
+            }
+        ]
+    };
+
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(donutPieOption, 'default');
+        // var chart1 = new TCharts('line', document.getElementById('test1'));
+        // chart1.setOption(option, 'default');
+        // var chart2 = new TCharts('line', document.getElementById('test2'));
+        // chart2.setOption(option, 'default');
+        window.option = donutPieOption;
+        window.chart = chart;
+        // window.chart.on('click', 'xAxis.category', function (params) {
+        //     console.log(params);
+        // });
+        // window.chart.on('didMount', 'xAxis.category', function (params) {
+        //     console.log('didMount', params);
+        // });
+        window.chart.on('dataZoom', 'xAxis.category', function (params) {
+            console.log('dataZoom', params);
+        });
+        window.chart.on('hover', 'line', function (params) {
+            console.log('hover ====line:', params);
+        });
+        window.chart.on('click', 'pie', function (params) {
+            console.log(params);
+        });
+        window.chart.on('selectchanged', undefined, function (params) {
+            console.log(params);
+        });
+    };
+    function myFunction() {
+        window.chart.dispatchAction({
+            type: 'highlight',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["视频广告", '搜索引擎'],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+    function downplayFunction() {
+        window.chart.dispatchAction({
+            type: 'downplay',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+    function changeColor() {
+        window.chart.dispatchAction({
+            type: 'changeTheme',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            theme: {
+                color: ['#FF0000', '#436EEE', '#68228B']
+            },
+            seriesName: ["ins-demo674-0", "ins-demo674-1", "ins-demo674-2"],//string | Array,
+        })
+    }
+    function changeMarkLine() {
+        window.chart.setOption({ ...window.option, color: ['#FF0000', '#436EEE', '#68228B'] });
+
+    }
+</script>
+
+</html>

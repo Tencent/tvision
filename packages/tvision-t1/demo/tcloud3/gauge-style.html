@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .dark-cell p {
+            color: #999;
+        }
+
+        .chart {
+            height: 260px;
+            width: 100%;
+            background: #fff;
+        }
+
+        .dark-cell .chart {
+            background: #181B24;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：仪表盘样式调整（v2 提交 be3ff283「调整仪表盘的样式」）</b><br />
+        改动 4 项：主题配色换新（light/dark）、刻度环变细（width/gapWidth 4%/2% → 1%/1%）、
+        dark 主题新增 gauge 配置（底环 #262A38）、默认半径 80%/100% → 85%/100%。<br />
+        <b>为什么 gauge 配置挪到了 chartSeries</b>：v2 把 gauge 配置展开在主题公共 series 里，
+        但 master 的 optionManager 合并 series 时 <code>ChartGauge.defaultSerie</code>（schema 默认值）优先级<b>高于</b>
+        主题公共 series —— 同步前实测：主题的 <code>background='#ebf4ff'</code> 被 defaultSerie 的
+        <code>rgba(24,24,24,0.05)</code> 覆盖，width/gapWidth 被覆盖成 1%/1%，主题值到不了 gauge 组件
+        （只有 lineStyle.color 幸存）。master 为「主题定义的图表独有 series」设计了最高优先级通道
+        <code>chartSeries</code>（tCloud2 等主题已用它配 bar/line/liquidFill），挂这里背景色才能生效。<br />
+        <b>对照组</b>：③ cloud（tCloud2）保持旧写法旧配色，且其背景色仍被 defaultSerie 遮蔽 ——
+        证明本提交只影响 tcloud3 主题，tCloud2 的既有遮蔽问题是 master 历史现状（非本次引入）；<br />
+        ④ default 主题验证 radius 新默认值是全局的（v2 改的也是全局 convertor 兜底）。<br />
+        1. <b>半径</b>：四张图 serie.radius 都应为 <code>['85%','100%']</code>（defaultSerie 全局生效）。<br />
+        2. <b>底环色</b>：① 应为 <code>#F0F1F5</code>、② 应为 <code>#262A38</code>、③④ 应为
+        defaultSerie 的 token 色（未被主题覆盖）。<br />
+        3. <b>刻度配色</b>：① 新色板（#246DE6 等）像素 &gt; 0 且旧色板（#006EFF 等）= 0；
+        ② 新深色板 &gt; 0；③ 旧色板 &gt; 0（未受影响）。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① cloud3（light，新样式）</h3>
+            <p>底环 #F0F1F5，新色板 #246DE6/#F06C6C/#FABC1E/#44BF9A，刻度 1%/1%</p>
+            <div id="gaugeLight" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3>② cloud3.dark（本次新增 gauge 配置）</h3>
+            <p>底环 #262A38，色板 #1C67E5/#D14B4B/#DBAC44/#3BAB73</p>
+            <div id="gaugeDark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>③ cloud（tCloud2 对照组）</h3>
+            <p>旧写法旧配色，背景仍被 defaultSerie 遮蔽（master 历史现状）</p>
+            <div id="gaugeCloud" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>④ default（对照组）</h3>
+            <p>无主题 gauge 配置，验证 radius 新默认值全局生效</p>
+            <div id="gaugeDefault" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">解析结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // 造数对齐 v2 的 gauge demo（min/max/thresholds/data），结构对齐 master 既有 gauge demo
+        var buildGaugeOption = function () {
+            return {
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: false },
+                series: [{
+                    type: 'gauge',
+                    min: 1000,
+                    max: 3000,
+                    thresholds: [1200, 2000, 2500],
+                    data: [{ value: 1100, name: '实例监控' }],
+                    title: { show: true },
+                }],
+            };
+        };
+
+        var CASES = [
+            { key: 'gaugeLight', theme: 'cloud3' },
+            { key: 'gaugeDark', theme: 'cloud3.dark' },
+            { key: 'gaugeCloud', theme: 'cloud' },
+            { key: 'gaugeDefault', theme: 'default' },
+        ];
+
+        window.charts = {};
+        CASES.forEach(function (item) {
+            var chart = new TCharts('gauge', document.getElementById(item.key));
+            chart.setOption(buildGaugeOption(), item.theme);
+            window.charts[item.key] = chart;
+        });
+
+        /** 统计容器所有画布上与目标色（±2 容差）匹配的像素数 */
+        var countColor = function (container, hex) {
+            var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            var rgb = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+            var n = 0;
+            var canvases = container.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d;
+                try {
+                    d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue;
+                }
+                for (var p = 0; p < d.length; p += 4) {
+                    if (d[p + 3] === 0) continue;
+                    if (Math.abs(d[p] - rgb[0]) > 2) continue;
+                    if (Math.abs(d[p + 1] - rgb[1]) > 2) continue;
+                    if (Math.abs(d[p + 2] - rgb[2]) > 2) continue;
+                    n++;
+                }
+            }
+            return n;
+        };
+
+        var read = function (item) {
+            var chart = window.charts[item.key];
+            var om = chart.optionManager;
+            var s = om.getFromOption('series');
+            var serie = (Array.isArray(s) ? s : []).find(function (x) { return x.type === 'gauge'; });
+            var g = chart.dataContainer.getPipelines().find(function (p) {
+                return p.constructor && p.constructor.type === 'gauge';
+            });
+            var el = document.getElementById(item.key);
+            return {
+                theme: item.theme,
+                radius: JSON.stringify(serie?.radius),
+                background: serie?.background,
+                colors: (serie?.axisLine?.lineStyle?.color || []).join(' '),
+                widthGap: serie?.axisLine?.width + '/' + serie?.axisLine?.gapWidth,
+                gaugeRadius: g ? g.radiusInner + '~' + g.radiusOuter : '-',
+                bgPx: countColor(el, item.key === 'gaugeDark' ? '#262A38' : '#F0F1F5'),
+                newPalettePx: countColor(el, '#246DE6') + countColor(el, '#F06C6C')
+                    + countColor(el, '#FABC1E') + countColor(el, '#44BF9A')
+                    + countColor(el, '#1C67E5') + countColor(el, '#D14B4B')
+                    + countColor(el, '#DBAC44') + countColor(el, '#3BAB73'),
+                oldPalettePx: countColor(el, '#006EFF') + countColor(el, '#F54E4E')
+                    + countColor(el, '#FF9C19') + countColor(el, '#29CC85')
+                    + countColor(el, '#3A95FF') + countColor(el, '#FC5A5A')
+                    + countColor(el, '#FF9245') + countColor(el, '#30E0A1'),
+            };
+        };
+
+        var COLUMNS = [
+            ['用例', function (r) { return r.theme; }],
+            ['serie.radius', function (r) { return r.radius; }],
+            ['serie.background', function (r) { return String(r.background); }],
+            ['axisLine.lineStyle.color', function (r) { return r.colors || '(未配置)'; }],
+            ['width/gapWidth', function (r) { return String(r.widthGap); }],
+            ['gauge 半径(内~外)', function (r) { return String(r.gaugeRadius); }],
+            ['底环色像素', function (r) { return String(r.bgPx); }],
+            ['新色板像素', function (r) { return String(r.newPalettePx); }],
+            ['旧色板像素', function (r) { return String(r.oldPalettePx); }],
+        ];
+
+        var renderTable = function () {
+            var html = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>';
+            CASES.forEach(function (item) {
+                var r;
+                try {
+                    r = read(item);
+                } catch (e) {
+                    r = {};
+                }
+                html += '<tr>' + COLUMNS.map(function (c) {
+                    var v;
+                    try { v = c[1](r); } catch (err) { v = 'ERR'; }
+                    return `<td>${v}</td>`;
+                }).join('') + '</tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        // 等首帧渲染完成后再采样
+        renderTable();
+        setTimeout(renderTable, 1000);
+        setTimeout(renderTable, 2200);
+    };
+</script>
+
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>Retro LCD 柱状图示例</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      text-align: center;
+      color: #888;
+      margin-bottom: 40px;
+    }
+
+    .chart-container {
+      margin-bottom: 40px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .chart-container h2 {
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    .code-hint {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .code-hint code {
+      background: #333;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+      color: #7ec699;
+    }
+
+    .chart {
+      width: 100%;
+      height: 400px;
+      background: #242424;
+      border-radius: 8px;
+    }
+
+    .config-docs {
+      margin-top: 60px;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .config-docs h2 {
+      margin-bottom: 20px;
+    }
+
+    .config-docs table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+
+    .config-docs th,
+    .config-docs td {
+      border: 1px solid #444;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .config-docs th {
+      background: #333;
+      font-weight: 600;
+    }
+
+    .config-docs tr:nth-child(even) {
+      background: #2a2a2a;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Retro LCD 柱状图示例</h1>
+  <p class="description">
+    类似 Grafana 的 Retro LCD 显示模式，将柱状图渲染为水平条纹分段样式，
+    模拟老式 LCD 显示器的视觉效果。
+  </p>
+
+  <div class="chart-container">
+    <h2>基础用法</h2>
+    <p class="code-hint">使用 <code>plugin: 'retro_lcd'</code> 启用</p>
+    <div id="chart1" class="chart"></div>
+  </div>
+
+  <div class="chart-container">
+    <h2>自定义配置</h2>
+    <p class="code-hint">可自定义条纹高度、间距、发光效果等</p>
+    <div id="chart2" class="chart"></div>
+  </div>
+
+  <div class="chart-container">
+    <h2>多系列</h2>
+    <p class="code-hint">支持多系列柱状图</p>
+    <div id="chart3" class="chart"></div>
+  </div>
+
+  <div class="chart-container">
+    <h2>水平柱状图</h2>
+    <p class="code-hint">也支持水平方向的柱状图</p>
+    <div id="chart4" class="chart"></div>
+  </div>
+
+  <div class="chart-container">
+    <h2>Label Hover 背景色效果</h2>
+    <p class="code-hint">
+      鼠标悬停在 Label 上时会显示高亮背景色。配置 <code>label.hoverBackgroundColor</code> 启用
+    </p>
+    <div id="chart5" class="chart"></div>
+  </div>
+
+  <div class="config-docs">
+    <h2>配置说明</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>配置项</th>
+          <th>类型</th>
+          <th>默认值</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>stripeHeight</td>
+          <td>number</td>
+          <td>undefined (自动等分)</td>
+          <td>条纹高度（像素），如果不设置则自动等分整体高度</td>
+        </tr>
+        <tr>
+          <td>stripeCount</td>
+          <td>number</td>
+          <td>undefined (自动计算)</td>
+          <td>格子数量（仅在 stripeHeight 未设置时生效），用于指定等分数量</td>
+        </tr>
+        <tr>
+          <td>stripeGap</td>
+          <td>number</td>
+          <td>2</td>
+          <td>条纹间距（像素）</td>
+        </tr>
+        <tr>
+          <td>showBackground</td>
+          <td>boolean</td>
+          <td>true</td>
+          <td>是否显示未填充的背景条纹</td>
+        </tr>
+        <tr>
+          <td>backgroundColor</td>
+          <td>string</td>
+          <td>'rgba(128, 128, 128, 0.2)'</td>
+          <td>背景条纹颜色</td>
+        </tr>
+        <tr>
+          <td>borderRadius</td>
+          <td>number</td>
+          <td>2</td>
+          <td>条纹圆角半径</td>
+        </tr>
+        <tr>
+          <td>glowIntensity</td>
+          <td>number</td>
+          <td>0</td>
+          <td>发光效果强度，0 表示关闭</td>
+        </tr>
+        <tr>
+          <td>gradientMode</td>
+          <td>'none' | 'vertical' | 'horizontal'</td>
+          <td>'none'</td>
+          <td>渐变模式</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top: 30px;">Label 配置说明</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>配置项</th>
+          <th>类型</th>
+          <th>默认值</th>
+          <th>说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>show</td>
+          <td>boolean</td>
+          <td>false</td>
+          <td>是否显示 label</td>
+        </tr>
+        <tr>
+          <td>position</td>
+          <td>string</td>
+          <td>'top'</td>
+          <td>label 位置（top/bottom/left/right/middle）</td>
+        </tr>
+        <tr>
+          <td>backgroundColor</td>
+          <td>string</td>
+          <td>-</td>
+          <td>label 默认背景色</td>
+        </tr>
+        <tr>
+          <td>hoverBackgroundColor</td>
+          <td>string</td>
+          <td>-</td>
+          <td>鼠标悬停时的背景色</td>
+        </tr>
+        <tr>
+          <td>borderRadius</td>
+          <td>number</td>
+          <td>0</td>
+          <td>背景圆角半径</td>
+        </tr>
+        <tr>
+          <td>padding</td>
+          <td>number | number[]</td>
+          <td>[0, 2]</td>
+          <td>内边距</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+
+<script src="../../dist/umd/index.js"></script>
+<script>
+  window.onload = function () {
+    // 基础 Retro LCD 柱状图配置
+    var basicOptions = {
+      title: {
+        text: 'Retro LCD 柱状图示例',
+        show: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: ['A-series', 'B-series', 'C-series', 'D-series', 'E-series'],
+        boundaryGap: true,  // 类目轴两端留空白，避免边缘标签被截断
+      },
+      yAxis: {
+        type: 'value',
+        // 不设置 max，让坐标轴根据数据自动计算，减少顶部冗余空间
+        splitLine: { show: false },  // 隐藏横线，方便观察
+      },
+      series: [
+        {
+          name: 'Google hits',
+          type: 'bar',
+          data: [5.84, 54.7, 85.9, 68.7, 63.3],
+          color: '#5470c6',
+          barWidth: '95%',
+          barGap: 0,
+          // 使用字符串简写启用 Retro LCD 模式
+          plugin: 'retro_lcd',
+        },
+      ],
+    };
+
+    var chart1 = new TCharts('bar', document.getElementById('chart1'));
+    chart1.setOption(basicOptions, 'tvision.dark');
+
+    // 自定义配置的 Retro LCD 柱状图
+    var customOptions = {
+      title: {
+        text: '自定义 Retro LCD 配置',
+        show: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        boundaryGap: true,  // 类目轴两端留空白，避免边缘标签被截断
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { show: false },  // 隐藏横线，方便观察
+      },
+      series: [
+        {
+          name: 'Sales',
+          type: 'bar',
+          data: [120, 200, 150, 80, 170, 130, 90],
+          color: '#00ff00', // 经典绿色 LCD 效果
+          barWidth: '95%',
+          barGap: 0,
+          plugin: {
+            name: 'retro_lcd',
+            config: {
+              stripeHeight: 4,        // 条纹高度（像素）
+              stripeGap: 1,           // 条纹间距（像素）
+              showBackground: true,   // 显示背景条纹
+              backgroundColor: 'rgba(0, 50, 0, 0.2)', // 暗绿色背景
+              borderRadius: 0,        // 无圆角
+              glowIntensity: 0,       // 关闭发光
+              gradientMode: 'none'    // 无渐变
+            }
+          }
+        },
+      ],
+    };
+
+    var chart2 = new TCharts('bar', document.getElementById('chart2'));
+    chart2.setOption(customOptions, 'tvision.dark');
+
+    // 多系列 Retro LCD 柱状图
+    var multiSeriesOptions = {
+      title: {
+        text: '多系列 Retro LCD 柱状图',
+        show: true,
+      },
+      legend: {
+        show: true,
+        data: ['Product A', 'Product B'],
+      },
+      xAxis: {
+        type: 'category',
+        data: ['Q1', 'Q2', 'Q3', 'Q4'],
+        boundaryGap: true,  // 类目轴两端留空白，避免边缘标签被截断
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { show: false },  // 隐藏横线，方便观察
+      },
+      series: [
+        {
+          name: 'Product A',
+          type: 'bar',
+          data: [320, 332, 301, 334],
+          color: '#3498db',
+          plugin: {
+            name: 'retro_lcd',
+            config: {
+              stripeHeight: 8,
+              stripeGap: 2,
+              borderRadius: 2
+            }
+          }
+        },
+        {
+          name: 'Product B',
+          type: 'bar',
+          data: [220, 182, 191, 234],
+          color: '#e74c3c',
+          plugin: {
+            name: 'retro_lcd',
+            config: {
+              stripeHeight: 8,
+              stripeGap: 2,
+              borderRadius: 2
+            }
+          }
+        },
+      ],
+    };
+
+    var chart3 = new TCharts('bar', document.getElementById('chart3'));
+    chart3.setOption(multiSeriesOptions, 'tvision.dark');
+
+    // 水平 Retro LCD 柱状图
+    var horizontalOptions = {
+      title: {
+        text: '水平 Retro LCD 柱状图',
+        show: true,
+      },
+      xAxis: {
+        type: 'value',
+        max: 100,
+      },
+      yAxis: {
+        type: 'category',
+        data: ['Server 1', 'Server 2', 'Server 3', 'Server 4', 'Server 5'],
+        boundaryGap: true,  // 类目轴两端留空白，避免边缘柱子被截断
+      },
+      series: [
+        {
+          name: 'CPU Usage',
+          type: 'bar',
+          data: [85, 72, 93, 45, 68],
+          color: '#2ecc71',
+          plugin: {
+            name: 'retro_lcd',
+            config: {
+              stripeHeight: 10,
+              stripeGap: 3,
+              borderRadius: 2,
+              gradientMode: 'none'
+            }
+          }
+        },
+      ],
+    };
+
+    var chart4 = new TCharts('bar', document.getElementById('chart4'));
+    chart4.setOption(horizontalOptions, 'tvision.dark');
+
+    // 带有 Label Hover 背景色效果的柱状图
+    var labelHoverOptions = {
+      title: {
+        text: 'Label Hover 背景色效果',
+        show: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: ['内存利用率', '内存使用量', 'CPU利用率'],
+        boundaryGap: true,  // 类目轴两端留空白，避免边缘标签被截断
+      },
+      yAxis: {
+        type: 'value',
+        // 不设置 max，让坐标轴根据数据自动计算
+        splitLine: { show: false },  // 隐藏横线，方便观察
+      },
+      series: [
+        {
+          name: '当前值',
+          type: 'bar',
+          data: [99.98, 85.5, 99.98],
+          color: '#5470c6',
+          barWidth: '60%',
+          plugin: 'retro_lcd',
+          // Label 配置
+          label: {
+            show: true,                           // 显示 label
+            position: 'top',                      // label 位置
+            color: '#fff',                        // 文字颜色
+            backgroundColor: 'rgba(0,0,0,0.6)',   // 默认背景色
+            hoverBackgroundColor: 'rgba(64,158,255,0.9)', // hover 背景色（蓝色）
+            borderRadius: 4,                      // 圆角
+            padding: [4, 8],                      // 内边距
+            formatter: function(value) { return value + '%'; },    // 格式化显示
+          },
+        },
+      ],
+    };
+
+    var chart5 = new TCharts('bar', document.getElementById('chart5'));
+    chart5.setOption(labelHoverOptions, 'tvision.dark');
+
+    // 保存到全局变量方便调试
+    window.chart1 = chart1;
+    window.chart2 = chart2;
+    window.chart3 = chart3;
+    window.chart4 = chart4;
+    window.chart5 = chart5;
+  };
+</script>
+
+</html>

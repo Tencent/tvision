@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cell {
+            width: 25%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 200px;
+            width: 100%;
+        }
+
+        #resizeHost {
+            height: 160px;
+            width: 300px;
+            border: 1px dashed #bbb;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：数字统计组件显示效果（v2 提交 eebaa904「优化数字统计组件的显示效果」）</b><br />
+        本提交做了三件事：<br />
+        1. <b>showArea 语义修正</b>：曲线绘制的判断从 truthy（showArea:true 即隐藏曲线）改为<b>严格
+        <code>=== false</code></b> —— 只有显式 false 才隐藏曲线，true / 未配置都画（与「显示面积」的字面语义一致）；
+        labelRect 分支同步改为 <code>!== false</code>（未配置走大尺寸分支），title 字号统一 zoom=10。<br />
+        2. <b>修 stat.background 在 showArea:false 下丢失的 bug</b>：背景画在离线 canvas（tempCtx）上，
+        原来的 <code>copyPixelFromOfflineCanvas()</code> 在 pipeline 绘制循环<b>之后</b>才执行 ——
+        而 showArea 早退发生在它之前 → 背景永远没拷回 middleCtx。修复 = 把拷贝函数提升到前面、
+        背景 fillRoundRect 后<b>立即调用</b>。<br />
+        3. demo（v2 stat.html 45 行）测试数据调整，不单独搬运。<br />
+        ① <b>语义反转</b>：showArea:true → 曲线<b>画</b>（红色系像素 &gt; 2000）；
+        showArea:false → 曲线<b>不画</b>（= 0）—— 与上一提交 e5c495a2 时代的 truthy 行为正好相反；<br />
+        ② <b>背景带保持</b>（threshold 背景画在早退之前）：两种 showArea 下背景带都显示；<br />
+        ③ <b>本提交核心修复</b>：showArea:false + stat.background（绿色圆角矩形）→ 背景<b>显示</b>
+        （修复前：早退在拷贝之前 → 背景丢失，绿色像素 = 0）；<br />
+        ④ stat 文字正常 + resize() API（b9a15a7e 配套）仍生效。<br />
+        采样注意：折线会被阈值分段着色（#FF0000 与告警红 #D54941 混合），「曲线像素」须按红色系统计；
+        stat 数字文字默认取系列色，须给 label.color 显式指定黑色避免污染断言；重画是异步的（下一帧完成），
+        setOption 后要等一拍再采样。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① showArea:true + 阈值背景</h3>
+            <p>曲线<b>画</b> + 背景带显示（新语义）</p>
+            <div id="chartA" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>① showArea:false + 阈值背景</h3>
+            <p>曲线<b>不画</b> + 背景带仍显示</p>
+            <div id="chartB" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>③ showArea:false + stat.background</h3>
+            <p>绿色圆角背景<b>显示</b>（本提交核心修复）</p>
+            <div id="chartD" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>④ showArea:true 无阈值</h3>
+            <p>stat 文字正常（回归保护）</p>
+            <div id="chartC" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>④ resize() API</h3>
+            <p>容器 300→500px，手动 chart.resize() 后画布跟随</p>
+            <div id="resizeHost"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+
+        var BASE = function (showArea, threshold, statBackground) {
+            var yAxis = {
+                type: 'value',
+                show: threshold ? true : false,
+                axisLabel: { show: false },
+                splitLine: { show: false },
+                axisLine: { show: true },
+                max: 70,
+            };
+            if (threshold) {
+                yAxis.threshold = threshold;
+            }
+            var stat = {
+                label: {
+                    formatter: function (v) { return v; },
+                    padding: [10, 10],
+                    value: 102.6,
+                    // 显式黑色：不指定时默认取系列色（红），会污染"曲线像素"断言
+                    color: '#000000',
+                },
+                showArea: showArea,
+                unit: 'K',
+            };
+            if (statBackground) {
+                stat.background = statBackground;
+            }
+            return {
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: false },
+                grid: { top: 0, left: 0, bottom: 0, right: 0 },
+                xAxis: { show: false, type: 'category', boundaryGap: false, data: ['1', '2', '3', '4', '5', '6', '7'] },
+                yAxis: yAxis,
+                series: [{
+                    data: [12, 34, 21, 45, 38, 52, 47],
+                    type: 'line',
+                    name: 'n',
+                    lineStyle: { width: 2 },
+                    // 独立红色：曲线断言按"红色系"统计（折线会被阈值分段着色成 #D54941 等）
+                    color: '#FF0000',
+                }],
+                stat: stat,
+            };
+        };
+
+        // 阈值背景带：40~60 区间，#C6DAFF（画在 middleCanvas，由 refreshPipeline 驱动）
+        var THRESHOLD = {
+            upperBoundValue: [60, 60, 60, 60, 60, 60, 60],
+            lowerBoundValue: [40, 40, 40, 40, 40, 40, 40],
+            backgroundColor: '#C6DAFF',
+        };
+        // stat 背景圆角矩形（本提交核心修复的验证目标：showArea:false 时也要显示）
+        var STAT_BG = { show: true, fillColor: '#00B96B', radius: 8 };
+
+        var chartA = new TCharts('line', document.getElementById('chartA'));
+        var optA = BASE(true, THRESHOLD, null);
+        chartA.setOption(optA, 'cloud3');
+
+        var chartB = new TCharts('line', document.getElementById('chartB'));
+        var optB = BASE(false, THRESHOLD, null);
+        chartB.setOption(optB, 'cloud3');
+
+        var chartD = new TCharts('line', document.getElementById('chartD'));
+        var optD = BASE(false, null, STAT_BG);
+        chartD.setOption(optD, 'cloud3');
+
+        var chartC = new TCharts('line', document.getElementById('chartC'));
+        var optC = BASE(true, null, null);
+        chartC.setOption(optC, 'cloud3');
+
+        var countColor = function (id, hex) {
+            var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            var rgb = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+            var n = 0;
+            var el = document.getElementById(id);
+            var canvases = el.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                for (var p = 0; p < d.length; p += 4) {
+                    if (d[p + 3] < 200) continue;
+                    if (Math.abs(d[p] - rgb[0]) > 2 || Math.abs(d[p + 1] - rgb[1]) > 2
+                        || Math.abs(d[p + 2] - rgb[2]) > 2) continue;
+                    n++;
+                }
+            }
+            return n;
+        };
+
+        /** 数"红色系"像素（r 高、g/b 低）：折线可能被分段着色（阈值告警色 #D54941 等），
+         *  只数纯 #FF0000 会漏 */
+        var countRedLike = function (id) {
+            var n = 0;
+            var el = document.getElementById(id);
+            var canvases = el.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                for (var p = 0; p < d.length; p += 4) {
+                    if (d[p + 3] < 200) continue;
+                    if (d[p] > 180 && d[p + 1] < 130 && d[p + 2] < 130) n++;
+                }
+            }
+            return n;
+        };
+
+        var inkCount = function (id) {
+            var n = 0;
+            var el = document.getElementById(id);
+            var canvases = el.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                for (var p = 3; p < d.length; p += 4) {
+                    if (d[p] > 0) n++;
+                }
+            }
+            return n;
+        };
+
+        var run = async function () {
+            results = [];
+            var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+            // ---------- ① showArea 语义反转（初次渲染） ----------
+            var A_line = countRedLike('chartA');
+            var B_line = countRedLike('chartB');
+
+            // ---------- ② threshold 背景带（两种 showArea 都显示） ----------
+            var A_band = countColor('chartA', '#C6DAFF');
+            var B_band = countColor('chartB', '#C6DAFF');
+
+            // ---------- 二次 setOption：重画路径同样成立（异步，等一拍） ----------
+            chartA.setOption(optA, 'cloud3');
+            chartB.setOption(optB, 'cloud3');
+            chartD.setOption(optD, 'cloud3');
+            await sleep(400);
+
+            var A_line2 = countRedLike('chartA');
+            var B_line2 = countRedLike('chartB');
+            var A_band2 = countColor('chartA', '#C6DAFF');
+            var B_band2 = countColor('chartB', '#C6DAFF');
+            var D_green = countColor('chartD', '#00B96B');
+
+            add('① showArea:true 曲线画出来（初次，红色系像素 ' + A_line + '）', A_line > 2000, true);
+            add('① showArea:true 曲线画出来（二次 setOption 后，' + A_line2 + '）', A_line2 > 2000, true);
+            add('① showArea:false 曲线隐藏（初次，红色系像素 ' + B_line + '）', B_line, 0);
+            add('① showArea:false 曲线隐藏（二次 setOption 后，' + B_line2 + '）', B_line2, 0);
+
+            add('② showArea:true 背景带显示（' + A_band + '/' + A_band2 + '）', A_band > 5000 && A_band2 > 5000, true);
+            add('② showArea:false 背景带仍显示（' + B_band + '/' + B_band2 + '）', B_band > 5000 && B_band2 > 5000, true);
+
+            // ---------- ③ 本提交核心修复：stat.background + showArea:false ----------
+            add('③ showArea:false + stat.background 背景显示（修复前 = 0，绿色像素 ' + D_green + '）',
+                D_green > 5000, true);
+
+            var inkC = inkCount('chartC');
+            add('④ showArea:true 无阈值：stat 文字墨迹（' + inkC + '）', inkC > 1000, true);
+
+            // ---------- ④ resize() 新 API ----------
+            var host = document.getElementById('resizeHost');
+            var chartE = new TCharts('line', host);
+            chartE.setOption(BASE(true, null, null), 'cloud3');
+            var w0 = chartE.width;
+            host.style.width = '500px';
+            // window resize 事件不会触发（容器是局部变宽），必须手动 resize()
+            chartE.resize();
+            var w1 = chartE.width;
+            add('④ resize()：容器 300→500 后 chart.width', w0 + ' → ' + w1, '300 → 500');
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(function () {
+            run().then(render).catch(function (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+                render();
+            });
+        }, 1200);
+    };
+</script>
+
+</html>

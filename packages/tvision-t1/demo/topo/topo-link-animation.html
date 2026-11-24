@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        #topo {
+            height: 320px;
+            width: 100%;
+            border: 1px solid #e7e7e7;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：拓扑图数据驱动的链路蚂蚁线动画（v2 提交 b3592828 + 840ace9f「拓扑图支持高亮展示蚂蚁线动画」）</b><br />
+        <b>改动内容</b>：<code>updateElement</code> 的 edges 分支两处 —— ① 新增
+        <code>link.showAnimation(element.data?.animation === true)</code>：edge 数据带
+        <code>animation: true</code> 即开启高亮蚂蚁线动画（与节点级 <code>node.showAnimation(data.animation === true)</code>
+        对齐，此前动画只能靠 hover 触发）；② <code>setLabel</code> 包进 <code>name !== undefined</code> 条件：
+        更新链路时<b>未传 name 不再把已有 label 清掉</b>（部分字段更新语义）。<br />
+        840ace9f 是 v2 侧一行行尾空白修正（无行为变化），master 上对应行结构不同，无需移植。<br />
+        ① <b>数据驱动动画</b>：e1 带 <code>animation: true</code> → <code>isAnimation() === true</code>；
+        e2 未配置 → false；② <b>updateElement 路径开关动画</b>：add 同 id 数据切换 animation 字段生效；
+        ③ <b>name 保护</b>：更新不带 name → label 保留；显式 <code>name: null</code> → 清空；
+        ④ <b>虚线渲染</b>：动画链路的墨迹呈间歇分布（[10,5] 蚂蚁虚线：沿曲线命中点 ink 与 gap 并存）。
+    </div>
+
+    <div id="topo"></div>
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var chart = new TCharts('topo', document.getElementById('topo'));
+        chart.setOption({ animation: false, tooltip: { show: false } }, 'default');
+        window.chart = chart;
+
+        chart.network.registerImages([]);
+
+        // e1 带 animation: true（数据驱动动画）；e2 不带（对照）
+        chart.network.add([
+            { group: 'nodes', data: { id: 'n0', name: 'node-0' }, position: { x: 120, y: 160 }, style: { width: 60, height: 60 } },
+            { group: 'nodes', data: { id: 'n1', name: 'node-1' }, position: { x: 620, y: 160 }, style: { width: 60, height: 60 } },
+            { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n1', name: '链路一', animation: true }, style: { color: '#0052D9', width: 2 } },
+            { group: 'nodes', data: { id: 'n2', name: 'node-2' }, position: { x: 120, y: 30 }, style: { width: 40, height: 40 } },
+            { group: 'nodes', data: { id: 'n3', name: 'node-3' }, position: { x: 620, y: 30 }, style: { width: 40, height: 40 } },
+            { group: 'edges', data: { id: 'e2', source: 'n2', target: 'n3', name: '链路二' }, style: { color: '#0052D9', width: 2 } },
+        ]);
+
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+        var links = function () {
+            return chart.dataContainer.getPipelines().filter(function (p) { return p.fromNode && p.toNode; });
+        };
+        var linkById = function (id) {
+            return links().find(function (l) { return l.id === id; });
+        };
+
+        var run = async function () {
+            results = [];
+            var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+            var e1 = linkById('e1');
+            var e2 = linkById('e2');
+            if (!e1 || !e2) {
+                results.push({ name: '链路未找到', actual: '-', expect: '-', pass: false });
+                return;
+            }
+
+            // ---------- ① 数据驱动动画 ----------
+            add('① e1（animation:true）isAnimation()', e1.isAnimation(), true);
+            add('① e2（未配置）isAnimation()', e2.isAnimation(), false);
+
+            // ---------- ② updateElement 路径的动画开关 ----------
+            // add 传已存在 id 的数据走 updateElement：关掉动画
+            chart.network.add([
+                { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n1', animation: false }, style: {} },
+            ]);
+            add('② 更新 animation:false 后 isAnimation()（updateElement 生效）', e1.isAnimation(), false);
+
+            // ---------- ③ name 保护 ----------
+            // 不带 name 的更新：label 应保留（修复前会被清成 ''）
+            add('③ 更新前 e1.label', e1.label, '链路一');
+            chart.network.add([
+                { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n1' }, style: {} },
+            ]);
+            add('③ 不带 name 更新后 e1.label（应保留）', e1.label, '链路一');
+
+            // 显式 name: null → 清空
+            chart.network.add([
+                { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n1', name: null }, style: {} },
+            ]);
+            add('③ 显式 name:null 更新后 e1.label（应清空）', e1.label === '' || e1.label === null, true);
+
+            // ---------- ④ 虚线渲染（动画链路墨迹间歇分布） ----------
+            // 重新开启动画，沿曲线命中点采样：[10,5] 蚂蚁虚线 → ink 与 gap 并存
+            chart.network.add([
+                { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n1', name: '链路一', animation: true }, style: {} },
+            ]);
+            await sleep(600);
+            add('④ 重新开启后 isAnimation()', e1.isAnimation(), true);
+            add('④ 重新带 name 更新后 e1.label（应恢复）', e1.label, '链路一');
+
+            var a = e1.fromNode.location;
+            var b = e1.toNode.location;
+            var ink = 0, gap = 0;
+            // 沿链路连线细步采样（步长 2px），统计有墨/无墨点
+            var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+            var steps = Math.floor(len / 2);
+            var readAlpha = function (x, y) {
+                var alpha = 0;
+                var canvases = chart.container.querySelectorAll('canvas');
+                for (var c = 0; c < canvases.length; c++) {
+                    var cv = canvases[c];
+                    if (!cv.width) continue;
+                    var scale = cv.width / cv.clientWidth;
+                    var X = Math.round(x * scale), Y = Math.round(y * scale);
+                    if (X < 0 || Y < 0 || X >= cv.width || Y >= cv.height) continue;
+                    var d = cv.getContext('2d').getImageData(X, Y, 1, 1).data;
+                    if (d[3] > alpha) alpha = d[3];
+                }
+                return alpha;
+            };
+            for (var i = 1; i < steps; i++) {
+                var t = i / steps;
+                var x = a.x + (b.x - a.x) * t;
+                var y = a.y + (b.y - a.y) * t;
+                if (readAlpha(x, y) > 100) ink++;
+                else gap++;
+            }
+            // 采样点需远离节点本体（首尾 15% 跳过，节点是实心块）
+            add('④ 动画链路墨迹间歇分布（ink=' + ink + ', gap=' + gap + '）',
+                ink > 30 && gap > 10, true);
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + (r.actual === '' ? '(空)' : r.actual) + '</td><td>'
+                    + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(function () {
+            run().then(render).catch(function (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+                render();
+            });
+        }, 1200);
+    };
+</script>
+
+</html>

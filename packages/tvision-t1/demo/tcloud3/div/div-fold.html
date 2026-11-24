@@ -1,0 +1,302 @@
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <script src="../../../dist/umd/index.js"></script>
+  <script src="../../topo/div/mock.js"></script>
+</head>
+
+<body style="margin: 0; padding: 0">
+  <div id="test" style="height: 800px; width: 100%; border: 1px solid black"></div>
+</body>
+<script>
+  const colorMap = {
+    Red: {
+      default: '#fbe0e0',
+      active: '#ff0000',
+      progress: '#e54a49',
+      border: '#e96766',
+    },
+    Orange: {
+      default: '#ffe8d7',
+      active: '#ff8b3e',
+      progress: '#ff7428',
+      border: '#ff8b3e',
+    },
+    Blue: {
+      default: '#d5e7fd',
+      active: '#1d88f8',
+      progress: '#0070f8',
+      border: '#1d87f8',
+    },
+    Grey: {
+      default: '#e7eaef',
+      active: '#8697ab',
+      progress: '#6e829b',
+      border: '#b7c1cd',
+    },
+  };
+
+  function getColor(value) {
+    const val = Number(value.replace('%', ''));
+    if (val < 1) {
+      return colorMap.Grey;
+    } else if (val >= 1 && val < 10) {
+      return colorMap.Blue;
+    } else if (val >= 10 && val < 50) {
+      return colorMap.Orange;
+    } else {
+      return colorMap.Red;
+    }
+  }
+
+  function renderNode(data) {
+    const planNodeId = data.attrGroupList[0].attrList.find((item) => item.name === 'subTitle').children.find((i) => i.name === 'planNodeId');
+
+    const OperatorTotalTime = data.attrGroupList[0].attrList.find((item) => item.name === 'OperatorTotalTime');
+    const colors = getColor(OperatorTotalTime.extraValue);
+
+    return {
+      direction: 'horizontal',
+      style: {
+        width: 320,
+        height: 44,
+        backgroundColor: '#fff',
+        borderColor: '#E6E9EF',
+        borderRadius: 4,
+        paddingTop: 12,
+        // 预留右侧卫星 attachment（展开图标）的空间，避免与内容区重叠
+        paddingRight: 40,
+        paddingBottom: 12,
+        paddingLeft: 12,
+        borderWidth: 1,
+      },
+      hoverStyle:{
+        borderColor: '#0052D9',
+        borderWidth: 1,
+      },
+      selectedStyle: {
+        borderColor: '#0052D9',
+        borderWidth: 2,
+      },
+      children: [
+        // 第一个元素：占满剩余空间
+        {
+          direction: 'horizontal',
+          widthGrow: 1,
+          widthShrink: 1,
+          children: [
+            // {
+            //   // 图片在当前文件同目录：./Vector.png
+            //   direction: 'vertical',
+            //   widthGrow: 0,
+            //   widthShrink: 0,
+            //   style: {
+            //     width: 16,
+            //     height: 16,
+            //     backgroundImage: 'url(./Vector.png)',
+            //     backgroundSize: 'contain',
+            //     backgroundPosition: 'center',
+            //   },
+            // },
+            {
+              style: {
+                color: '#000000',
+                fontWeight: 500,
+                fontSize: 12,
+                marginLeft: 8,
+              },
+              horizontalAlign: 'left',
+              text: OperatorTotalTime.value,
+              verticalAlign: 'bottom',
+            },
+          ],
+        },
+
+        {
+          direction: 'horizontal',
+          widthGrow: 0,
+          widthShrink: 0,
+          style: {
+            width: 70,
+            backgroundColor: '#fff',
+            borderColor: '#E6E9EF',
+            borderWidth: 1,
+            borderRadius: 20,
+            height: 20,
+            paddingLeft: 8,
+            paddingRight: 8,
+          },
+          children: [
+            {
+              style: {
+                color: '#000000',
+                fontWeight: 500,
+                fontSize: 12,
+              },
+              text: '15',
+              verticalAlign: 'middle',
+            },
+            {
+              style: {
+                color: '#808080',
+                fontWeight: 400,
+                fontSize: 12,
+                marginLeft: 6,
+              },
+              text: 'Steps',
+              verticalAlign: 'middle',
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  const getConfig = (data) => {
+    const { nodeList, stageList } = data;
+
+    const { nodes, edges } = nodeList.reduce(
+      (r, item, index1) => {
+        r.nodes.push({
+          group: 'nodes',
+          // 让 dagre 布局使用与自定义 content 一致的节点尺寸，避免渲染后尺寸变化导致位置“跳/乱”
+          style: {
+            width: 320,
+            height: 44,
+          },
+          data: {
+            id: item.id,
+            name: item.name,
+            parentId: item.attrList[0].value,
+            content: renderNode(item),
+            grabbable: false,
+          },
+          // 使用卫星 attachment 渲染“展开”图标（替换原最后一个元素），并支持点击
+          attachments: [
+            {
+              id: 'expand',
+              image: 'expand',
+              imageStyle: 'auto',
+              position: { layout: 'left', offset: { x: -28, y: 0 } },
+            },
+          ],
+        });
+        r.edges.push(
+          ...item.targetEdgeList.map((i, index) => ({
+            group: 'edges',
+            style: {
+              color: '#B7C1CE',
+              width: 1,
+              curveStyle: 'visio',
+            },
+            data: {
+              id: `e${index1}_${index}`,
+              source: i.nodeId,
+              target: item.id,
+              name: `${i.attrList[0].name}:${i.attrList[0].value}`,
+            },
+          }))
+        );
+
+        return r;
+      },
+      { nodes: [], edges: [] }
+    );
+
+    const groups = stageList.map((item) => ({
+      group: 'groups',
+      data: { id: item.name, name: item.name, collapsed: false },
+      style: {
+        border: 1,
+        color: '#c9ced7',
+        borderRadius: 2,
+        // boxShadow: "2px 2px 2px 1px rgba(54, 58, 80, 0.32)",
+        // boxShadow: "rgba(54, 58, 80, 0.32) 0px 2px 4px 0px",
+      },
+    }));
+
+    const options = {
+      grid: { left: 300, right: 0, bottom: 0, top: 300, containLabel: true },
+      hooks: {
+        // 自定义绘制节点对象
+        locationChanged: (pipelines) => {
+          console.log('pipelines=>', pipelines);
+        },
+
+        // draw(ctx) {
+        //   // console.log("v==>", v);
+        // },
+        // drawSelected() {
+        //   console.log("v==>2", v);},
+      },
+      link: {
+        // curveStyle: "visio",
+        // escapeDistance: 130,
+        // slotDistance: 230,
+      },
+       hoverToggle: {
+          enable: true,
+        },
+      tooltip: {
+        trigger: 'item',
+        formatter: (item) => {
+          // console.log("items==>", item);
+          const content = `${item.name}`;
+          return content;
+        },
+      },
+    };
+    return {
+      options,
+      nodes,
+      groups,
+      edges,
+    };
+  };
+
+  window.onload = function () {
+    var chart = new TCharts('topo', document.getElementById('test'));
+    window.chart = chart;
+
+    const config = getConfig(window.mockdata);
+
+    chart.setOption(config.options);
+    chart.network.scaleTotal = 0.5;
+
+    chart.on('click', 'line', (params) => {
+      const data = params?.data;
+      if (data?.attachmentId === 'expand') {
+        console.log('expand attachment click:', data);
+      }
+    });
+
+    chart.network.registerImages([
+      {
+        id: 'expand',
+        path: [
+          {
+            d: "M3.66666 0.66667V0H5V0.66667V4.33334V5H4.33333H0.66666H0V3.66667H0.66666H3.66666V0.66667ZM9.6667 0.66667V0H8.33333V0.66667V4.33334V5H9H12.6667H13.3333V3.66667H12.6667H9.6667V0.66667ZM3.66666 13.3333V12.6667V9.66669H0.66666H0V8.33334H0.66666H4.33333H5V8.99999V12.6667V13.3333H3.66666ZM9.6667 12.6667V13.3333H8.33333V12.6667V8.99999V8.33334H9H12.6667H13.3333V9.66669H12.6667H9.6667V12.6667Z",
+            fill: '#5E5E5E',
+            fillOpacity:0.7
+          },
+        
+        ],
+        width: 16,
+        height: 16,
+        fillRule: 'evenodd',
+      },
+    ]);
+
+    setTimeout(() => {
+      chart.network.add([...config.groups, ...config.nodes, ...config.edges]);
+      chart.network.layout('dagre', {
+        rankdir: 'BT', // LR,RL,TB,BT
+        ranksep: 80, // edges节点 之间的间距
+        nodesep: 180, // 节点偏移
+      });
+    });
+  };
+</script>
+
+</html>

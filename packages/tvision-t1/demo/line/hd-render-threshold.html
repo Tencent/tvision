@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 400px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：高清渲染的 pipeline 数量阈值 50 → 500（对齐 v2 f3cdbdc3）</b><br />
+    1. 本页伪造 devicePixelRatio = 2（高分屏），绘制 <b>60 条</b>折线（介于旧阈值 50 与新阈值 500 之间）；<br />
+    2. 修复前：60 &gt; 50 → 离线 canvas 降级为 1x 原始尺寸绘制（合成到 2x 主画布时拉伸模糊）；<br />
+    3. 修复后：60 ≤ 500 → 离线 canvas 仍按 2x 高清尺寸绘制，线条保持清晰；<br />
+    4. 自动化验证方式：捕获 setOption 重绘时创建的离线 canvas，检查其 width 是否为 CSS 宽度的 2 倍。
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    // 伪造高分屏（必须在图表创建前生效）
+    Object.defineProperty(window, 'devicePixelRatio', { value: 2, configurable: true });
+
+    window.onload = function () {
+      // 60 个系列（50 < 60 ≤ 500）
+      const series = [];
+      for (let i = 0; i < 60; i++) {
+        series.push({
+          name: '系列' + i,
+          type: 'line',
+          showSymbol: false,
+          data: [i, i + 10, i + 5, i + 20, i + 15, i + 8].map(v => v % 80),
+        });
+      }
+      const option = {
+        animation: false,
+        legend: { show: false },
+        xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
+        yAxis: { type: 'value' },
+        series,
+      };
+
+      const chart = new TCharts('line', document.getElementById('test'));
+      chart.setOption(option, 'default');
+      window.option = option;
+      window.charts = { chart };
+    };
+  </script>
+</body>
+</html>

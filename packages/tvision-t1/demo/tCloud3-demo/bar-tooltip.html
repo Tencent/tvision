@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:350px;width: 90%;position:absolute;padding:10px;"></div>
+    <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+
+        var option = {
+    "toolbox": {
+        "feature": {}
+    },
+    "xAxis": [
+        {
+            "show": true,
+            "type": "category",
+            "inverse": false,
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": "#E9ECF1",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisTick": {
+                "show": false,
+                "inside": false,
+                "length": 5,
+                "lineStyle": {
+                    "color": "#f2f2f2",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisLabel": {
+                "show": true,
+                "inside": false,
+                "color": "rgba(0, 0, 0, 0.3)",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+                "fontFamily": "PingFang SC",
+                "fontSize": "12",
+                "margin": 8
+            },
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#EEF1F8"
+                    ],
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "noDataColor": "#DCDCDC",
+            "discription": [],
+            "boundaryGap": true,
+            "data": [
+                1760425800,
+                1760426100,
+                1760426400,
+                1760426700,
+                1760427000,
+                1760427300,
+                1760427600,
+                1760427900,
+                1760428200,
+                1760428500,
+                1760428800,
+                1760429100,
+                1760429400
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "show": true,
+            "type": "value",
+            "inverse": false,
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": "#E9ECF1",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisTick": {
+                "show": false,
+                "inside": false,
+                "length": 5,
+                "lineStyle": {
+                    "color": "#f2f2f2",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisLabel": {
+                "show": true,
+                "inside": false,
+                "color": "rgba(0, 0, 0, 0.3)",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+                "fontFamily": "PingFang SC",
+                "fontSize": "12",
+                "margin": 8
+            },
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#EEF1F8"
+                    ],
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "noDataColor": "#DCDCDC",
+            "position": "top",
+            "boundaryGap": true,
+            "defaultData": [
+                "0",
+                "20",
+                "40",
+                "60",
+                "80",
+                "100"
+            ],
+            "unit": "%"
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "axis"
+    },
+    "series": [
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo736\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "3.23",
+                "3.35",
+                "3.27",
+                "3.43",
+                "3.42",
+                "3.78",
+                "4.02",
+                "3.5",
+                "3.5",
+                "3.35",
+                "3.53",
+                "3.4",
+                "3.13"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo140\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "4.18",
+                "4.33",
+                "4.4",
+                "4.23",
+                "4.3",
+                "4.35",
+                "4.5",
+                "4.55",
+                "4.55",
+                "4.4",
+                "4.17",
+                "4.63",
+                "4.27"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo282\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "4.2",
+                "4.35",
+                "4.2",
+                "4.08",
+                "4.17",
+                "4.17",
+                "4.13",
+                "4.27",
+                "4.12",
+                "4.18",
+                "4.18",
+                "4.22",
+                "4.13"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo705\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "2.3",
+                "2.13",
+                "2.2",
+                "2.13",
+                "2.18",
+                "2.2",
+                "2.13",
+                "2.18",
+                "2.22",
+                "2.17",
+                "2.13",
+                "2.18",
+                "2.2"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo314\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "1.88",
+                "2.09",
+                "1.43",
+                "3.56",
+                "1.35",
+                "2.37",
+                "1.33",
+                "5.11",
+                "2.69",
+                "3.14",
+                "2.66",
+                "3.8",
+                "2.62"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo321\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "5.2",
+                "5.32",
+                "5.1",
+                "5.45",
+                "5.3",
+                "5.13",
+                "5.17",
+                "5.4",
+                "5.12",
+                "5.7",
+                "5.4",
+                "5.35",
+                "5.2"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo658\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "1.4",
+                "1.37",
+                "1.35",
+                "1.38",
+                "1.4",
+                "1.37",
+                "1.4",
+                "1.4",
+                "1.37",
+                "1.43",
+                "1.4",
+                "1.4",
+                "1.37"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo128\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "3.6",
+                "3.57",
+                "3.52",
+                "3.57",
+                "3.53",
+                "3.75",
+                "3.72",
+                "3.58",
+                "3.77",
+                "3.82",
+                "3.77",
+                "3.82",
+                "3.88"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo321\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "7.58",
+                "7.47",
+                "7.2",
+                "7.42",
+                "6.87",
+                "7.5",
+                "6.53",
+                "7.17",
+                "6.8",
+                "6.73",
+                "7.35",
+                "7.07",
+                "7.38"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo358\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "2.2",
+                "2.3",
+                "2.48",
+                "2.42",
+                "2.33",
+                "2.4",
+                "2.38",
+                "2.35",
+                "2.52",
+                "2.37",
+                "2.38",
+                "2.5",
+                "2.35"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo649\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "4.88",
+                "5.13",
+                "4.92",
+                "5.05",
+                "4.87",
+                "5.02",
+                "5.03",
+                "5.63",
+                "5.53",
+                "5.1",
+                "5.03",
+                "4.72",
+                "5.52"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo893\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "3.67",
+                "3.7",
+                "3.65",
+                "3.63",
+                "3.62",
+                "3.72",
+                "3.7",
+                "3.63",
+                "3.63",
+                "3.63",
+                "3.58",
+                "3.6",
+                "3.65"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo517\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "1.48",
+                "0.68",
+                "1.55",
+                "0.71",
+                "0.78",
+                "0.71",
+                "1.23",
+                "2.15",
+                "3.24",
+                "3.13",
+                "3.58",
+                "3.01",
+                "2.9"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo730\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "2.85",
+                "2.77",
+                "2.85",
+                "2.83",
+                "2.97",
+                "2.95",
+                "3.07",
+                "2.93",
+                "2.93",
+                "2.83",
+                "2.7",
+                "2.75",
+                "2.77"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo853\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "7.43",
+                "7.47",
+                "7.62",
+                "7.55",
+                "7.73",
+                "7.62",
+                "7.68",
+                "7.6",
+                "7.67",
+                "7.68",
+                "7.38",
+                "8.02",
+                "7.57"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo803\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "3.43",
+                "3.6",
+                "3.45",
+                "3.6",
+                "3.55",
+                "3.72",
+                "3.52",
+                "3.63",
+                "3.48",
+                "3.57",
+                "3.62",
+                "3.6",
+                "3.55"
+            ]
+        },
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#246DE6",
+                        "#F06C6C",
+                        "#FABC1E",
+                        "#44BF9A"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "barWidth": "60%",
+            "name": "InstanceId=\"ins-demo157\",__name__=\"CpuUsage\"",
+            "type": "bar",
+            "data": [
+                "0.87",
+                "0.75",
+                "0.75",
+                "0.75",
+                "0.75",
+                "0.72",
+                "0.72",
+                "0.7",
+                "0.77",
+                "0.72",
+                "0.7",
+                "0.73",
+                "0.77"
+            ]
+        }
+    ],
+    "markLine": {
+        "symbol": "none",
+        "lineStyle": {
+            "normal": {
+                "color": "#BCC2C8",
+                "width": 1,
+                "type": "dashed",
+                "opacity": 0.5
+            }
+        },
+        "bubble": {
+            "strokeStyle": "#F0F4F7",
+            "fillStyle": "#F0F4F7",
+            "fontColor": " #000"
+        }
+    },
+    "color": [
+        "#246DE6",
+        "#34D5ED",
+        "#44BF9A",
+        "#FABC1E",
+        "#F88437",
+        "#D7A1FF",
+        "#916DFF",
+        "#F7A8CC",
+        "#99A4B8",
+        "#ABD907"
+    ],
+    "visualMap": {
+        "show": false,
+        "textStyle": {
+            "color": "#444444"
+        }
+    },
+    "title": "",
+    "legend": {
+        "show": false
+    },
+    "dataZoom": [
+        {
+            "start": 0
+        },
+        {
+            "type": "inside",
+            "show": false,
+            "showResetBtn": true,
+            "resetText": "重置"
+        }
+    ],
+    "grid": {
+        "left": 0,
+        "right": 0,
+        "bottom": 10,
+        "top": 16,
+        "containLabel": true
+    },
+    "theme": "cloud3",
+    "animation": false
+};
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'cloud3');
+        // var chart1 = new TCharts('line', document.getElementById('test1'));
+        // chart1.setOption(option, 'default');
+        // var chart2 = new TCharts('line', document.getElementById('test2'));
+        // chart2.setOption(option, 'default');
+        window.option = option;
+        window.chart = chart;
+        window.chart.on('click', 'line', function (params) {
+            console.log(params);
+        });
+        // window.chart.on('didMount', 'xAxis.category', function (params) {
+        //     console.log('didMount', params);
+        // });
+        window.chart.on('dataZoom', 'xAxis.category', function (params) {
+            console.log('dataZoom', params);
+        });
+        window.chart.on('hover', 'line', function (params) {
+            console.log('hover ====line:', params);
+        });
+    };
+    function myFunction() {
+        window.chart.dispatchAction({
+            type: 'highlight',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+
+    function myFunction2() {
+        window.chart.dispatchAction({
+            type: 'visible',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+    function downplayFunction() {
+        window.chart.dispatchAction({
+            type: 'downplay',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+    function changeColor() {
+        window.chart.dispatchAction({
+            type: 'changeTheme',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            theme: {
+                color: ['#FF0000', '#436EEE', '#68228B']
+            },
+            seriesName: ["ins-demo674-0", "ins-demo674-1", "ins-demo674-2"],//string | Array,
+        })
+    }
+    function changeMarkLine() {
+        window.chart.setOption({ ...window.option, color: ['#FF0000', '#436EEE', '#68228B'] });
+
+    }
+</script>
+
+</html>

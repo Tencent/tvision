@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="axisDomId" style="height:20px;width: 800px;"></div>
+    <div id="test" style="height:16000px;width: 800px;"></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+        onclick="myFunction()">测试点击选中事件</button></div>
+</body>
+<script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.2.2/echarts.js"></script>
+<script>
+    window.onload = function () {
+        const yAxisData = [];
+        const data1 =[];
+        const data2= [];
+        for(let i = 0; i < 1000; i++){
+            yAxisData.push(`函数${i}`)
+            data1.push(Math.random() *1000);
+            data2.push(Math.random() *1000);
+        }
+        var mCharts = echarts.init(document.getElementById('test'));
+        const option = {
+  title: {
+    text: 'Waterfall Chart',
+    subtext: 'Living Expenses in Shenzhen'
+  },
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: {
+      type: 'shadow'
+    },
+    formatter: function (params) {
+      var tar = params[1];
+      return tar.name + '<br/>' + tar.seriesName + ' : ' + tar.value;
+    }
+  },
+  grid: {
+    left: '3%',
+    right: '4%',
+    bottom: '3%',
+    containLabel: true
+  },
+  yAxis: {
+    type: 'category',
+    splitLine: { show: false },
+    data: yAxisData
+  },
+  xAxis: {
+    type: 'value'
+  },
+  series: [
+    {
+      name: 'Placeholder',
+      type: 'bar',
+      stack: 'Total',
+      itemStyle: {
+        borderColor: 'transparent',
+        color: 'transparent'
+      },
+      emphasis: {
+        itemStyle: {
+          borderColor: 'transparent',
+          color: 'transparent'
+        }
+      },
+      data: data1,
+    },
+    {
+      name: 'Life Cost',
+      type: 'bar',
+      stack: 'Total',
+      label: {
+        show: true,
+        position: 'inside'
+      },
+      data: data2,
+    }
+  ]
+};
+
+        window.begin = new Date();
+        // var chart = new TCharts('bar', document.getElementById('test'));
+        mCharts.setOption(option);
+        window.chart = mCharts;
+        window.chart.on('click', 'bar', function (params) {
+            console.log('click', params);
+        });
+        window.chart.on('tooltipShow', 'xAxis.category', function (params) {
+            // console.log('tooltipShow', params);
+        });
+        window.chart.on('mouseLeaver', 'line', (e) => {
+            // console.log('mouseLeaver', e);
+        });
+        window.chart.on('dataZoom', 'xAxis.value', function (params) {
+            console.log('dataZoom', params);
+        });
+    };
+
+    function myFunction() {
+        window.chart.dispatchAction({
+            type: 'select',
+            // Axis.data的索引 dataIndex?: number,
+            dataIndex: 2,
+        })
+    }
+
+    function downplayFunction() {
+        window.chart.dispatchAction({
+            type: 'unselect',
+        })
+    }
+
+</script>
+
+</html>

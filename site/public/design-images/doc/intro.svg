@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">TVision Charts 架构设计</title>
+<desc id="desc">图表核心自下而上分为基础能力层、功能组件层、渲染层、原子组件层和组件／接口层。React 与 Vue 3 组件封装单独显示在核心之外，与原生 JavaScript 或 TypeScript 一同接入组件／接口层。</desc>
+<style>text { font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif; }</style>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#f3efe8" stroke="none"/>
+<text x="48" y="75" font-size="42" font-weight="720" letter-spacing="-0.45" fill="#192f37" text-anchor="start">TVision Charts 架构设计</text>
+<rect x="48" y="110" width="850" height="104" rx="18" fill="#f2dfcc" stroke="#cfb195"/>
+<text x="76" y="171" font-size="25" font-weight="650" fill="#523323" text-anchor="start">框架适配</text>
+<rect x="263" y="132" width="292" height="60" rx="12" fill="#e7bf9b" stroke="none"/>
+<rect x="567" y="132" width="305" height="60" rx="12" fill="#e7bf9b" stroke="none"/>
+<text x="409" y="171" font-size="24" font-weight="650" fill="#40291e" text-anchor="middle">React 组件</text>
+<text x="719" y="171" font-size="24" font-weight="650" fill="#40291e" text-anchor="middle">Vue 3 组件</text>
+<rect x="922" y="110" width="630" height="104" rx="18" fill="#e2e8e9" stroke="#b4c2c6"/>
+<text x="1237" y="171" font-size="25" font-weight="650" fill="#224357" text-anchor="middle">原生 JavaScript / TypeScript</text>
+<rect x="48" y="274" width="1504" height="506" rx="20" fill="#fcfaf6" stroke="#cbc9be"/>
+<text x="69" y="311" font-size="26" font-weight="700" fill="#192f37" text-anchor="start">图表核心</text>
+<path d="M473 214v14q0 8 8 8h748q8 0 8-8v-14 M800 236v87m-6-7 6 7 6-7" fill="none" stroke="#4c6d65" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="800" cy="236" r="4" fill="#4c6d65"/>
+<rect x="64" y="330" width="1472" height="78" rx="13" fill="#b8d6cb" stroke="none"/>
+<text x="85" y="377" font-size="25" font-weight="650" fill="#14594d" text-anchor="start">组件／接口层</text>
+<rect x="301" y="336" width="403" height="66" rx="9" fill="#dbece5" stroke="none"/>
+<text x="319" y="363" font-size="23" font-weight="650" fill="#14594d" text-anchor="start">统一图表对象</text>
+<text x="319" y="387" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">按类型创建图表</text>
+<rect x="712" y="336" width="403" height="66" rx="9" fill="#dbece5" stroke="none"/>
+<text x="730" y="363" font-size="23" font-weight="650" fill="#14594d" text-anchor="start">声明式配置</text>
+<text x="730" y="387" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">统计图表支持部分 ECharts 配置项</text>
+<rect x="1123" y="336" width="405" height="66" rx="9" fill="#dbece5" stroke="none"/>
+<text x="1141" y="363" font-size="23" font-weight="650" fill="#14594d" text-anchor="start">图表 API</text>
+<text x="1141" y="387" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">事件监听与派发、拓扑图接口</text>
+<rect x="64" y="418" width="1472" height="78" rx="13" fill="#a8cdbd" stroke="none"/>
+<text x="85" y="465" font-size="25" font-weight="650" fill="#192f37" text-anchor="start">原子组件层</text>
+<rect x="301" y="424" width="609" height="66" rx="9" fill="#d5e8de" stroke="none"/>
+<text x="319" y="451" font-size="23" font-weight="650" fill="#14594d" text-anchor="start">数据展示组件（Pipeline）</text>
+<text x="319" y="475" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">折线、柱形、扇形、节点和链路</text>
+<rect x="918" y="424" width="610" height="66" rx="9" fill="#d5e8de" stroke="none"/>
+<text x="936" y="451" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">辅助组件</text>
+<text x="936" y="475" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">坐标轴、图例、Tooltip、颜色映射和缩放</text>
+<rect x="64" y="506" width="1472" height="78" rx="13" fill="#b7d1d6" stroke="none"/>
+<text x="85" y="553" font-size="25" font-weight="650" fill="#192f37" text-anchor="start">渲染层</text>
+<rect x="301" y="512" width="326" height="66" rx="9" fill="#dce9eb" stroke="none"/>
+<text x="319" y="539" font-size="23" font-weight="650" fill="#14594d" text-anchor="start">Canvas 分层渲染</text>
+<text x="319" y="563" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">操作、核心绘制和辅助组件图层</text>
+<rect x="635" y="512" width="304" height="66" rx="9" fill="#dce9eb" stroke="none"/>
+<text x="653" y="539" font-size="23" font-weight="650" fill="#14594d" text-anchor="start">局部重绘</text>
+<text x="653" y="563" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">原子组件缓存、脏矩形刷新</text>
+<rect x="947" y="512" width="259" height="66" rx="9" fill="#dce9eb" stroke="none"/>
+<text x="965" y="539" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">Flex 布局</text>
+<text x="965" y="563" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">布局和滚动条处理</text>
+<rect x="1214" y="512" width="314" height="66" rx="9" fill="#dce9eb" stroke="none"/>
+<text x="1232" y="539" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">SVG 图标绘制</text>
+<text x="1232" y="563" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">Canvas 绘制 SVG 路径</text>
+<rect x="64" y="594" width="1472" height="78" rx="13" fill="#c6d2df" stroke="none"/>
+<text x="85" y="641" font-size="25" font-weight="650" fill="#192f37" text-anchor="start">功能组件层</text>
+<rect x="301" y="600" width="403" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="319" y="627" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">事件</text>
+<text x="319" y="651" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">鼠标、属性变更和全局事件</text>
+<rect x="712" y="600" width="403" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="730" y="627" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">动画</text>
+<text x="730" y="651" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">动画对象与渲染</text>
+<rect x="1123" y="600" width="405" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="1141" y="627" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">辅助线</text>
+<text x="1141" y="651" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">辅助线、辅助区域和动态阈值</text>
+<rect x="64" y="682" width="1472" height="78" rx="13" fill="#bbcbd9" stroke="none"/>
+<text x="85" y="729" font-size="25" font-weight="650" fill="#192f37" text-anchor="start">基础能力层</text>
+<rect x="301" y="688" width="326" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="319" y="715" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">文本处理</text>
+<text x="319" y="739" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">文本渲染、换行和表格布局</text>
+<rect x="635" y="688" width="304" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="653" y="715" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">工具类</text>
+<text x="653" y="739" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">渲染工具和矩阵变换</text>
+<rect x="947" y="688" width="259" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="965" y="715" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">接口与对象定义</text>
+<text x="965" y="739" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">对内与对外接口</text>
+<rect x="1214" y="688" width="314" height="66" rx="9" fill="#e7edf3" stroke="none"/>
+<text x="1232" y="715" font-size="23" font-weight="650" fill="#192f37" text-anchor="start">图自动布局</text>
+<text x="1232" y="739" font-size="17.5" font-weight="400" fill="#344e5a" text-anchor="start">节点和链路布局</text>
+<rect x="48" y="807" width="1504" height="55" rx="13" fill="#d3e1d8" stroke="none"/>
+<text x="69" y="842" font-size="20" font-weight="700" fill="#14594d" text-anchor="start">核心设计</text>
+<text x="183" y="842" font-size="19" font-weight="500" fill="#192f37" text-anchor="start">将可操作元素拆分成可独立渲染的原子组件，通过 Canvas 分层与局部重绘减少绘制开销。</text>
+</svg>

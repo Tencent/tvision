@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="myFunction()">测试高亮显示曲线</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="downplayFunction()">取消高亮</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="saveAsImage()">导出图片</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="changeColor()">设置颜色</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="changeMarkLine()">设置markLine</button></div>
+    <div id="test" style="height:350px;width: 1300px;position:absolute;padding:10px;margin: 100px"></div>
+    <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var donutPieOption = {
+        // tooltip: {
+        //  trigger: 'item',
+        //  formatter: "{a} <br/>{b}: {c} ({d}%)"
+        // },
+        "title": {
+            text: "甜甜圈图测试用例1",
+            show: true
+        },
+        legend: {
+            orient: 'vertical',
+            x: 'left',
+            data: ['直接访问', '邮件营销', '联盟广告', '视频广告', '搜索引擎']
+        },
+        series: [
+            {
+                name: '访问来源',
+                type: 'pie',
+                radius: ['70%'],
+                label: {
+                    show: false,
+                    layout: 'outer',
+                    formatters: {
+                        'normal': function (param) {
+                            return [
+                                // 换行
+                                { text: param.seriesName, font: '12px', color: '#3398DB' },
+                            ];
+                        }
+                    }
+                },
+                labelLine: {
+                    normal: {
+                        show: false
+                    }
+                },
+                data: [
+                    { value: 1, name: '直接访问' }
+                ],
+                // 饼图按块划分时是否需要用线隔开，不需要注释即可
+                itemStyle: {        
+                    normal: {
+                        dividerWidth: 5,
+                    }
+                }
+            }
+        ]
+    };
+
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(donutPieOption, 'default');
+        // var chart1 = new TCharts('line', document.getElementById('test1'));
+        // chart1.setOption(option, 'default');
+        // var chart2 = new TCharts('line', document.getElementById('test2'));
+        // chart2.setOption(option, 'default');
+        window.option = donutPieOption;
+        window.chart = chart;
+        // window.chart.on('click', 'xAxis.category', function (params) {
+        //     console.log(params);
+        // });
+        // window.chart.on('didMount', 'xAxis.category', function (params) {
+        //     console.log('didMount', params);
+        // });
+        window.chart.on('dataZoom', 'xAxis.category', function (params) {
+            console.log('dataZoom', params);
+        });
+        window.chart.on('hover', 'line', function (params) {
+            console.log('hover ====line:', params);
+        });
+        window.chart.on('click', 'pie', function (params) {
+            console.log(params);
+        });
+    };
+    function myFunction() {
+        window.chart.dispatchAction({
+            type: 'highlight',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["视频广告", '搜索引擎'],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+    function downplayFunction() {
+        window.chart.dispatchAction({
+            type: 'downplay',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+    function changeColor() {
+        window.chart.dispatchAction({
+            type: 'changeTheme',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            theme: {
+                color: ['#FF0000', '#436EEE', '#68228B']
+            },
+            seriesName: ["ins-demo674-0", "ins-demo674-1", "ins-demo674-2"],//string | Array,
+        })
+    }
+    function changeMarkLine() {
+        window.chart.setOption({ ...window.option, color: ['#FF0000', '#436EEE', '#68228B'] });
+
+    }
+</script>
+
+</html>

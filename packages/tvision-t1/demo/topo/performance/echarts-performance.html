@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="cy" style="height:90%;width: 90%;position:absolute;padding:10px;margin: 100px"></div>
+</body>
+<script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.2.2/echarts.js"></script>
+<script>
+    window.onload = function () {
+        const rowCount = 100;
+        const columnCount = 100;
+        var i = 0, j = 0, node, name;
+        const nodeList = [];
+        const linkList = [];
+
+        for (j = 0; j < rowCount; j++) {
+        for (i = 0; i < columnCount; i++) {
+          name = "Node_" + j + "_" + i;
+          nodeList.push({
+            id: name,
+            name,
+             x: 30 + i * 70, 
+             y: 30 + j * 70 , 
+             symbolSize: 8,
+             symbol:'path://M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+          });
+        }
+      }
+		
+		for (j = 0; j < rowCount; j++) {
+			for (i = 0; i < columnCount; i++) {
+                try {
+                if (i > 0) {
+                    const sourceNode = nodeList[i + j * rowCount];
+                    const targetNode = nodeList[i - 1 + j * rowCount];
+                    if(sourceNode && targetNode){
+                        linkList.push({ source: sourceNode.id, target: targetNode.id })
+                    }
+                 
+                }
+                if (j > 0) {
+                    const sourceNode = nodeList[i + j * rowCount];
+                    const targetNode = nodeList[i + (j -1)*rowCount];
+                    if(sourceNode && targetNode){
+                        linkList.push({ source: sourceNode.id, target: targetNode.id})
+                    }
+                }
+                } catch (error) {
+                
+                }
+			
+			}
+		}
+        console.log('linkList', linkList.length)
+        console.log('nodeList', nodeList.length)
+        var mCharts = echarts.init(document.getElementById('cy'));
+        // 步骤4：准备配置项
+    var option =  {
+  title: {
+    text: 'Basic Graph'
+  },
+  tooltip: {},
+  animationDurationUpdate: 1500,
+  animationEasingUpdate: 'quinticInOut',
+  series: [
+    {
+      type: 'graph',
+      layout: 'none',
+      symbolSize: 50,
+      roam: true,
+      label: {
+        show: true
+      },
+      edgeSymbol: ['circle', 'arrow'],
+      edgeSymbolSize: [4, 10],
+      edgeLabel: {
+        fontSize: 20
+      },
+      data: nodeList,
+      // links: [],
+      links: linkList,
+      lineStyle: {
+        opacity: 0.9,
+        width: 2,
+        curveness: 0
+      }
+    }
+  ]
+};
+    // 步骤5：将配置项设置给echarts实例对象
+    mCharts.setOption(option)
+       
+            }
+</script>
+
+</html>

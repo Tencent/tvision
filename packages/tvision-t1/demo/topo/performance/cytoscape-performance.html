@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div style="padding:10px;height: 90vh;width: 95%">
+        <button onclick="addElements()">开始</button>
+        <div style="position:relative;border: 1px solid #ccc; overflow: scroll;height:100%;width:100%;">
+            <div id="cy" style="height:1100px;width: 1000px;position:absolute;"></div>
+        </div>
+    </div>
+</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.24.0/cytoscape.min.js"></script>
+<!-- <script src="./dagre.min.js"></script>
+<script src="./cytoscape-dagre.js"></script> -->
+<script>
+    const colorMap = {
+        red: '#E54545',
+        green: '#0ABF5B',
+        yellow: '#Ff9D00',
+        gray: '#DDD',
+        darkGray: '#BBB',
+    };
+
+    // dagre 布局
+    const dagreLayout = {
+        name: 'dagre',
+        animate: false,
+    };
+
+    const dagreEdgeStyle = {
+        width: 1,
+        'target-arrow-shape': 'triangle',
+        'line-color': colorMap.gray,
+        'target-arrow-color': colorMap.gray,
+        'curve-style': 'taxi',
+        'taxi-direction': 'downward',
+        'taxi-turn': 50,
+        'taxi-turn-min-distance': 20,
+        'control-point-step-size': 1,
+    };
+
+    // 设置 node 样式
+    const defaultNodeStyle = {
+        content: 'data(id)',
+        width: '40',
+        height: '40',
+        'text-valign': 'bottom',
+        'text-halign': 'center',
+        'text-margin-y': 10,
+        'text-outline-width': 2,
+        'text-outline-color': '#fff',
+        'background-color': '#fff',
+        'background-width': '40%',
+        'background-height': '40%',
+        'background-image':
+            'url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+PHBhdGggZmlsbD0iIzg4OCIgZD0iTTUgMnYzSDJWMmgzbTItMkgwdjdoN1Ywem02IDJ2M2gtM1YyaDNtMi0ySDh2N2g3VjB6TTUgMTB2M0gydi0zaDNtMi0ySDB2N2g3Vjh6bTYgMnYzaC0zdi0zaDNtMi0ySDh2N2g3Vjh6Ii8+PC9zdmc+)',
+        'border-width': 4,
+        'border-color': '#0ABF5B',
+    };
+
+    window.onload = function() {
+
+
+        const rowCount = 100;
+        const columnCount = 100;
+        var i = 0, j = 0, node, name;
+        const nodeList = [];
+        const linkList = [];
+
+        for (j = 0; j < rowCount; j++) {
+            for (i = 0; i < columnCount; i++) {
+            name = "Node_" + j + "_" + i;
+            nodeList.push({
+                group: 'nodes', 
+                data: { id: name, name: name },
+                position: { x: 30 + i * 700, y: 30 + j * 700 },
+                // renderedPosition: { x: 30 + i * 700, y: 30 + j * 700 },
+            });
+            }
+        }
+		
+		for (j = 0; j < rowCount; j++) {
+			for (i = 0; i < columnCount; i++) {
+                try {
+                if (i > 0) {
+                    const sourceNode = nodeList[i + j * rowCount];
+                    const targetNode = nodeList[i - 1 + j * rowCount];
+                    if(sourceNode && targetNode){
+                        linkList.push({ group: 'edges', data: { id: "link:" + j + ","+ i + j, source: sourceNode.data.id, target: targetNode.data.id } })
+                    }
+                 
+                }
+                if (j > 0) {
+                    const sourceNode = nodeList[i + j * rowCount];
+                    const targetNode = nodeList[i + (j -1)*rowCount];
+                    if(sourceNode && targetNode){
+                        linkList.push({ group: 'edges', data: { id: "link:" + j + ","+ i + i, source: sourceNode.data.id, target: targetNode.data.id } })
+                    }
+                }
+                } catch (error) {
+                
+                }
+			
+			}
+		}
+        console.log('linkList', linkList.length)
+        console.log('nodeList', nodeList.length)
+
+        var cy = window.cy = cytoscape({
+            container: document.getElementById('cy'),
+            boxSelectionEnabled: false,
+            autounselectify: true,
+
+            // layout: dagreLayout,
+
+            style: [
+                {
+                    selector: 'node',
+                    style: defaultNodeStyle,
+                },
+
+                {
+                    selector: 'edge',
+                    style: dagreEdgeStyle
+                }
+            ],
+
+            elements: {
+                nodes: nodeList,
+                edges: linkList
+            },
+        });
+
+};
+</script>
+
+</html>

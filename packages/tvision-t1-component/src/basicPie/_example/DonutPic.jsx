@@ -1,0 +1,42 @@
+import React from 'react';
+import { BasicPie } from 'tvision-charts-component';
+
+export default function DonutPic() {
+  const options = {
+    dataSource: [
+      {
+        name: '(上周)CPU利用率',
+        label: {
+          layout: 'inner',
+          formatters: {
+            normal: () => {},
+            hover: () => {},
+          },
+        },
+        radius: ['60%', '80%'],
+        type: 'pie',
+        data: [
+          {
+            name: '(上周)CPU利用率',
+            value: 9.816,
+          },
+          {
+            name: '(当前)CPU利用率',
+            value: 6.7,
+          },
+          {
+            name: '(昨天)CPU利用率',
+            value: 9.516,
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <div>甜甜圈饼图</div>
+      <BasicPie height={500} {...options} />
+    </>
+  );
+}

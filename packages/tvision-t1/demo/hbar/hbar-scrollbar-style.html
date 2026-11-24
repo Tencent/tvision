@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .nav {
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 2;
+        }
+
+        .nav a {
+            display: inline-block;
+            padding: 3px 10px;
+            margin-right: 6px;
+            border: 1px solid #dcdcdc;
+            border-radius: 3px;
+            color: #0052d9;
+            text-decoration: none;
+        }
+
+        .nav a.active {
+            background: #0052d9;
+            border-color: #0052d9;
+            color: #fff;
+        }
+
+        h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .desc {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 不要给 .chart 加 padding/border：合成鼠标事件的 offsetX/offsetY 是相对
+           padding box 的，加内边距会让「canvas 坐标」和「offset 坐标」错位 */
+        .chart {
+            height: 700px;
+            width: 900px;
+            border: 1px solid #eee;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+            width: 180px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：虚拟滚动条自定义样式与自动隐藏（对齐 v2 提交 8e8981e3）</b><br />
+        改前：滚动条是固定的 14px 灰轨道 + 灰滑块（<code>#ccc</code> 描边 / <code>#c0c0c0</code> 填充），常驻显示，无法配置。<br />
+        改后：hBar 走自定义样式（细、圆角、半透明、无轨道），<code>scrollbar</code> 可配颜色 / 宽 / 圆角，<code>autoHide</code> 可悬停显隐。<br />
+        <b>本页一次只渲染一个用例</b>（几百行数据同页多图会卡），用上方按钮切换。<br />
+        断言口径 —— 全部基于<b>画布实际像素</b>采样竖直滚动条条带：<br />
+        1. <b>样式生效</b>：滑块条带内取色，与期望的 <code>rgba</code> 比对（半透明色画在透明画布上，alpha 会保留）。<br />
+        2. <b>无轨道</b>：自定义样式去除了外层轨道，条带内不应再出现原样式的 <code>#ccc</code>(204,204,204) 描边像素。<br />
+        3. <b>hover 变色</b>：鼠标移到滑块上，填充色应从 <code>color</code> 切到 <code>hoverColor</code>。<br />
+        4. <b>autoHide</b>：未悬停时条带非透明像素为 0；移入区域内 &gt; 0；移出（mouseleave）后回到 0。<br />
+        5. <b>主题分流</b>：深色主题默认用白色半透明、浅色主题用黑色半透明。<br />
+        6. <b>零影响</b>：拓扑图（ScrollView 的另一复用方）未配置 → <code>scrollbarStyle</code> 为 <code>null</code>、
+        <code>autoHide</code> 为 <code>false</code>、仍走原轨道样式（有 <code>#ccc</code> 描边）。
+    </div>
+
+    <div class="nav" id="nav"></div>
+
+    <h3 id="caseTitle"></h3>
+    <p class="desc" id="caseDesc"></p>
+    <div id="chart" class="chart"></div>
+
+    <h3 style="margin-top:16px;">断言结果（脚本自动跑：采样滚动条条带像素 → 模拟 hover / 移出）</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    var ROW_BIG = 400;
+
+    var CASES = {
+        // 1) hBar 默认：走自定义样式（细/圆角/半透明/无轨道），亮色主题黑色半透明
+        'default': {
+            label: '1. hBar 默认样式（浅色主题）',
+            desc: 'virtualScroll 不配 scrollbar → 主题分流默认色 rgba(0,0,0,0.2)，滑块宽 8、无轨道',
+            kind: 'hbar', theme: 'default', rows: ROW_BIG,
+            virtualScroll: { enabled: true },
+            expect: { barWidth: 8, thumb: '0,0,0,51', hover: '0,0,0,89' },
+        },
+        // 2) 显式配置 scrollbar
+        custom: {
+            label: '2. hBar 自定义 scrollbar',
+            desc: "scrollbar: { barWidth: 16, radius: 2, color: '#0052D9', hoverColor: '#FF0000' }",
+            kind: 'hbar', theme: 'default', rows: ROW_BIG,
+            virtualScroll: {
+                enabled: true,
+                scrollbar: { barWidth: 16, radius: 2, color: '#0052D9', hoverColor: '#FF0000' },
+            },
+            expect: { barWidth: 16, thumb: '0,82,217,255', hover: '255,0,0,255' },
+        },
+        // 3) autoHide
+        autohide: {
+            label: '3. hBar autoHide 自动隐藏',
+            desc: 'autoHide: true → 未悬停不绘制，移入滚动区域显示，mouseleave 后隐藏',
+            kind: 'hbar', theme: 'default', rows: ROW_BIG,
+            virtualScroll: { enabled: true, autoHide: true },
+            expect: { barWidth: 8, thumb: '0,0,0,51', hover: '0,0,0,89' },
+        },
+        // 4) 深色主题默认色
+        dark: {
+            label: '4. hBar 深色主题默认色',
+            desc: 'cloud3.dark → 默认色翻转为白色半透明 rgba(255,255,255,0.45)',
+            kind: 'hbar', theme: 'cloud3.dark', rows: ROW_BIG,
+            virtualScroll: { enabled: true },
+            expect: { barWidth: 8, thumb: '255,255,255,115', hover: '255,255,255,166' },
+        },
+        // 5) 拓扑图：ScrollView 的另一复用方，必须零影响
+        topo: {
+            label: '5. 拓扑图（零影响回归）',
+            desc: 'topo 未配置 → scrollbarStyle 为 null、autoHide 为 false、仍走原轨道样式',
+            kind: 'topo', theme: 'default',
+            expect: { barWidth: 14, track: true },
+        },
+    };
+    var CASE_KEYS = ['default', 'custom', 'autohide', 'dark', 'topo'];
+
+    window.onload = function () {
+        var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+        var caseKey = (/[?&]case=([^&]+)/.exec(location.search) || [])[1];
+        if (!CASES[caseKey]) { caseKey = 'default'; }
+        var current = CASES[caseKey];
+
+        document.getElementById('nav').innerHTML = CASE_KEYS.map(function (k) {
+            return '<a class="' + (k === caseKey ? 'active' : '') + '" href="?case=' + k + '">' + CASES[k].label + '</a>';
+        }).join('');
+        document.getElementById('caseTitle').innerText = current.label;
+        document.getElementById('caseDesc').innerText = current.desc;
+
+        var dom = document.getElementById('chart');
+        var chart;
+
+        if (current.kind === 'topo') {
+            chart = new TCharts('topo', dom);
+            chart.setOption({ animation: false, tooltip: { show: false } }, current.theme);
+            // 构造一个内容超出画布的拓扑，逼出滚动条
+            var nodes = [];
+            for (var n = 0; n < 40; n++) {
+                nodes.push({
+                    group: 'nodes',
+                    data: { id: 'n' + n, name: 'node-' + n },
+                    position: { x: 80 + (n % 8) * 160, y: 80 + Math.floor(n / 8) * 160 },
+                    style: { width: 60, height: 60, color: '#0052D9', border: 2 },
+                });
+            }
+            chart.network.add(nodes);
+            chart.network.layout('dagre', { rankdir: 'TB' });
+        } else {
+            // 确定性伪随机，保证每次刷新数据一致
+            var seed = 20260723;
+            function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+            var yAxisData = [], seriesList = [];
+            for (var i = 1; i <= current.rows; i++) {
+                var instanceName = 'ins-demo859' + i;
+                var diskCount = Math.floor(rand() * 4) + 1;
+                var names = [], dataValues = [], maxDataValues = [];
+                for (var j = 0; j < diskCount; j++) {
+                    names.push(instanceName + '-/dev/vd' + String.fromCharCode(97 + j));
+                    dataValues.push(+(rand() * 80 + 10).toFixed(2));
+                    maxDataValues.push(+(rand() * 50 + 90).toFixed(2));
+                }
+                yAxisData.push(instanceName);
+                seriesList.push({
+                    name: instanceName, names: names, type: 'HBar',
+                    data: dataValues, maxData: maxDataValues,
+                });
+            }
+            chart = new TCharts('HBar', dom);
+            chart.setOption({
+                tooltip: { show: false },
+                grid: { left: 20, right: 20, bottom: 20, top: 20, containLabel: true },
+                xAxis: { type: 'value', unit: 'GB', formatter: function (v) { return v; } },
+                yAxis: { type: 'category', description: [], data: yAxisData },
+                series: seriesList,
+                hBar: { virtualScroll: current.virtualScroll },
+            }, current.theme);
+        }
+        window.chart = chart;
+        var target = chart.container;
+
+        // 定位到 ScrollView 实例：hBar 走 ChartHBar.getScrollView()，topo 走 NetworkManager.scrollView
+        function findScrollView() {
+            var pipes = chart.dataContainer.getPipelines();
+            for (var i = 0; i < pipes.length; i++) {
+                if (pipes[i] && typeof pipes[i].getScrollView === 'function') {
+                    return { sv: pipes[i].getScrollView(), owner: pipes[i] };
+                }
+                if (pipes[i] && pipes[i].scrollView) {
+                    return { sv: pipes[i].scrollView, owner: pipes[i] };
+                }
+            }
+            // topo 的 network 挂在 chart 上
+            if (chart.network && chart.network.scrollView) {
+                return { sv: chart.network.scrollView, owner: chart.network };
+            }
+            return { sv: null, owner: null };
+        }
+
+        var fire = function (type, offsetX, offsetY, extra) {
+            var r = target.getBoundingClientRect();
+            var init = {
+                clientX: r.left + offsetX, clientY: r.top + offsetY,
+                bubbles: true, cancelable: true, view: window,
+            };
+            var ev = type === 'mousewheel' ? new WheelEvent(type, init) : new MouseEvent(type, init);
+            if (extra) {
+                for (var key in extra) { Object.defineProperty(ev, key, { value: extra[key] }); }
+            }
+            Object.defineProperty(ev, 'offsetX', { value: offsetX });
+            Object.defineProperty(ev, 'offsetY', { value: offsetY });
+            target.dispatchEvent(ev);
+        };
+
+        /**
+         * 采样竖直滚动条所在条带的像素。
+         * 条带 = [x: width - barWidth, width] × [y: rect.y, rect.y + rect.height]
+         * 返回：非透明像素数、出现次数最多的颜色（r,g,b,a）、是否含原样式轨道描边 #ccc
+         */
+        function sampleStripOn(cv, boxWidth, barWidth, top, height) {
+            var out = { opaque: 0, hist: {}, hasTrackStroke: false };
+            if (!cv.width || !cv.height || !boxWidth) { out.dominant = '-'; return out; }
+            var dpr = cv.width / boxWidth;
+            var x0 = Math.max(0, Math.floor((boxWidth - barWidth - 2) * dpr));
+            var x1 = Math.min(cv.width, Math.ceil(boxWidth * dpr));
+            var y0 = Math.max(0, Math.floor(top * dpr));
+            var y1 = Math.min(cv.height, Math.ceil((top + height) * dpr));
+            if (x1 > x0 && y1 > y0) {
+                var data;
+                try { data = cv.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data; }
+                catch (e) { data = null; }
+                if (data) {
+                    for (var p = 0; p < data.length; p += 4) {
+                        if (data[p + 3] === 0) continue;
+                        out.opaque++;
+                        var key = data[p] + ',' + data[p + 1] + ',' + data[p + 2] + ',' + data[p + 3];
+                        out.hist[key] = (out.hist[key] || 0) + 1;
+                        // 原样式轨道描边色 #ccc
+                        if (Math.abs(data[p] - 204) <= 6 && Math.abs(data[p + 1] - 204) <= 6
+                            && Math.abs(data[p + 2] - 204) <= 6 && data[p + 3] > 200) {
+                            out.hasTrackStroke = true;
+                        }
+                    }
+                }
+            }
+            var bestKey = null, bestCnt = 0;
+            for (var k in out.hist) {
+                if (out.hist[k] > bestCnt) { bestCnt = out.hist[k]; bestKey = k; }
+            }
+            out.dominant = bestKey || '-';
+            return out;
+        }
+
+        function sampleStrip(barWidth, top, height) {
+            var out = { opaque: 0, hist: {}, hasTrackStroke: false, perCanvas: [] };
+            var canvases = dom.querySelectorAll('canvas');
+            for (var ci = 0; ci < canvases.length; ci++) {
+                var cv = canvases[ci];
+                var box = cv.getBoundingClientRect();
+                if (!cv.width || !cv.height || !box.width) continue;
+                var one = sampleStripOn(cv, box.width, barWidth, top, height);
+                out.opaque += one.opaque;
+                out.hasTrackStroke = out.hasTrackStroke || one.hasTrackStroke;
+                if (one.opaque > 0) {
+                    out.perCanvas.push('#' + ci + ':' + one.opaque + 'px:' + one.dominant);
+                }
+                for (var k in one.hist) { out.hist[k] = (out.hist[k] || 0) + one.hist[k]; }
+            }
+            var bestKey = null, bestCnt = 0;
+            for (var k2 in out.hist) {
+                if (out.hist[k2] > bestCnt) { bestCnt = out.hist[k2]; bestKey = k2; }
+            }
+            out.dominant = bestKey || '-';
+            return out;
+        }
+
+        /**
+         * 同步重画一轮。
+         *
+         * 滚动条 hover 变色 / autoHide 显隐都走
+         * 「onDirty → dispatchBatchEvent(dirtyAll) → 帧循环 batchRun → refresh → draw」。
+         * 而无头 Chrome 的 --virtual-time-budget 模式下，帧循环（requestAnimationFrame）
+         * 在首帧之后就不再被调度，这条链路跑不起来，画面会停在旧帧 —— 那是测试环境的限制，
+         * 不是功能问题（同一份产物在真实浏览器里帧循环正常）。
+         * 所以这里显式 refresh + draw 一帧，等价于真实浏览器里帧循环转一圈。
+         */
+        var redraw = function () {
+            chart.dataContainer.dirtyAll();
+            chart.refresh();
+            chart.draw();
+        };
+
+        var run = async function () {
+            var row = { label: current.label };
+            try {
+                var found = findScrollView();
+                var sv = found.sv;
+                if (!sv) { throw new Error('未找到 ScrollView'); }
+                var rect = sv.getRect();
+                row.scrollView = sv.constructor.name || 'ScrollView';
+                row.barWidth = sv.barWidth;
+                row.scrollbarStyle = sv.scrollbarStyle ? JSON.stringify(sv.scrollbarStyle) : 'null';
+                row.autoHide = String(sv.autoHide);
+
+                var barW = sv.barWidth;
+                var top = rect.y;
+                var height = rect.height;
+
+                // ---- 1. 静止态采样 ----
+                redraw();
+                var idle = sampleStrip(barW, top, height);
+                row.idleOpaque = idle.opaque;
+                row.idleDominant = idle.dominant;
+                row.trackStroke = String(idle.hasTrackStroke);
+
+                // ---- 2. hover 到滑块上 ----
+                var thumb = sv.getVerticalScrollRect();
+                row.thumbRect = thumb ? JSON.stringify(thumb) : '-';
+                row.hoverBefore = String(sv.thumbHovering) + '/' + String(sv.contentHovering);
+                if (thumb) {
+                    fire('mousemove', thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
+                    await sleep(250);
+                    row.hoverAfter = String(sv.thumbHovering) + '/' + String(sv.contentHovering);
+                    redraw();
+                    var hov = sampleStrip(barW, top, height);
+                    row.hoverOpaque = hov.opaque;
+                    row.hoverDominant = hov.dominant;
+                    row.hoverPerCanvas = hov.perCanvas.join('  ');
+                } else {
+                    row.hoverAfter = '-';
+                    row.hoverOpaque = '-'; row.hoverDominant = '-';
+                }
+
+                // ---- 3. mouseleave 移出 ----
+                fire('mouseleave', -20, -20);
+                await sleep(250);
+                redraw();
+                var left = sampleStrip(barW, top, height);
+                row.leaveOpaque = left.opaque;
+                row.leaveDominant = left.dominant;
+
+                // ---- 结论 ----
+                var fails = [];
+                var exp = current.expect;
+                if (row.barWidth !== exp.barWidth) {
+                    fails.push('barWidth 应为 ' + exp.barWidth + '，实际 ' + row.barWidth);
+                }
+                if (current.kind === 'topo') {
+                    // 零影响：不启用自定义样式 / 自动隐藏，且保留原轨道描边
+                    if (row.scrollbarStyle !== 'null') fails.push('scrollbarStyle 应为 null，实际 ' + row.scrollbarStyle);
+                    if (row.autoHide !== 'false') fails.push('autoHide 应为 false，实际 ' + row.autoHide);
+                    if (!idle.hasTrackStroke) fails.push('应保留原轨道描边（#ccc），实际没有');
+                    if (idle.opaque === 0) fails.push('滚动条应常驻显示，实际条带无像素');
+                    if (row.leaveOpaque !== row.idleOpaque) fails.push('mouseleave 后不该变化（未启用 autoHide）');
+                } else {
+                    // 自定义样式：无轨道
+                    if (idle.hasTrackStroke) fails.push('自定义样式应无轨道描边，实际有 #ccc');
+                    if (current.virtualScroll.autoHide) {
+                        // 未悬停 → 不绘制
+                        if (!(row.idleOpaque === 0)) fails.push('autoHide：未悬停时不该绘制，实际 ' + row.idleOpaque + ' 像素');
+                        if (!(row.hoverOpaque > 0)) fails.push('autoHide：悬停后应显示，实际 ' + row.hoverOpaque + ' 像素');
+                        if (!(row.leaveOpaque === 0)) fails.push('autoHide：移出后应隐藏，实际 ' + row.leaveOpaque + ' 像素');
+                        if (row.hoverDominant !== exp.hover) {
+                            fails.push('hover 填充色应为 ' + exp.hover + '，实际 ' + row.hoverDominant);
+                        }
+                    } else {
+                        if (!(row.idleOpaque > 0)) fails.push('滚动条应常驻显示，实际条带无像素');
+                        if (row.idleDominant !== exp.thumb) {
+                            fails.push('静止填充色应为 ' + exp.thumb + '，实际 ' + row.idleDominant);
+                        }
+                        if (row.hoverDominant !== exp.hover) {
+                            fails.push('hover 填充色应为 ' + exp.hover + '，实际 ' + row.hoverDominant);
+                        }
+                        if (row.leaveOpaque !== row.idleOpaque) fails.push('mouseleave 后不该隐藏（未启用 autoHide）');
+                    }
+                }
+                row.verdict = fails.length ? 'FAIL：' + fails.join('；') : 'PASS';
+            } catch (e) {
+                row.verdict = 'ERROR: ' + String((e && e.message) || e);
+            }
+            renderTable(row);
+            window.__result = row;
+        };
+
+        var ROWS = [
+            ['用例', 'label'],
+            ['barWidth', 'barWidth'],
+            ['scrollbarStyle', 'scrollbarStyle'],
+            ['autoHide', 'autoHide'],
+            ['静止：条带非透明像素', 'idleOpaque'],
+            ['静止：条带主色(r,g,b,a)', 'idleDominant'],
+            ['含原轨道描边 #ccc', 'trackStroke'],
+            ['滑块 rect', 'thumbRect'],
+            ['thumb/content 悬停态(前)', 'hoverBefore'],
+            ['thumb/content 悬停态(后)', 'hoverAfter'],
+            ['hover：逐 canvas 明细', 'hoverPerCanvas'],
+            ['hover：条带非透明像素', 'hoverOpaque'],
+            ['hover：条带主色(r,g,b,a)', 'hoverDominant'],
+            ['移出后：条带非透明像素', 'leaveOpaque'],
+            ['移出后：条带主色(r,g,b,a)', 'leaveDominant'],
+            ['结论', 'verdict'],
+        ];
+
+        var renderTable = function (row) {
+            document.getElementById('resultTable').innerHTML = ROWS.map(function (r) {
+                return '<tr><th>' + r[0] + '</th><td>' + String(row[r[1]]) + '</td></tr>';
+            }).join('');
+        };
+
+        // 重画是异步的，等首帧画完再开始
+        setTimeout(function () { run(); }, 1200);
+    };
+</script>
+
+</html>

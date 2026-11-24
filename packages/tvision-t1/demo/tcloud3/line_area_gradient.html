@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <title>Area Linear Gradient Demo</title>
+</head>
+
+<body>
+    <h3>Area Linear Gradient 自定义渐变示例</h3>
+    <div id="chart1" style="height:300px;width: 100%;padding:10px;"></div>
+    <div id="chart2" style="height:300px;width: 100%;padding:10px;"></div>
+    <div id="chart3" style="height:300px;width: 100%;padding:10px;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // 生成模拟数据
+        const generateData = (count, base, range) => {
+            const data = [];
+            const xAxis = [];
+            for (let i = 0; i < count; i++) {
+                xAxis.push(`${i}:00`);
+                data.push(base + Math.random() * range);
+            }
+            return { xAxis, data };
+        };
+
+        const mockData = generateData(24, 50, 30);
+
+        // ========== 示例1: 单色渐变（从上到下） ==========
+        const option1 = {
+            title: { text: '示例1: 单色垂直渐变', left: 10 },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: mockData.xAxis,
+            },
+            yAxis: { type: 'value' },
+            tooltip: { show: true },
+            series: [{
+                data: mockData.data,
+                type: 'line',
+                smooth: true,
+                name: 'CPU使用率',
+                areaStyle: {
+                    gradient: true,
+                    color: {
+                        xOffset: 0,
+                        yOffset: '100%',
+                        colorStops: [
+                            { offset: 0, color: 'rgba(52, 152, 219, 0.8)' },
+                            { offset: 1, color: 'rgba(52, 152, 219, 0.1)' }
+                        ]
+                    }
+                },
+            }],
+        };
+
+        // ========== 示例2: 多色渐变 ==========
+        const option2 = {
+            title: { text: '示例2: 多色渐变（红-黄-绿）', left: 10 },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: mockData.xAxis,
+            },
+            yAxis: { type: 'value' },
+            tooltip: { show: true },
+            series: [{
+                data: mockData.data,
+                type: 'line',
+                smooth: true,
+                name: '温度',
+                areaStyle: {
+                    gradient: true,
+                    color: {
+                        xOffset: 0,
+                        yOffset: '100%',
+                        colorStops: [
+                            { offset: 0, color: '#e74c3c' },    // 红色 (顶部-高温)
+                            { offset: 0.5, color: '#f39c12' },  // 黄色 (中间)
+                            { offset: 1, color: '#2ecc71' }     // 绿色 (底部-低温)
+                        ]
+                    }
+                },
+            }],
+        };
+
+        // ========== 示例3: 多系列不同渐变 ==========
+        const mockData2 = generateData(24, 30, 20);
+        const mockData3 = generateData(24, 60, 25);
+
+        const option3 = {
+            title: { text: '示例3: 多系列自定义渐变', left: 10 },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: mockData.xAxis,
+            },
+            yAxis: { type: 'value' },
+            tooltip: { show: true },
+            legend: { show: true, top: 30 },
+            series: [
+                {
+                    data: mockData.data,
+                    type: 'line',
+                    smooth: true,
+                    name: '入流量',
+                    areaStyle: {
+                        gradient: true,
+                        color: {
+                            xOffset: 0,
+                            yOffset: '100%',
+                            colorStops: [
+                                { offset: 0, color: 'rgba(46, 204, 113, 0.7)' },
+                                { offset: 1, color: 'rgba(46, 204, 113, 0.05)' }
+                            ]
+                        }
+                    },
+                },
+                {
+                    data: mockData2.data,
+                    type: 'line',
+                    smooth: true,
+                    name: '出流量',
+                    areaStyle: {
+                        gradient: true,
+                        color: {
+                            xOffset: 0,
+                            yOffset: '100%',
+                            colorStops: [
+                                { offset: 0, color: 'rgba(155, 89, 182, 0.7)' },
+                                { offset: 1, color: 'rgba(155, 89, 182, 0.05)' }
+                            ]
+                        }
+                    },
+                },
+                {
+                    data: mockData3.data,
+                    type: 'line',
+                    smooth: true,
+                    name: '总流量',
+                    areaStyle: {
+                        gradient: true,
+                        color: {
+                            xOffset: 0,
+                            yOffset: '100%',
+                            colorStops: [
+                                { offset: 0, color: 'rgba(52, 152, 219, 0.7)' },
+                                { offset: 1, color: 'rgba(52, 152, 219, 0.05)' }
+                            ]
+                        }
+                    },
+                }
+            ],
+        };
+
+        // 创建图表
+        const chart1 = new TCharts('line', document.getElementById('chart1'));
+        chart1.setOption(option1);
+
+        const chart2 = new TCharts('line', document.getElementById('chart2'));
+        chart2.setOption(option2);
+
+        const chart3 = new TCharts('line', document.getElementById('chart3'));
+        chart3.setOption(option3);
+
+        // 暴露到全局便于调试
+        window.chart1 = chart1;
+        window.chart2 = chart2;
+        window.chart3 = chart3;
+    };
+</script>
+
+</html>

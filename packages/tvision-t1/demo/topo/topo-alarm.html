@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 500px; width: 1000px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：polygon 多边形节点不超出矩形框 + removeAll 彻底销毁（对齐 v2 1009623b）</b><br />
+    1. 节点 A（polygon，width=40 &lt; height=120）：六边形外接圆半径被约束为 min(40,120)/2 = 20，横向不超出 40 宽的矩形框（修复前半径为 60/cos30&deg; &asymp; 69，横向超出）；<br />
+    2. 节点 B（polygon，120&times;120 等尺寸）：半径 = min(69, 60) = 60，恰好内切于矩形框；<br />
+    3. 点击「removeAll 并重新添加」：所有 pipeline 元素（节点+边）都执行 destroy（探针计数 = 元素总数，修复前遍历原数组会跳过约一半元素），随后新节点正常渲染。
+  </div>
+  <div>
+    <button onclick="changeNode()">removeAll 并重新添加</button>
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      const chart = new TCharts('topo', document.getElementById('test'));
+      chart.setOption({
+        node: {
+          labelPosition: 'center',
+        },
+      }, 'default');
+      // 节点A：宽 < 高（修复前多边形横向超出矩形框）；节点B：等尺寸对照
+      chart.network.add([
+        {
+          group: 'nodes',
+          data: { id: 'nodeA', name: 'A 40x120' },
+          position: { x: 200, y: 250 },
+          style: { shape: 'polygon', width: 40, height: 120, color: '#145FDC', border: 2, imageStyle: 'auto' },
+        },
+        {
+          group: 'nodes',
+          data: { id: 'nodeB', name: 'B 120x120' },
+          position: { x: 500, y: 250 },
+          style: { shape: 'polygon', width: 120, height: 120, color: '#D9E5F9', border: 2, imageStyle: 'auto' },
+        },
+        {
+          group: 'nodes',
+          data: { id: 'nodeC', name: 'C 120x40' },
+          position: { x: 800, y: 250 },
+          style: { shape: 'polygon', width: 120, height: 40, color: '#63CDD6', border: 2, imageStyle: 'auto' },
+        },
+        { group: 'edges', data: { id: 'e0', source: 'nodeA', target: 'nodeB' } },
+        { group: 'edges', data: { id: 'e1', source: 'nodeB', target: 'nodeC' } },
+      ]);
+      window.chart = chart;
+      window.charts = { chart };
+    };
+
+    function changeNode() {
+      const chart = window.chart;
+      const pipelines = chart.dataContainer.getPipelines();
+      // 探针：wrap destroy 计数，验证 removeAll 是否遍历到每个元素
+      let destroyCount = 0;
+      pipelines.forEach((p) => {
+        const orig = p.destroy.bind(p);
+        p.destroy = () => {
+          destroyCount += 1;
+          orig();
+        };
+      });
+      const total = pipelines.length;
+      chart.network.removeAll();
+      window.destroyStats = { total, destroyed: destroyCount };
+      // removeAll 后重新添加节点，验证画布恢复正常
+      chart.network.add([
+        {
+          group: 'nodes',
+          data: { id: 'nodeNew', name: '新节点 200x200' },
+          position: { x: 400, y: 250 },
+          style: { shape: 'polygon', width: 200, height: 200, color: '#145FDC', border: 2, imageStyle: 'auto' },
+        },
+      ]);
+    }
+  </script>
+</body>
+</html>

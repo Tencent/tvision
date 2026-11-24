@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:450px;width: 1300px;border:1px solid black;"></div>
+</body>
+<script src="../dist/umd/index.js"></script>
+<script>
+
+var option = {
+        "title": {
+            text: "执行次数与成功率",
+            show: true
+        },
+        "dataZoom": [{ "start": 0.4 }, { "type": "inside" }, {show: true}],
+        "tooltip": {
+            "show": true,
+            "trigger": "axis",
+            'formatter': function (params) {
+                var content = (params[0] ? params[0].axisValueLabel : '') + "<br />";
+                params.forEach(function (item) {
+                    content = content + "<span style=\"display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background-color:" + item.color + "\"></span>" + item.seriesName + ": " + (Math.round(item.value)) + "<br />";
+                });
+                return content;
+            }
+        },
+        onEvent: {
+            dataZoom: (data) => {
+                console.log(data);
+            }
+        },
+        toolbox: {
+            feature: {
+                dataZoom: {
+                    title: {
+                        zoom: '区域缩放(zoom)',
+                        back: '区域缩放还原(recover)'
+                    },
+                    //    icon: {
+                    // 		zoom: './a.png'
+                    //    }
+                },
+            }
+        },
+        markLine: {
+            data: [{
+                xAxisIndex: 0,
+                relativeAxis: [{percent: 0.5}, {percent: 0.1, lineStyle: {width: 2, color: 'blue'}, triangleStyle: {fillColor: 'red', strokeColor: 'green', size: 6}}],
+                onEnter: function(){
+                    console.log(arguments);
+                },
+                onLeave: function() {
+
+                }
+            }]
+        },
+        "legend": { "data": ["数据A", "数据B"], "right": 10, "show": true },
+        "xAxis": {
+            type: 'category',
+            "data": ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        },
+        "yAxis":  [  { type: 'value', title: {text: '次', textStyle: {color: 'blue', font: '20px'}}, "axisLabel": { formatter: function (value) { return Math.round(value) + '次' } } },
+        {type: 'value', title: {text: '%', textStyle: {color: 'green', font: '20px'}}, "axisLabel": { formatter: function (value) { return Math.round(value) + '%' } } }],
+        // "color": ["#006eff", "#29cc85"],
+        "series": [
+            { "name": "编排工具执行次数", "type": "line", "showSymbol": false, smooth: true, yAxisIndex: 0, "data": [360000000000000, 326, 20, 2, 0, 843, 0] },
+            { "name": "编排工具成功率", "type": "line", "showSymbol": false, smooth: true, yAxisIndex: 1, "data": [99.72, 99.39, 85, 0, 0, 99.76, 0] }
+        ]
+    };
+
+    var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option);
+        window.chart = chart;
+    
+</script>
+</html>

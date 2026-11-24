@@ -1,0 +1,312 @@
+<html>
+
+<head>
+  <script src="../../../dist/umd/index.js"></script>
+  <script src="./mock.js"></script>
+</head>
+
+<body style="margin:0;padding:0">
+
+
+
+
+  <div id="test" style="height: 800px;width: 100%;border: 1px solid black;"></div>
+
+</body>
+<script>
+
+const colorMap = {
+  Red: {
+    default: "#fbe0e0",
+    active: "#ff0000",
+    progress: "#e54a49",
+    border: "#e96766",
+  },
+  Orange: {
+    default: "#ffe8d7",
+    active: "#ff8b3e",
+    progress: "#ff7428",
+    border: "#ff8b3e",
+  },
+  Blue: {
+    default: "#d5e7fd",
+    active: "#1d88f8",
+    progress: "#0070f8",
+    border: "#1d87f8",
+  },
+  Grey: {
+    default: "#e7eaef",
+    active: "#8697ab",
+    progress: "#6e829b",
+    border: "#b7c1cd",
+  },
+};
+
+function getColor(value) {
+  const val = Number(value.replace("%", ""));
+  if (val < 1) {
+    return colorMap.Grey;
+  } else if (val >= 1 && val < 10) {
+    return colorMap.Blue;
+  } else if (val >= 10 && val < 50) {
+    return colorMap.Orange;
+  } else {
+    return colorMap.Red;
+  }
+}
+
+function renderNode(data) {
+  const planNodeId = data.attrGroupList[0].attrList
+    .find((item) => item.name === "subTitle")
+    .children.find((i) => i.name === "planNodeId");
+
+  const OperatorTotalTime = data.attrGroupList[0].attrList.find(
+    (item) => item.name === "OperatorTotalTime"
+  );
+  const colors = getColor(OperatorTotalTime.extraValue);
+
+  return {
+    style: {
+      width: 240,
+      height: 90,
+      backgroundColor: colors.default,
+      borderColor: colors.border,
+      borderRadius: 4,
+    },
+    selectedStyle: {
+      backgroundColor: colors.active,
+      color: "#fff",
+    },
+    children: [
+      // 上部分样式
+      {
+        style: {
+          paddingTop: 6,
+          paddingRight: 8,
+          paddingBottom: 6,
+          paddingLeft: 8,
+          height: 50,
+        },
+        children: [
+          {
+            style: {
+              fontWeight: 600,
+              fontSize: 12,
+            },
+            horizontalAlign: "left",
+            text: data.name,
+          },
+          {
+            style: {},
+            text: planNodeId?.value,
+          },
+        ],
+      },
+      // 中间部分
+      {
+        style: {
+          backgroundColor: "#fff",
+          width: 240,
+          height: 30,
+          lineHeight: 30,
+          paddingRight: 8,
+          paddingLeft: 8,
+        },
+        children: [
+          {
+            direction: "horizontal",
+            style: {},
+            children: [
+              {
+                style: {
+                  color: "#666",
+                },
+                horizontalAlign: "left",
+                text: OperatorTotalTime.value,
+                verticalAlign: "bottom",
+              },
+              {
+                style: {
+                  color: colors.progress,
+                },
+                text: OperatorTotalTime.extraValue,
+                horizontalAlign: "right",
+                verticalAlign: "bottom",
+              },
+            ],
+          },
+        ],
+      },
+      // 进度条
+      {
+        // 进度条容器样式
+        style: {
+          backgroundColor: "#fff",
+          height: 10,
+          paddingRight: 8,
+          paddingLeft: 8,
+          borderBottomColor: colors.border,
+          borderRightBottomRadius: 4,
+          borderLeftBottomRadius: 4,
+        },
+        //进度条背景色
+        children: [
+          {
+            style: {
+              display: "block",
+              width: "100%",
+              height: 4,
+              borderBottomRightRadius: "50%",
+              borderTopRightRadius: "50%",
+              borderBottomLeftRadius: "50%",
+              borderTopLeftRadius: "50%",
+              backgroundColor: "#ccc",
+            },
+            //进度条数据占比
+            children: [
+              {
+                style: {
+                  width: '10%',
+                  backgroundColor: '#ff0000',
+                  height: 4,
+                  borderBottomRightRadius: "50%",
+                  borderTopRightRadius: "50%",
+                  borderBottomLeftRadius: "50%",
+                  borderTopLeftRadius: "50%",
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+const getConfig = ( data) => {
+  const { nodeList, stageList } = data;
+
+  const { nodes, edges } = nodeList.reduce(
+    (r, item, index1) => {
+      r.nodes.push({
+        group: "nodes",
+        style: {
+          width: 300,
+          height: 300,
+        },
+        data: {
+          id: item.id,
+          name: item.name,
+          parentId: item.attrList[0].value,
+          content: renderNode(item),
+          grabbable: false,
+        },
+      });
+      r.edges.push(
+        ...item.targetEdgeList.map((i, index) => ({
+          group: "edges",
+          style: {
+            color: "#B7C1CE",
+            width: 1,
+            curveStyle: "visio",
+          },
+          data: {
+            id: `e${index1}_${index}`,
+            source: i.nodeId,
+            target: item.id,
+            name: `${i.attrList[0].name}:${i.attrList[0].value}`,
+          },
+        }))
+      );
+
+      return r;
+    },
+    { nodes: [], edges: [] }
+  );
+
+  const groups = stageList.map((item) => ({
+    group: "groups",
+    data: { id: item.name, name: item.name, collapsed: false },
+    style: {
+      border: 1,
+      color: "#c9ced7",
+      borderRadius: 2,
+      // boxShadow: "2px 2px 2px 1px rgba(54, 58, 80, 0.32)",
+      // boxShadow: "rgba(54, 58, 80, 0.32) 0px 2px 4px 0px",
+    },
+  }));
+
+   const options = {
+    grid: { left: 300, right: 0, bottom: 0, top: 300, containLabel: true },
+    hooks: {
+      // 自定义绘制节点对象
+      locationChanged: (pipelines) => {
+        console.log("pipelines=>", pipelines);
+      },
+      // draw(ctx) {
+      //   // console.log("v==>", v);
+      // },
+      // drawSelected() {
+      //   console.log("v==>2", v);},
+    },
+    link: {
+      // curveStyle: "visio",
+      // escapeDistance: 130,
+      // slotDistance: 230,
+    },
+    tooltip: {
+      trigger: "item",
+      formatter: (item) => {
+        // console.log("items==>", item);
+        const content = `${item.name}`;
+        return content;
+      },
+    },
+  };
+  return {
+    options,
+    nodes,
+    groups,
+    edges,
+  }
+};
+
+  window.onload = function () {
+
+    var chart = new TCharts('topo', document.getElementById('test'));
+    chart.setOption({
+      // link: {
+      //           curve: {
+      //               direction: { x: 0, y: 1},
+      //               // 二次贝塞尔曲线
+      //               type:'bazier',
+      //               // 三次贝塞尔曲线
+      //               // type:'unbundled-bazier',
+      //           },
+      //           curveStyle: 'visio',
+      //           // escapeDistance: 30,
+      //           // slotDistance: 30,
+      //       },
+    }, 'default');
+    window.chart = chart;
+
+
+
+    const config = getConfig(window.mockdata);
+
+
+    chart.setOption(config.options);
+    chart.network.scaleTotal = 0.5;
+    chart.network.registerImages([]);
+    setTimeout(() => {
+      chart.network.add([...config.groups, ...config.nodes, ...config.edges]);
+      chart.network.layout("dagre", {
+        rankdir: "BT", // LR,RL,TB,BT
+        ranksep: 80, // edges节点 之间的间距
+        nodesep: 180, // 节点偏移
+      });
+    })
+  };
+</script>
+
+</html>

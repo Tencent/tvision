@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background: #1a1a1a;
+            color: #eee;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #ddd;
+            background: #2a2a2a;
+            border-left: 3px solid #2ecc71;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cell {
+            width: 33%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .chart {
+            height: 260px;
+            width: 100%;
+            background: #111;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #444;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+            color: #eee;
+        }
+
+        #resultTable th {
+            background: #333;
+        }
+
+        .ok {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：柱状图 Retro LCD 模式增强（v2 提交 57445743）</b><br />
+        <b>master 此前状态</b>：Retro LCD 的插件与装配<b>已同步过</b>（早期版本），本提交是<b>算法重写 + 能力增强</b>。
+        本次同步的是增强部分：<br />
+        ① <b>格子布局基准改为坐标轴最大值</b>：早期版用 <code>max(maxHeight, 柱子自身长度)</code>，
+        导致每根柱子的格子总数随自身高度变化（点阵对不齐）；新版用
+        <code>effectiveMaxLength = maxHeight(坐标轴最大值对应像素) > 0 ? maxHeight : barLength</code>
+        —— <b>所有柱子的格子布局一致</b>，这才是 LCD 点阵该有的表现；<br />
+        ② 新增 <code>stripeCount</code> 配置：指定格子数量，自动等分算条纹尺寸；<br />
+        ③ <b>支持水平柱状图</b>：新增 <code>isHorizontal</code> + <code>setHorizontal/getHorizontal</code>，
+        由 <code>chartBarComponent</code> 按「水平轴是否为数值轴」判定后注入；水平时条纹沿宽度方向垂直排列、
+        从柱子左边（坐标轴 0 点）向右填充；<br />
+        ④ <code>color</code> 支持数组（按 index 取色）。<br />
+        ① <b>格子数一致</b>：同一图里不同数值的柱子，背景格子总数应相同（用 stripeCount 精确控制）；<br />
+        ② <b>水平柱状图</b>：插件 <code>getHorizontal() === true</code>，且条纹沿 x 方向排列
+        （采样到的填充块呈竖向分段而非横向）；<br />
+        ③ <b>垂直对照</b>：<code>getHorizontal() === false</code>，条纹沿 y 方向排列。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 垂直 + stripeCount:8（等分对照）</h3>
+            <p>3 根不同数值的柱子，格子总数应相同（8）</p>
+            <div id="chartV" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② 水平 + stripeCount:8</h3>
+            <p>x 轴为数值轴 → 插件切水平模式</p>
+            <div id="chartH" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>③ 垂直对照（早期默认等分）</h3>
+            <p>不设 stripeCount，走自动等分</p>
+            <div id="chartD" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+
+        var mk = function (id, opts) {
+            var chart = new TCharts('bar', document.getElementById(id));
+            chart.setOption(opts, 'tvision.dark');
+            return chart;
+        };
+
+        // ① 垂直柱状图 + stripeCount 等分（3 根不同数值）
+        var cV = mk('chartV', {
+            animation: false,
+            tooltip: { show: false },
+            xAxis: { type: 'category', data: ['a', 'b', 'c'], boundaryGap: true },
+            yAxis: { type: 'value', max: 100 },
+            series: [{
+                name: 'v', type: 'bar', data: [80, 40, 95], color: '#2ecc71', barWidth: '50%',
+                plugin: { name: 'retro_lcd', config: { stripeCount: 8, stripeGap: 2, borderRadius: 2, backgroundColor: '#666666' } },
+            }],
+        });
+
+        // ② 水平柱状图（x 轴是数值轴）
+        var cH = mk('chartH', {
+            animation: false,
+            tooltip: { show: false },
+            xAxis: { type: 'value', max: 100 },
+            yAxis: { type: 'category', data: ['s1', 's2', 's3'], boundaryGap: true },
+            series: [{
+                name: 'h', type: 'bar', data: [80, 40, 95], color: '#3498db', barWidth: '50%',
+                plugin: { name: 'retro_lcd', config: { stripeCount: 8, stripeGap: 2, borderRadius: 2, backgroundColor: '#666666' } },
+            }],
+        });
+
+        // ③ 垂直对照：不设 stripeCount（自动等分）
+        var cD = mk('chartD', {
+            animation: false,
+            tooltip: { show: false },
+            xAxis: { type: 'category', data: ['a', 'b', 'c'], boundaryGap: true },
+            yAxis: { type: 'value', max: 100 },
+            series: [{
+                name: 'd', type: 'bar', data: [80, 40, 95], color: '#e67e22', barWidth: '50%',
+                plugin: { name: 'retro_lcd', config: { stripeGap: 2, borderRadius: 2, backgroundColor: '#666666' } },
+            }],
+        });
+
+        window.charts = { v: cV, h: cH, d: cD };
+
+        var pluginOf = function (chart) {
+            return chart.dataContainer.getPipelines()
+                .map(function (p) { return p.getPlugin ? p.getPlugin() : null; })
+                .find(function (pl) { return pl && pl.constructor && pl.constructor.name === 'RetroLCDBarPlugin'; });
+        };
+
+        /**
+         * 沿一条扫描线统计"指定颜色的连续块数"（相邻同色像素算一块，被 gap/其它色断开即新块）。
+         * 为什么不能只数"非底色块"：填充格与背景格颜色不同，分别统计才能还原格子数 ——
+         * 填充块数 + 背景(未填充)块数 = 格子总数，这是等分算法的精确验证口径。
+         */
+        var countColorBlocks = function (id, orient, fixedPos, hex, tol, from, to) {
+            var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            var rgb = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+            var t = tol === undefined ? 10 : tol;
+            var el = document.getElementById(id);
+            var canvases = [];
+            for (var i = 0; i < el.querySelectorAll('canvas').length; i++) {
+                var cv0 = el.querySelectorAll('canvas')[i];
+                if (cv0.width) canvases.push({ cv: cv0, sc: cv0.width / cv0.clientWidth });
+            }
+            var len = 0;
+            canvases.forEach(function (o) {
+                len = Math.max(len, orient === 'v' ? o.cv.height : o.cv.width);
+            });
+
+            // 扫描范围（设备像素）：默认整条线；传 from/to 可限定在单根柱子内 ——
+            // 否则扫描线会穿过所有柱子，数出来的是柱子数而不是条纹块数
+            var start = from === undefined ? 0 : Math.max(0, Math.round(from));
+            var end = to === undefined ? len : Math.min(len, Math.round(to));
+
+            var hits = [];
+            for (var p = start; p < end; p++) {
+                var on = false;
+                for (var c = 0; c < canvases.length; c++) {
+                    var cvv = canvases[c].cv, sc = canvases[c].sc;
+                    var X = Math.round(fixedPos * sc), Y = Math.round(fixedPos * sc);
+                    if (orient === 'v') { X = Math.round(fixedPos * sc); Y = p; } else { X = p; Y = Math.round(fixedPos * sc); }
+                    if (X < 0 || Y < 0 || X >= cvv.width || Y >= cvv.height) continue;
+                    var d = cvv.getContext('2d').getImageData(X, Y, 1, 1).data;
+                    if (d[3] > 60 && Math.abs(d[0] - rgb[0]) <= t && Math.abs(d[1] - rgb[1]) <= t
+                        && Math.abs(d[2] - rgb[2]) <= t) {
+                        on = true;
+                        break;
+                    }
+                }
+                hits.push(on);
+            }
+            // 统计块数（上升沿计数），并过滤掉过短的噪声块（<2px）
+            var blocks = 0, run = 0;
+            for (var k = 0; k <= hits.length; k++) {
+                if (k < hits.length && hits[k]) {
+                    run++;
+                } else {
+                    if (run >= 2) blocks++;
+                    run = 0;
+                }
+            }
+            return blocks;
+        };
+
+        var run = function () {
+            results = [];
+            var pV = pluginOf(cV), pH = pluginOf(cH), pD = pluginOf(cD);
+
+            add('三图的插件均为 RetroLCDBarPlugin', !!pV && !!pH && !!pD, true);
+
+            // ---------- ③ 水平判定 ----------
+            add('② 水平柱状图（x 轴为数值轴）getHorizontal()', pH.getHorizontal(), true);
+            add('① 垂直柱状图 getHorizontal()', pV.getHorizontal(), false);
+            add('③ 垂直对照 getHorizontal()', pD.getHorizontal(), false);
+
+            // ---------- ① 格子数一致（stripeCount:8） ----------
+            // 用运行时的柱子几何（pipeline.pointInfoList[i].barRect）精确定位，
+            // 而不是按类目等分估算 x —— 估算在有 boundaryGap 时会对不上柱子
+            var barRects = function (chart) {
+                var p = chart.dataContainer.getPipelines().find(function (pl) {
+                    return pl.pointInfoList && pl.pointInfoList.length;
+                });
+                return (p ? p.pointInfoList : []).map(function (pi) {
+                    return pi.getAdditionalDataByKey
+                        ? pi.getAdditionalDataByKey('barRect') : pi.barRect;
+                }).filter(Boolean);
+            };
+
+            var vRects = barRects(cV);
+            add('① 垂直图柱子数（读 pointInfo.barRect）', vRects.length, 3);
+            // 数据 80/40/95、坐标轴 max=100、stripeCount=8 → 填充格数 = round(比例*8) = 6/3/8
+            var vFill = vRects.map(function (r) {
+                return countColorBlocks('chartV', 'v', r.x + r.width / 2, '#2ecc71');
+            });
+            var vBg = vRects.map(function (r) {
+                return countColorBlocks('chartV', 'v', r.x + r.width / 2, '#666666');
+            });
+            add('① 垂直图填充格数（80/40/95 → 6/3/8）', vFill.join(' / '), '6 / 3 / 8');
+            add('① 垂直图背景格数（8-填充）', vBg.join(' / '), '2 / 5 / 0');
+            add('① 垂直图每根柱子格子总数 = stripeCount',
+                vFill.map(function (f, i) { return f + vBg[i]; }).join(' / '), '8 / 8 / 8');
+
+            // ---------- ② 水平柱状图 ----------
+            var hRects = barRects(cH);
+            add('② 水平图柱子数', hRects.length, 3);
+            var hFill = hRects.map(function (r) {
+                return countColorBlocks('chartH', 'h', r.y + r.height / 2, '#3498db');
+            });
+            var hBg = hRects.map(function (r) {
+                return countColorBlocks('chartH', 'h', r.y + r.height / 2, '#666666');
+            });
+            add('② 水平图填充格数（80/40/95 → 6/3/8）', hFill.join(' / '), '6 / 3 / 8');
+            add('② 水平图背景格数（8-填充）', hBg.join(' / '), '2 / 5 / 0');
+            add('② 水平图每根柱子格子总数 = stripeCount',
+                hFill.map(function (f, i) { return f + hBg[i]; }).join(' / '), '8 / 8 / 8');
+
+            // ---------- 方向判别 ----------
+            // 取样点必须落在"已填充"区域（垂直柱状图填充从底部开始，水平柱状图填充从左边开始），
+            // 且扫描范围要限定在单根柱子内 —— 否则扫描线穿过所有柱子，数出来的是柱子数。
+            var scV = 2, scH = 2; // 设备像素比
+            var va = vRects[0];
+            var vBlocksByX = countColorBlocks('chartV', 'h', va.y + va.height * 0.9, '#2ecc71', 10,
+                (va.x + 6) * scV, (va.x + va.width - 6) * scV);
+            add('① 垂直图在单柱内沿 x 扫描（条纹为水平条 → 连续 1 块）', vBlocksByX, 1);
+            var ha = hRects[0];
+            var hBlocksByY = countColorBlocks('chartH', 'v', ha.x + ha.width * 0.5, '#3498db', 10,
+                (ha.y + 6) * scH, (ha.y + ha.height - 6) * scH);
+            add('② 水平图在单柱内沿 y 扫描（条纹为垂直条 → 连续 1 块）', hBlocksByY, 1);
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(function () {
+            try {
+                run();
+            } catch (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+            }
+            render();
+        }, 1500);
+    };
+</script>
+
+</html>

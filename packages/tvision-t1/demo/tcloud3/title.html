@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 300px;
+            width: 100%;
+        }
+
+        .dark-cell {
+            background: #181B24;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：tcloud3 深色主题的 title 样式（v2 提交 538a649d）</b><br />
+        四张饼图共用同一份数据，都开了 <code>title: { show: true, text: '...' }</code>，只有 <code>setOption</code> 的第二个参数（主题名）不同。<br />
+        1. <b>主题字段</b>：下方表格 <code>title.textStyle.color</code> 一栏 —— <code>cloud3.dark</code> 应为 <code>rgba(255, 255, 255, 0.5)</code>（本次新增）；
+        <code>cloud.dark</code> 为既有 tCloud2Dark 的 <code>#FFF</code>；<code>default</code> 与 <code>cloud3</code> 为基础默认色（本次未改，作为反向验证）。<br />
+        2. <b>实际渲染</b>：表格最后一列直接采样画布上<b>标题文字的实际像素</b>，给出 <code>rgba</code>。
+        主题的 <code>title.textStyle.color</code> 会被 <code>TitleLocalElement</code> 当作文字色使用，而画布本身是透明的，
+        所以文字像素的 alpha 就等于文字色的 alpha：<code>cloud.dark</code> 应出现 <code>alpha=255</code> 的纯白像素；
+        <code>cloud3.dark</code> 应出现 <code>alpha≈128</code>（0.5 透明度）的白像素；
+        两者 <b>alpha 必须明显不同</b>，否则说明新字段没被消费。<br />
+        3. <b>反向验证</b>：<code>default</code> 与 <code>cloud3</code> 两行的颜色值应与改动前完全一致（浅色主题不受本次改动影响）。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>1. default（对照组）</h3>
+            <p>基础默认标题色，未改动</p>
+            <div id="chartDefault" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">2. cloud.dark（对照组）</h3>
+            <p style="color:#81868C;">tCloud2Dark 标题色 #FFF</p>
+            <div id="chartCloudDark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>3. cloud3（反向验证）</h3>
+            <p>浅色主题本次未改，应同 default</p>
+            <div id="chartCloud3" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">4. cloud3.dark（本次改动）</h3>
+            <p style="color:#81868C;">标题色 rgba(255, 255, 255, 0.5)</p>
+            <div id="chartCloud3Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">标题样式解析结果 + 画布顶部实际像素</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var buildOption = function (titleText) {
+            return {
+                animation: false,
+                title: {
+                    show: true,
+                    text: titleText,
+                },
+                // 关掉图例，保证画布顶部区域只有标题，像素采样不被图例文字污染
+                legend: { show: false },
+                tooltip: { show: false },
+                series: [{
+                    name: '访问来源',
+                    type: 'pie',
+                    radius: ['0', '60%'],
+                    data: [
+                        { value: 500, name: '直接访问' },
+                        { value: 301, name: '邮件营销' },
+                        { value: 234, name: '联盟广告' },
+                        { value: 135, name: '视频广告' },
+                        { value: 108, name: '搜索引擎' },
+                    ],
+                }],
+            };
+        };
+
+        var THEMES = [
+            { key: 'chartDefault', theme: 'default', label: 'default' },
+            { key: 'chartCloudDark', theme: 'cloud.dark', label: 'cloud.dark' },
+            { key: 'chartCloud3', theme: 'cloud3', label: 'cloud3' },
+            { key: 'chartCloud3Dark', theme: 'cloud3.dark', label: 'cloud3.dark' },
+        ];
+
+        window.charts = {};
+        THEMES.forEach(function (item) {
+            var chart = new TCharts('pie', document.getElementById(item.key));
+            chart.setOption(buildOption('标题：' + item.label), item.theme);
+            window.charts[item.key] = chart;
+        });
+
+        /**
+         * 采样标题文字的实际像素颜色。
+         *
+         * 图表会把内容分层画到多个 canvas 上，标题单独占一层。画布默认是透明的，
+         * 所以文字像素的 alpha 就等于文字色的 alpha —— 用它就能区分
+         * #FFF（alpha 255）和 rgba(255,255,255,0.5)（alpha 128）。
+         *
+         * 做法：先找出内容最多的那一层（饼图本体），把它内容的顶边当作标题区域的
+         * 下边界；其余层只在这一边界之上采样，避免采到饼图的不透明像素。
+         */
+        var sampleTitlePixel = function (container) {
+            var canvases = container.querySelectorAll('canvas');
+            var layers = [];
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var data;
+                try {
+                    data = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue;
+                }
+                var cnt = 0, minY = Infinity, maxY = -1;
+                for (var p = 0; p < data.length; p += 4) {
+                    if (data[p + 3] > 0) {
+                        cnt++;
+                        var y = Math.floor((p / 4) / cv.width);
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+                if (cnt > 0) layers.push({ data: data, w: cv.width, cnt: cnt, minY: minY, maxY: maxY });
+            }
+            if (!layers.length) return null;
+
+            // 内容最多的一层是饼图本体，用它界定标题区域下边界
+            var pie = layers[0];
+            layers.forEach(function (l) { if (l.cnt > pie.cnt) pie = l; });
+
+            var best = null;
+            layers.forEach(function (l) {
+                if (l === pie) return;
+                var limit = Math.min(l.data.length / 4, pie.minY * l.w);
+                for (var p = 0; p < limit * 4; p += 4) {
+                    if (!best || l.data[p + 3] > best.a) {
+                        best = { r: l.data[p], g: l.data[p + 1], b: l.data[p + 2], a: l.data[p + 3] };
+                    }
+                }
+            });
+            return best;
+        };
+
+        var COLUMNS = [
+            ['主题入参', function (om, item) { return item.label; }],
+            ['getTheme()', function (om) { return String(om.getTheme()); }],
+            ['isDarkTheme()', function (om) { return String(om.isDarkTheme()); }],
+            ['title.textStyle.color', function (om) { return String(om.getTitle()?.textStyle?.color); }],
+            ['标题区最不透明像素', function (om, item) {
+                var px = sampleTitlePixel(document.getElementById(item.key));
+                return px ? `rgba(${px.r}, ${px.g}, ${px.b}, ${px.a})` : '(采样失败)';
+            }],
+        ];
+
+        var table = document.getElementById('resultTable');
+        var renderTable = function () {
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>'
+                + THEMES.map(function (item) {
+                    var om = window.charts[item.key].optionManager;
+                    return '<tr>' + COLUMNS.map(function (c) { return `<td>${c[1](om, item)}</td>`; }).join('') + '</tr>';
+                }).join('');
+        };
+
+        // 主题字段是同步就能读到的，先渲染一版；
+        // 像素采样必须等画布真正画完，800ms 后再刷新一次
+        renderTable();
+        setTimeout(renderTable, 800);
+    };
+</script>
+
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配置重构Demo-基础图表</title>
+  <style>
+    body {
+      padding: 0;
+      margin: 0;
+    }
+    .box {
+      flex: 1;
+      aspect-ratio: 3/2;
+      background: #fff;
+    }
+
+    .box+.box {
+      margin-left: 4px;
+    }
+
+    .box.dark {
+      background-color: #242424;
+    }
+
+    .group {
+      max-width: 800px;
+      font-size: 0;
+      overflow: hidden;
+      background: #ddd;
+      padding: 8px 4px;
+      margin-bottom: 40px;
+    }
+
+    .flex {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .code {
+      display: block;
+      width: 60%;
+      overflow: auto;
+      padding: 10px 20px;
+      font-size: 12px;
+    }
+
+    .notice {
+      padding: 0 20px;
+      font-weight: 400;
+      font-size: 14px;
+    }
+
+    .notice strong {
+      font-size: 1.25em;
+    }
+
+    #theme-switch {
+      position: sticky;
+      top: 0;
+      padding: 15px 30px;
+      background-color: #fff;
+      box-shadow: 0px 0px 10px 4px rgb(0 0 0 / 10%);
+      z-index: 99999;
+    }
+
+    .theme-tip {
+      display: inline-block;
+      width: 200px;
+      margin-right: 30px;
+    }
+
+    .theme-button {
+      margin-right: 8px;
+      cursor: pointer;
+    }
+  </style>
+  <script>
+    var copy = function (obj) {
+      return JSON.parse(JSON.stringify(obj));
+    };
+  </script>
+</head>
+
+<body>
+  <div id="theme-switch">
+    <span class="theme-tip">当前主题: <span style="color:#0052d9;" id="current-theme">TVision主题</span></span>
+    <button class="theme-button active" id="tvision">TVision主题</button>
+    <button class="theme-button" id="tvision-dark">TVision暗色主题</button>
+    <button class="theme-button" id="tcloud">云监控主题</button>
+    <button class="theme-button" id="tcloud-dark">云监控暗色主题</button>
+    <button class="theme-button" id="cloud">云主题</button>
+    <button class="theme-button" id="cloud-dark">云暗色主题</button>
+  </div>
+  <!-- <div class="notice">
+    <p>说明：</p>
+    <p>这里每组例子，都使用同一个<strong>最小用户配置</strong></p>
+    <p>目前<strong>保留了旧版</strong>的optionManager，在<strong>左侧图表</strong>中展示。</p>
+    <p><strong>右侧</strong>图表则是使用了<strong>新</strong>的方案。</p>
+  </div> -->
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  var chartNo = 0;
+  window.currentTheme = 'tvision';
+
+  window.chartCache = new Map();
+
+  function addChart({
+    type,
+    options,
+    needCompare = true,
+  }) {
+    const group = document.createElement('div');
+    group.className = 'group';
+    group.innerHTML = `
+      <div class="flex">
+        <div class="box"></div>
+      </div>
+      <pre class="code">${JSON.stringify(options[0], null, 2)}</pre>
+    `;
+    document.body.appendChild(group);
+    const createChart = (index, isNew) => {
+      const el = group.children[0].children[index];
+      el.id = `chart-${++chartNo}`;
+      if (/dark$/.test(window.currentTheme)) {
+        el.classList.add('dark');
+      }
+      const chart = new TCharts(type, el, isNew);
+      chart.setOption(options[index], window.currentTheme);
+      chartCache.set(chartNo, {
+        chart,
+        option: options[index],
+      });
+      window[`chart${chartNo}`] = chart;
+      return chart;
+    };
+    // const chart1 = createChart(0, false);
+    const chart2 = createChart(0);
+    return [null, chart2];
+  }
+
+  const themeSwitchEl = document.getElementById('theme-switch');
+  themeSwitchEl.addEventListener('click', event => {
+    if (event.target.tagName.toLowerCase() !== 'button') return;
+
+    const id = event.target.id;
+    let newTheme;
+    switch (id) {
+      case 'tvision':
+        newTheme = 'tvision';
+        break;
+      case 'tvision-dark':
+        newTheme = 'tvision.dark';
+        break;
+      case 'tcloud':
+        newTheme = 'default';
+        break;
+      case 'tcloud-dark':
+        newTheme = 'dark';
+        break;
+      case 'cloud':
+        newTheme = 'cloud';
+        break;
+      case 'cloud-dark':
+        newTheme = 'cloud.dark';
+        break;
+      default:
+        break;
+    }
+    if (newTheme !== window.currentTheme) {
+      window.currentTheme = newTheme;
+      document.getElementById('current-theme').innerText = event.target.innerText
+      chartCache.forEach((cache, index) => {
+        setTimeout(() => {
+          if (/dark$/.test(window.currentTheme)) {
+            document.getElementById(`chart-${index}`).classList.add('dark');
+          } else {
+            document.getElementById(`chart-${index}`).classList.remove('dark');
+          }
+          cache.chart.setOption(cache.option, window.currentTheme);
+        }, 0);
+      });
+    }
+  });
+</script>
+<script>
+  var barOption = {
+    xAxis: {
+      type: 'category',
+      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    },
+    yAxis: [
+      {
+        type: 'value'
+      }
+    ],
+    series: [
+      {
+        name: '测试数据',
+        type: 'bar',
+        data: [10, 52, 200, 334, 390, 330, 220]
+      },
+      {
+        name: '正式数据',
+        type: 'bar',
+        data: [30, 22, 300, 234, 290, 399, 120]
+      },
+    ],
+  };
+
+  addChart({
+    type: 'bar',
+    options: [barOption, copy(barOption)],
+  });
+</script>
+
+<script>
+  var donutPieOption = {
+    series: [
+      {
+        name: '访问来源',
+        type: 'pie',
+        data: [
+          { value: 31, name: '直接访问' },
+          { value: 14, name: '邮件营销' },
+          { value: 50, name: '联盟广告' },
+          { value: 28, name: '视频广告' },
+          { value: 43, name: '搜索引擎' }
+        ]
+      }
+    ]
+  };
+  // window.pie = new TCharts('pie', document.getElementById('test1'));
+  // window.pie.setOption(donutPieOption, 'tvision');
+  addChart({
+    type: 'pie',
+    options: [donutPieOption, copy(donutPieOption)],
+  });
+</script>
+
+<script>
+  var liquidFillOption = {
+    series: [
+      {
+        name: '访问来源',
+        type: 'liquidFill',
+        data: [0.45, 0.4, 0.36],
+        // data: [
+        //   {
+        //     value: 0.5,
+        //     itemStyle: {
+        //       normal: {
+        //         color: 'red',
+        //         // opacity: 0.5
+        //       }
+        //     }
+        //   },
+        //   { value: 0.4, itemStyle: { normal: { color: 'blue', opacity: 1 } } },
+        //   { value: 0.6, itemStyle: { normal: { color: 'green', opacity: 1 } } }
+        // ],
+      }
+    ]
+  };
+  const liquidFillOption1 = copy(liquidFillOption);
+  const liquidFillOption2 = copy(liquidFillOption);
+  addChart({
+    type: 'liquidFill',
+    options: [liquidFillOption1, liquidFillOption2],
+  });
+</script>
+
+<script>
+  var lineOption = {
+    xAxis: {
+      type: 'category',
+      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    },
+    yAxis: [
+      {
+        type: 'value'
+      }
+    ],
+    series: [
+      {
+        name: '测试数据',
+        type: 'line',
+        data: [10, 52, 200, 334, 390, 330, 220]
+      },
+      {
+        name: '测试数据2',
+        type: 'line',
+        data: [40, 22, 100, 234, 490, 230, 320]
+      },
+    ]
+  };
+  const lineOption1 = copy(lineOption);
+  const lineOption2 = copy(lineOption);
+  addChart({
+    type: 'line',
+    options: [lineOption1, lineOption2],
+  });
+</script>
+
+<script>
+  var radarOption = {
+    radar: {
+      indicator: [
+        { name: '销售', max: 6500 },
+        { name: '管理', max: 16000 },
+        { name: '信息技术', max: 30000 },
+        { name: '客服', max: 38000 },
+        { name: '研发', max: 52000 },
+        { name: '市场', max: 25000 }
+      ]
+    },
+    series: {
+      name: '预算 vs 开销',
+      type: 'radar',
+      data: [
+        {
+          value: [4300, 10000, 28000, 35000, 50000, 19000],
+          name: '预算分配',
+        },
+        {
+          value: [5000, 14000, 28000, 31000, 42000, 21000],
+          name: '实际开销',
+        }
+      ]
+    },
+  };
+  const radarOption1 = copy(radarOption);
+  const radarOption2 = copy(radarOption);
+  addChart({
+    type: 'radar',
+    options: [radarOption1, radarOption2],
+  });
+</script>
+
+<script>
+  const funnelOption = {
+    series: {
+      name: '访问来源',
+      type: 'funnel',
+      min: 0,
+      max: 100,
+      // minSize: '20%',
+      // sort: 'descending',
+      // gap: 5,
+      // label: {
+      //   show: true,
+      //   position: 'inside'
+      // },
+      // labelLine: {
+      //   length: 10,
+      //   lineStyle: {
+      //     width: 1,
+      //     type: 'solid'
+      //   }
+      // },
+      // itemStyle: {
+      //   borderColor: '#fff',
+      //   borderWidth: 1
+      // },
+      // emphasis: {
+      //   label: {
+      //     fontSize: 20
+      //   }
+      // },
+      data: [
+        { value: 60, name: '访问' },
+        { value: 40, name: '咨询' },
+        { value: 20, name: '订单' },
+        { value: 80, name: '点击' },
+        { value: 100, name: '展现' }
+      ]
+    },
+  };
+  const funnelOption1 = copy(funnelOption);
+  const funnelOption2 = copy(funnelOption);
+  addChart({
+    type: 'funnel',
+    options: [funnelOption1, funnelOption2],
+  });
+</script>
+
+<script>
+  var hbarOption = {
+    xAxis: {
+      type: 'value',
+      unit: 'GB',
+    },
+    yAxis: {
+      "type": "category",
+      "data": ["ins-demo813", "ins-demo814"],
+    },
+    series: [
+      {
+        "name": "CPU利用率",
+        "names": ["c", "d", "e"],
+        "type": "HBar",
+        "data": [3.766, 10, 20],
+        "maxData": [40, 50, 50]
+      },
+      {
+        "name": "CPU利用率1",
+        "names": ["ins-demo652-CPU利用率"],
+        "type": "HBar",
+        "data": [4.883],
+        "maxData": [30]
+      },
+    ]
+  };
+  const hbarOption1 = copy(hbarOption);
+  const hbarOption2 = copy(hbarOption);
+  addChart({
+    type: 'HBar',
+    options: [hbarOption1, hbarOption2],
+  });
+</script>
+
+<script>
+  var gaugeOption = {
+    // 仪表盘不需要图例，直接将 legend 的 show 置为 false
+    // legend: {
+    //   show: false,
+    // },
+    series: [
+      {
+        name: '压力',
+        type: 'gauge',
+        // min: 0, // 起始值，默认为0
+        // max: 200, // 最大值，即仪表盘最右侧代表的值大小
+        // thresholds: [1200,2000,2500],
+        data: [
+          { value: 60, name: 'Pressure' } // 数据项，目前仅支持一个数据点
+        ],
+        // axisLine: {
+        //   show: true,
+        //   // 刻度线阈值（比例）和每个区间的颜色，不传则默认绿色
+        //   lineStyle: {
+        //     color: ['#78BD6D', '#FF7F47', '#F54E4E'],
+        //   },
+        //   width: '4%', // 刻度线宽度，支持百分比字符串或数字
+        //   gapWidth: '2%', // 刻度线与扇形间的间隔，支持百分比字符串或数字
+        // },
+        // axisLabel: {
+        //   show: true,
+        //   formatter: (value) => {
+        //     return value.toFixed(2);
+        //   },
+        //   // lineHeight: 40, // 刻度值的行高
+        // },
+        // 指标名称配置项
+        // title: {
+        //   show: true,
+        //   // fontSize: 16,
+        //   color: '#333',
+        // },
+        // // 值详情配置项
+        // detail: {
+        //   show: true,
+        //   // 对值进行回调处理，返回值需要是一个数字，如格式化、小数有效位等
+        //   formatter: (value) => {
+        //     return value.toFixed(2);
+        //   },
+        //   unit: '%',
+        // },
+        // background: '#262A38',
+      }
+    ]
+  };
+  const gaugeOption1 = copy(gaugeOption);
+  const gaugeOption2 = copy(gaugeOption);
+  addChart({
+    type: 'gauge',
+    options: [gaugeOption1, gaugeOption2],
+  });
+</script>
+
+</html>

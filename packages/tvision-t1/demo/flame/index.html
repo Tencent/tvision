@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+  <head> </head>
+
+  <body>
+    <div id="ctrl" style="padding: 10px">
+      <button onclick="highlight()">测试高亮事件</button>
+      <button onclick="highlight1()">测试高亮事件1</button>
+      <button onclick="downplay()">测试取消高亮事件</button>
+      <button onclick="reset()">测试reset事件</button>
+    </div>
+    <div id="test" style="height: 250px; width: 1300px; padding: 0; margin: 0"></div>
+  </body>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      var chart = new TCharts("flame", document.getElementById("test"));
+      chart.setOption(
+        {
+          animation: false,
+          // color: ['#FFF8B8', '#EF961D', '#E34D59'],
+          // grid: { top: 10 },
+          series: [
+            {
+              name: "test",
+              type: "flame",
+              // hue: 'cold',
+              // backgroundStyle: {
+              //     show: true,
+              //     startColor: 'red',
+              //     stopColor: '#fff'
+              // },
+              label: {
+                show: true,
+                // formatter: (data) => data.name,
+                // color: "red",
+              },
+              // itemStyle: {
+              //   height: 20,
+              //   calcFillColor: (data) => data?.value > 20 ?'red' : '',
+              //   calcLabelColor: (data, colorIndex) =>  colorIndex > 6 ? 'red' : '#000'
+              // },
+              // descriptions: [{
+              //     show: true,
+              //     text: '测试1',
+              // },{
+              //     show: true,
+              //     text: '测试2',
+              //     transformX: ({width}) => 0,
+              //     transformY: () => 25
+              // }],
+              reset: {
+                show: true,
+                // text: '重置',
+                // fontSize: 14,
+              },
+              data: {
+                name: "root",
+                value: 100,
+                // fillColor: 'green',
+                // labelColor: 'red',
+                children: [
+                  {
+                    name: "unix`sys_syscall",
+                    value: 30,
+                    children: [
+                      {
+                        name: "genunix`syscall_mstate",
+                        value: 10,
+                      },
+                      {
+                        name: "genunix`segkp_release_internal",
+                        value: 2,
+                      },
+                      {
+                        name: "genunix`schedctl_freepage",
+                        value: 12,
+                        children: [
+                          {
+                            name: "genunix`pvn_plist_init",
+                            value: 2,
+                            children: [{ name: "unix`page_lookup", value: 1 }],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                  { name: "unix`page_lookup_create", value: 70 },
+                ],
+              },
+            },
+          ],
+        },
+        "default"
+      );
+      window.chart = chart;
+      // window.chart.on('click', 'flame', function (params) {
+      //     console.log("params", params);
+      // });
+    };
+
+    // 模糊匹配：只给一个关键字，所有 name 包含 "genunix" 的 rect 都会命中
+    function highlight() {
+      window.chart.dispatchAction({
+        type: "highlight",
+        seriesName: ["genunix"],
+      });
+    }
+
+    // 精确多关键字
+    function highlight1() {
+      window.chart.dispatchAction({
+        type: "highlight",
+        seriesName: [
+          "unix`page_lookup_create",
+          "unix`page_lookup",
+          "genunix`schedctl_freepage",
+        ],
+      });
+    }
+
+    function downplay() {
+      window.chart.dispatchAction({
+        type: "downplay",
+      });
+    }
+
+    function reset() {
+      window.chart.dispatchAction({
+        type: "reset",
+      });
+    }
+  </script>
+</html>

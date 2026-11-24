@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 420px; border: 1px solid #e6e9ef; }
+    #log { padding: 8px 12px; font: 12px/1.6 monospace; background: #fffbe6; min-height: 90px; white-space: pre-wrap; }
+    button { margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：节点 click 与拖拽相互区分（对齐 v2 MR!359）</b><br />
+    原生 click 在「mousedown + 移动 + mouseup」后同样会触发，导致拖拽被误判为点击。<br />
+    现改为在 mouseup 时按阈值合成 click：位移 &le; 5px <b>且</b> 时长 &le; 300ms 才算点击。<br />
+    <b>对照矩阵</b>（在节点上操作，观察下方 click 计数）：<br />
+    1. <b>快速点击</b>（不移动，&lt;300ms）→ 应 +1；<br />
+    2. <b>拖拽</b>（按下后移动 &gt;5px 再松开）→ 应 +0，且节点位置改变；<br />
+    3. <b>长按</b>（不移动，停留 &gt;300ms 再松开）→ 应 +0；<br />
+    4. <b>微抖动</b>（移动 &le; 5px，&lt;300ms）→ 应 +1（容忍手抖）。
+  </div>
+  <div id="log">clickCount = 0</div>
+  <div>
+    <button onclick="resetLog()">重置计数</button>
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.clickCount = 0;
+    window.clickLog = [];
+
+    function renderLog() {
+      document.getElementById('log').textContent =
+        'clickCount = ' + window.clickCount + '\n' + window.clickLog.slice(-6).join('\n');
+    }
+    function resetLog() {
+      window.clickCount = 0;
+      window.clickLog = [];
+      renderLog();
+    }
+
+    window.onload = function () {
+      const chart = new TCharts('topo', document.getElementById('test'));
+      window.chart = chart;
+      chart.setOption({ tooltip: { show: false } }, 'default');
+
+      // topo 的节点/连线点击统一走 lineClick 通道（query 用 'line'）
+      chart.on('click', 'line', function (params) {
+        window.clickCount = window.clickCount + 1;
+        const d = params && params.data;
+        window.clickLog.push('click #' + window.clickCount + ' -> ' + JSON.stringify({
+          id: d && d.id,
+          name: d && d.name,
+          attachmentId: d && d.attachmentId,
+        }));
+        renderLog();
+      });
+
+      // grabbable 不设为 false，保持默认可拖拽
+      chart.network.add([
+        { group: 'nodes', data: { id: 'n1', name: '节点1' }, style: { width: 40, height: 40, color: '#0052D9' } },
+        { group: 'nodes', data: { id: 'n2', name: '节点2' }, style: { width: 40, height: 40, color: '#00A870' } },
+        { group: 'edges', data: { id: 'e1', source: 'n1', target: 'n2' }, style: { color: '#B7C1CE', width: 1 } },
+      ]);
+
+      // 固定坐标，便于脚本化定点操作
+      const n1 = chart.network.getElementById('n1');
+      const n2 = chart.network.getElementById('n2');
+      n1 && n1.setLocation({ x: 200, y: 200 });
+      n2 && n2.setLocation({ x: 500, y: 200 });
+
+      renderLog();
+    };
+  </script>
+</body>
+</html>

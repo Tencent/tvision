@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 860px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：折叠节点（对齐 v2 c6a15f92 场景，master 无需源码改动，验证既有能力组合）</b><br />
+    1. <b>分组 g1（collapsed: false，展开）</b>：虚线分组框包住 2 个自定义 content 子节点（data.parentId 挂载），子节点可见；<br />
+    2. <b>分组 g2（collapsed: true，折叠）</b>：其子节点被隐藏（setVisible(false)），分组自身显示折叠态样式；<br />
+    3. <b>dagre 自动布局</b>：rankdir BT，节点不重叠、层级清晰；<br />
+    4. <b>expand attachment 点击</b>：节点右侧「田字」展开图标可点击，控制台输出 attachmentId === 'expand'；<br />
+    5. <b>分组背景色</b>（对齐 v2 073c4d5f）：g1 设置 backgroundColor #D9E8FF @30%，分组框内为半透明蓝色背景，不遮挡连线。
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      // 田字展开图标（对象数组 path，自带 fill）
+      const EXPAND_ICON = [
+        {
+          d: 'M3.66666 0.66667V0H5V0.66667V4.33334V5H4.33333H0.66666H0V3.66667H0.66666H3.66666V0.66667ZM9.6667 0.66667V0H8.33333V0.66667V4.33334V5H9H12.6667H13.3333V3.66667H12.6667H9.6667V0.66667ZM3.66666 13.3333V12.6667V9.66669H0.66666H0V8.33334H0.66666H4.33333H5V8.99999V12.6667V13.3333H3.66666ZM9.6667 12.6667V13.3333H8.33333V12.6667V8.99999V8.33334H9H12.6667H13.3333V9.66669H12.6667H9.6667V12.6667Z',
+          fill: '#5E5E5E',
+        },
+      ];
+
+      // 自定义 content 节点（简化卡片：标题 + 步骤数）
+      const buildContent = (title, steps) => ({
+        direction: 'horizontal',
+        style: {
+          width: 220,
+          height: 44,
+          backgroundColor: '#fff',
+          borderColor: '#E6E9EF',
+          borderRadius: 4,
+          paddingTop: 12,
+          paddingRight: 36, // 预留右侧 attachment 空间
+          paddingBottom: 12,
+          paddingLeft: 12,
+          borderWidth: 1,
+        },
+        children: [
+          {
+            style: { color: '#000000', fontWeight: 500, fontSize: 12 },
+            text: title,
+            verticalAlign: 'middle',
+          },
+          {
+            style: {
+              width: 60, height: 20,
+              backgroundColor: '#fff', borderColor: '#E6E9EF', borderWidth: 1, borderRadius: 10,
+              paddingLeft: 6, paddingRight: 6,
+              marginLeft: 8,
+            },
+            children: [{ style: { color: '#808080', fontSize: 11 }, text: steps + ' Steps', verticalAlign: 'middle' }],
+          },
+        ],
+      });
+
+      const node = (id, title, steps, parentId) => ({
+        group: 'nodes',
+        // dagre 布局用：与 content 尺寸一致，避免渲染后位置跳变
+        style: { width: 220, height: 44 },
+        data: { id, name: title, parentId, content: buildContent(title, steps), grabbable: false },
+        attachments: [
+          { id: 'expand-' + id, image: 'expand', imageStyle: 'auto', position: { layout: 'left', offset: { x: -28, y: 0 } } },
+        ],
+      });
+
+      const chart = new TCharts('topo', document.getElementById('test'));
+      window.chart = chart;
+      chart.setOption({
+        tooltip: { show: true },
+        hoverToggle: { enable: true },
+      }, 'default');
+
+      chart.on('click', 'line', (params) => {
+        const data = params?.data;
+        if (String(data?.attachmentId || '').indexOf('expand') === 0) {
+          console.log('expand attachment click:', data.attachmentId);
+          window.lastAttachmentClick = data.attachmentId;
+        }
+      });
+
+      chart.network.registerImages([
+        { id: 'expand', path: EXPAND_ICON, width: 16, height: 16 },
+      ]);
+
+      chart.network.add([
+        // g1：展开态（collapsed: false），带半透明背景色（对齐 v2 073c4d5f）
+        {
+          group: 'groups',
+          data: { id: 'g1', name: '展开分组', collapsed: false },
+          style: { border: 1, color: '#c9ced7', borderRadius: 2, backgroundColor: '#D9E8FF', backgroundOpacity: 0.3 },
+        },
+        node('n1', '服务A', 15, 'g1'),
+        node('n2', '服务B', 3, 'g1'),
+        // g2：折叠态（collapsed: true）
+        {
+          group: 'groups',
+          data: { id: 'g2', name: '折叠分组', collapsed: true },
+          style: { border: 1, color: '#c9ced7', borderRadius: 2 },
+        },
+        node('n3', '服务C', 8, 'g2'),
+        node('n4', '服务D', 22, 'g2'),
+        { group: 'edges', data: { id: 'e1', source: 'n1', target: 'n2' }, style: { color: '#B7C1CE', width: 1 } },
+        { group: 'edges', data: { id: 'e2', source: 'n2', target: 'n3' }, style: { color: '#B7C1CE', width: 1 } },
+      ]);
+
+      chart.network.layout('dagre', {
+        rankdir: 'BT',
+        ranksep: 80,
+        nodesep: 120,
+      });
+    };
+  </script>
+</body>
+</html>

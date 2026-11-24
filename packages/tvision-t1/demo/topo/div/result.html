@@ -1,0 +1,32 @@
+<html>
+
+<head>
+  <script src="../../../dist/umd/index.js"></script>
+  <!-- v2 此处引 ./mock.js（v2 demo 体系内文件）；master 的 demo/topo/div/mock.js 是另一套无关数据，
+       改引本提交同步过来的 total-mock.js（v2 中二者同构，均定义 window.mockdata） -->
+  <script src="./total-mock.js"></script>
+</head>
+
+<body style="margin:0;padding:0">
+  <div id="test" style="height: 800px;width: 100%;border: 1px solid black;"></div>
+</body>
+<script>
+  window.onload = function () {
+    var chart = new TCharts('topo', document.getElementById('test'));
+    window.chart = chart;
+    const config = window.mockdata;
+    chart.setOption(config.options);
+    chart.network.scaleTotal = 0.5;
+    chart.network.registerImages([]);
+    setTimeout(() => {
+      chart.network.add([...(config.groups || []), ...(config.nodes || []), ...(config.edges || [])]);
+      // chart.network.layout("dagre", {
+      //   rankdir: "BT", // LR,RL,TB,BT
+      //   ranksep: 80, // edges节点 之间的间距
+      //   nodesep: 80, // 节点偏移
+      // });
+    })
+  };
+</script>
+
+</html>

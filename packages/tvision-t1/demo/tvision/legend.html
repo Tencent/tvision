@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TVision风格Demo</title>
+    <style>
+        .box {
+            height:400px;
+            width:1000px;
+            float:left;
+            margin-bottom: 40px;
+        }
+        .box.dark {
+            background-color: #242424;
+        }
+        .toolbox label {
+            display: inline-flex;
+            width: 300px;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .toolbox input, .toolbox select {
+            width: 160px;
+            box-sizing: border-box;
+        }
+    </style>
+    <script>
+        var copy = function(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        };
+    </script>
+</head>
+<body>
+    <div id="test1" class="box dark"></div>
+    <div class="toolbox">
+        <div>
+            <label for="seriesAmount">数据量：
+                <Select id="seriesAmount" name="seriesAmount">
+                    <Option value="few">少</Option>
+                    <Option value="lot">多</Option>
+                </Select>
+            </label>
+        </div>
+        <div>
+            <label for="itemType">图标类型：
+                <Select id="itemType" name="itemType">
+                    <Option value="rect">矩形</Option>
+                    <Option value="square">方形</Option>
+                    <Option value="round">圆形</Option>
+                </Select>
+            </label>
+        </div>
+        <div>
+            <label for="itemWidth">图标宽度：
+                <input type="number" name="itemWidth" id="itemWidth" placeholder="图标宽度" value="" />
+            </label>
+        </div>
+        <div>
+            <label for="itemWidth">图标高度：
+                <input type="number" name="itemHeight" id="itemHeight" placeholder="图标高度" value="" />
+            </label>
+        </div>
+        <div>
+            <label for="itemGap">图例每项间距：
+                <input type="number" name="itemGap" id="itemGap" placeholder="图例每项间距" value="16" />
+            </label>
+        </div>
+        <div>
+            <label for="itemTextGap">图标和标签间距：
+                <input type="number" name="itemTextGap" id="itemTextGap" placeholder="图标和标签间距" value="8" />
+            </label>
+        </div>
+        <div>
+            <label for="itemWidth">图标关闭色：
+                <input type="text" name="inactiveColor" id="inactiveColor" placeholder="图标关闭色，如#dcdcdc" value="" />
+            </label>
+        </div>
+        <div>
+            <label for="itemWidth">标签关闭色：
+                <input type="text" name="inactiveTextColor" id="inactiveTextColor" placeholder="标签关闭色" value="" />
+            </label>
+        </div>
+        <div>
+            <br/>
+            <button id="update">更新</button>
+        </div>
+    </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+
+<script>
+var series1 = [
+    {
+        name: '直接访问',
+        type: 'bar',
+        barWidth: '60%',
+        data: [10, 52, 200, 334, 390, 330, 220]
+    },
+    {
+        name: '请求数量',
+        type: 'bar',
+        barWidth: '60%',
+        data: [100, 520, 20, 33, 39, 33, 22]
+    },
+    {
+        name: '服务器数量',
+        type: 'bar',
+        barWidth: '60%',
+        data: [110, 152, 120, 300, 390, 330, 122]
+    },
+    {
+        name: 'IP数量',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '日志level',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+];
+var series2 = [
+    {
+        name: '直接访问',
+        type: 'bar',
+        barWidth: '60%',
+        data: [10, 52, 200, 334, 390, 330, 220]
+    },
+    {
+        name: '请求数量',
+        type: 'bar',
+        barWidth: '60%',
+        data: [100, 520, 20, 33, 39, 33, 22]
+    },
+    {
+        name: '服务器数量',
+        type: 'bar',
+        barWidth: '60%',
+        data: [110, 152, 120, 300, 390, 330, 122]
+    },
+    {
+        name: 'IP数量',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '日志level',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '请求数量1',
+        type: 'bar',
+        barWidth: '60%',
+        data: [100, 520, 20, 33, 39, 33, 22]
+    },
+    {
+        name: '服务器数量1',
+        type: 'bar',
+        barWidth: '60%',
+        data: [110, 152, 120, 300, 390, 330, 122]
+    },
+    {
+        name: 'IP数量1',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '日志level1',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '请求数量12',
+        type: 'bar',
+        barWidth: '60%',
+        data: [100, 520, 20, 33, 39, 33, 22]
+    },
+    {
+        name: '服务器数量12',
+        type: 'bar',
+        barWidth: '60%',
+        data: [110, 152, 120, 300, 390, 330, 122]
+    },
+    {
+        name: 'IP数量12',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '日志level12',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '请求数量11',
+        type: 'bar',
+        barWidth: '60%',
+        data: [100, 520, 20, 33, 39, 33, 22]
+    },
+    {
+        name: '服务器数量11',
+        type: 'bar',
+        barWidth: '60%',
+        data: [110, 152, 120, 300, 390, 330, 122]
+    },
+    {
+        name: 'IP数量11',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+    {
+        name: '日志level11',
+        type: 'bar',
+        barWidth: '60%',
+        data: [130, 112, 160, 90, 100, 30, 122]
+    },
+];
+var barOption = {
+    tooltip: {
+        trigger: 'axis',
+        show: true,
+        axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+            type: 'shadow',        // 默认为直线，可选为：'line' | 'shadow'
+        }
+    },
+    legend: {
+        orient: 'vertical',
+        x: 'left',
+        show: true,
+        // data: ['日志条数', '请求数量', '服务器数量'],
+        // itemWidth: 8,
+        // itemHeight: 8,
+        // align: 'right',
+    },
+    grid: { "left": 60, "right": 60, "bottom": 40, "top": 40, "containLabel": true },
+    xAxis:
+    {
+        boundaryGap: true,
+        type: 'category',
+        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        axisTick: {
+            alignWithLabel: true
+        }
+    }
+    ,
+    yAxis: [
+        {
+            type: 'value'
+        }
+    ],
+    series: series1,
+};
+const chart = new TCharts('bar', document.getElementById('test1'));
+window.barChart = chart;
+chart.setOption(barOption, 'tvision.dark');
+
+document.getElementById('itemType').addEventListener('change', function(event) {
+    const itemWidthInput = document.getElementById('itemWidth');
+    const itemHeightInput = document.getElementById('itemHeight');
+    switch (event.target.value) {
+        case 'square':
+        case 'round':
+            itemWidthInput.setAttribute('placeholder', '图标宽度，默认为 8');
+            itemHeightInput.setAttribute('placeholder', '图标高度，默认为 8');
+            break;
+        case 'rect':
+            itemWidthInput.setAttribute('placeholder', '图标宽度，默认为 8');
+            itemHeightInput.setAttribute('placeholder', '图标高度，默认为 3');
+            break;
+        default:
+            itemWidthInput.setAttribute('placeholder', '图标宽度');
+            itemHeightInput.setAttribute('placeholder', '图标高度');
+            break;
+    }
+});
+
+document.getElementById('update').addEventListener('click', function(event) {
+    const fields = document.querySelectorAll('label input');
+    const amountSwitch = document.getElementById('seriesAmount');
+    const itemType = document.getElementById('itemType');
+    fields.forEach((input) => {
+        const { value, id, type } = input;
+        if (!value) {
+            delete barOption.legend[id];
+        } else {
+            barOption.legend[id] = type === 'number' ? Number(value) : value;
+        }
+    });
+    barOption.legend.itemType = itemType.value;
+    barOption.series = amountSwitch.value === 'lot' ? series2 : series1;
+    barChart.setOption(barOption, 'tvision.dark');
+});
+
+</script>
+
+</html>

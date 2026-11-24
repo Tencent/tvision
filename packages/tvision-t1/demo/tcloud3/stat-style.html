@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 400px;
+            width: 100%;
+            background: #fff;
+        }
+
+        .chart.area {
+            height: 150px;
+        }
+
+        canvas.cmp {
+            width: 100%;
+            height: 400px;
+            display: block;
+            background: #fff;
+            border: 1px solid #e7e7e7;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：统计数字样式（v2 提交 f51819a0「优化统计数字样式」+ e2b4bed0「适配新的主题」）</b><br />
+        共 4 项改动：<code>DEFAULT_FONT_FAMILY</code> sans-serif → PingFang SC；统计数字字重 bold(700) → 500；
+        标题默认色 #888 → rgba(0,0,0,0.5)；BasicStat 面积填充 opacity 0.3 → 0.1。<br />
+        1. <b>标题默认色（走库的真 A/B）</b>：图①不传 <code>title.color</code>（走新默认）、图②显式传旧默认值 <code>#888</code>。
+        采样顶部标题文字的<b>字形核心色</b>：①应为 <code>#808080</code>（rgba(0,0,0,.5) 合成到白底）、②应为 <code>#888888</code>。
+        这同时证明「默认值已改」和「显式传值仍优先」。<br />
+        2. <b>字重 + 字体族</b>：字体串在库内硬编码（不是 option），无法用两套配置做 A/B，
+        因此直接读运行时 <code>StatRenderItem.centerTextRender.font</code> 的实际字符串，
+        并在右侧 canvas 上用同一串数字渲染 <code>bold</code> vs <code>normal 500</code> 做墨迹量对照。<br />
+        3. <b>字体串有效性</b>：<code>ctx.font</code> 赋值非法字符串会被<b>静默忽略</b>（继续用旧字体，
+        导致 measureText 测出来的宽度和实际渲染不一致，会让统计数字的自适应字号算错）。
+        所以必须验证 <code>normal 500 Npx PingFang SC, sans-serif</code> 能被 canvas 接受 —— 判据是
+        赋值后回读能被<b>规范化</b>（Chrome 会给家族名补上引号），而不是原样不动。<br />
+        4. <b>面积填充 0.3 vs 0.1</b>：改动在 React 组件 <code>BasicStat.setAreaStyle()</code>（组件包缺依赖无法运行），
+        这里用 umd 等效渲染两图，采样填充色合成到白底后的 RGB。<br />
+        <b>采样注意</b>：库的 canvas 是<b>透明</b>的（页面白底来自 CSS，不在画布像素里），
+        直接 <code>getImageData</code> 拿到的是<b>未合成</b>的原始值 —— 半透明的标题会被读成纯黑
+        <code>#000000</code>。所以下面先把所有图层按 alpha 合成到白底上再采样。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 新默认：不传 title.color</h3>
+            <p>走 <code>statInfo.titleColor || 'rgba(0, 0, 0, 0.5)'</code> → 白底上合成 <code>#808080</code></p>
+            <div id="statDefault" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② 旧默认：显式传 title.color = '#888'</h3>
+            <p>显式值优先 → 采样应得 <code>#888888</code>（对照组）</p>
+            <div id="statOldColor" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>③ 字重对照（裸 canvas，同一串数字）</h3>
+            <p>上行 <code>bold 90px</code>（旧），下行 <code>normal 500 90px</code>（新）</p>
+            <canvas id="weightCanvas" class="cmp"></canvas>
+        </div>
+        <div class="cell">
+            <h3>④ 面积填充 opacity 对照</h3>
+            <p>上 0.3（旧）／下 0.1（新）</p>
+            <div id="areaOld" class="chart area"></div>
+            <div id="areaNew" class="chart area"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var axisData = ['1日', '2日', '3日', '4日', '5日', '6日', '7日'];
+        var values = [12, 34, 21, 45, 38, 52, 47];
+
+        /**
+         * 构造 stat 图配置。模型对齐 BasicStat.adaptorStatOptions()：
+         * grid 铺满、x 轴整轴隐藏、折线本身 opacity 0（只留统计文字）。
+         * @param {string=} titleColor 显式指定标题色；不传则走库的默认值
+         */
+        var buildStatOption = function (titleColor) {
+            var title = { padding: [4, 10], value: 'CPU利用率' };
+            if (titleColor) {
+                title.color = titleColor;
+            }
+            return {
+                animation: false,
+                backgroundColor: '#ffffff',
+                grid: { top: 0, left: 0, bottom: 0, right: 0 },
+                legend: { show: false },
+                tooltip: { show: false },
+                xAxis: { show: false, type: 'category', boundaryGap: false, data: axisData },
+                yAxis: {
+                    type: 'value',
+                    show: false,
+                    axisLabel: { inside: false, show: false },
+                    splitLine: { show: false },
+                    axisLine: { show: false },
+                    max: 70,
+                },
+                series: [{
+                    data: values,
+                    type: 'line',
+                    smooth: false,
+                    name: '新注册用户数',
+                    // 折线设为透明：这一组图只关心统计文字，避免折线像素污染标题色采样
+                    lineStyle: { width: 1, opacity: 0 },
+                }],
+                stat: {
+                    title: title,
+                    label: {
+                        formatter: function (value) { return value; },
+                        padding: [10, 10],
+                        value: 102.6,
+                    },
+                    // showArea 语义与名字相反：true 只画统计文字、不画折线；false 才一起画。
+                    // 这里只关心文字，用 false 让坐标系正常建立。
+                    showArea: false,
+                    unit: 'K',
+                },
+            };
+        };
+
+        /** 面积填充对照图（普通折线，不带 stat） */
+        var buildAreaOption = function (opacity) {
+            return {
+                animation: false,
+                backgroundColor: '#ffffff',
+                grid: { top: 10, left: 0, bottom: 0, right: 0 },
+                legend: { show: false },
+                tooltip: { show: false },
+                xAxis: { show: false, type: 'category', boundaryGap: false, data: axisData },
+                yAxis: { show: false, type: 'value', max: 70 },
+                series: [{
+                    data: values,
+                    type: 'line',
+                    smooth: false,
+                    name: 'n',
+                    lineStyle: { width: 1 },
+                    areaStyle: { color: '#0052D9', opacity: opacity },
+                }],
+            };
+        };
+
+        window.charts = {};
+        var mk = function (id, option) {
+            var chart = new TCharts('line', document.getElementById(id));
+            chart.setOption(option, 'cloud3');
+            window.charts[id] = chart;
+            return chart;
+        };
+        mk('statDefault', buildStatOption());
+        mk('statOldColor', buildStatOption('#888'));
+        mk('areaOld', buildAreaOption(0.3));
+        mk('areaNew', buildAreaOption(0.1));
+
+        /* ---------------- 采样工具 ---------------- */
+
+        /**
+         * 把容器里所有 canvas 图层按 alpha 合成到一块白底缓冲区上。
+         * 必须这么做：库的画布本身是透明的，直接读 getImageData 得到的是未合成的原始值
+         * （半透明的标题会原样读成 rgb(0,0,0) + a=128，看起来就是纯黑）。
+         */
+        var flatten = function (container) {
+            var canvases = container.querySelectorAll('canvas');
+            var W = 0, H = 0, layers = [];
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                try {
+                    layers.push(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data);
+                } catch (e) { continue; }
+                W = Math.max(W, cv.width);
+                H = Math.max(H, cv.height);
+            }
+            var buf = new Float64Array(W * H * 3);
+            for (var p = 0; p < W * H; p++) {
+                buf[p * 3] = 255; buf[p * 3 + 1] = 255; buf[p * 3 + 2] = 255;
+            }
+            for (var l = 0; l < layers.length; l++) {
+                var d = layers[l];
+                for (var q = 0; q < d.length / 4; q++) {
+                    var a = d[q * 4 + 3] / 255;
+                    if (a === 0) continue;
+                    buf[q * 3] = d[q * 4] * a + buf[q * 3] * (1 - a);
+                    buf[q * 3 + 1] = d[q * 4 + 1] * a + buf[q * 3 + 1] * (1 - a);
+                    buf[q * 3 + 2] = d[q * 4 + 2] * a + buf[q * 3 + 2] * (1 - a);
+                }
+            }
+            return { buf: buf, W: W, H: H };
+        };
+
+        var rgbToHex = function (r, g, b) {
+            return '#' + [r, g, b].map(function (v) {
+                return ('0' + Math.round(v).toString(16)).slice(-2);
+            }).join('').toUpperCase();
+        };
+
+        /**
+         * 在合成图的指定区域内，取最常出现的「非背景色」，即文字的字形核心色。
+         * 抗锯齿边缘是中间值、占比分散；字形内部实心像素是纯色、占比最高，取众数即可还原实际用色。
+         */
+        var dominantColor = function (container, x0, y0f, x1, y1f) {
+            var f = flatten(container);
+            var y0 = Math.max(0, Math.floor(f.H * y0f));
+            var y1 = Math.min(f.H, Math.floor(f.H * y1f));
+            var x1c = Math.min(x1, f.W);
+            var freq = {};
+            var best = null, bestN = 0;
+            for (var y = y0; y < y1; y++) {
+                for (var x = Math.max(0, x0); x < x1c; x++) {
+                    var p = (y * f.W + x) * 3;
+                    var r = f.buf[p], g = f.buf[p + 1], b = f.buf[p + 2];
+                    if (Math.abs(r - 255) + Math.abs(g - 255) + Math.abs(b - 255) < 30) continue;
+                    var key = Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b);
+                    freq[key] = (freq[key] || 0) + 1;
+                    if (freq[key] > bestN) {
+                        bestN = freq[key];
+                        best = key.split(',').map(Number);
+                    }
+                }
+            }
+            return best ? { hex: rgbToHex(best[0], best[1], best[2]), n: bestN } : { hex: '-', n: 0 };
+        };
+
+        /**
+         * 从 chart 实例里找出 StatRenderItem。
+         * 它是 operatorLayer 上的一个 RenderItem，特征是持有 centerTextRender。
+         */
+        var findStatItem = function (chart) {
+            var seen = [];
+            var queue = [chart];
+            var budget = 60000;
+            while (queue.length && budget-- > 0) {
+                var obj = queue.shift();
+                if (!obj || typeof obj !== 'object') continue;
+                if (seen.indexOf(obj) >= 0) continue;
+                seen.push(obj);
+                if (obj.centerTextRender) return obj;
+                for (var k in obj) {
+                    try {
+                        var v = obj[k];
+                        if (v && typeof v === 'object') queue.push(v);
+                    } catch (e) { /* getter 抛错则跳过 */ }
+                }
+            }
+            return null;
+        };
+
+        /* ---------------- ③ 字重对照（裸 canvas） ---------------- */
+        var weightStats = (function () {
+            var cv = document.getElementById('weightCanvas');
+            var dpr = window.devicePixelRatio || 1;
+            var W = cv.clientWidth || 400;
+            var H = 400;
+            cv.width = W * dpr;
+            cv.height = H * dpr;
+            var ctx = cv.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#000';
+            ctx.textBaseline = 'alphabetic';
+
+            var text = '102.6';
+            var family = 'PingFang SC, sans-serif';
+            var fBold = 'bold 90px ' + family;
+            var f500 = 'normal 500 90px ' + family;
+
+            // 回读 ctx.font：非法字体串会被静默忽略（回读到旧值）。
+            // 合法串会被浏览器规范化 —— Chrome 会给带空格的家族名补引号。
+            var probe = document.createElement('canvas').getContext('2d');
+            probe.font = '10px serif';
+            probe.font = fBold;
+            var boldAccepted = probe.font;
+            probe.font = '10px serif';
+            probe.font = f500;
+            var w500Accepted = probe.font;
+
+            ctx.font = fBold;
+            ctx.fillText(text, 10, 110);
+            ctx.font = f500;
+            ctx.fillText(text, 10, 300);
+
+            // 墨迹量 = 相对白底的"暗度"总和。不能数 alpha —— 白底 fillRect 让每个像素都不透明。
+            var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+            var mid = Math.floor(cv.height / 2);
+            var inkTop = 0, inkBottom = 0;
+            for (var y = 0; y < cv.height; y++) {
+                for (var x = 0; x < cv.width; x++) {
+                    var p = (y * cv.width + x) * 4;
+                    var dark = 255 - (d[p] + d[p + 1] + d[p + 2]) / 3;
+                    if (dark <= 0) continue;
+                    if (y < mid) inkTop += dark; else inkBottom += dark;
+                }
+            }
+            return {
+                boldAccepted: boldAccepted,
+                w500Accepted: w500Accepted,
+                inkBold: Math.round(inkTop),
+                ink500: Math.round(inkBottom),
+            };
+        })();
+
+        /**
+         * 字体族对照：同一串文字在不同字体下的测量宽度，以及本机是否真的装了 PingFang SC。
+         * 注意 macOS 上 canvas 的 sans-serif 很可能本身就解析到 PingFang SC，
+         * 所以「宽度相同」不代表没生效 —— 真正的判据是 fonts.check() 和上面的字体串回读。
+         */
+        var familyStats = (function () {
+            var probe = document.createElement('canvas').getContext('2d');
+            var sample = '102.6';
+            var out = { widths: {}, hasPingFang: false };
+            var list = [
+                ['sans-serif', 'sans-serif'],
+                ['monospace', 'monospace'],
+                ['serif', 'serif'],
+                ['PingFang SC', 'PingFang SC, sans-serif'],
+            ];
+            list.forEach(function (p) {
+                probe.font = 'normal 500 90px ' + p[1];
+                out.widths[p[0]] = +probe.measureText(sample).width.toFixed(2);
+            });
+            if (document.fonts && document.fonts.check) {
+                try {
+                    out.hasPingFang = document.fonts.check('90px "PingFang SC"');
+                } catch (e) { /* 忽略 */ }
+            }
+            return out;
+        })();
+
+        /* ---------------- 结果表 ---------------- */
+        var statChart = window.charts.statDefault;
+
+        var titleSample = function (id) {
+            // 标题绘制在绘图区顶部（top 对齐 + paddingTop 20），取顶部 20% 区域
+            return dominantColor(document.getElementById(id), 0, 0, 1e9, 0.20);
+        };
+
+        var areaSample = function (id) {
+            // 面积填充在图下半部，取 60%~95% 区域
+            return dominantColor(document.getElementById(id), 0, 0.60, 1e9, 0.95);
+        };
+
+        var ROWS = [
+            ['标题色 · 不传 title.color（新默认）', function () { return titleSample('statDefault').hex; }],
+            ['标题色 · 显式传 #888（旧默认）', function () { return titleSample('statOldColor').hex; }],
+            ['标题色 · 期望值', function () { return '新 #808080 ／ 旧 #888888'; }],
+            ['统计数字字体串（运行时实际值）', function () {
+                var s = findStatItem(statChart);
+                return s && s.centerTextRender ? s.centerTextRender.font : '(未找到 StatRenderItem)';
+            }],
+            ['标题字体串（运行时实际值）', function () {
+                var s = findStatItem(statChart);
+                return s && s.titleTextRender ? s.titleTextRender.font : '(未找到)';
+            }],
+            ['标题 color（运行时实际值）', function () {
+                var s = findStatItem(statChart);
+                return s && s.titleTextRender ? String(s.titleTextRender.color) : '(未找到)';
+            }],
+            ['canvas 回读 bold 90px 串', function () { return weightStats.boldAccepted; }],
+            ['canvas 回读 normal 500 90px 串', function () { return weightStats.w500Accepted; }],
+            ['墨迹量 bold ／ 500', function () {
+                return weightStats.inkBold + ' ／ ' + weightStats.ink500
+                    + '（新比旧少 ' + (100 - Math.round(weightStats.ink500 / weightStats.inkBold * 100)) + '%）';
+            }],
+            ['本机装有 PingFang SC', function () { return String(familyStats.hasPingFang); }],
+            ['"102.6"@90px 宽度 sans/mono/serif/PingFang', function () {
+                var w = familyStats.widths;
+                return [w['sans-serif'], w.monospace, w.serif, w['PingFang SC']].join(' ／ ');
+            }],
+            ['面积填充色 opacity 0.3（旧）', function () {
+                var s = areaSample('areaOld');
+                return s.hex + '（' + s.n + ' px）';
+            }],
+            ['面积填充色 opacity 0.1（新）', function () {
+                var s = areaSample('areaNew');
+                return s.hex + '（' + s.n + ' px）';
+            }],
+        ];
+
+        var renderTable = function () {
+            var rows = ROWS.map(function (r) {
+                var v;
+                try { v = r[1](); } catch (e) { v = 'ERR: ' + e.message; }
+                return '<tr><th>' + r[0] + '</th><td>' + v + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML =
+                '<tr><th>检查项</th><th>实测值</th></tr>' + rows.join('');
+        };
+
+        // 等首帧渲染完成后再采样
+        renderTable();
+        setTimeout(renderTable, 800);
+        setTimeout(renderTable, 2000);
+    };
+</script>
+
+</html>

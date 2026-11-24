@@ -1,0 +1,26 @@
+.DS_Store
+
+# 编辑器
+.idea/
+
+node_modules/
+
+.history/
+
+dist/
+dist2/
+
+.publish-dist2-backup.json
+
+demo-dist/
+
+*.tgz
+
+*.log
+
+# 测试覆盖度报告
+coverage/
+
+# lock文件
+package-lock.json
+yarn.lock

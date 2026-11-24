@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:800px;width: 1000px;padding:10px;margin: 100px;top: 800px;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+ 
+window.onload = function () {
+  const option = {
+        grid: { "left": 100, "right":0, "bottom": 0, "top": 0, "containLabel": true },
+        showSouthChinaSea: true,
+        tooltip: {
+            trigger: 'item',
+            selectColor:"#00F5FF",
+            formatter: (items)=>{
+              return `<div>${items[0].name}<div><div>人数: ${items[0].value}<div>  `
+            }
+        },
+        legend: {
+            show: false,
+        },
+        visualMap: {
+            height: 100,
+            width: 20,
+            min: 0,
+            max: 500,
+            text: ['High', 'Low'],
+            realtime: false,
+            calculable: true,
+            inRange: {
+                color: ['#dfefff', '#0026a1']
+                // color: ['lightskyblue', 'yellow', 'orangered']
+            }
+        },
+        
+        // visualMap: {
+        //     top: 50,
+        //     right: 10,
+        //     pieces: [{
+        //         gt: 0,
+        //         lte: 50,
+        //         label: '<50',
+        //         color: '#93CE07'
+        //     }, {
+        //         gt: 50,
+        //         lte: 100,
+        //         label: '<100',
+        //         color: '#FBDB0F'
+        //     }, {
+        //         gt: 100,
+        //         lte: 150,
+        //         label: '<150',
+        //         color: '#FC7D02'
+        //     }, {
+        //         gt: 150,
+        //         lte: 200,
+        //         label: '<200',
+        //         color: '#FD0100'
+        //     }, {
+        //         gt: 200,
+        //         lte: 300,
+        //         label: '<300',
+        //         color: '#AA069F'
+        //     }, {
+        //         gt: 300,
+        //         label: '>300',
+        //         color: '#AC3B2A'
+        //     }],
+        // },
+        series: [
+            {
+                name: '中国地图热力图',
+                type: 'map',
+                mapType: 'china', // 自定义扩展图表类型
+                label: {
+                    show: false
+                },
+                itemStyle: {
+                    borderColor: '#fff',
+                },
+                emphasis: {
+                    itemStyle: {
+                        borderColor: '#005aff',
+                        borderWidth: 2,
+                    },
+                },
+                data: [
+                    {name: "南海诸岛",value: 0},
+                    {name: "北京市", value: randomValue()},
+                    {name: "天津市", value: randomValue()},
+                    {name: "河北省", value: randomValue()},
+                    {name: "内蒙古自治区", value: randomValue()},
+                    {name: "辽宁省", value: randomValue()},
+                    {name: "吉林省", value: randomValue()},
+                    {name: "黑龙江省", value: randomValue()},
+                    {name: "上海市", value: randomValue()},
+                    {name: "江苏省", value: randomValue()},
+                    {name: "浙江省", value: randomValue()},
+                    {name: "安徽省", value: randomValue()},
+                    {name: "福建省", value: randomValue()},
+                    {name: "江西省", value: randomValue()},
+                    {name: "山东省", value: randomValue()},
+                    {name: "河南省", value: randomValue()},
+                    {name: "湖北省", value: randomValue()},
+                    {name: "湖南省", value: randomValue()},
+                    {name: "广东省", value: randomValue()},
+                    {name: "广西壮族自治区", value: randomValue()},
+                    {name: "海南省", value: randomValue()},
+                    {name: "重庆市", value: randomValue()},
+                    {name: "四川省", value: randomValue()},
+                    {name: "贵州省", value: randomValue()},
+                    {name: "云南省", value: randomValue()},
+                    {name: "西藏自治区", value: randomValue()},
+                    {name: "陕西省", value: randomValue()},
+                    {name: "甘肃省", value: randomValue()},
+                    {name: "青海省", value: randomValue()},
+                    {name: "宁夏回族自治区", value: randomValue()},
+                    {name: "新疆维吾尔自治区", value: randomValue()},
+                    {name: "台湾省", value: randomValue()},
+                    {name: "香港", value: randomValue()},
+                    {name: "澳门", value: randomValue()},
+                    {name: "", value: randomValue()},
+                ],
+              
+            }
+        ]
+       };
+       var url = "../data/china_map_geojson.202007211628.json"/*json文件url，本地的就写本地的位置，如果是服务器的就写服务器的路径*/
+       loadJSON(url, (json)=>{
+        // debugger
+        // json.features = json.features.filter(word => word.properties.name !== '' && word.properties.name !=='海南省');
+        // console.log('json', json);
+        TCharts.registerMap('china', json);
+        window.begin = new Date();
+        var chart = new TCharts('map', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.chart = chart;
+        window.chart.on('click', 'map', function (params) {
+            console.log(params);
+        });
+        window.chart.on('tooltipShow', 'xAxis.category', function (params) {
+            console.log('tooltipShow', params);
+        });
+        window.chart.on('mouseLeaver', 'line', (e) => {
+            console.log('mouseLeaver', e);
+        });
+       })
+       function randomValue() {
+            return Math.round(Math.random()*500);
+        }
+    };
+
+    function myFunction() {
+        window.chart.dispatchAction({
+            type: 'select',
+            // Axis.data的索引 dataIndex?: number,
+            dataIndex: 2,
+        })
+    }
+
+    function downplayFunction() {
+        window.chart.dispatchAction({
+            type: 'unselect',
+        })
+    }
+
+    function loadJSON(url, callback) {
+        var request = new XMLHttpRequest();
+        request.open("get", url);/*设置请求方法与路径*/
+        request.send(null);/*不发送数据到服务器*/
+        request.onload = function () {/*XHR对象获取到返回信息后执行*/
+          if (request.status == 200) {/*返回状态为200，即为数据获取成功*/
+            var json = JSON.parse(request.responseText);
+            // for (var i = 0; i < json.length; i++) {
+            //   console.log(json[i].name);
+            // }
+            // console.log(json);
+            callback && callback(json)
+          }
+        }
+    }
+
+</script>
+
+</html>

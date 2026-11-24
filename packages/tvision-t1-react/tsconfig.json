@@ -1,0 +1,30 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES5",
+    "importHelpers": true,
+    "baseUrl": "./",
+    "outDir": "./dist/esm",
+    "jsx": "react",
+    "allowJs": true,
+    "strictNullChecks": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true
+  },
+  "paths": {                           
+    "tvision-charts": ["packages/tvision-t1"],   
+    "tvision-charts/*": ["packages/tvision-t1/src/*"]
+  },
+  "include": [
+    "./src",
+    "./examples",
+    "vite.config.ts",
+  ],
+  "exclude": [
+    "./dist",
+    "node_modules",
+    "scripts",
+    "babel.config.js"
+  ],
+}

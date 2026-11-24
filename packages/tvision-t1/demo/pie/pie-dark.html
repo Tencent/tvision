@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+        }
+
+        .chart {
+            height: 400px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：饼图空数据占位色的深色模式（0848ba26 feat: 优化饼图深色模式）</b><br />
+        两图均为<b>空数据</b>饼图（series.data = []），展示"无数据"的灰色占位圆：
+        <br /> 1. 左图（浅色主题）：占位圆应为浅灰 <code>#DCDCDC</code>；
+        <br /> 2. 右图（深色主题，容器背景 #242424）：占位圆应为深灰 <code>#2C2C2C</code>，
+        避免浅灰在深色背景上刺眼；
+        <br /> 3. 两图占位圆大小、位置应一致。
+    </div>
+    <div class="row">
+        <div class="cell">
+            <h3>1. 浅色主题（对照组）</h3>
+            <p>占位圆 = #DCDCDC</p>
+            <div id="light" class="chart"></div>
+        </div>
+        <div class="cell" style="background-color: #242424;">
+            <h3 style="color:#ccc;">2. 深色主题（实验组）</h3>
+            <p style="color:#999;">占位圆 = #2C2C2C</p>
+            <div id="dark" class="chart"></div>
+        </div>
+    </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const buildOption = () => ({
+            title: {
+                show: true,
+                text: '自动合并-空数据',
+            },
+            legend: {
+                orient: 'vertical',
+                x: 'left',
+            },
+            series: [
+                {
+                    name: '访问来源',
+                    type: 'pie',
+                    radius: ['0', '60%'],
+                    autoMerge: true,
+                    label: {
+                        show: false,
+                    },
+                    labelLine: {
+                        normal: {
+                            show: false,
+                        },
+                    },
+                    data: [],
+                },
+            ],
+        });
+
+        const lightChart = new TCharts('pie', document.getElementById('light'));
+        lightChart.setOption(buildOption(), 'default');
+
+        const darkChart = new TCharts('pie', document.getElementById('dark'));
+        darkChart.setOption(buildOption(), 'dark');
+
+        window.charts = { lightChart, darkChart };
+    };
+</script>
+
+</html>

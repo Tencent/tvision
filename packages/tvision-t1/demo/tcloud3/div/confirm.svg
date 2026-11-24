@@ -1,0 +1,24 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_9574_13361)">
+<rect width="20" height="20" rx="4" fill="#35BB40" fill-opacity="0.15"/>
+<g filter="url(#filter0_f_9574_13361)">
+<circle cx="10" cy="13" r="4.5" fill="#009C45" fill-opacity="0.2"/>
+</g>
+<path d="M16 10C16 13.3137 13.3137 16 10 16C6.68629 16 4 13.3137 4 10C4 6.68629 6.68629 4 10 4C13.3137 4 16 6.68629 16 10Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M10 4C6.6863 4 4 6.6863 4 10C4 13.3137 6.68629 16 10 16C13.3138 16 16 13.3137 16 10C16 6.6863 13.3138 4 10 4ZM8.97574 11.9243L9.40001 12.3485L9.82428 11.9243L12.8243 8.92428L13.2485 8.50002L12.4 7.65149L11.9757 8.07575L9.40001 10.6515L8.32428 9.57576L7.90001 9.15149L7.05148 10L7.47575 10.4243L8.97574 11.9243Z" fill="url(#paint0_linear_9574_13361)"/>
+</g>
+<defs>
+<filter id="filter0_f_9574_13361" x="-0.125" y="2.875" width="20.25" height="20.25" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2.8125" result="effect1_foregroundBlur_9574_13361"/>
+</filter>
+<linearGradient id="paint0_linear_9574_13361" x1="8.0391" y1="16" x2="11.9054" y2="5.59394" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0BAD52"/>
+<stop offset="1" stop-color="#41DD38"/>
+</linearGradient>
+<clipPath id="clip0_9574_13361">
+<rect width="20" height="20" rx="4" fill="white"/>
+</clipPath>
+</defs>
+</svg>

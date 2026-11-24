@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 33.33%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 420px;
+            width: 100%;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：饼图中心 label 跟随 <code>series.center</code> 居中（对齐 v2 提交 f2284f97）</b><br />
+        每个用例都是同一个环形饼（<code>radius: ['30%','50%']</code>）+ 一个<b>纯红 <code>#FF0000</code></b> 的中心 label
+        （<code>label.layout: 'inner'</code> + <code>label.formatter</code>），只有 <code>center</code> 不同。<br />
+        改前：<code>drawCenterLabel</code> 固定按 <code>rect.x + width * 50%</code> 取<b>矩形几何中心</b>，
+        <code>center</code> 不是 <code>['50%','50%']</code> 时 label 与饼图错位。<br />
+        改后：label 落在 <code>rect.x + convert(width, centerX)</code>，即饼图<b>实际圆心</b>。<br />
+        1. <b>圆环中心(像素)</b>：画布上所有非背景像素的外接框中心 —— 圆环是中心对称的，它等于饼图真实圆心。<br />
+        2. <b>label中心(像素)</b>：所有纯红像素的质心 —— 等于中心 label 的真实落点。<br />
+        3. <b>PASS 条件</b>：这两者与「圆心(按配置算)」的偏差都 ≤ 2px。<br />
+        4. <b>用例 1 是不回归基线</b>：<code>center</code> 取默认 50% 时改前改后应完全一致。<br />
+        5. <b>用例 6 是反向断言</b>：<code>label.show: false</code> → 画布上红色像素数应为 0（改动没有凭空多画东西）。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>1. 基线：center 不配置（默认 50% / 50%）</h3>
+            <p>改前改后一致 → 不回归</p>
+            <div id="chartA" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>2. center: ['30%', '50%']</h3>
+            <p>圆心左移，label 应跟着左移</p>
+            <div id="chartB" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>3. center: ['50%', '30%']</h3>
+            <p>圆心上移，label 应跟着上移</p>
+            <div id="chartC" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>4. center: ['70%', '70%']</h3>
+            <p>圆心右下，两个方向都要跟</p>
+            <div id="chartD" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>5. center: [130, 290]（绝对值 px）</h3>
+            <p>验证数字分支（convert 直接返回 px）</p>
+            <div id="chartE" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>6. 反向：label.show = false</h3>
+            <p>红色像素数应为 0</p>
+            <div id="chartF" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">中心 label 位置解析结果（单位 px，相对各自容器左上角）</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var LABEL_COLOR = '#FF0000';
+
+        // 共用的中心 label：一个纯红的 X，便于按颜色在画布上定位
+        var centerLabelFormatter = function () {
+            return [{ text: 'X', color: LABEL_COLOR, textStyle: { fontSize: 36 } }];
+        };
+
+        var buildOption = function (extra) {
+            var option = {
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: false },
+                title: { show: false },
+                color: ['#529DFF', '#78BD6D', '#63CDD6'],
+                series: [{
+                    name: '访问来源',
+                    type: 'pie',
+                    radius: ['30%', '50%'],
+                    label: {
+                        show: true,
+                        layout: 'inner',
+                        formatter: centerLabelFormatter,
+                    },
+                    data: [
+                        { value: 335, name: '内置编排工具' },
+                        { value: 310, name: '自定义编排工具' },
+                        { value: 234, name: '内置公共工具' },
+                    ],
+                }],
+            };
+            var serie = option.series[0];
+            for (var k in (extra || {})) {
+                if (k === 'label') {
+                    for (var lk in extra.label) {
+                        serie.label[lk] = extra.label[lk];
+                    }
+                } else {
+                    serie[k] = extra[k];
+                }
+            }
+            return option;
+        };
+
+        var CASES = [
+            { key: 'chartA', label: '1. 默认 center', center: null, extra: null },
+            { key: 'chartB', label: "2. ['30%','50%']", center: ['30%', '50%'], extra: null },
+            { key: 'chartC', label: "3. ['50%','30%']", center: ['50%', '30%'], extra: null },
+            { key: 'chartD', label: "4. ['70%','70%']", center: ['70%', '70%'], extra: null },
+            { key: 'chartE', label: '5. [130, 290] px', center: [130, 290], extra: null },
+            {
+                key: 'chartF', label: '6. label.show=false', center: ['30%', '50%'],
+                extra: { label: { show: false } }, expectNoLabel: true,
+            },
+        ];
+
+        window.charts = {};
+        CASES.forEach(function (item) {
+            var option = buildOption(Object.assign({}, item.extra || {}, { center: item.center || undefined }));
+            if (!item.center) {
+                delete option.series[0].center;
+            }
+            var chart = new TCharts('pie', document.getElementById(item.key));
+            chart.setOption(option, 'default');
+            window.charts[item.key] = chart;
+        });
+
+        /**
+         * 扫描容器里所有 canvas：
+         *  - content：所有非背景像素的外接框（圆环中心对称 → 外接框中心 = 饼图圆心）
+         *  - red：纯红像素的质心（= 中心 label 的落点）
+         * 坐标统一换算成「相对容器左上角的 CSS px」。
+         */
+        var measure = function (containerId) {
+            var container = document.getElementById(containerId);
+            var cRect = container.getBoundingClientRect();
+            var canvases = container.querySelectorAll('canvas');
+            var content = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity, n: 0 };
+            var red = { sx: 0, sy: 0, n: 0 };
+
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                var r = cv.getBoundingClientRect();
+                if (!cv.width || !cv.height || !r.width || !r.height) continue;
+                var dpr = cv.width / r.width;
+                var offX = r.left - cRect.left;
+                var offY = r.top - cRect.top;
+                var data;
+                try {
+                    data = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue; // canvas 被污染时跳过
+                }
+                // 背景参考色：左上角像素（透明画布 / 主题底色都适用）
+                var b0 = data[0], b1 = data[1], b2 = data[2], b3 = data[3];
+                for (var y = 0; y < cv.height; y++) {
+                    for (var x = 0; x < cv.width; x++) {
+                        var p = (y * cv.width + x) * 4;
+                        var a = data[p + 3];
+                        if (a < 8) continue;
+                        var cx = offX + x / dpr;
+                        var cy = offY + y / dpr;
+                        var isBg = Math.abs(data[p] - b0) <= 12
+                            && Math.abs(data[p + 1] - b1) <= 12
+                            && Math.abs(data[p + 2] - b2) <= 12
+                            && Math.abs(a - b3) <= 12;
+                        if (!isBg) {
+                            content.n++;
+                            if (cx < content.minX) content.minX = cx;
+                            if (cy < content.minY) content.minY = cy;
+                            if (cx > content.maxX) content.maxX = cx;
+                            if (cy > content.maxY) content.maxY = cy;
+                        }
+                        // 中心 label 用的纯红 #FF0000，饼图扇区色都是蓝/绿/青，不会撞色
+                        if (data[p] > 150 && data[p + 1] < 100 && data[p + 2] < 100 && a > 60) {
+                            red.sx += cx;
+                            red.sy += cy;
+                            red.n++;
+                        }
+                    }
+                }
+            }
+            return {
+                content: content,
+                ringCenter: content.n
+                    ? { x: (content.minX + content.maxX) / 2, y: (content.minY + content.maxY) / 2 }
+                    : null,
+                labelCenter: red.n ? { x: red.sx / red.n, y: red.sy / red.n } : null,
+                redCount: red.n,
+            };
+        };
+
+        // 独立复算 convert，不复用组件内部实现，避免「用实现验证实现」
+        var convert = function (all, v) {
+            if (typeof v === 'number') return v;
+            return all * parseFloat(v) / 100;
+        };
+
+        var dist = function (a, b) {
+            if (!a || !b) return NaN;
+            return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+        };
+
+        var fmt = function (p) {
+            return p ? '(' + p.x.toFixed(1) + ', ' + p.y.toFixed(1) + ')' : '-';
+        };
+
+        var collect = function (item) {
+            var chart = window.charts[item.key];
+            var pieGroup = chart.dataContainer.getPipelines().filter(function (p) {
+                return p && p.rect && p.labelLayout !== undefined && p.centerX !== undefined;
+            })[0];
+            var rect = pieGroup.rect;
+            var expect = {
+                x: rect.x + convert(rect.width, pieGroup.centerX),
+                y: rect.y + convert(rect.height, pieGroup.centerY),
+            };
+            // 改前的固定 50% 写法
+            var buggy = { x: rect.x + rect.width * 0.5, y: rect.y + rect.height * 0.5 };
+            var m = measure(item.key);
+            return { item: item, pieGroup: pieGroup, expect: expect, buggy: buggy, m: m };
+        };
+
+        var COLUMNS = [
+            ['用例', function (row) { return row.item.label; }],
+            ['生效 centerX/Y', function (row) {
+                return String(row.pieGroup.centerX) + ' / ' + String(row.pieGroup.centerY);
+            }],
+            ['圆心(按配置算)', function (row) { return fmt(row.expect); }],
+            ['圆环中心(像素)', function (row) { return fmt(row.m.ringCenter); }],
+            ['label中心(像素)', function (row) { return fmt(row.m.labelCenter); }],
+            ['改前预期(固定50%)', function (row) { return fmt(row.buggy); }],
+            ['改前误差', function (row) {
+                return isNaN(dist(row.m.labelCenter, row.buggy)) ? '-' : dist(row.m.labelCenter, row.buggy).toFixed(1);
+            }],
+            ['改后误差', function (row) {
+                return isNaN(dist(row.m.labelCenter, row.expect)) ? '-' : dist(row.m.labelCenter, row.expect).toFixed(1);
+            }],
+            ['结论', function (row) {
+                if (row.item.expectNoLabel) {
+                    return row.m.redCount === 0
+                        ? 'PASS（无中心 label，红像素 ' + row.m.redCount + '）'
+                        : 'FAIL（不该有红像素，实际 ' + row.m.redCount + '）';
+                }
+                if (!row.m.labelCenter) return 'FAIL（没采到中心 label）';
+                var dLabel = dist(row.m.labelCenter, row.expect);
+                var dRing = dist(row.m.ringCenter, row.expect);
+                return (dLabel <= 2 && dRing <= 2)
+                    ? 'PASS（label 偏差 ' + dLabel.toFixed(1) + 'px，圆环偏差 ' + dRing.toFixed(1) + 'px）'
+                    : 'FAIL（label 偏差 ' + dLabel.toFixed(1) + 'px，圆环偏差 ' + dRing.toFixed(1) + 'px）';
+            }],
+        ];
+
+        var renderTable = function () {
+            var rows = CASES.map(collect);
+            var table = document.getElementById('resultTable');
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>'
+                + rows.map(function (row) {
+                    return '<tr>' + COLUMNS.map(function (c) { return '<td>' + c[1](row) + '</td>'; }).join('') + '</tr>';
+                }).join('');
+            window.__rows = rows.map(function (row) {
+                return {
+                    case: row.item.label,
+                    centerX: String(row.pieGroup.centerX),
+                    centerY: String(row.pieGroup.centerY),
+                    expect: row.expect,
+                    ring: row.m.ringCenter,
+                    label: row.m.labelCenter,
+                    buggy: row.buggy,
+                    redCount: row.m.redCount,
+                    verdict: COLUMNS[COLUMNS.length - 1][1](row),
+                };
+            });
+        };
+
+        // 画布重画是异步的，等一拍再采样
+        setTimeout(renderTable, 900);
+    };
+</script>
+
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 260px;
+            width: 100%;
+        }
+
+        .dark-cell {
+            background: #181B24;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td>，
+           之前“tooltip 出现表格网格线”就是这么来的 */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f0f2f5;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：柱状图在 tcloud3 新主题下的表现（对应 v2 提交 a4763567）</b><br />
+        v2 的这个提交<b>只有 demo、没有源码改动</b>，本质是用柱状图把新主题跑一遍。这里按同样的覆盖面在 master 上做验证，
+        并补上对照项。<br />
+        覆盖 6 种柱状图变体（与 v2 demo 一致）：①普通纵向 ②横向（交换 x/yAxis）③纵向堆叠 ④横向堆叠 ⑤纵向分组堆叠 ⑥横向分组堆叠。<br />
+        1. <b>能否渲染</b>：表格最后一列统计画布非空像素数，&gt; 0 即渲染成功。<br />
+        2. <b>变体是否生效</b>：横向变体的 <code>xAxis.type</code> 应为 <code>value</code>、堆叠变体的 <code>series[].stack</code> 应非空。<br />
+        3. <b>master 特有差异</b>：master 会把主题的 <code>chartSeries.bar</code> 合并进每个系列（<code>optionManager.ts:648</code>）。
+        <code>cloud</code>（tCloud2）定义了 <code>{ barWidth: '70%', barGap: 10 }</code>，
+        而从 v2 移植过来的 <code>cloud3</code> 主题<b>没有 chartSeries</b>（v2 没有这套机制）——
+        最后一组对照就是看这个差异：<code>cloud</code> 的 <code>barWidth</code> 应为 <code>70%</code>，<code>cloud3</code> 应为 <code>undefined</code>。
+    </div>
+
+    <h3 style="font-size:14px;">6 种柱状图变体 × cloud3 / cloud3.dark</h3>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 普通纵向 — cloud3</h3>
+            <div id="v0Light" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">① 普通纵向 — cloud3.dark</h3>
+            <div id="v0Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>② 横向 — cloud3</h3>
+            <div id="v1Light" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">② 横向 — cloud3.dark</h3>
+            <div id="v1Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>③ 纵向堆叠 — cloud3</h3>
+            <div id="v2Light" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">③ 纵向堆叠 — cloud3.dark</h3>
+            <div id="v2Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>④ 横向堆叠 — cloud3</h3>
+            <div id="v3Light" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">④ 横向堆叠 — cloud3.dark</h3>
+            <div id="v3Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>⑤ 纵向分组堆叠 — cloud3</h3>
+            <div id="v4Light" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">⑤ 纵向分组堆叠 — cloud3.dark</h3>
+            <div id="v4Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>⑥ 横向分组堆叠 — cloud3</h3>
+            <div id="v5Light" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">⑥ 横向分组堆叠 — cloud3.dark</h3>
+            <div id="v5Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">对照：master 的 chartSeries.bar 机制（cloud 有配置，cloud3 无）</h3>
+    <div class="row">
+        <div class="cell">
+            <h3>普通纵向 — cloud（tCloud2，有 chartSeries.bar）</h3>
+            <p>barWidth 应为 70%</p>
+            <div id="ctrlCloud" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>普通纵向 — cloud3（无 chartSeries）</h3>
+            <p>barWidth 应为 undefined</p>
+            <div id="ctrlCloud3" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">解析结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var swapProperty = function (obj, p1, p2) {
+            var t = obj[p1];
+            obj[p1] = obj[p2];
+            obj[p2] = t;
+        };
+
+        // 与 v2 的 bar.html 保持一致的造数
+        var buildBarOption = function () {
+            return {
+                animation: false,
+                tooltip: {
+                    trigger: 'axis',
+                    show: true,
+                    axisPointer: { type: 'shadow', shadowStyle: { color: '#e5e5e5' } },
+                },
+                legend: { show: true },
+                grid: { left: 10, right: 10, bottom: 10, top: 10, containLabel: true },
+                xAxis: {
+                    boundaryGap: true,
+                    type: 'category',
+                    data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                },
+                yAxis: [{ type: 'value' }],
+                series: [
+                    { name: '直接访问', type: 'bar', data: [10, 52, 200, 334, 390, 330, 220] },
+                    { name: '请求数量', type: 'bar', data: [100, 520, 20, 33, 39, 33, 22] },
+                    { name: '服务器数量', type: 'bar', data: [110, 152, 120, 300, 390, 330, 122] },
+                    { name: 'IP数量', type: 'bar', data: [130, 112, 160, 90, 100, 30, 122] },
+                    { name: '日志level', type: 'bar', data: [130, 112, 160, 90, 100, 30, 122] },
+                ],
+            };
+        };
+
+        // 6 种变体，与 v2 demo 一一对应
+        var VARIANTS = {
+            v0: { label: '① 普通纵向', build: function (o) { return o; } },
+            v1: { label: '② 横向', build: function (o) { swapProperty(o, 'yAxis', 'xAxis'); return o; } },
+            v2: {
+                label: '③ 纵向堆叠',
+                build: function (o) { o.series.forEach(function (s) { s.stack = 'a'; }); return o; },
+            },
+            v3: {
+                label: '④ 横向堆叠',
+                build: function (o) {
+                    swapProperty(o, 'yAxis', 'xAxis');
+                    o.series.forEach(function (s) { s.stack = 'a'; });
+                    return o;
+                },
+            },
+            v4: {
+                label: '⑤ 纵向分组堆叠',
+                build: function (o) {
+                    for (var i = 1; i < 3 && i < o.series.length; i++) o.series[i].stack = 'a';
+                    for (var j = 3; j < o.series.length; j++) o.series[j].stack = 'b';
+                    return o;
+                },
+            },
+            v5: {
+                label: '⑥ 横向分组堆叠',
+                build: function (o) {
+                    swapProperty(o, 'yAxis', 'xAxis');
+                    for (var i = 1; i < 3 && i < o.series.length; i++) o.series[i].stack = 'a';
+                    for (var j = 3; j < o.series.length; j++) o.series[j].stack = 'b';
+                    return o;
+                },
+            },
+        };
+
+        var CASES = [];
+        Object.keys(VARIANTS).forEach(function (vk) {
+            CASES.push({ key: vk + 'Light', variant: vk, theme: 'cloud3' });
+            CASES.push({ key: vk + 'Dark', variant: vk, theme: 'cloud3.dark' });
+        });
+        CASES.push({ key: 'ctrlCloud', variant: 'v0', theme: 'cloud' });
+        CASES.push({ key: 'ctrlCloud3', variant: 'v0', theme: 'cloud3' });
+
+        window.charts = {};
+        CASES.forEach(function (item) {
+            var option = VARIANTS[item.variant].build(buildBarOption());
+            var chart = new TCharts('bar', document.getElementById(item.key));
+            chart.setOption(option, item.theme);
+            window.charts[item.key] = chart;
+        });
+
+        /** 统计容器里所有 canvas 的非透明像素数，用来判断"有没有真的画出来" */
+        var countPaintedPixels = function (container) {
+            var canvases = container.querySelectorAll('canvas');
+            var total = 0;
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                try {
+                    var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                    for (var p = 3; p < d.length; p += 4) {
+                        if (d[p] > 0) total++;
+                    }
+                } catch (e) { /* 取不到的画布跳过 */ }
+            }
+            return total;
+        };
+
+        var COLUMNS = [
+            ['用例', function (om, item) { return VARIANTS[item.variant].label; }],
+            ['主题入参', function (om, item) { return item.theme; }],
+            ['getTheme()', function (om) { return String(om.getTheme()); }],
+            ['isDarkTheme()', function (om) { return String(om.isDarkTheme()); }],
+            ['xAxis.type', function (om) {
+                var x = om.getFromOption('xAxis');
+                return String((Array.isArray(x) ? x[0] : x)?.type);
+            }],
+            ['series[0].stack', function (om) { return String(om.getFromOption('series')?.[0]?.stack); }],
+            ['series[0].barWidth', function (om) { return String(om.getFromOption('series')?.[0]?.barWidth); }],
+            ['series[0].barGap', function (om) { return String(om.getFromOption('series')?.[0]?.barGap); }],
+            ['画布非空像素', function (om, item) {
+                var n = countPaintedPixels(document.getElementById(item.key));
+                var cls = n > 0 ? '' : ' class="fail"';
+                return `<span${cls}>${n}</span>`;
+            }],
+        ];
+
+        var table = document.getElementById('resultTable');
+        var renderTable = function () {
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>'
+                + CASES.map(function (item) {
+                    var om = window.charts[item.key].optionManager;
+                    return '<tr>' + COLUMNS.map(function (c) { return `<td>${c[1](om, item)}</td>`; }).join('') + '</tr>';
+                }).join('');
+        };
+
+        renderTable();
+        setTimeout(renderTable, 1000);
+    };
+</script>
+
+</html>

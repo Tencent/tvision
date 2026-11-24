@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+
+const options = ref({
+                      title: {
+                        text: 'A股各行业涨幅',
+                        show: true
+                      },
+                      xAxis: {
+                        boundaryGap: true,
+                        axisLabel: {
+                          inside: false
+                        },
+                        type: 'category',
+                        data: ['计算机', '传媒', '建筑材料', '电子', '综合', '煤炭'],
+                        axisTick: {
+                          alignWithLabel: true
+                        }
+                      },
+                      yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                          formatter: (value) => `${value}%`
+                        }
+                      },
+                      series: [
+                        {
+                          name: '涨幅',
+                          type: 'bar',
+                          data: [-24.37, -25.98, -27.23, -35.89, 11.65, 12.32]
+                        }
+                      ]
+                    });
+const theme = ref('tvision');
+const chartType = ref('bar');
+
+</script>
+
+<template>
+  <tvision-charts  class="chart"
+    :chartType="chartType"
+    :options="options"
+    :theme="theme"
+    />
+</template>
+
+<style scoped>
+.chart {
+  width: 800px;
+  height: 500px;
+}
+</style>

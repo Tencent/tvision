@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .row { display: flex; }
+    .cell { width: 50%; }
+    .chart { height: 340px; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：bar tooltip 在 x 轴传入数字时不报错（对齐 v2 53c27e8e）</b><br />
+    1. 左图：xAxis（category）data 为<b>数字时间戳</b>——修复前 tooltip formatter 内
+    <code>axisValueLabel.replace()</code> 对 number 抛 TypeError；修复后 hover 正常显示数字表头；<br />
+    2. 右图：xAxis data 为字符串（对照组），hover 表头正常；<br />
+    3. 两图控制台均无报错，tooltip 数值行不受影响。
+  </div>
+  <div class="row">
+    <div class="cell"><h3>1. x 轴为数字（时间戳）</h3><div id="chartNum" class="chart"></div></div>
+    <div class="cell"><h3>2. x 轴为字符串（对照）</h3><div id="chartStr" class="chart"></div></div>
+  </div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      const buildOption = (xData) => ({
+        animation: false,
+        tooltip: {
+          show: true,
+          trigger: 'axis',
+        },
+        xAxis: [
+          {
+            show: true,
+            type: 'category',
+            inverse: false,
+            data: xData,
+          },
+        ],
+        yAxis: [
+          {
+            show: true,
+            type: 'value',
+          },
+        ],
+        series: [
+          {
+            name: 'cpu使用率',
+            type: 'bar',
+            data: [82.34, 55.12, 91.03, 45.66, 73.21, 62.88],
+          },
+          {
+            name: '内存使用率',
+            type: 'bar',
+            data: [45.1, 62.4, 38.9, 71.2, 55.6, 49.3],
+          },
+        ],
+      });
+
+      // 数字时间戳 —— 修复前的报错场景
+      const chartNum = new TCharts('bar', document.getElementById('chartNum'));
+      chartNum.setOption(buildOption([1760425800, 1760426100, 1760426400, 1760426700, 1760427000, 1760427300]), 'default');
+      // 字符串对照
+      const chartStr = new TCharts('bar', document.getElementById('chartStr'));
+      chartStr.setOption(buildOption(['10:10', '10:15', '10:20', '10:25', '10:30', '10:35']), 'default');
+
+      // 必须挂到 window，供自动化验证读取
+      window.charts = { chartNum, chartStr };
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:800px;width:850px;float:left;padding:10px;background-color: #333333;"></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="saveAsImage()">导出图片</button></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'shadow'        // 默认为直线，可选为：'line' | 'shadow'
+                }
+            },
+            grid: {
+                left: 20,
+                right: 20,
+                bottom: 20,
+                top:20,
+                containLabel: true
+            },
+            xAxis: {
+                type: 'value',
+                unit:'GB',
+                formatter: (value) => {
+                    console.log(value)
+                    return value;
+                }
+            },
+            yAxis: {
+                "type":"category","discription":[],
+                "data":["ins-demo813", "ins-demo814"],
+                // "axisLine":{"show":true,"lineStyle":{"color":"#f2f2f2","width":1,"type":"solid"}}
+            },
+            series: [
+                {"name":"CPU利用率","names":["c", "d", "e"],"type":"hBar","data":[3.766, 10, 20],"maxData":[40, 50, 50]},
+                {"name":"CPU利用率1","names":["ins-demo652-CPU利用率"],"type":"hBar","data":[4.883],"maxData":[30]},
+            ]
+        };
+        window.begin = new Date();
+        var chart = new TCharts('hBar', document.getElementById('test'));
+        chart.setOption(option, 'tvision.dark');
+        window.chart = chart;
+        window.chart.on('click', 'bar', function (params) {
+            console.log(params);
+        });
+    };
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+
+</script>
+
+</html>

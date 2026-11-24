@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;">
+        <button onclick="zoomLarge()">放大</button>
+        <button onclick="zoomSmall()">缩小</button>
+        <button onclick="saveLocation()">保存</button>
+    </div>
+         
+    <div id="test" style="height:800px;width: 1200px;position:absolute;padding:10px;margin: 100px"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    // 自定义连线 label：绘制带文字的圆角矩形（验证 link.drawLabel，对齐 v2 d98c1f60）
+    const drawRoundedRectangle = (ctx, defaultX, defaultY, borderColor, color, textColor, text, angle) => {
+        const r = 8; // 圆角半径
+        const height = 16; // 矩形高度
+        ctx.font = "10px";
+        let textWidth = ctx.measureText(text).width;
+        const width = textWidth + 20;
+
+        const x = defaultX - width / 2;
+        const y = defaultY - height / 2;
+        ctx.save();
+        ctx.translate(x + width / 2, y + height / 2);
+        ctx.rotate(angle);
+        ctx.translate(-(x + width / 2), -(y + height / 2));
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.arc(x + width - r, y + r, r, Math.PI * 1.5, Math.PI * 2);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.arc(x + width - r, y + height - r, r, 0, Math.PI * 0.5);
+        ctx.lineTo(x + r, y + height);
+        ctx.arc(x + r, y + height - r, r, Math.PI * 0.5, Math.PI);
+        ctx.lineTo(x, y + r);
+        ctx.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+        ctx.fill();
+        ctx.stroke();
+        const textX = x + width / 2;
+        const textY = y + height / 2;
+        ctx.fillStyle = textColor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, textX, textY);
+    };
+
+    window.onload = function () {
+
+        var chart = new TCharts('topo', document.getElementById('test'));
+        chart.setOption({
+            link: {
+                // 自定义渲染连线 label：每条连线的中心点画一个「10.4%｜345.1ms」圆角标签
+                drawLabel: (props) => {
+                    drawRoundedRectangle(
+                        props.ctx,
+                        props.labelPoint.x,
+                        props.labelPoint.y,
+                        "#F64041",
+                        "#FCE8E8",
+                        "#B42C3F",
+                        "10.4%｜345.1ms",
+                        props.angle
+                    );
+                }
+            }
+        }, 'default');
+        window.chart = chart;
+        chart.network.registerImages([
+            {
+                id:'application',
+                path:'M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+                color:'#8a8a8a',
+                width:24,
+                height : 24.
+            },
+            {
+                id:'subnet',
+                path:'M659.2 67.648a64 64 0 0 1 64 64V302.08h167.936a64 64 0 0 1 64 64v526.272a64 64 0 0 1-64 64H364.8a64 64 0 0 1-64-64V721.92H132.8a64 64 0 0 1-64-64V131.648a64 64 0 0 1 64-64H659.2z m104.384 361.92h-40.448l0.064 228.352a64 64 0 0 1-64 64H428.288v42.88a64 64 0 0 0 56.576 63.616l7.488 0.448h271.232a64 64 0 0 0 63.552-56.576l0.448-7.424V493.568a64 64 0 0 0-56.512-63.552l-7.488-0.448z',
+                color:'#1296db',
+                width:24,
+                height : 24.
+            },
+            {
+                id:'attachment',
+                path:'M939.52 331.38A465.39 465.39 0 1 0 976 512a462.4 462.4 0 0 0-36.48-180.62zM512 896c-211.74 0-384-172.26-384-384a382.29 382.29 0 0 1 90.31-247.12l540.81 540.81A382.29 382.29 0 0 1 512 896z m302.65-147.92L275.92 209.35A382.1 382.1 0 0 1 512 128c211.74 0 384 172.26 384 384a382.1 382.1 0 0 1-81.35 236.08z',
+                color:'#d81e06',
+                width: 12,
+                height : 12,
+            }
+        ]);
+        chart.network.add([
+            { group: 'groups', data: { id: 'g1', name:'groups-n1',collapsed:false }, position: { x: 200, y: 100 }, style:{width:60, height:60, image:'subnet', border: 3, lineDash:[2, 2]} },
+            { group: 'nodes', data: { id: 'n0', name:'skywalking-watch', parentId: 'g1' }, position: { x: 100, y: 100 }, style:{width:60, height:60, image:'application', color:'#D2514C', border:2} },
+            { group: 'nodes', data: { id: 'n1', name:'skywalking-agent', parentId: 'g1' }, position: { x: 300, y: 300 }, style:{width:60, height:60, image:'application', color:'#D2514C', border:2} },
+            { group: 'nodes', data: { id: 'n2', name:'skywalking-agent2', parentId: 'g1'}, position: { x: 500, y: 100 } , style:{width:60, height:60, image:'application'} },
+            { group: 'nodes', data: { id: 'n3', name:'skywalking-agent3' }, position: { x: 300, y: 500 }, style:{width:70, height:70, image:'application', color:'#F0A139', border:2} },
+            { group: 'edges', data: { id: 'e0', source: 'n0', target: 'n1', name:'e1-skywalking-agent'  }, style:{ color:'#AAAAAA', width:2,rotate: true}, attachments:[{id: 'attachment', image:'attachment' }]},
+            { group: 'edges', data: { id: 'e1', source: 'n1', target: 'n2', name:'e2-skywalking-agent' }, style:{ color:'#AAAAAA', width:2 , rotate: true}},
+            { group: 'edges', data: { id: 'e2', source: 'n1', target: 'n1', name:'e3-skywalking-agent' }, style:{ color:'#AAAAAA', width:2}},
+            { group: 'edges', data: { id: 'e3', source: 'n2', target: 'n3', name:'e3-skywalking-agent' }, style:{ color:'#AAAAAA', width:2, rotate: true, lineDash: [2, 2]}}
+        ]);
+
+        const elments = chart.network.getElements();
+        console.log('elments',elments);
+    };
+   window.zoomLevel = 1;
+    function zoomLarge() {;
+        // window.zoomLevel = window.zoomLevel * 2;
+        window.chart.network.zoom(2)
+    }
+
+    function zoomSmall() {;
+        // window.zoomLevel = window.zoomLevel/2;
+        window.chart.network.zoom(0.5)
+    }
+    function saveLocation() {
+        const result = window.chart.network.save();
+         console.log('location', result)
+    }
+</script>
+
+</html>

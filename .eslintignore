@@ -1,0 +1,10 @@
+node_modules/
+demo/
+dist/
+
+# 构建脚本
+webpack/
+scripts/
+
+# 测试代码
+tests/

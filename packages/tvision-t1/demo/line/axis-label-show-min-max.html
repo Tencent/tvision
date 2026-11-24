@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>axisLabel.showMinLabel / showMaxLabel（对齐 ECharts）</title>
+  <style>
+    body { margin: 20px; font: 13px/1.6 -apple-system, PingFang SC, sans-serif; background: #f7f9fc; }
+    h2 { font-size: 14px; margin: 8px 0 4px; color: #333; }
+    .desc { font-size: 12px; color: #666; margin-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cell { background: #fff; padding: 10px 14px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .chart { width: 100%; height: 280px; }
+    .tips { background: #fffbe6; border: 1px solid #ffe58f; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 12px; color: #8b6a1e; }
+    kbd { background: #eee; padding: 1px 6px; border-radius: 3px; font-family: monospace; font-size: 11px; }
+    .debug { margin-top: 4px; font-size: 11px; color: #666; font-family: monospace; word-break: break-all; }
+  </style>
+</head>
+<body>
+
+<div class="tips">
+  <b>验证清单</b>：
+  <ul style="margin: 4px 0; padding-left: 20px;">
+    <li>网格线 / 数据点位置 / 折线走向 4 图完全一致</li>
+    <li>被隐藏的 label 对应的 axisTick 刻度线也会一起消失</li>
+  </ul>
+  <b>调试信息</b>：每个 cell 底部输出 axis 上的 label render 可见性汇总
+</div>
+
+<div class="grid">
+  <div class="cell">
+    <h2>A. 对照组（默认）</h2>
+    <div id="chartA" class="chart"></div>
+    <div class="debug" id="dbgA"></div>
+  </div>
+
+  <div class="cell">
+    <h2>B. xAxis 隐藏首个（<kbd>showMinLabel: false</kbd>）</h2>
+    <div id="chartB" class="chart"></div>
+    <div class="debug" id="dbgB"></div>
+  </div>
+
+  <div class="cell">
+    <h2>C. yAxis 隐藏首个（<kbd>showMinLabel: false</kbd>）</h2>
+    <div id="chartC" class="chart"></div>
+    <div class="debug" id="dbgC"></div>
+  </div>
+
+  <div class="cell">
+    <h2>D. 全部隐藏首尾</h2>
+    <div id="chartD" class="chart"></div>
+    <div class="debug" id="dbgD"></div>
+  </div>
+</div>
+
+<script src="../../dist/umd/index.js?v=20261104a"></script>
+<script>
+  const categories = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月'];
+  const data = [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000];
+
+  const build = (xAxisLabel, yAxisLabel) => ({
+    animation: false,
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: categories,
+      axisLabel: xAxisLabel,
+    },
+    yAxis: {
+      axisLabel: yAxisLabel,
+    },
+    series: [{ name: '工资', type: 'line', data, showType: ['line', 'scatter'] }],
+  });
+
+  const charts = {
+    A: new TCharts('line', document.getElementById('chartA')),
+    B: new TCharts('line', document.getElementById('chartB')),
+    C: new TCharts('line', document.getElementById('chartC')),
+    D: new TCharts('line', document.getElementById('chartD')),
+  };
+
+  charts.A.setOption(build({}, {}), 'default');
+  charts.B.setOption(build({ showMinLabel: false }, {}), 'default');
+  charts.C.setOption(build({}, { showMinLabel: false }), 'default');
+  charts.D.setOption(build(
+    { showMinLabel: false, showMaxLabel: false },
+    { showMinLabel: false, showMaxLabel: false },
+  ), 'default');
+
+  // 调试：dump 每个 chart 上 xAxis/yAxis 的 label render 可见性
+  setTimeout(() => {
+    const dump = (chart, id) => {
+      const el = document.getElementById(id);
+      try {
+        const xAxises = chart.coordinateControl.getHorizontalAxisArray();
+        const yAxises = chart.coordinateControl.getVerticalAxisArray();
+        const x = xAxises && xAxises[0];
+        const y = yAxises && yAxises[0];
+        const dumpAxis = (ax, name) => {
+          if (!ax) return `${name}=n/a`;
+          const renders = ax.tableRenders || ax.labelRenders || [];
+          const hidden = [];
+          for (let i = 0; i < renders.length; i++) {
+            if (renders[i] && typeof renders[i].isVisible === 'function' && !renders[i].isVisible()) {
+              hidden.push(i);
+            }
+          }
+          const lbl = ax.axisParam && ax.axisParam.axisLabel;
+          return `${name}={hidden:[${hidden.join(',') || 'empty'}], rendersLen:${renders.length}, showMinLabel:${lbl && lbl.showMinLabel}, showMaxLabel:${lbl && lbl.showMaxLabel}}`;
+        };
+        el.textContent = `${dumpAxis(x, 'xAxis')} | ${dumpAxis(y, 'yAxis')}`;
+      } catch (e) {
+        el.textContent = 'error: ' + e.message;
+      }
+    };
+    dump(charts.A, 'dbgA');
+    dump(charts.B, 'dbgB');
+    dump(charts.C, 'dbgC');
+    dump(charts.D, 'dbgD');
+  }, 500);
+
+  window.__charts = charts;
+</script>
+</body>
+</html>

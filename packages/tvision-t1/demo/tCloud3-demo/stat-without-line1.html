@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+</head>
+<body>
+    <div style="display: flex;width: 90%;"> 
+        <div id="test" style="height:200px;padding:10px;width: 50%;"></div>
+        <div id="test2" style="height:200px;padding:10px;width: 50%;"></div>
+    </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var option = {
+    "toolbox": {
+        "feature": {}
+    },
+    "xAxis": [
+        {
+            "show": true,
+            "type": "category",
+            "inverse": false,
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": "#f2f2f2",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisTick": {
+                "show": false,
+                "inside": false,
+                "length": 5,
+                "lineStyle": {
+                    "color": "#f2f2f2",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisLabel": {
+                "show": true,
+                "inside": false,
+                "color": "rgba(0, 0, 0, 0.3)",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+                "fontFamily": "PingFang SC",
+                "fontSize": "12",
+                "margin": 2
+            },
+            "splitLine": {
+                "show": false,
+                "lineStyle": {
+                    "color": [
+                        "#EEF1F8"
+                    ],
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "noDataColor": "#DCDCDC",
+            "data": [
+                1761812576,
+                1761812636,
+                1761812696,
+                1761812756,
+                1761812816,
+                1761812876,
+                1761812936,
+                1761812996,
+                1761813056,
+                1761813116,
+                1761813176,
+                1761813236,
+                1761813296,
+                1761813356,
+                1761813416,
+                1761813476,
+                1761813536,
+                1761813596,
+                1761813656,
+                1761813716,
+                1761813776,
+                1761813836,
+                1761813896,
+                1761813956,
+                1761814016,
+                1761814076,
+                1761814136,
+                1761814196,
+                1761814256,
+                1761814316,
+                1761814376,
+                1761814436,
+                1761814496,
+                1761814556,
+                1761814616,
+                1761814676,
+                1761814736,
+                1761814796,
+                1761814856,
+                1761814916,
+                1761814976,
+                1761815036,
+                1761815096,
+                1761815156,
+                1761815216,
+                1761815276,
+                1761815336,
+                1761815396,
+                1761815456,
+                1761815516,
+                1761815576,
+                1761815636,
+                1761815696,
+                1761815756,
+                1761815816,
+                1761815876,
+                1761815936,
+                1761815996,
+                1761816056,
+                1761816116,
+                1761816176
+            ]
+        }
+    ],
+    "yAxis": [
+        {
+            "show": false,
+            "type": "value",
+            "inverse": false,
+            "axisLine": {
+                "show": false,
+                "lineStyle": {
+                    "color": "#f2f2f2",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisTick": {
+                "show": false,
+                "inside": false,
+                "length": 5,
+                "lineStyle": {
+                    "color": "#f2f2f2",
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "axisLabel": {
+                "show": false,
+                "inside": false,
+                "color": "rgba(0, 0, 0, 0.3)",
+                "fontStyle": "normal",
+                "fontWeight": "normal",
+                "fontFamily": "PingFang SC",
+                "fontSize": "12",
+                "margin": 0
+            },
+            "splitLine": {
+                "show": false,
+                "lineStyle": {
+                    "color": [
+                        "#EEF1F8"
+                    ],
+                    "width": 1,
+                    "type": "solid"
+                }
+            },
+            "noDataColor": "#DCDCDC",
+            "max": 13.8
+        }
+    ],
+    "tooltip": {
+        "show": false,
+        "styles": {
+            "backgroundColor": "#fff",
+            "borderWidth": "0px",
+            "borderColor": "#333",
+            "borderRadius": "4px",
+            "color": "#000",
+            "font": "14px/24px Roboto,San Francisco,Helvetica Neue,Helvetica,Arial,PingFangSC-Light,Hiragina Sans GB,WenQuanYi Micro Hei,microsoft yahei ui,microsoft yahei,sans-serif",
+            "padding": "5px",
+            "boxShadow": "0px 4px 4px -2px rgba(208,208,208,0.7)",
+            "display": "block",
+            "border": "solid 1px #ccc"
+        },
+        "axisPointer": {
+            "show": false,
+            "type": "line",
+            "shadowStyle": {
+                "opacity": 0.5,
+                "color": "#e5e5e5",
+                "shadowBlur": 0,
+                "shadowOffsetX": 0,
+                "shadowOffsetY": 0
+            },
+            "lineStyle": {
+                "opacity": 1,
+                "color": "#bbbbbb",
+                "shadowBlur": 0,
+                "shadowOffsetX": 0,
+                "shadowOffsetY": 0,
+                "width": 2
+            }
+        },
+        "visualMap": {
+            "textStyle": {
+                "color": "#888888"
+            }
+        },
+        "trigger": "axis",
+        "position": [
+            null,
+            "70%"
+        ]
+    },
+    "series": [
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#F0F1F5",
+            "axisLine": {
+                "show": true,
+                "lineStyle": {
+                    "color": [
+                        "#44BF9A",
+                        "#FABC1E",
+                        "#F06C6C",
+                        "#246DE6"
+                    ]
+                },
+                "width": "1%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "name": "ins-demo543(as-tke-np-jr5js7z0)",
+            "extendInfo": {
+                "name": "ins-demo543(as-tke-np-jr5js7z0)",
+                "isCurrent": true,
+                "prefix": "",
+                "detail": "ins-demo543(as-tke-np-jr5js7z0)",
+                "insName": "ins-demo543",
+                "metricText": "ins-demo543(as-tke-np-jr5js7z0)",
+                "metric": "CPU利用率",
+                "chartId": {
+                    "metricName": "CpuUsage",
+                    "namespace": "QCE/CVM",
+                    "configId": "cvm",
+                    "dimensions": {
+                        "region": "ap-guangzhou",
+                        "InstanceId": "ins-demo543"
+                    }
+                },
+                "aggregate": "",
+                "compareType": "",
+                "yesterdayEndTime": "2025-10-29T17:22:56+08:00",
+                "lastweekEndTime": "2025-10-23T17:22:56+08:00",
+                "unit": "%"
+            },
+            "category": "ins-demo543",
+            "yAxisIndex": 0,
+            "type": "line",
+            "smooth": false,
+            "lineStyle": {
+                "normal": {
+                    "width": 1
+                }
+            },
+            "areaStyle": {
+                "opacity": 0.1
+            },
+            "data": [
+                3.933,
+                3.967,
+                3.95,
+                3.95,
+                4.5,
+                3.983,
+                3.95,
+                4.033,
+                3.917,
+                4.517,
+                3.95,
+                3.95,
+                3.983,
+                3.9,
+                4.467,
+                4.067,
+                4,
+                3.933,
+                3.9,
+                4.45,
+                3.9,
+                3.95,
+                3.95,
+                3.917,
+                4.45,
+                3.967,
+                3.967,
+                3.817,
+                3.917,
+                4.533,
+                3.9,
+                3.9,
+                3.917,
+                4.067,
+                4.5,
+                3.933,
+                4,
+                4.067,
+                4,
+                4.6,
+                3.983,
+                3.9,
+                4,
+                3.967,
+                4.45,
+                3.967,
+                3.917,
+                3.967,
+                3.983,
+                4.55,
+                3.983,
+                4.033,
+                3.967,
+                3.983,
+                4.517,
+                3.917,
+                3.983,
+                3.9,
+                3.933,
+                4.533,
+                null
+            ]
+        }
+    ],
+    "markLine": {
+        "symbol": "none",
+        "lineStyle": {
+            "normal": {
+                "color": "#BCC2C8",
+                "width": 1,
+                "type": "dashed",
+                "opacity": 0.5
+            }
+        },
+        "bubble": {
+            "strokeStyle": "#F0F4F7",
+            "fillStyle": "#F0F4F7",
+            "fontColor": " #000"
+        }
+    },
+    "color": [
+        "#EABA4F"
+    ],
+    "visualMap": {
+        "show": false,
+        "textStyle": {
+            "color": "#444444"
+        }
+    },
+    "title": "",
+    "legend": {
+        "show": false
+    },
+    "dataZoom": [
+        {
+            "start": 0
+        },
+        {
+            "type": "inside",
+            "show": false,
+            "showResetBtn": false,
+            "resetText": "重置",
+            "enable": false
+        }
+    ],
+    "grid": {
+        "left": 0,
+        "right": 0,
+        "bottom": 0,
+        "top": 0,
+        "containLabel": true
+    },
+    "theme": "cloud3",
+    "stat": {
+        "title": {
+            "padding": [
+                4,
+                10
+            ],
+            "value": "ins-demo543(as-tke-np-jr5js7z0)",
+            "color": "rgba(255,255,255,0.5)"
+        },
+        "label": {
+            "padding": [
+                10,
+                10
+            ],
+            "value": 4.533
+        },
+        "showArea": true,
+        "unit": ""
+    },
+    "animation": false
+}
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+
+        window.option = option;
+        window.chart = chart;
+    };
+</script>
+
+</html>

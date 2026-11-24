@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 420px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：自定义 content 节点的 borderWidth / 卫星定位 / 选中态优先级 / hover 滞后（对齐 v2 8d6317ac / MR !387）</b><br />
+    1. <b>卫星 attachment 定位</b>：自定义 content 节点（size 与实际绘制矩形不一致）的展开图标挂在节点<b>右下角</b>
+    （依赖 getNodeRect()，修复前按 location + size/2 计算会偏移）；<br />
+    2. <b>borderWidth</b>：content 元素可设置 borderWidth（默认/hover 1px，选中态 2px）；<br />
+    3. <b>选中态优先级</b>：节点同时处于选中 + hover 时，content 计算样式取 <b>selected</b>（修复前被 hover 覆盖）；<br />
+    4. <b>hover 滞后</b>：鼠标移开 / hover 到不可选元素时，dataContainer.hoverData 被清空，高亮不残留。
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      const EXPAND_SVG = 'M512 704 256 448h512z';
+      const buildContent = (text) => ({
+        direction: 'horizontal',
+        style: {
+          width: 320,
+          height: 44,
+          backgroundColor: '#fff',
+          borderColor: '#E6E9EF',
+          borderRadius: 4,
+          paddingTop: 12,
+          paddingRight: 40, // 预留右侧卫星图标空间
+          paddingBottom: 12,
+          paddingLeft: 12,
+          borderWidth: 1,
+        },
+        hoverStyle: { borderColor: '#0052D9', borderWidth: 1 },
+        selectedStyle: { borderColor: '#0052D9', borderWidth: 2 },
+        children: [
+          {
+            direction: 'horizontal',
+            widthGrow: 1,
+            widthShrink: 1,
+            children: [
+              {
+                style: { color: '#000000', fontWeight: 500, fontSize: 12, marginLeft: 8 },
+                horizontalAlign: 'left',
+                verticalAlign: 'bottom',
+                text,
+              },
+            ],
+          },
+          {
+            direction: 'horizontal',
+            widthGrow: 0,
+            widthShrink: 0,
+            style: {
+              width: 70,
+              height: 20,
+              backgroundColor: '#fff',
+              borderColor: '#E6E9EF',
+              borderWidth: 1,
+              borderRadius: 20,
+              paddingLeft: 8,
+              paddingRight: 8,
+            },
+            children: [
+              { style: { color: '#000000', fontSize: 12 }, text: '详情' },
+            ],
+          },
+        ],
+      });
+
+      const chart = new TCharts('topo', document.getElementById('test'));
+      chart.setOption({
+        hoverToggle: { enable: true }, // 开启 hover 联动动画
+        tooltip: { show: true },
+      }, 'default');
+      chart.network.registerImages([
+        { id: 'expand', path: EXPAND_SVG, color: '#8a8a8a', width: 16, height: 16 },
+      ]);
+
+      chart.network.add([
+        {
+          group: 'nodes',
+          style: { width: 320, height: 44 },
+          data: {
+            id: 'n1',
+            name: '自定义节点A',
+            content: buildContent('耗时 208.060ms'),
+            grabbable: false,
+          },
+          position: { x: 300, y: 120 },
+          // 使用卫星 attachment 渲染展开图标（layout 在 position 内）
+          attachments: [
+            { id: 'expand1', image: 'expand', imageStyle: 'auto', position: { layout: 'left', offset: { x: -28, y: 0 } } },
+          ],
+        },
+        {
+          group: 'nodes',
+          style: { width: 320, height: 44 },
+          data: {
+            id: 'n2',
+            name: '自定义节点B',
+            content: buildContent('耗时 39.129ms'),
+            grabbable: false,
+          },
+          position: { x: 300, y: 300 },
+          attachments: [
+            { id: 'expand2', image: 'expand', imageStyle: 'auto', position: { layout: 'left', offset: { x: -28, y: 0 } } },
+          ],
+        },
+        { group: 'edges', data: { id: 'e1', source: 'n1', target: 'n2' } },
+      ]);
+
+      window.charts = { chart };
+    };
+  </script>
+</body>
+</html>

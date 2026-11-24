@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+        onclick="zoomLarge()">放大</button></div>
+        <div id="test3" style="height:150px;width:100%;float:left;padding:10px;"><button
+         onclick="zoomSmall()">缩小</button></div>
+    <div id="test" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+
+        var chart = new TCharts('topo', document.getElementById('test'));
+        chart.setOption({
+            link: {
+                curve: {
+                    direction: { x: 1, y: 0}
+                }
+            }
+        }, 'default');
+        window.chart = chart;
+        chart.network.add([
+            { group: 'nodes', data: { id: 'n0', name: 'node0' }, position: { x: 300, y: 200 }},
+            { group: 'nodes', data: { id: 'n1', name: 'node1' }, position: { x: 500, y: 100 }, style:{width:30, height:30, image:'application'} },
+            { group: 'nodes', data: { id: 'n2', name: 'node2' }, position: { x: 500, y: 300 }, style:{width:30, height:30, image:'application'} },
+            { group: 'nodes', data: { id: 'n3', name: 'node3' }, position: { x: 500, y: 200 }, style:{width:30, height:30, image:'application'} },
+            { group: 'edges', data: { id: 'e0', source: 'n0', target: 'n1' } },
+            { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n2' } },
+            { group: 'edges', data: { id: 'e2', source: 'n0', target: 'n3' } },
+        ]);
+    };
+   window.zoomLevel = 1;
+    function zoomLarge() {;
+        window.zoomLevel = window.zoomLevel * 2;
+        window.chart.network.zoom(window.zoomLevel)
+    }
+
+    function zoomSmall() {;
+        window.zoomLevel = window.zoomLevel/2;
+        window.chart.network.zoom(window.zoomLevel)
+    }
+</script>
+
+</html>

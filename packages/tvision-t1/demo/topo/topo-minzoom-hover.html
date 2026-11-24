@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        #topo {
+            height: 400px;
+            width: 100%;
+            border: 1px solid #e7e7e7;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：滚轮最小缩放限制 + hover 链路线粗 +1px（v2 merge !378 = 285a2c91，分支提交 4ee9ce84 + f3a1cf52）</b><br />
+        <b>① minZoom 链路</b>：<code>NetworkManager.calcMinScaleValue()</code> 按 <code>node.imageNodeMiniSize / 节点最短边</code>
+        算出 <code>minScaleValue</code>，同步给 <code>scrollView.setMinZoom()</code>。本例节点 60×60、imageNodeMiniSize=40 →
+        <code>max(40/60, 0.2).toFixed(1) = 0.7</code>。<br />
+        <b>② 滚轮封底</b>：连续缩小 4 次（0.9 → 0.81 → 0.729 → 第 4 次 0.656 触底），zoom 应停在 0.7 不再变小；
+        触底同时 <code>hideNodeImages()</code>（节点退化实心圆：<code>isShowImage/isShowLabel = false</code>），
+        放大回来 <code>retNodeImages()</code> 恢复。<br />
+        <b>③ hover 线粗</b>：开启 <code>hoverToggle.enable</code> 后 hover 链路触发蚂蚁动画，
+        线宽 = <code>width + (selected ? 2 : 0) + (isAnimation() ? 1 : 0)</code>。
+        在链路中点垂直方向实测墨迹厚度：动画态应比静止态<b>粗 1px</b>（本例 width=2 → 2px vs 3px）。
+        厚度按当前 zoom 换算回 CSS 像素（绘制发生在缩放变换里，屏幕厚度 = lineWidth × zoom）。测试在 zoom=1 时做。<br />
+        <b>事件模拟注意</b>：滚轮事件是 WebKit 私有的 <code>mousewheel</code>（代码读 <code>event.wheelDelta</code>，
+        合成 WheelEvent 没有该字段），需要 <code>defineProperty</code> 强制注入；坐标同理（<code>getEventPosition</code> 读 offsetX/offsetY）。
+    </div>
+
+    <div id="topo"></div>
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var chart = new TCharts('topo', document.getElementById('topo'));
+        chart.setOption({
+            animation: false,
+            // hover 链路蚂蚁动画开关（TooltipHandler.showLinkAnimation 消费）。
+            // tooltip 本身关掉：悬停时 tooltip 矩形会画在链路附近，污染线厚采样；
+            // 动画的触发在 tooltip concert 流程里、不受 tooltip.show 影响。
+            tooltip: { show: false },
+            hoverToggle: { enable: true },
+            node: {
+                // 节点最小尺寸：缩放低于 imageNodeMiniSize/节点最短边 时退化实心圆
+                imageNodeMiniSize: 40,
+            },
+        }, 'default');
+        window.chart = chart;
+
+        chart.network.registerImages([
+            {
+                id: 'application',
+                path: 'M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+                color: '#8a8a8a',
+                width: 24,
+                height: 24,
+            },
+        ]);
+
+        chart.network.add([
+            { group: 'nodes', data: { id: 'n0', name: 'node-0' }, position: { x: 100, y: 100 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 4 } },
+            { group: 'nodes', data: { id: 'n1', name: 'node-1' }, position: { x: 400, y: 100 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 4 } },
+            { group: 'edges', data: { id: 'e0', source: 'n0', target: 'n1', name: 'link' }, style: { color: '#AAAAAA', width: 2 } },
+        ]);
+
+        // 开启滚轮缩放（对齐 v2 demo topo-for-mininode 的做法）
+        chart.network.scrollView.setEnableMouseWheel(true);
+        chart.network.scrollView.setMouseWheelAction('zoom');
+
+        // ---------- 工具 ----------
+        var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+        var results = [];
+        var add = function (name, actual, expect, tol) {
+            var pass = tol !== undefined
+                ? Math.abs(Number(actual) - Number(expect)) <= tol
+                : String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+
+        var links = function () {
+            return chart.dataContainer.getPipelines().filter(function (p) { return p.fromNode && p.toNode; });
+        };
+        var nodes = function () {
+            return chart.dataContainer.getPipelines().filter(function (p) { return p.location && !p.fromNode; });
+        };
+
+        /** 注入 offsetX/offsetY/wheelDelta 的合成事件（这三个字段合成事件不自带，必须强制注入） */
+        var fire = function (type, x, y, wheelDelta) {
+            var ev = new MouseEvent(type, {
+                clientX: x, clientY: y,
+                bubbles: true, cancelable: true, view: window,
+            });
+            Object.defineProperty(ev, 'offsetX', { get: function () { return x; } });
+            Object.defineProperty(ev, 'offsetY', { get: function () { return y; } });
+            if (wheelDelta !== undefined) {
+                Object.defineProperty(ev, 'wheelDelta', { get: function () { return wheelDelta; } });
+            }
+            chart.container.dispatchEvent(ev);
+        };
+
+        /** 生成一个"读像素器"：一次性抓取所有画布的整幅像素，之后采样零开销 */
+        var makeReader = function () {
+            var canvases = Array.from(chart.container.querySelectorAll('canvas')).filter(function (c) { return c.width; });
+            var bufs = canvases.map(function (cv) {
+                return {
+                    cv: cv,
+                    w: cv.width,
+                    h: cv.height,
+                    scale: cv.width / cv.clientWidth,
+                    d: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+                };
+            });
+            return function (x, y) {
+                var alpha = 0;
+                for (var i = 0; i < bufs.length; i++) {
+                    var b = bufs[i];
+                    var X = Math.round(x * b.scale), Y = Math.round(y * b.scale);
+                    if (X < 0 || Y < 0 || X >= b.w || Y >= b.h) continue;
+                    var a = b.d[(Y * b.w + X) * 4 + 3];
+                    if (a > alpha) alpha = a;
+                }
+                return alpha;
+            };
+        };
+
+        /**
+         * 用命中测试找链路<b>真实曲线路径</b>上的采样点。
+         * 链路默认画的是贝塞尔曲线（simpleLine 为空、走 curveLine 分支），
+         * 曲线会偏离两端节点中心的直线连线 —— 直接在直线上采样会完全打偏。
+         * isSelected 内部沿真实路径做 containStroke，网格扫出的命中点一定在线上。
+         * 先收集全部命中点，再等间隔抽样，让采样点铺满整条曲线而不是挤在扫到的第一段。
+         */
+        var findHitPoints = function (link, want) {
+            var a = link.fromNode.location;
+            var b = link.toNode.location;
+            var minX = Math.min(a.x, b.x) - 60, maxX = Math.max(a.x, b.x) + 60;
+            var minY = Math.min(a.y, b.y) - 100, maxY = Math.max(a.y, b.y) + 100;
+            var all = [];
+            for (var y = minY; y <= maxY && all.length < 400; y += 3) {
+                for (var x = minX; x <= maxX && all.length < 400; x += 3) {
+                    if (link.isSelected({ x: x, y: y })) {
+                        all.push({ x: x, y: y });
+                    }
+                }
+            }
+            var hits = [];
+            var step = Math.max(1, Math.floor(all.length / want));
+            for (var i = 0; i < all.length; i += step) {
+                hits.push(all[i]);
+            }
+            return hits;
+        };
+
+        /**
+         * 实测链路墨迹线宽（CSS px）：用<b>相邻命中点估算曲线局部切线</b>，沿严格垂直
+         * 方向过每个点扫 ±6px，对 alpha 做加权积分（sum/255×步长）。
+         * 垂直方向必是完整穿越：积分 = 线宽，且与命中点是否偏离线中心无关
+         * （isSelected 的命中带比可见描边宽，命中点沿线方向有偏移时，垂直线平移后
+         * 仍是完整穿越）。alpha 积分在抗锯齿下质量守恒，2px 线积出来就是 ~2。
+         * points 需先按曲线走向排序（本例曲线 x 单调，按 x 排序即可）。
+         * 返回 [{p, w}]，w 为该点线宽（dash 空隙处为 ~0）。
+         */
+        var measureLineWidths = function (points, read) {
+            var out = [];
+            for (var i = 1; i < points.length - 1; i++) {
+                var p = points[i];
+                var p0 = points[i - 1];
+                var p1 = points[i + 1];
+                var dx = p1.x - p0.x, dy = p1.y - p0.y;
+                var len = Math.sqrt(dx * dx + dy * dy);
+                if (len < 1e-6) continue;
+                var px = -dy / len, py = dx / len; // 切线的垂直方向
+                var mass = 0;
+                for (var o = -6; o <= 6; o += 0.25) {
+                    mass += (read(p.x + px * o, p.y + py * o) / 255) * 0.25;
+                }
+                out.push({ p: p, w: mass });
+            }
+            return out;
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        var run = async function () {
+            results = [];
+            var sv = chart.network.scrollView;
+            var link = links()[0];
+            var node = nodes()[0];
+            if (!link || !node) {
+                results.push({ name: '链路/节点未找到', actual: '-', expect: '-', pass: false });
+                return;
+            }
+            var centerX = chart.container.clientWidth / 2;
+            var centerY = chart.container.clientHeight / 2;
+
+            // ---------- ① minZoom 链路 ----------
+            add('① network.minScaleValue（imageNodeMiniSize 40 / 最短边 60）',
+                chart.network.minScaleValue, 0.7);
+            add('① scrollView.minZoom（calcMinScaleValue → setMinZoom 联动）',
+                sv.minZoom, chart.network.minScaleValue);
+            add('① 初始 zoom', sv.getZoom(), 1);
+
+            // ---------- ③ hover 线粗（zoom=1 时测，避免换算误差） ----------
+            add('③ hover 前 isAnimation()', link.isAnimation(), false);
+            // 先用命中测试在真实曲线路径上取采样点（几何路径动画前后不变，可复用），
+            // 按曲线走向排序（本例曲线 x 单调）
+            var hitPoints = findHitPoints(link, 20).sort(function (a, b) { return a.x - b.x; });
+            // 静止态逐点测线宽，过滤掉"块状墨迹"：线本身 ≤3px，静止态测得 >4px的点
+            // 必然落在箭头（实心三角）/label 文字/节点边框上 —— 剔除，只留真正的线段点
+            var staticReader = makeReader();
+            var measured = measureLineWidths(hitPoints, staticReader);
+            var linePoints = measured.filter(function (m) { return m.w > 0.1 && m.w <= 4; })
+                .map(function (m) { return m.p; });
+            add('③ 采样点数（命中 ' + hitPoints.length + '，线段点 ' + linePoints.length + '，均达标）',
+                hitPoints.length >= 15 && linePoints.length >= 5, true);
+            if (linePoints.length < 5) {
+                results.push({ name: '③ 线段采样点不足', actual: linePoints.length, expect: '>=5', pass: false });
+                return;
+            }
+            // 静止态：过滤后的点全在实线上，取最小值（≈ width）
+            var normal = Infinity;
+            measureLineWidths(linePoints, staticReader).forEach(function (m) {
+                if (m.w < normal) normal = m.w;
+            });
+            normal = +normal.toFixed(2);
+            add('③ 静止态线厚（CSS px，width=2）', normal, 2, 0.6);
+
+            // hover 触发蚂蚁动画。鼠标位置取任一线段点（必在链路上）。
+            // 注意 topo 的 tooltip concert 有 100ms 防抖（chart-core 里 hoverSetTimeout），
+            // 必须等防抖 + 动画跑起来之后再采样，否则 isAnimation() 还是 false。
+            var hoverP = linePoints[Math.floor(linePoints.length / 2)];
+            fire('mousemove', hoverP.x, hoverP.y);
+            await sleep(500);
+
+            // 动画态：同批线段点上的 [10,5] 蚂蚁虚线 —— 单点单轮可能落在 dash 空隙
+            // （线宽测得 ~0），多轮采样（轮间等待让虚线推进）取最大。
+            var animatedCss = 0;
+            for (var s = 0; s < 10; s++) {
+                var reader = makeReader();
+                measureLineWidths(linePoints, reader).forEach(function (m) {
+                    if (m.w > animatedCss) animatedCss = m.w;
+                });
+                await sleep(120);
+            }
+            animatedCss = +animatedCss.toFixed(2);
+            add('③ hover 后 isAnimation()（防抖 100ms 后）', link.isAnimation(), true);
+            add('③ 动画态线厚（CSS px，width+1=3）', animatedCss, 3, 0.6);
+            add('③ 厚度增量（动画 - 静止）', +(animatedCss - normal).toFixed(2), 1, 0.6);
+
+            // ---------- ② 滚轮封底 ----------
+            var zooms = [];
+            for (var i = 0; i < 4; i++) {
+                fire('mousewheel', centerX, centerY, -120); // 缩小
+                zooms.push(+sv.getZoom().toFixed(4));
+            }
+            add('② 连续缩小 4 次的 zoom 序列', zooms.join(' → '), '0.9 → 0.81 → 0.729 → 0.7');
+            add('② 触底后 zoom 不低于 minZoom', sv.getZoom() >= sv.minZoom, true);
+            add('② 触底后节点 isShowImage（实心圆）', node.isShowImage, false);
+            add('② 触底后节点 isShowLabel', node.isShowLabel, false);
+
+            fire('mousewheel', centerX, centerY, 120); // 放大一次
+            add('② 放大一次后 zoom（1.1 × 0.7）', +sv.getZoom().toFixed(4), 0.77, 0.01);
+            add('② 放大后节点 isShowImage（恢复）', node.isShowImage, true);
+            // retNodeImages 按节点自身配置恢复：本例节点没配 hideLabel/showLabel，
+            // 恢复成 undefined（语义为「默认显示」）而非 true —— 断言取「非 false 即已恢复」
+            add('② 放大后节点 isShowLabel（非 false 即恢复显示）', node.isShowLabel !== false, true);
+        };
+
+        setTimeout(function () {
+            run().then(render).catch(function (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+                render();
+            });
+        }, 1500);
+    };
+</script>
+
+</html>

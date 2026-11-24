@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .row { display: flex; }
+    .cell { width: 50%; }
+    .chart { height: 340px; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：折线图 visualMap 分段标红（对齐 v2 90b3a702 + 67d32a81）</b><br />
+    1. 左上（对照组）：不配置 visualMap，整条折线单色，能力未被污染；<br />
+    2. 右上（dimension: 1）：按 y 值分段 —— &le;11000 黄色、(11000,15000] 黑色、&gt;15000 红色，且阈值处的过渡线段在交叉点精确换色；<br />
+    3. 左下（dimension: 0）：按 x 索引分段 —— 索引 &le;5 紫色、&gt;5 红色；<br />
+    4. 右下（不配置 dimension）：默认维度应为 0（67d32a81 的调整），着色结果与左下完全一致；<br />
+    5. 四个图的坐标轴类目、数值均不受影响。
+  </div>
+  <div class="row">
+    <div class="cell"><h3>1. 对照组（无 visualMap）</h3><div id="chartBaseline" class="chart"></div></div>
+    <div class="cell"><h3>2. dimension: 1（按 y 值分段）</h3><div id="chartDim1" class="chart"></div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><h3>3. dimension: 0（按 x 索引分段）</h3><div id="chartDim0" class="chart"></div></div>
+    <div class="cell"><h3>4. 不配置 dimension（默认=0）</h3><div id="chartDefault" class="chart"></div></div>
+  </div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      // 四个实例共用同一份数据，便于横向比对
+      const categories = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月'];
+      const seriesData = [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000];
+      // dimension:1 的分段：<=11000 黄，(11000,15000] 黑，>15000 红
+      const piecesByValue = [
+        { lte: 11000, color: '#FBDB0F' },
+        { gt: 11000, lte: 15000, color: 'black' },
+        { gt: 15000, lte: 30000, color: 'red' },
+      ];
+      // dimension:0 的分段：索引<=5 紫，>5 红
+      const piecesByIndex = [
+        { lte: 5, color: '#6548BD' },
+        { gt: 5, color: 'red' },
+      ];
+
+      const buildOption = (visualMap) => ({
+        animation: false,
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          data: categories,
+        },
+        yAxis: {
+          axisLabel: { inside: false },
+        },
+        series: [
+          {
+            name: '工资收入',
+            type: 'line',
+            data: seriesData,
+            showType: ['line', 'scatter'],
+          },
+        ],
+        visualMap,
+      });
+
+      const chartBaseline = new TCharts('line', document.getElementById('chartBaseline'));
+      chartBaseline.setOption(buildOption(undefined), 'default');
+      const chartDim1 = new TCharts('line', document.getElementById('chartDim1'));
+      chartDim1.setOption(buildOption({ show: false, dimension: 1, pieces: piecesByValue }), 'default');
+      const chartDim0 = new TCharts('line', document.getElementById('chartDim0'));
+      chartDim0.setOption(buildOption({ show: false, dimension: 0, pieces: piecesByIndex }), 'default');
+      const chartDefault = new TCharts('line', document.getElementById('chartDefault'));
+      chartDefault.setOption(buildOption({ show: false, pieces: piecesByIndex }), 'default');
+
+      // 必须挂到 window，供自动化验证读取
+      window.charts = { chartBaseline, chartDim1, chartDim0, chartDefault };
+    };
+  </script>
+</body>
+</html>

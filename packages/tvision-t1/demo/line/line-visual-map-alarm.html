@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .row { display: flex; }
+    .cell { width: 50%; }
+    .chart { height: 340px; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：折线图颜色映射 —— 只声明红色告警分段，未匹配区段保持系列本色（对齐 v2 05b0d561）</b><br />
+    1. 左上（dimension: 1，3 个系列）：y &gt; 15000 的线段/点为红色（工资 15300/20000/22000、兼职 18000/17500），
+    其余区段（含兼职恰好 15000 的点，gt 为严格大于）保持各系列本色；跨 15000 阈值的线段在交叉点处精确换色；<br />
+    2. 右上（dimension: 0，smooth + stack + scatter-triangle）：索引 &gt; 5 的线段与三角点为红色，其余保持本色；<br />
+    3. 左下（对照组，同样 3 个系列但不配 visualMap）：全线保持系列本色，验证不注入脏色；<br />
+    4. 多个系列共享同一份 visualMap 配置；坐标轴类目不受影响。
+  </div>
+  <div class="row">
+    <div class="cell"><h3>1. 告警标红 dimension: 1（y 值 &gt; 15000）</h3><div id="chartValueAlarm" class="chart"></div></div>
+    <div class="cell"><h3>2. 告警标红 dimension: 0（索引 &gt; 5）</h3><div id="chartIndexAlarm" class="chart"></div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><h3>3. 对照组（无 visualMap）</h3><div id="chartBaseline" class="chart"></div></div>
+  </div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      const categories = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月'];
+      // 三系列共用数据，便于与左下对照组横向比对
+      const threeSeries = [
+        { name: '工资收入', type: 'line', data: [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000], showType: ['line', 'scatter'] },
+        { name: '兼职收入', type: 'line', data: [2100, 15000, 8000, 500, 18000, 1500, 17500, 3000], showType: ['line', 'scatter'] },
+        { name: '理财收入', type: 'line', data: [1007, 1260, 1630, 1302, 1402, 1203, 1600, 2000] },
+      ];
+
+      const buildOption = (visualMap) => ({
+        animation: false,
+        xAxis: { type: 'category', boundaryGap: false, data: categories },
+        yAxis: { axisLabel: { inside: false } },
+        series: threeSeries,
+        visualMap,
+      });
+
+      const chartValueAlarm = new TCharts('line', document.getElementById('chartValueAlarm'));
+      // 只声明红色告警分段：未匹配到的点保持系列本色
+      chartValueAlarm.setOption(buildOption({
+        show: false,
+        dimension: 1,
+        pieces: [{ gt: 15000, lte: 30000, color: 'red' }],
+      }), 'default');
+
+      // 索引维度告警 + 平滑曲线 + 堆叠 + 三角点
+      const chartIndexAlarm = new TCharts('line', document.getElementById('chartIndexAlarm'));
+      chartIndexAlarm.setOption({
+        animation: false,
+        xAxis: { type: 'category', boundaryGap: false, data: categories },
+        yAxis: { axisLabel: { inside: false } },
+        series: [
+          { smooth: true, name: '工资收入', type: 'line', data: [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000], showType: ['line', 'scatter'], stack: 'a' },
+          { name: '副业收入', type: 'line', data: [1500, 2300, 3100, 2200, 5600, 4300, 8000, 22000], showType: ['line', 'scatter-triangle'], stack: 'a' },
+        ],
+        visualMap: { show: false, dimension: 0, pieces: [{ gt: 5, color: 'red' }] },
+      }, 'default');
+
+      const chartBaseline = new TCharts('line', document.getElementById('chartBaseline'));
+      chartBaseline.setOption(buildOption(undefined), 'default');
+
+      // 必须挂到 window，供自动化验证读取
+      window.charts = { chartValueAlarm, chartIndexAlarm, chartBaseline };
+    };
+  </script>
+</body>
+</html>

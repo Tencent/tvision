@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:350px;width: 100%;position:absolute;padding:10px;"></div>
+    <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const line = 5;
+        const point = 300;
+        const mock = [];
+        for (let i = 0; i < line; i++) {
+            let line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (let j = 0; j < point; j++) {
+                line.xAxis.push( j * 60);
+                // if(j=== 278){
+                //     line.data.push(29 + 20);
+                // }else{
+                line.data.push(20 + Math.random() * 20);
+                // }
+
+                line.name = `ins-demo674-${i}`;
+            }
+            // for (let j = 0; j < 3; j++) {
+            //     line.xAxis.push(1587959414 + j * 60);
+            //     line.data.push(null);
+            //     line.name = `ins-demo674-${i}`;
+            // }
+            mock.push(line);
+        }
+        let axisData = [];
+        const seriesData = [];
+        mock.forEach((lineData, index) => {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data: lineData.data,
+                type: 'line',
+                smooth: false,
+                // showType: [ 'scatter-triangle'],
+                name: lineData.name,
+                sampling: true,
+                lineStyle: {
+                    normal: { width: 1 }
+                },
+                yAxisIndex: index % 2,
+            });
+        });
+
+        var option = {
+            title:{
+                show:true,
+                text:'我是标题',
+                textStyle:{
+                    color:'#ff0000',
+                },
+                textAlign:'center'// 可选：'left'、'right'、'center'
+            },
+            pointSelectedAnimation: true,
+            animation: true,
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+                axisLabel: {
+                    autoHidden: false,
+                },
+                splitLine: {
+                    show: true,
+                    lineStyle: {
+                        color: '#E5E5E5',
+                        width: 1,
+                        type: 'solid'
+                    }
+                },
+            },
+            interaction: {
+                hover: true,
+            },
+            pointSelectedAnimation: true,
+            markLine: {
+                lineStyle: {
+                    normal: { 
+                        color: '#e54545',
+                         width: 1, 
+                         type: 'dotted', 
+                         opacity: 0.5
+                     }
+                },
+                precision: 2,
+                data: [
+                    { type: 'max', name: '最大值' },
+                ],
+                label: {
+                    formatter: (params) => {
+                        const { xValue, yValue } = params;
+                        return `(2020-09-01 09:30, ${yValue})`;
+                    },
+                    advancedFormatter: (params) => {
+                        const { xValue, yValue } = params;
+                        return {
+                            xValue: '2020-09-01 09:30',
+                            yValue: yValue.toFixed(2)
+                        };
+                    },
+                },
+            },
+            tooltip: {
+                trigger: 'item',
+                show: true,
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'cross',        // 默认为直线，可选为：'line' | 'shadow'
+                    shadowStyle: {
+                        color: '#e5e5e5'
+                    }
+                },
+                // enterable: true,
+                // position: function (params) {
+                //     const { coordinateRect, chartDom, tooltip, point } = params;
+                //     const chartPositionX = chartDom.getBoundingClientRect().left + document.documentElement.scrollLeft;
+                //     const tipX = point[0] + chartPositionX - tooltip.clientWidth;
+                //     return [tipX, '98%'];
+                // },
+            },
+            // color: ['#8B3A62', '#7D9EC0', '#fff0aa'],
+            dataZoom: [{ "start": 0 }, { "type": "inside", show: false, showResetBtn: true, resetText: "重置", enable: true }],
+            yAxis: [{
+                type: 'value',
+                axisLabel: { 
+                    inside: false, 
+                },
+            }, {
+                type: 'value',
+                axisLabel: { inside: false },
+            }],
+            // legend: { data: ['降雨量', '湿度'] },
+            legend: {
+                show: true,
+                textStyle:{
+                   color:'#ff0000',
+                },
+                bottom: 5,
+            },
+            // color: ['#ff00ff'],
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        setInterval(()=>{
+            chart.setOption(option, 'default');
+
+        }, 500)
+        // var chart1 = new TCharts('line', document.getElementById('test1'));
+        // chart1.setOption(option, 'default');
+        // var chart2 = new TCharts('line', document.getElementById('test2'));
+        // chart2.setOption(option, 'default');
+        window.option = option;
+        window.chart = chart;
+       
+    };
+
+</script>
+
+</html>

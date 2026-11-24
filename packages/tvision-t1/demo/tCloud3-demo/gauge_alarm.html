@@ -1,0 +1,166 @@
+<!--
+ * @Date: 2022-07-20 10:15:06
+ * @LastEditTime: 2022-07-27 15:49:46
+ * @FilePath: \tvision-t1\packages\tvision-t1\demo\gauge-test.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+  <div id="test20" style="height:600px;width:600px;float:left;padding:10px;"></div>
+  <div id="test21" style="height:400px;width:400px;float:left;padding:10px;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  var gaugeOption = {
+    "toolbox": {
+        "feature": {}
+    },
+    "tooltip": {
+        "show": true,
+        "styles": {
+            "backgroundColor": "#fff",
+            "borderWidth": "0px",
+            "borderColor": "#333",
+            "borderRadius": "4px",
+            "color": "#000",
+            "font": "14px/24px Roboto,San Francisco,Helvetica Neue,Helvetica,Arial,PingFangSC-Light,Hiragina Sans GB,WenQuanYi Micro Hei,microsoft yahei ui,microsoft yahei,sans-serif",
+            "padding": "5px",
+            "boxShadow": "0px 4px 4px -2px rgba(208,208,208,0.7)",
+            "display": "block",
+            "border": "solid 1px #ccc"
+        },
+        "axisPointer": {
+            "show": true,
+            "type": "line",
+            "shadowStyle": {
+                "opacity": 0.5,
+                "color": "#e5e5e5",
+                "shadowBlur": 0,
+                "shadowOffsetX": 0,
+                "shadowOffsetY": 0
+            },
+            "lineStyle": {
+                "opacity": 1,
+                "color": "#bbbbbb",
+                "shadowBlur": 0,
+                "shadowOffsetX": 0,
+                "shadowOffsetY": 0,
+                "width": 2
+            }
+        },
+        "visualMap": {
+            "textStyle": {
+                "color": "#888888"
+            }
+        }
+    },
+    "series": [
+        {
+            "markLine": {
+                "symbol": "circle",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#e54545",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.8
+                    }
+                }
+            },
+            "background": "#ebf4ff",
+            "axisLine": {
+                "show": false,
+                "lineStyle": {
+                    "color": [
+                        "#006FEE"
+                    ]
+                },
+                "width": "3%",
+                "gapWidth": "1%"
+            },
+            "backgroundColor": "#C6DAFF",
+            "itemStyle": {
+                "borderWidth": 1,
+                "borderColor": "rgba(255,255,255,1)",
+                "areaColor": "#C6DAFF",
+                "borderType": "solid"
+            },
+            "name": "告警屏蔽",
+            "type": "gauge",
+            "min": 0,
+            "max": 564,
+            "axisLabel": {
+                "show": false,
+                "color": "#888"
+            },
+        
+            "title": {
+                "show": false,
+                "color": "#888"
+            },
+            "detail": {
+          "show": true,
+          textStyle: {
+            fontSize: 64,
+          },
+        },
+            "data": [
+                {
+                    "name": "告警屏蔽",
+                    "value": 3
+                }
+            ]
+        }
+    ],
+    "markLine": {
+        "symbol": "none",
+        "lineStyle": {
+            "normal": {
+                "color": "#BCC2C8",
+                "width": 1,
+                "type": "dashed",
+                "opacity": 0.5
+            }
+        },
+        "bubble": {
+            "strokeStyle": "#F0F4F7",
+            "fillStyle": "#F0F4F7",
+            "fontColor": " #000"
+        }
+    },
+    "color": [
+        "#246DE6",
+        "#34D5ED",
+        "#44BF9A",
+        "#FABC1E",
+        "#F88437",
+        "#D7A1FF",
+        "#916DFF",
+        "#F7A8CC",
+        "#99A4B8",
+        "#ABD907"
+    ],
+    "visualMap": {
+        "show": false,
+        "textStyle": {
+            "color": "#444444"
+        }
+    },
+    "legend": {
+        "show": false
+    }
+};
+
+  window.onload = function () {
+    var chart = new TCharts('gauge', document.getElementById('test21'));
+    chart.setOption(gaugeOption,'cloud3');
+  };
+</script>
+
+</html>

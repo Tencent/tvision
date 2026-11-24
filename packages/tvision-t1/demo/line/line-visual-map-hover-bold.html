@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .row { display: flex; }
+    .cell { width: 50%; }
+    .chart { height: 340px; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：visualMap.pieces[i].hoverBold —— 分段 hover 加粗高亮</b><br />
+    1. 鼠标 hover 到某段折线上，若该段所属 piece 配置了 <code>hoverBold.enable=true</code>，该「连续同 piece 段」整体加粗；<br />
+    2. 未配置 hoverBold 的 piece 段 hover 时不加粗；<br />
+    3. 左图 dimension:1（按 y 值分段），右图 dimension:0（按 x 索引分段），加粗边界都应落在 piece 阈值处；<br />
+    4. 鼠标移出坐标区，加粗高亮消失；<br />
+    5. 底层分色为位置型 LinearGradient（整条路径单次描边），加粗层覆盖在原线之上、数据点之下。
+  </div>
+  <div class="row">
+    <div class="cell"><h3>1. dimension: 1（按 y 值分段）· >15000 段开启 hoverBold</h3><div id="chartDim1" class="chart"></div></div>
+    <div class="cell"><h3>2. dimension: 0（按 x 索引分段）· >5 段开启 hoverBold</h3><div id="chartDim0" class="chart"></div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><h3>3. smooth 曲线 · dimension: 1</h3><div id="chartSmooth" class="chart"></div></div>
+    <div class="cell"><h3>4. 多段均开启 hoverBold</h3><div id="chartMulti" class="chart"></div></div>
+  </div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      const categories = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月'];
+      const seriesData = [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000];
+
+      // dimension:1：<=11000 黄，(11000,15000] 黑，>15000 红（红段开启 hoverBold）
+      const piecesByValue = [
+        { lte: 11000, color: '#FBDB0F' },
+        { gt: 11000, lte: 15000, color: 'black' },
+        { gt: 15000, lte: 30000, color: 'red', hoverBold: { enable: true, lineWidth: 5 } },
+      ];
+      // dimension:0：索引<=5 紫，>5 红（红段开启 hoverBold）
+      const piecesByIndex = [
+        { lte: 5, color: '#6548BD' },
+        { gt: 5, color: 'red', hoverBold: { enable: true, lineWidth: 5 } },
+      ];
+      // 多段均开启 hoverBold
+      const piecesMulti = [
+        { lte: 11000, color: '#FBDB0F', hoverBold: { enable: true } },
+        { gt: 11000, lte: 15000, color: '#2878FF', hoverBold: { enable: true, lineWidth: 6 } },
+        { gt: 15000, lte: 30000, color: 'red', hoverBold: { enable: true, lineWidth: 4 } },
+      ];
+
+      const buildOption = (visualMap, smooth) => ({
+        animation: false,
+        tooltip: { show: true },
+        xAxis: { type: 'category', boundaryGap: false, data: categories },
+        yAxis: { axisLabel: { inside: false } },
+        series: [
+          {
+            name: '工资收入',
+            type: 'line',
+            data: seriesData,
+            smooth: !!smooth,
+            showType: ['line', 'scatter'],
+            lineStyle: { normal: { width: 2 } },
+          },
+        ],
+        visualMap,
+      });
+
+      const chartDim1 = new TCharts('line', document.getElementById('chartDim1'));
+      chartDim1.setOption(buildOption({ show: false, dimension: 1, pieces: piecesByValue }), 'default');
+      const chartDim0 = new TCharts('line', document.getElementById('chartDim0'));
+      chartDim0.setOption(buildOption({ show: false, dimension: 0, pieces: piecesByIndex }), 'default');
+      const chartSmooth = new TCharts('line', document.getElementById('chartSmooth'));
+      chartSmooth.setOption(buildOption({ show: false, dimension: 1, pieces: piecesByValue }, true), 'default');
+      const chartMulti = new TCharts('line', document.getElementById('chartMulti'));
+      chartMulti.setOption(buildOption({ show: false, dimension: 1, pieces: piecesMulti }), 'default');
+
+      // 必须挂到 window，供自动化验证读取
+      window.charts = { chartDim1, chartDim0, chartSmooth, chartMulti };
+    };
+  </script>
+</body>
+</html>

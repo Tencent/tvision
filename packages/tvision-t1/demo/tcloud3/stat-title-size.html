@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .row { display: flex; }
+    .cell { width: 33.33%; }
+    .chart { height: 200px; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; }
+    /* 只作用于结果表，避免命中 body 级 tooltip 容器 */
+    #resultTable { border-collapse: collapse; margin: 12px; font: 13px/1.5 monospace; }
+    #resultTable th, #resultTable td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+    #resultTable td.pass { color: #087f23; font-weight: bold; }
+    #resultTable td.fail { color: #c62828; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：stat.title.size 定制生效（对齐 v2 90c7b0a4「fix: 修复title定制的逻辑错误」）</b><br />
+    旧逻辑 <code>get(stat,'title.size') &amp;&amp; 14</code>：定制值时求值恒为 14（<b>定制被丢弃</b>），未配置时反而得到
+    <code>undefined</code> 走自适应。新逻辑 <code>|| 14</code>：定制值优先，未配置兜底 14。<br />
+    1. 图1（<code>title.size: 24</code>）标题字号应为 <b>24</b>（旧逻辑为 14）；<br />
+    2. 图2（<code>title.size: 10</code>）标题字号应为 <b>10</b>（旧逻辑同样被丢弃为 14）；<br />
+    3. 图3（<b>未配置</b>）标题字号应为兜底 <b>14</b>（旧逻辑为自适应 ≈ 绘图区宽/10）；<br />
+    4. 三图的大数字（label）与单位（unit）不受本改动影响。
+  </div>
+
+  <div class="row">
+    <div class="cell"><h3>1. title.size = 24</h3><div id="chartSize24" class="chart"></div></div>
+    <div class="cell"><h3>2. title.size = 10</h3><div id="chartSize10" class="chart"></div></div>
+    <div class="cell"><h3>3. 未配置（兜底 14）</h3><div id="chartDefault" class="chart"></div></div>
+  </div>
+
+  <table id="resultTable">
+    <thead>
+      <tr><th>用例</th><th>stat.title.size</th><th>期望字号</th><th>实测字号</th><th>旧逻辑(&amp;&amp;14)会得到</th><th>判定</th></tr>
+    </thead>
+    <tbody id="resultBody"></tbody>
+  </table>
+
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    // 从 chart 实例上找到 StatRenderItem（由 chartLineComponent 挂载，路径随版本可能变，做通用探测）
+    function findStatRenderItem(chart) {
+      const seen = new Set();
+      const queue = [chart];
+      while (queue.length) {
+        const cur = queue.shift();
+        if (!cur || typeof cur !== 'object' || seen.has(cur)) { continue; }
+        seen.add(cur);
+        if (cur.statRenderItem && cur.statRenderItem.titleTextRender) { return cur.statRenderItem; }
+        for (const key in cur) {
+          const val = cur[key];
+          if (val && typeof val === 'object') { queue.push(val); }
+        }
+      }
+      return null;
+    }
+
+    // RotateTextRender.setFont 存的是 '24px TencentSans-W3' 这样的字符串，取首个数字
+    function parseFontPx(fontStr) {
+      const m = /(\d+(?:\.\d+)?)px/.exec(String(fontStr || ''));
+      return m ? Number(m[1]) : null;
+    }
+
+    window.readResult = function () {
+      const cases = [
+        { id: 'chartSize24', label: '定制大字号', size: 24, expect: 24, oldLogic: '14（定制被丢弃）' },
+        { id: 'chartSize10', label: '定制小字号', size: 10, expect: 10, oldLogic: '14（定制被丢弃）' },
+        { id: 'chartDefault', label: '未配置兜底', size: undefined, expect: 14, oldLogic: '自适应 ≈ 绘图区宽/10' },
+      ];
+      return cases.map((c) => {
+        const chart = window.charts[c.id];
+        const statItem = findStatRenderItem(chart);
+        const actual = statItem ? parseFontPx(statItem.titleTextRender.font) : null;
+        return {
+          id: c.id,
+          label: c.label,
+          configuredSize: c.size === undefined ? '未配置' : String(c.size),
+          expect: c.expect,
+          actual,
+          oldLogic: c.oldLogic,
+          // 反向验证：label 与 unit 的渲染不应受影响
+          hasCenterText: !!(statItem && statItem.centerTextRender && statItem.centerTextRender.font),
+          pass: actual === c.expect,
+        };
+      });
+    };
+
+    window.onload = function () {
+      const buildOption = (titleSize) => {
+        const title = { value: 'CPU利用率' };
+        if (titleSize !== undefined) { title.size = titleSize; }
+        return {
+          animation: false,
+          grid: { top: 0, left: 0, bottom: 0, right: 0 },
+          legend: { show: false },
+          tooltip: { show: false },
+          xAxis: { show: false, type: 'category', boundaryGap: false, data: ['1日', '2日', '3日', '4日', '5日', '6日', '7日'] },
+          yAxis: { type: 'value', show: false, axisLabel: { show: false }, splitLine: { show: false }, axisLine: { show: false }, max: 70 },
+          series: [{
+            data: [12, 34, 21, 45, 38, 52, 47],
+            type: 'line',
+            smooth: false,
+            name: 'CPU利用率',
+            lineStyle: { width: 1, opacity: 0 },
+          }],
+          stat: {
+            title,
+            label: {
+              formatter: function (value) { return value; },
+              value: 12.7,
+            },
+            showArea: false,
+            unit: 'K',
+          },
+        };
+      };
+
+      window.charts = {};
+      ['chartSize24', 'chartSize10', 'chartDefault'].forEach((id, i) => {
+        const chart = new TCharts('line', document.getElementById(id));
+        chart.setOption(buildOption([24, 10, undefined][i]), 'default');
+        window.charts[id] = chart;
+      });
+
+      const body = document.getElementById('resultBody');
+      const fillResultTable = () => {
+        body.innerHTML = '';
+        window.readResult().forEach((r) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + r.id + '（' + r.label + '）</td>' +
+            '<td>' + r.configuredSize + '</td>' +
+            '<td>' + r.expect + 'px</td>' +
+            '<td>' + (r.actual === null ? '未取到' : r.actual + 'px') + '</td>' +
+            '<td>' + r.oldLogic + '</td>' +
+            '<td class="' + (r.pass ? 'pass' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td>';
+          body.appendChild(tr);
+        });
+      };
+      // 重画是异步的（下一帧才完成），必须等一拍再读 titleTextRender，
+      // 否则 setOption 后立刻读会拿到 null（表现为结果表全是"未取到"）
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setTimeout(fillResultTable, 80);
+        });
+      });
+    };
+  </script>
+</body>
+</html>

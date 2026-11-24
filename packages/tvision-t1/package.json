@@ -1,0 +1,91 @@
+{
+  "name": "tvision-charts",
+  "version": "3.3.27",
+  "description": "tvision charts",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "sideEffects": [
+    "dist/*",
+    "src/umd.ts"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "commit": "git cz",
+    "dev": "webpack serve --config ./webpack/webpack.dev.js",
+    "build:dev": "webpack --config ./webpack/webpack.dev.js",
+    "watch": "webpack --watch --config ./webpack/webpack.dev.js",
+    "serve": "pnpm run dev",
+    "build": "pnpm run clean && pnpm run build:js && pnpm run build:types && pnpm run build:export",
+    "build:js": "webpack --config ./webpack/webpack.prod.js",
+    "build:types": "tsc --p tsconfig.json --declaration --emitDeclarationOnly",
+    "build:export": "tsc -p tsconfig.export.json",
+    "clean": "rimraf ./dist",
+    "copy-files": "copyfiles -u 1 'src/**/*' -e 'src/**/*.ts' -e 'src/**/*.tsx' dist/esm",
+    "precommit": "lint-staged",
+    "lint": "eslint -c .eslintrc.json src/**/*.[jt]s",
+    "lint:fix": "eslint -c .eslintrc.json --fix src/**/*.[jt]s",
+    "stylelint": "stylelint 'src/**/*.less'",
+    "stylelint:fix": "stylelint --fix 'src/**/*.less'"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@babel/core": "^7.17.2",
+    "@babel/plugin-transform-runtime": "^7.17.0",
+    "@babel/preset-env": "^7.16.11",
+    "@babel/preset-typescript": "^7.14.5",
+    "eslint-config-tencent": "^1.2.0",
+    "@types/dagre": "^0.7.44",
+    "@types/lodash": "^4.14.170",
+    "@typescript-eslint/eslint-plugin": "^4.28.0",
+    "@typescript-eslint/parser": "^4.28.0",
+    "@webpack-cli/generators": "^2.0.0",
+    "babel-loader": "^8.2.3",
+    "babel-preset-es2015": "^6.24.1",
+    "copyfiles": "^2.4.1",
+    "css-loader": "^6.5.1",
+    "eslint": "^7.29.0",
+    "eslint-config-prettier": "^8.3.0",
+    "eslint-plugin-prettier": "^3.4.0",
+    "less": "^4.1.2",
+    "less-loader": "^10.2.0",
+    "postcss-less": "^5.0.0",
+    "prettier": "^2.3.1",
+    "rimraf": "^4.4.1",
+    "style-loader": "^3.3.1",
+    "stylelint": "^14.1.0",
+    "stylelint-config-standard": "^24.0.0",
+    "ts-loader": "^8.1.0",
+    "typescript": "^5.4.5",
+    "typescript-transform-paths": "^3.0.0",
+    "uglifyjs-webpack-plugin": "^2.2.0",
+    "webpack": "^5.64.4",
+    "webpack-cli": "^4.9.1",
+    "webpack-dev-server": "^4.6.0",
+    "webpack-merge": "^5.8.0"
+  },
+  "dependencies": {
+    "@antv/layout": "0.3.25",
+    "@babel/runtime": "^7.17.2",
+    "@babel/runtime-corejs2": "^7.17.2",
+    "@babel/runtime-corejs3": "^7.17.2",
+    "d3-hierarchy": "^3.1.2",
+    "ml-matrix": "6.10.4",
+    "proj4": "^2.8.1",
+    "tslib": "^2.3.0",
+    "tvision-token": "^1.0.4"
+  },
+  "lint-staged": {
+    "src/**/*.less": [
+      "pnpm run stylelint"
+    ]
+  },
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-conventional-changelog"
+    }
+  }
+}

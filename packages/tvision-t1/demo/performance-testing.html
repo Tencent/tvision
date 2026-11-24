@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+
+    <div id="test" style="height:400px;width:1800px;float:left;padding:10px;"></div>
+
+
+
+
+</body>
+<script src="../dist/umd/index.js"></script>
+<script>
+
+
+    window.onload = function () {
+
+
+
+
+
+        let axisData = [];
+        let valueArray = [];
+        for (var i = 1; i < 1000000; i++) {
+            axisData.push(i + '');
+            valueArray.push(i);
+        }
+        var option = {
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData
+            },
+			tooltip: {
+            trigger: 'axis',
+            show: true,
+            axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                type: 'shadow',        // 默认为直线，可选为：'line' | 'shadow'
+                shadowStyle: {
+                    color: '#e5e5e5'
+                }
+            }
+           },
+            yAxis: {
+                type: 'value'
+            },
+            legend: { data: ['降雨量', '湿度'] },
+            color: ['#ff00ff'],
+            series: [{
+                data: valueArray,
+                type: 'line',
+                smooth: true,
+                name: '降雨量',
+                //areaStyle: {},
+				//sampling:true
+            }]
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.chart14 = chart;
+    };
+
+
+
+
+</script>
+
+</html>

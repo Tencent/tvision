@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<head>
+<meta charset="utf-8" />
+</head>
+
+<body>
+    <!-- <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="myFunction()">测试高亮显示曲线</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="downplayFunction()">取消高亮</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="saveAsImage()">导出图片</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeColor()">设置颜色</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeMarkLine()">设置markLine</button></div> -->
+    <div id="test" style="height:250px;width: 800px;position:absolute;padding:10px;margin: 100px"></div>
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var lineNum = 1;
+        var point = 360;
+        var mock = [];
+        for (var i = 0; i < lineNum; i++) {
+            var line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (var j = 0; j < point; j++) {
+                line.xAxis.push(1587959414 + j * 60);
+                line.data.push(Math.random() * 60);
+                line.name = 'ins-demo674-'+i ;
+            }
+            // for (var j = 0; j < 3; j++) {
+            //     line.xAxis.push(1587959414 + j * 60);
+            //     line.data.push(null);
+            //     line.name = `ins-demo674-${i}`;
+            // }
+            mock.push(line);
+        }
+        var axisData = [];
+        var seriesData = [];
+        mock.forEach(function(lineData, index) {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data:  lineData.data,
+                type: 'line',
+                smooth: false,
+                name: lineData.name,
+                sampling: true,
+                areaStyle: {},
+                lineStyle: {
+                    normal: { width: 1 }
+                }
+            });
+        });
+
+        var option = {
+            // 是否使用离线canvas，默认是使用离线canvas
+            // useOfflineCanvas:false,
+            grid: { top: 15, left: 0, bottom: 10, right: 0 },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+            },
+            tooltip: {
+                trigger: 'axis',
+                show: true,
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'line',        // 默认为直线，可选为：'line' | 'shadow'
+                    shadowStyle: {
+                        color: '#e5e5e5'
+                    }
+                },
+                position: [null, "70%"],
+            },
+            // color:['#8B3A62','#7D9EC0','#fff0aa'],
+            dataZoom: [{ "start": 0 }, { "type": "inside", show:false,  resetText: "重置"}],
+            yAxis: {
+                type: 'value',
+                axisLabel:{inside:false},
+                min:10,
+                max:40,
+            },
+            // legend: { data: ['降雨量', '湿度'] },
+            legend:{
+                show: true,
+                // formatter: function(name) {
+                //     return "test"
+                // }
+            },
+            // color: ['#ff00ff'],
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.option = option;
+        window.chart = chart;
+        window.chart.on('click', 'xAxis',function (params) {
+            console.log(params);
+        });
+    };
+        function myFunction() {
+            window.chart.dispatchAction({
+                type: 'highlight',
+                // 可选，系列 index，可以是一个数组指定多个系列
+                seriesIndex: 0,//number | Array,
+                // 可选，系列名称，可以是一个数组指定多个系列
+                //seriesName:"ins-demo674-0",//string | Array,
+                seriesName:["ins-demo674-0"],//string | Array,
+                // // 可选，数据的 index
+                // dataIndex?: number,
+                // // 可选，数据的 名称
+                // name?: string
+            })
+        }
+
+        function saveAsImage() {
+            window.chart.dispatchAction({
+                type: 'saveAsImage',
+                fileName:'fileNameTest'
+            })
+        }
+        function downplayFunction(){
+            window.chart.dispatchAction({
+                type: 'downplay',
+                // 可选，系列 index，可以是一个数组指定多个系列
+                seriesIndex: 0,//number | Array,
+                // 可选，系列名称，可以是一个数组指定多个系列
+                //seriesName:"ins-demo674-0",//string | Array,
+                seriesName:["ins-demo674-0"],//string | Array,
+                // // 可选，数据的 index
+                // dataIndex?: number,
+                // // 可选，数据的 名称
+                // name?: string
+            })
+        }
+        function changeColor(){
+            window.chart.dispatchAction({
+                type: 'changeTheme',
+                // 可选，系列 index，可以是一个数组指定多个系列
+                theme:{
+                    color:['#FF0000','#436EEE','#68228B']
+                },
+                seriesName:["ins-demo674-0", "ins-demo674-1", "ins-demo674-2"],//string | Array,
+            })
+        }
+        function changeMarkLine(){
+            window.chart.setOption(Object.assign({}, window.option, {color:['#FF0000','#436EEE','#68228B']}));
+
+        }
+</script>
+
+</html>

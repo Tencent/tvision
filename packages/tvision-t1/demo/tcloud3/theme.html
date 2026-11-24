@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 280px;
+            width: 100%;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f0f2f5;
+        }
+
+        .dark-cell {
+            background: #181B24;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：tcloud3 皮肤（<code>cloud3</code> / <code>cloud3.dark</code>）</b><br />
+        四张图共用同一份数据、同一份 option，只有 <code>setOption(option, theme)</code> 的第二个参数不同。<br />
+        1. <b>调色板</b>：<code>cloud3</code> 首色应为 <code>#246DE6</code>；<code>cloud3.dark</code> 首色应为 <code>#1C67E5</code>；对照组 <code>cloud</code> 为 <code>#006EFF</code>、<code>default</code> 为 <code>#529DFF</code>。<br />
+        2. <b>坐标轴</b>：<code>cloud3</code> 的 y 轴分隔线为 <code>["#EEF1F8"]</code>、轴标签 <code>rgba(0, 0, 0, 0.3)</code>；<b>刻度线关闭</b>（<code>axisTick.show = false</code>，v2 提交 0c532363 把它从 true 改为 false）；标签边距按轴区分 —— <b>x 轴 margin = 2、y 轴 margin = 0</b>。<code>cloud3.dark</code> 轴标签为 <code>rgba(255, 255, 255, 0.35)</code>，margin <b>y 轴 = 6、x 轴 = 2</b>，x 轴刻度线也关闭。<br />
+        3. <b>深浅判定</b>：下方表格里 <code>cloud3.dark</code> 的 <code>isDarkTheme()</code> 必须为 <code>true</code>、<code>cloud3</code> 必须为 <code>false</code>（v2 提交漏加 <code>DARK_THEMES</code> 会导致这一项失效）。<br />
+        4. <b>标线</b>：四张图都配了 <code>markLine max</code>，颜色由主题的 <code>markLine.lineStyle.normal</code> 决定 —— <code>cloud3</code> 为 <code>#BCC2C8</code> 虚线、<code>cloud3.dark</code> 为 <code>#5C7699</code> 实线；若读到的仍是默认的 <code>#e54545</code>，说明标线样式没被消费。<br />
+        5. <b>深色图例</b>：<code>cloud3.dark</code> 的图例文字色应为 <code>rgba(255, 255, 255, 0.5)</code>（v2 提交 0c532363 从无效的 <code>legend.color</code> 改为 <code>legend.textStyle.color</code>）。<br />
+        6. <b>反向验证</b>：未知主题名 <code>cloud9</code> —— <code>getTheme()</code> 应被白名单拦回落成 <code>default</code>；
+        但注意 <code>mergeOption</code> 用的是 <code>setOption</code> 的原始入参而非 <code>this.theme</code>，
+        所以第 5 张图<b>拿不到任何主题预设</b>（调色板是 base 值 <code>#0052D9</code>、标线 <code>rgba(24, 24, 24, 0.5)</code>，
+        而不是 default 主题的 <code>#529DFF</code> / <code>#BCC2C8</code>）。这是 master 与 v2 共有的既有行为，与本次改动无关，
+        列在这里是为了说明<b>白名单只影响 getTheme()/isDarkTheme()，不影响 mergeOption 的取主题</b>。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>1. default（对照组）</h3>
+            <p>已有主题，首色 #529DFF</p>
+            <div id="chartDefault" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>2. cloud / tCloud2（对照组）</h3>
+            <p>已有主题，首色 #006EFF</p>
+            <div id="chartCloud" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>3. cloud3（新增）</h3>
+            <p>首色 #246DE6，分隔线 #EEF1F8</p>
+            <div id="chartCloud3" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">4. cloud3.dark（新增）</h3>
+            <p style="color:#81868C;">首色 #1C67E5，isDarkTheme() = true</p>
+            <div id="chartCloud3Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>5. cloud9（未知主题名，反向验证）</h3>
+            <p>白名单把它拦回 default，但拿不到任何主题预设</p>
+            <div id="chartUnknown" class="chart"></div>
+        </div>
+        <div class="cell"></div>
+    </div>
+
+    <h3 style="font-size:14px;">主题解析结果（从各实例的 optionManager 实时读取）</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // ---------- 造数：四张图共用同一份数据 ----------
+        const POINT_COUNT = 24;
+        const axisData = [];
+        for (let j = 0; j < POINT_COUNT; j++) {
+            axisData.push(`2025-09-${String(j + 1).padStart(2, '0')}`);
+        }
+
+        const buildSeries = () => [0, 1, 2].map((i) => {
+            const data = [];
+            for (let j = 0; j < POINT_COUNT; j++) {
+                data.push(Number((20 + (i + 1) * 8 + Math.sin(j / 3 + i) * 6).toFixed(2)));
+            }
+            return {
+                data,
+                type: 'line',
+                smooth: false,
+                name: `ins-demo674-${i}`,
+                lineStyle: { width: 2 },
+            };
+        });
+
+        const buildOption = () => ({
+            animation: false,
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+            },
+            yAxis: [{ type: 'value' }],
+            legend: { show: true },
+            tooltip: { show: true, trigger: 'axis' },
+            // 标线用于验证主题的 markLine.lineStyle.normal 是否被消费
+            markLine: {
+                data: [{ type: 'max', name: '最大值' }],
+            },
+            series: buildSeries(),
+        });
+
+        const THEMES = [
+            { key: 'chartDefault', theme: 'default', label: 'default' },
+            { key: 'chartCloud', theme: 'cloud', label: 'cloud' },
+            { key: 'chartCloud3', theme: 'cloud3', label: 'cloud3' },
+            { key: 'chartCloud3Dark', theme: 'cloud3.dark', label: 'cloud3.dark' },
+        ];
+
+        window.charts = {};
+        THEMES.forEach(({ key, theme }) => {
+            const chart = new TCharts('line', document.getElementById(key));
+            // 每个实例单独构造 option，避免 assign 的深合并把上一份 option 改脏
+            chart.setOption(buildOption(), theme);
+            window.charts[key] = chart;
+        });
+
+        // ---------- 反向验证：未知主题名 ----------
+        const chartUnknown = new TCharts('line', document.getElementById('chartUnknown'));
+        chartUnknown.setOption(buildOption(), 'cloud9');
+        window.charts.chartUnknown = chartUnknown;
+
+        // ---------- 把主题解析结果打印到页面上 ----------
+        const readAxis = (om) => {
+            const yAxis = om.getFromOption('yAxis');
+            return Array.isArray(yAxis) ? yAxis[0] : yAxis;
+        };
+
+        const COLUMNS = [
+            ['主题入参', (om, item) => item.label],
+            ['getTheme()', om => String(om.getTheme())],
+            ['isDarkTheme()', om => String(om.isDarkTheme())],
+            ['调色板首色', om => (om.getFromOption('color') || [])[0]],
+            ['y轴标签色', om => String(readAxis(om).axisLabel?.color)],
+            ['y轴分隔线', om => JSON.stringify(readAxis(om).splitLine?.lineStyle?.color)],
+            ['y轴刻度show', om => String(readAxis(om).axisTick?.show)],
+            ['y轴label margin', om => String(readAxis(om).axisLabel?.margin)],
+            ['x轴label margin', om => {
+                const xAxis = om.getFromOption('xAxis');
+                return String((Array.isArray(xAxis) ? xAxis[0] : xAxis)?.axisLabel?.margin);
+            }],
+            ['x轴刻度show', om => {
+                const xAxis = om.getFromOption('xAxis');
+                return String((Array.isArray(xAxis) ? xAxis[0] : xAxis)?.axisTick?.show);
+            }],
+            ['图例文字色', om => String(om.getFromOption('legend')?.textStyle?.color)],
+            ['标线色', om => String(om.getFromOption('markLine')?.lineStyle?.normal?.color)],
+            ['标线类型', om => String(om.getFromOption('markLine')?.lineStyle?.normal?.type)],
+        ];
+
+        const rows = THEMES.concat([{ key: 'chartUnknown', theme: 'cloud9', label: 'cloud9（未知）' }]);
+        const table = document.getElementById('resultTable');
+        table.innerHTML = `<tr>${COLUMNS.map(c => `<th>${c[0]}</th>`).join('')}</tr>`
+            + rows.map((item) => {
+                const om = window.charts[item.key].optionManager;
+                return `<tr>${COLUMNS.map(c => `<td>${c[1](om, item)}</td>`).join('')}</tr>`;
+            }).join('');
+    };
+</script>
+
+</html>

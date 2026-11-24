@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>Line - tooltip.triggerOn='click' Demo</title>
+  <style>
+    body {
+      font-family: PingFang SC, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f7fa;
+    }
+    h2 { margin: 8px 0; }
+    .desc { color: #666; font-size: 12px; margin-bottom: 12px; }
+    .tip {
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+      color: #8b7212;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.8;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 20px 0;
+    }
+    .toolbar button {
+      padding: 6px 14px;
+      border: 1px solid #d5dbe0;
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #333;
+    }
+    .toolbar button:hover { border-color: #3266FF; color: #3266FF; }
+    .toolbar button.active {
+      background: #3266FF;
+      color: #fff;
+      border-color: #3266FF;
+    }
+    .chart-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      padding: 20px 20px 40px 20px;
+      margin-bottom: 24px;
+    }
+    .chart-title { font-weight: 500; font-size: 14px; margin-bottom: 8px; }
+    .chart { width: 100%; height: 320px; }
+    .log {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 4px;
+      max-height: 120px;
+      overflow: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>折线图 · tooltip.triggerOn = 'click'（对齐 ECharts）</h2>
+  <div class="desc">点击图表坐标区，弹出该位置 tooltip 并常驻高亮数据点。</div>
+
+  <div class="tip">
+    ✅ 验证要点：<br>
+    1. <b>click 模式</b>：点击图表 → 弹出 tooltip 并自动高亮数据点（<b>无需</b>开 pointSelectedAnimation）<br>
+    2. <b>移出图表区域</b> → tooltip 与高亮点消失；移到 tooltip 上（enterable）则保留<br>
+    3. <b>宽松模式</b>：点在空白列（未命中折线）也会弹出该 x 列的 tooltip<br>
+    4. <b>hover 不触发</b>：click 模式下移动鼠标<b>不</b>弹 tooltip、不画高亮点（对齐 ECharts）<br>
+    5. <b>再次点击</b>：点击同一数据点<b>保持显示</b>（不 toggle 关闭）；点击其它列则切换<br>
+    6. <b>点击坐标区外</b> → 关闭<br>
+    7. <b>mousemove|click</b>：表现与 <b>mousemove 一致</b>（hover 弹窗、移开消失，不常驻高亮）；<b>none</b>：hover 与 click 都不触发<br>
+    8. 切回 <b>mousemove 默认模式</b>：行为与改动前完全一致（hover 弹窗、移开消失）<br>
+    9. 下方事件日志能收到 click 回调的 dataIndex
+  </div>
+
+  <div class="toolbar">
+    <button id="btn-move" class="active" onclick="setTriggerOn('mousemove')">triggerOn = 'mousemove'（默认）</button>
+    <button id="btn-click" onclick="setTriggerOn('click')">triggerOn = 'click'</button>
+    <button id="btn-both" onclick="setTriggerOn('mousemove|click')">triggerOn = 'mousemove|click'</button>
+    <button id="btn-none" onclick="setTriggerOn('none')">triggerOn = 'none'</button>
+    <span style="width: 24px;"></span>
+    <button onclick="clearLog()">清空日志</button>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Case 1：基础 click 触发（Heap 内存 MB）</div>
+    <div id="chart" class="chart"></div>
+  </div>
+
+  <div class="log" id="log"></div>
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  var logEl = document.getElementById('log');
+  function log(msg) {
+    logEl.innerHTML += msg + '<br>';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function clearLog() { logEl.innerHTML = ''; }
+
+  var xData = [];
+  for (var h = 9; h < 17; h++) {
+    for (var m = 0; m < 60; m += 5) {
+      xData.push((h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m));
+    }
+  }
+  function seed(n, base, delta) {
+    var arr = [];
+    for (var i = 0; i < n; i++) {
+      arr.push(base + Math.round(Math.sin(i / 6) * delta + Math.random() * delta / 2));
+    }
+    return arr;
+  }
+  var seriesA = seed(xData.length, 78, 6);
+  var seriesB = seed(xData.length, 42, 8);
+  var seriesC = seed(xData.length, 20, 5);
+
+  var triggerOn = 'mousemove';
+
+  function buildOption() {
+    return {
+      tooltip: {
+        show: true,
+        // ★ 本次新增能力：点击触发
+        triggerOn: triggerOn,
+      },
+      grid: { top: 30, left: 40, bottom: 40, right: 20 },
+      legend: { show: true, data: ['数据A', '数据B', '数据C'], right: 10 },
+      xAxis: { data: xData },
+      yAxis: { axisLabel: { formatter: function (v) { return v; } } },
+      series: [
+        { name: '数据A', type: 'line', showSymbol: false, smooth: true, data: seriesA, lineStyle: { normal: { width: 2, color: '#006eff' } } ,emphasis: { focus: 'series' }},
+        { name: '数据B', type: 'line', showSymbol: false, data: seriesB, lineStyle: { normal: { width: 1, color: '#29cc85' } } ,emphasis: { focus: 'series' }},
+        { name: '数据C', type: 'line', showSymbol: false, data: seriesC, lineStyle: { normal: { width: 1, color: '#ffbb00' } } ,emphasis: { focus: 'series' }},
+      ],
+    };
+  }
+
+  var chart;
+
+  function apply() {
+    chart.setOption(buildOption(), 'default');
+  }
+
+  function setTriggerOn(v) {
+    triggerOn = v;
+    var map = { 'mousemove': 'btn-move', 'click': 'btn-click', 'mousemove|click': 'btn-both', 'none': 'btn-none' };
+    Object.keys(map).forEach(function (k) {
+      var el = document.getElementById(map[k]);
+      if (el) el.classList.toggle('active', k === v);
+    });
+    apply();
+    log('[config] tooltip.triggerOn = ' + v);
+  }
+
+  window.onload = function () {
+    chart = new TCharts('line', document.getElementById('chart'));
+    apply();
+    window.chart = chart;
+
+    chart.on('click', 'xAxis.category', function (params) {
+      log('[click] dataIndex=' + params.dataIndex + ' name=' + (params.name || '') + ' value=' + JSON.stringify(params.value));
+    });
+  };
+</script>
+
+</html>

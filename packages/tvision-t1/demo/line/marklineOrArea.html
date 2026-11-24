@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+  <head> </head>
+
+  <body>
+    <!-- <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="myFunction()">测试高亮显示曲线</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="downplayFunction()">取消高亮</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="saveAsImage()">导出图片</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeColor()">设置颜色</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeMarkLine()">设置markLine</button></div> -->
+    <div
+      id="test"
+      style="height: 200px; width: 90%; float: left; padding: 10px"
+    ></div>
+  </body>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    const options = {
+      dataZoom: [{ start: 0 }, { type: "inside" }],
+      xAxis: {
+        type: "category",
+        boundaryGap: false,
+        data: [
+          "0:00",
+          "1:00",
+          "2:00",
+          "3:00",
+          "4:00",
+          "5:00",
+          "6:00",
+          "7:00",
+          "8:00",
+          "9:00",
+          "10:00",
+          "11:00",
+          "12:00",
+        ],
+      },
+      yAxis: {
+        axisLabel: { inside: false },
+      },
+      legend: {
+        data: ["值"],
+        right: 10,
+        show: true,
+        scroll: true,
+      },
+      series: [
+        {
+          name: "容量-辅助线(最大值和平均值显示出来)",
+          type: "line",
+          showType: ["line"],
+          smooth: false,
+          connectNulls: false,
+          fullNulls: false,
+          lineStyle: { normal: { width: "1" }, opacity: 0 },
+          data: [10, 20, 60, 20, 90, 40, 50, 30, 60, 80, 95, 80],
+          yAxisIndex: 0,
+        },
+      ],
+
+      markLine: {
+        data: [
+          [
+            {
+              xAxis: "8:00",
+              yAxis: 0,
+              symbol: 'triangle',
+              lineStyle: {
+                normal: {
+                  color: "#e54545",
+                  width: 1,
+                  type: "solid",
+                  opacity: 1,
+                },
+              },
+              label: {
+                position: "middle",
+                formatter: "8:00-10:00",
+                offsetY: 10,
+              },
+              yAxisIndex: 0,
+            },
+            {
+              xAxis: "10:00",
+              yAxis: 0,
+              symbol: 'triangle',
+              lineStyle: {
+                normal: {
+                  color: "#e54545",
+                  width: 1,
+                  type: "solid",
+                  opacity: 1,
+                },
+              },
+            },
+          ],
+        ],
+      },
+      markArea: {
+        data: [
+          {
+            data: [
+              {
+                itemStyle: {
+                  color: "#DBBA37",
+                  opacity: 0.3,
+                },
+                xAxis: "8:00",
+              },
+              {
+                itemStyle: {
+                  color: "#DBBA37",
+                  opacity: 0.3,
+                },
+                xAxis: "10:00",
+              },
+            ],
+          },
+        ],
+      },
+      // 对齐 v2 90b3a702：visualMap 按索引维度把 8:00-10:00 区段标红（与 markArea 区间一致）
+      visualMap: {
+        show: false,
+        dimension: 0,
+        pieces: [
+          {
+            gte: 8,
+            lt: 10,
+            color: "red",
+          },
+        ],
+      },
+    };
+
+    var chart = new TCharts("line", document.getElementById("test"));
+    chart.setOption(options, "default");
+    // 挂到 window，供自动化验证读取
+    window.charts = { chart };
+  </script>
+</html>

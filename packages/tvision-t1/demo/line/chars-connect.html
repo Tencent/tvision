@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test1" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test2" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test3" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test4" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test5" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test6" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test7" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test8" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test9" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test10" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test11" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test12" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test13" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test14" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test15" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test16" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test17" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test18" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test19" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test20" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test21" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test22" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test23" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test24" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test25" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test26" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test27" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test28" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test29" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test30" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+    <div id="test31" style="height:350px;width:1000px;float:left;padding:10px;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const line = 3;
+        const point = 1440;
+        const mock = [];
+        for (let i = 0; i < line; i++) {
+            let line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (let j = 0; j < point; j++) {
+                line.xAxis.push(1587959414 + j * 60);
+                line.data.push(Math.random() * 500);
+                line.name = `ins-demo674-${i}`;
+            }
+            mock.push(line);
+        }
+        let axisData = [];
+        const seriesData = [];
+        mock.forEach((lineData, index) => {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data: lineData.data,
+                type: 'line',
+                smooth: false,
+                name: lineData.name,
+                sampling: true,
+                lineStyle: {
+                    normal: { width: 1 }
+                },
+            });
+        });
+
+        var option = {
+            // 是否使用离线canvas，默认是使用离线canvas
+            // useOfflineCanvas:false,
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData
+            },
+            tooltip: {
+                trigger: 'axis',
+                show: true,
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'shadow',        // 默认为直线，可选为：'line' | 'shadow'
+                    shadowStyle: {
+                        color: '#e5e5e5'
+                    }
+                }
+            },
+            dataZoom: [{ "start": 0 }, { "type": "inside", show: false }],
+            yAxis: {
+                type: 'value'
+            },
+            // legend: { data: ['降雨量', '湿度'] },
+            legend: { show: false },
+            // color: ['#ff00ff'],
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        chart.setGroupId("groupId1");
+        window.chart = chart;
+        window.chart.on('click', 'series', function (params) {
+            console.log(params);
+        });
+        // 第二个图表
+        for (let i = 0; i < 31; i++) {
+            var option2 = {
+                // 是否使用离线canvas，默认是使用离线canvas
+                // useOfflineCanvas:false,
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: axisData
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    show: true,
+                    axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                        type: 'shadow',        // 默认为直线，可选为：'line' | 'shadow'
+                        shadowStyle: {
+                            color: '#e5e5e5'
+                        }
+                    }
+                },
+                dataZoom: [{ "start": 0 }, { "type": "inside", show: false }],
+                yAxis: {
+                    type: 'value'
+                },
+                // legend: { data: ['降雨量', '湿度'] },
+                legend: { show: false },
+                // color: ['#ff00ff'],
+                series: seriesData,
+            };
+            // setTimeout(() => {
+                var chart2 = new TCharts('line', document.getElementById(`test${i + 1}`));
+                chart2.setOption(option2, 'default');
+                if( i < 3){
+                    chart2.setGroupId("groupId1");
+                } else{
+                    chart2.setGroupId("groupId2");
+                }
+              
+                // window.chart2 = chart2;
+                // window.chart2.on('click', 'series', function (params) {
+                //     console.log(params);
+                // });
+            // }, 50);
+        }
+
+        window.TCharts.connect("groupId1");
+        window.TCharts.connect("groupId2");
+
+    };
+
+</script>
+
+</html>
