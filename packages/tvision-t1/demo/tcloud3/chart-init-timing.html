@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cell {
+            width: 33%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 180px;
+            width: 100%;
+        }
+
+        #lateHost {
+            height: 180px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：图表初始化时序（v2 提交 1c0aa9a8「优化图表加载时序问题」，改动 React 组件基类 chart.tsx）</b><br />
+        <b>改动内容</b>：componentDidMount 的 setState 回调里，图表初始化从「同步执行」改为
+        <code>requestAnimationFrame</code> 后执行；若 rAF 时 <code>proxyElement</code> 仍未挂载，
+        走 <code>setTimeout(50ms)</code> 延迟重试（新增 <code>initializeChart()</code> 方法）。<br />
+        <b>验证方式说明</b>：本提交只改 React 组件包（master 的 tvision-t1-component）的生命周期编排，
+        <b>不涉及传给核心库的任何 option 变化</b>（核心库零改动）。组件包缺 react / tvision-charts
+        依赖无法构建运行（已知环境限制），因此这里用原生 JS 逐帧复刻组件的三种初始化时序，
+        验证「新时序与核心库的兼容性」—— 即把初始化推迟一帧（rAF）或经重试后再执行，
+        核心库行为不变：<br />
+        ① <b>旧时序（对照）</b>：setState 回调式同步初始化（v2 改前）；<br />
+        ② <b>新时序主路径</b>：rAF 后初始化，断言此时容器已 <code>isConnected</code> 且高度就绪，图表正常创建；<br />
+        ③ <b>新时序重试路径</b>：模拟 proxyElement 延迟挂载（容器 120ms 后才插入 DOM）→ rAF 时不存在
+        → 50ms 重试 → 再 50ms 重试成功，断言重试次数与最终出图；<br />
+        ④ 三张图渲染一致性：像素计数相同（时序不影响渲染结果）。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 旧时序：同步初始化（对照）</h3>
+            <p>setState 回调里立即 new TCharts</p>
+            <div id="syncChart" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② 新时序：rAF 后初始化</h3>
+            <p>requestAnimationFrame 回调里创建（移植后主路径）</p>
+            <div id="rafChart" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>③ 新时序：重试路径</h3>
+            <p>容器延迟 120ms 挂载，50ms 重试兜底</p>
+            <div id="lateCell">
+                <!-- .chart 容器延迟 120ms 插入，与前两张保持同层级同结构（避免嵌套取整的 1px 宽差） -->
+            </div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+        var option = function () {
+            return {
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: false },
+                grid: { top: 10, left: 10, bottom: 10, right: 10 },
+                xAxis: { type: 'category', data: ['a', 'b', 'c', 'd', 'e'] },
+                yAxis: { type: 'value' },
+                series: [{ type: 'line', data: [12, 34, 21, 45, 38] }],
+            };
+        };
+
+        var inkCount = function (container) {
+            var n = 0;
+            var canvases = container.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                for (var p = 3; p < d.length; p += 4) {
+                    if (d[p] > 0) n++;
+                }
+            }
+            return n;
+        };
+
+        var timing = {};
+
+        // ---------- ① 旧时序：setState 回调式同步初始化 ----------
+        // React 语义复刻：render 提交（ref 赋值）→ componentDidMount → setState → 回调（同步队列）
+        var el1 = document.getElementById('syncChart');
+        var chart1 = new TCharts('line', el1);
+        chart1.setOption(option(), 'cloud3');
+
+        // ---------- ② 新时序主路径：rAF 后初始化（移植后的代码路径） ----------
+        var el2 = document.getElementById('rafChart');
+        var rafState = { connected: null, height: null };
+        requestAnimationFrame(function () {
+            // 复刻 rAF 分支：先检查 proxyElement，再初始化
+            rafState.connected = el2.isConnected;
+            rafState.height = el2.offsetHeight;
+            var chart2 = new TCharts('line', el2);
+            chart2.setOption(option(), 'cloud3');
+            timing.raf = rafState;
+        });
+
+        // ---------- ③ 新时序重试路径：proxyElement 延迟挂载 ----------
+        // 复刻：rAF 时 proxyElement 还不存在 → setTimeout(50) 重试（initializeChart）
+        var lateCell = document.getElementById('lateCell');
+        var retryLog = [];
+        var retryChart = null;
+        var initializeChart = function (attempt) {
+            var proxy = lateCell.querySelector('.chart'); // 模拟 this.proxyElement
+            if (!proxy) {
+                retryLog.push(attempt + ':no-el');
+                setTimeout(function () { initializeChart(attempt + 1); }, 50);
+                return;
+            }
+            retryLog.push(attempt + ':ok@' + Math.round(performance.now() - t0) + 'ms');
+            retryChart = new TCharts('line', proxy);
+            retryChart.setOption(option(), 'cloud3');
+        };
+        var t0 = performance.now();
+        requestAnimationFrame(function () {
+            // rAF 时容器还没插入（模拟 proxyElement 不存在）
+            if (!lateCell.querySelector('.chart')) {
+                setTimeout(function () { initializeChart(1); }, 50);
+            }
+        });
+        // 容器延迟 120ms 才挂载（比第一次重试晚，制造"重试也不够快"的场景）
+        setTimeout(function () {
+            var late = document.createElement('div');
+            late.className = 'chart';
+            lateCell.appendChild(late);
+        }, 120);
+
+        // ---------- 结果 ----------
+        var render = function () {
+            var late = lateCell.querySelector('.chart');
+            add('② rAF 时容器 isConnected', timing.raf ? timing.raf.connected : '(未执行)', true);
+            add('② rAF 时容器 offsetHeight（高度就绪）', timing.raf ? timing.raf.height : '(未执行)', '180');
+            add('② rAF 后创建的图有画布', !!document.querySelector('#rafChart canvas'), true);
+
+            // 重试轨迹：容器 120ms 才挂载；重试节拍为 rAF(~16ms)+50=66ms（第 1 次，失败）
+            // 和 +100=116ms（第 2 次，仍失败于 120ms 前）→ 第 3 次 166ms 成功。
+            // 实际节拍受 rAF 触发时刻影响，断言只检查结构：先若干次 no-el、末次 ok@Xms
+            var fails = retryLog.filter(function (s) { return s.indexOf(':no-el') >= 0; }).length;
+            var oks = retryLog.filter(function (s) { return s.indexOf(':ok@') >= 0; });
+            var okAt = oks.length === 1 ? parseInt(oks[0].split('@')[1], 10) : -1;
+            var trail = retryLog.join(' → ');
+            add('③ 轨迹形态（' + trail + '）', /^(\d+:no-el → )+\d+:ok@\d+ms$/.test(trail), true);
+            add('③ 失败重试 ≥2 次且最终恰好成功 1 次', fails >= 2 && oks.length === 1, true);
+            add('③ 成功时刻晚于容器挂载的 120ms', okAt > 120, true);
+            add('③ 重试最终出图', !!late && inkCount(late) > 0, true);
+
+            var ink1 = inkCount(document.getElementById('syncChart'));
+            var ink2 = inkCount(document.getElementById('rafChart'));
+            var ink3 = late ? inkCount(late) : 0;
+            var maxDiff = Math.max(Math.abs(ink1 - ink2), Math.abs(ink2 - ink3), Math.abs(ink1 - ink3));
+            // 容差 0.1%：同结构同尺寸下三图应几乎逐像素一致，允许亚像素级渲染噪声
+            add('④ 三种时序像素计数（' + ink1 + ' / ' + ink2 + ' / ' + ink3 + '，最大差 ' + maxDiff + '）',
+                ink1 > 1000 && maxDiff <= Math.ceil(ink1 * 0.001), true);
+
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        // 等所有时序（rAF + 120ms 挂载 + 重试链）完成
+        setTimeout(render, 500);
+        setTimeout(render, 1200);
+    };
+</script>
+
+</html>

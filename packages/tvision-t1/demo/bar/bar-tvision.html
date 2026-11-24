@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:450px;width: 1300px;padding:10px;margin: 100px;top: 800px;"></div>
+    <div id="test1" style="height:450px;width: 1300px;padding:10px;margin: 100px;top: 800px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;padding:10px;margin: 100px;top: 800px;"></div>
+    <div id="test3" style="height:450px;width: 1300px;padding:10px;margin: 100px;top: 800px;"></div>
+    <div id="test4" style="height:450px;width: 1300px;padding:10px;margin: 100px;top: 800px;"></div>
+    <div id="test5" style="height:450px;width: 1300px;padding:10px;margin: 100px;top: 800px;"></div>
+
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+
+    function buildBarOption() {
+        var barOption = {
+        // color: ['#3398DB'],
+        tooltip: {
+            trigger: 'axis',
+            show: true,
+            axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                type: 'shadow',        // 默认为直线，可选为：'line' | 'shadow'
+                shadowStyle: {
+                    color: '#e5e5e5'
+                }
+            }
+        },
+        legend: {
+            orient: 'vertical',
+            x: 'left',
+            show: true,
+            data: ['日志条数', '请求数量', '服务器数量']
+        },
+        grid: { "left": 10, "right": 10, "bottom": 10, "top": 10, "containLabel": true },
+        xAxis:
+        {
+            boundaryGap: true,
+            axisLabel: {inside: false},
+            type: 'category',
+            data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            axisTick: {
+                alignWithLabel: true
+            }
+        }
+        ,
+        yAxis: [
+            {
+                type: 'value',
+                axisLine: { show: true, inside: false }, // 轴
+                // 精度调节
+                axisLabel: {
+                show: true,
+                inside: false,
+                margin: 8,
+                },
+            }
+        ],
+        series: [
+            {
+                name: '直接访问',
+                type: 'bar',
+                barWidth: '60%',
+                data: [10, 52, 200, 334, 390, 330, 220]
+            },
+            {
+                name: '请求数量',
+                type: 'bar',
+                barWidth: '60%',
+                data: [100, 520, 20, 33, 39, 33, 22]
+            },
+            {
+                name: '服务器数量',
+                type: 'bar',
+                barWidth: '60%',
+                data: [110, 152, 120, 300, 390, 330, 122]
+            },
+            {
+                name: 'IP数量',
+                type: 'bar',
+                barWidth: '60%',
+                data: [130, 112, 160, 90, 100, 30, 122]
+            },
+            {
+                name: '日志level',
+                type: 'bar',
+                barWidth: '60%',
+                data: [130, 112, 160, 90, 100, 30, 122]
+            }
+        ]
+    };
+    return barOption;
+    }
+
+    function swapProperty(obj, prop1, prop2) {
+        let temp = obj[prop1];
+        obj[prop1] = obj[prop2];
+        obj[prop2] = temp;
+    }
+
+    window.onload = function () {
+
+        let barOption = buildBarOption();
+        window.begin = new Date();
+        var chart = new TCharts('bar', document.getElementById('test'));
+        chart.setOption(barOption, 'tvision');
+        window.option = barOption;
+        window.chart = chart;
+        window.chart.on('click', 'xAxis.category', function (params) {
+            console.log(params);
+        });
+        ///////////////////////
+
+        let barOption1 = buildBarOption();
+        var xAxis = barOption1.xAxis;
+        swapProperty(barOption1, 'yAxis', 'xAxis')
+        var chart1 = new TCharts('bar', document.getElementById('test1'));
+        chart1.setOption(barOption1, 'tvision');
+        window.option1 = barOption1;
+        window.chart1 = chart1;
+        window.chart1.on('click', 'bar', function (params) {
+            console.log(params);
+        });
+/////////////////////////////////
+        let barOption2 = buildBarOption();
+        barOption2.series.forEach(function(serie){
+            serie.stack = 'a';
+        });
+        var chart2 = new TCharts('bar', document.getElementById('test2'));
+        chart2.setOption(barOption2, 'tvision');
+        window.option2 = barOption2;
+        window.chart2 = chart2;
+//////////////////////////////
+        let barOption3 = buildBarOption();
+        swapProperty(barOption3, 'yAxis', 'xAxis')
+        barOption3.series.forEach(function(serie){
+            serie.stack = 'a';
+        });
+        var chart3 = new TCharts('bar', document.getElementById('test3'));
+        chart3.setOption(barOption3, 'tvision');
+        window.option3 = barOption3;
+        window.chart3 = chart3;
+
+        ///////////////////////////////////////
+        let barOption4 = buildBarOption();
+        var chart4 = new TCharts('bar', document.getElementById('test4'));
+        for(var i = 1; i < 3 && i < barOption4.series.length; i++) {
+            barOption4.series[i].stack = 'a';
+        }
+        for(var i = 3; i < barOption4.series.length; i++) {
+            barOption4.series[i].stack = 'b';
+        }
+        chart4.setOption(barOption4, 'tvision');
+        window.option4 = barOption4;
+        window.chart4 = chart4;
+
+        ///////////////////////////////////////
+        let barOption5 = buildBarOption();
+        var chart5 = new TCharts('bar', document.getElementById('test5'));
+        swapProperty(barOption5, 'yAxis', 'xAxis')
+        for(var i = 1; i < 3 && i < barOption5.series.length; i++) {
+            barOption5.series[i].stack = 'a';
+        }
+        for(var i = 3; i < barOption5.series.length; i++) {
+            barOption5.series[i].stack = 'b';
+        }
+        chart5.setOption(barOption5, 'tvision');
+        window.option5 = barOption5;
+        window.chart5 = chart5;
+    };
+
+
+    
+</script>
+
+</html>

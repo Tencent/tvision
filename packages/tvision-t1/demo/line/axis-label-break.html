@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+  <head> </head>
+
+  <body>
+    <h3>指定width</h3>
+    <h4>overflow</h4>
+    <div>
+      <button onclick="changeBreak('break')">axisLabel.overflow='break'</button>
+      <button onclick="changeBreak('breakAll')">
+        axisLabel.overflow='breakAll'
+      </button>
+
+      <button onclick="changeBreak('truncate')">
+        axisLabel.overflow='truncate'
+      </button>
+    </div>
+    <h4>align</h4>
+    <div>
+      <button onclick="changeAlign('left')">axisLabel.align='left'</button>
+      <button onclick="changeAlign('center')">axisLabel.align='center'</button>
+      <button onclick="changeAlign('right')">axisLabel.align='right'</button>
+    </div>
+
+    <div
+      id="test1"
+      style="height: 350px; width: 800px; padding: 10px; margin: 100px"
+    ></div>
+
+    <h3>指定interval</h3>
+    <div
+      id="test2"
+      style="height: 300px; width: 800px; padding: 10px; margin: 100px"
+    ></div>
+    <div
+      id="test3"
+      style="height: 300px; width: 800px; padding: 10px; margin: 100px"
+    ></div>
+    <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+  </body>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      function getOption(params) {
+        return {
+          xAxis: {
+            boundaryGap: true,
+            type: "category",
+            data: [
+              "Hannah Krause and Li ming",
+              "Zhao Qian and Li ming",
+              "Jasmin Krause and Li ming",
+              "Karle Neumann and Li ming",
+              "Adrian Groß and Li ming",
+              "Mia Neumann and Li ming",
+              "Han Meimei and Li ming",
+            ],
+            axisLabel: {
+              width: 100,
+              align: "left",
+              overflow: "break",
+            },
+          },
+          yAxis: {
+            type: "value",
+          },
+          legend:{
+           show:false,
+          },
+          series: [
+            {
+              name: "日志数量",
+              type: "line",
+              data: [10, 52, 200, 334, 390, 330, 220],
+            },
+          ],
+        };
+      }
+      var option1 = getOption();
+      var chart1 = new TCharts("line", document.getElementById("test1"));
+      chart1.setOption(option1, "default");
+
+      window.changeBreak = (params) => {
+        option1.xAxis.axisLabel.overflow = params;
+        chart1.setOption(option1, "default");
+      };
+      window.changeAlign = (params) => {
+        option1.xAxis.axisLabel.align = params;
+        chart1.setOption(option1, "default");
+      };
+      // var chart1 = new TCharts('line', document.getElementById('test1'));
+      // chart1.setOption(option, 'default');
+      // var chart2 = new TCharts('line', document.getElementById('test2'));
+      // chart2.setOption(option, 'default');
+      var opt2 = getOption();
+      opt2.xAxis.axisLabel = {
+        interval: 0,
+        align: "right",
+      };
+      var chart2 = new TCharts("line", document.getElementById("test2"));
+      chart2.setOption(opt2, "default");
+
+      var opt2 = getOption();
+      opt2.xAxis.axisLabel = {
+        interval: 0,
+        align: "right",
+        color:'red'
+      };
+      var chart2 = new TCharts("line", document.getElementById("test2"));
+      chart2.setOption(opt2, "default");
+    };
+  </script>
+</html>

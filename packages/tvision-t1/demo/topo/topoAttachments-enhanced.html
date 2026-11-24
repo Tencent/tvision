@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>拓扑图卫星增强能力 Demo</title>
+  <style>
+    body {
+      font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .toolbar {
+      padding: 12px 16px;
+      background: #fafafa;
+      border-bottom: 1px solid #e8e8e8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toolbar h3 {
+      margin: 0 8px 0 0;
+      font-size: 14px;
+      color: #333;
+    }
+    .toolbar button {
+      padding: 4px 10px;
+      border: 1px solid #d9d9d9;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .toolbar button:hover {
+      border-color: #006eff;
+      color: #006eff;
+    }
+    .toolbar .divider {
+      width: 1px;
+      height: 20px;
+      background: #d9d9d9;
+      margin: 0 4px;
+    }
+    .legend {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: #666;
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .legend span {
+      display: inline-block;
+      margin-right: 16px;
+    }
+    .legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar">
+    <h3>卫星增强能力：</h3>
+    <button onclick="addWarnAttachment()">追加 warning 卫星</button>
+    <button onclick="addErrorAttachment()">追加 error 卫星</button>
+    <button onclick="addInlineSvgAttachment()">追加 内联 SVG 卫星（外链箭头）</button>
+    <button onclick="removeLastAttachment()">删除 n1 最后一个卫星</button>
+    <span class="divider"></span>
+    <button onclick="toggleStatus('n0', 'sat-status', 'normal')">n0 状态→normal</button>
+    <button onclick="toggleStatus('n0', 'sat-status', 'warning')">n0 状态→warning</button>
+    <button onclick="toggleStatus('n0', 'sat-status', 'error')">n0 状态→error</button>
+    <button onclick="toggleStatus('n0', 'sat-status', 'disabled')">n0 状态→disabled</button>
+    <span class="divider"></span>
+    <button onclick="updateTooltip()">更新 n0 tooltip 数据</button>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#006eff"></i>normal</span>
+    <span><i style="background:#faad14"></i>warning</span>
+    <span><i style="background:#f5222d"></i>error</span>
+    <span><i style="background:#bfbfbf"></i>disabled（不响应交互）</span>
+    <span style="color:#999;">提示：hover 卫星查看专属 tooltip，点击卫星查看控制台输出</span>
+  </div>
+
+  <div id="chart" style="height:700px;width:1200px;position:absolute;margin:20px;"></div>
+</body>
+
+<script src="../../dist/umd/index.js"></script>
+<script>
+  window.onload = function () {
+    var chart = new TCharts('topo', document.getElementById('chart'));
+
+    chart.setOption({
+      node: {
+        maxLabelLen: 130,
+        hideLabel: false,
+      },
+      link: {
+        curve: {
+          direction: { x: 1, y: 0 },
+          type: 'bazier',
+        },
+      },
+      tooltip: {
+        trigger: 'item',
+        enterable: true,
+        // 全局 formatter：通过 items.group 区分是节点、链路还是卫星
+        formatter: function (items) {
+          console.log('[tooltip formatter]', items);
+          // 卫星 hover
+          if (items && items.group === 'attachments') {
+            var tip = items.tooltip || {};
+            var title = tip.title || items.name || items.attachmentId || '卫星';
+            var desc = tip.description || '';
+            var statusColorMap = {
+              normal: '#006eff',
+              warning: '#faad14',
+              error: '#f5222d',
+              disabled: '#bfbfbf',
+            };
+            var color = statusColorMap[items.status] || '#006eff';
+            return (
+              '<div style="min-width:180px;padding:4px 2px;">' +
+                '<div style="font-weight:bold;color:' + color + ';margin-bottom:6px;">' +
+                  '● ' + title +
+                '</div>' +
+                '<div style="color:#666;font-size:12px;line-height:1.6;">' +
+                  '<div>所属节点：' + items.id + '</div>' +
+                  '<div>卫星 ID：' + items.attachmentId + '</div>' +
+                  '<div>状态：' + (items.status || 'normal') + '</div>' +
+                  (desc ? '<div>说明：' + desc + '</div>' : '') +
+                '</div>' +
+              '</div>'
+            );
+          }
+          // 节点/链路的默认 tooltip
+          if (items.source && items.target) {
+            return '链路：' + items.source + ' → ' + items.target;
+          }
+          return '节点：' + (items.name || items.id);
+        },
+      },
+    }, 'default');
+
+    window.chart = chart;
+
+    // 注册图标
+    chart.network.registerImages([
+      {
+        id: 'server',
+        path: 'M8,0 L1,4.001 L1,12.001 L8,16 L15,12.001 L15,4.001 L8,0 Z M4.046,4.563 L8,2.304 L11.953,4.563 L8,6.845 L4.046,4.563 Z M9,8.578 L12.999,6.268 L12.999,10.84 L9,13.126 L9,8.578 Z M3,10.84 L3,6.268 L7,8.578 L7,13.126 L3,10.84 Z',
+      },
+      {
+        id: 'warn',
+        path: 'M12 2L1 21H23L12 2ZM12 6L19.5 19H4.5L12 6ZM11 10V15H13V10H11ZM11 16V18H13V16H11Z',
+        width: 24,
+        height: 24,
+        fillRule: 'evenodd',
+      },
+      {
+        id: 'error',
+        path: 'M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM16.24 15.36L15.36 16.24L12 12.88L8.64 16.24L7.76 15.36L11.12 12L7.76 8.64L8.64 7.76L12 11.12L15.36 7.76L16.24 8.64L12.88 12L16.24 15.36Z',
+        width: 24,
+        height: 24,
+        fillRule: 'evenodd',
+      },
+      {
+        id: 'info',
+        path: 'M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V11H13V17ZM13 9H11V7H13V9Z',
+        width: 24,
+        height: 24,
+        fillRule: 'evenodd',
+      },
+      {
+        id: 'lock',
+        path: 'M18 8H17V6C17 3.24 14.76 1 12 1C9.24 1 7 3.24 7 6V8H6C4.9 8 4 8.9 4 10V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V10C20 8.9 19.1 8 18 8ZM12 17C10.9 17 10 16.1 10 15C10 13.9 10.9 13 12 13C13.1 13 14 13.9 14 15C14 16.1 13.1 17 12 17ZM15.1 8H8.9V6C8.9 4.29 10.29 2.9 12 2.9C13.71 2.9 15.1 4.29 15.1 6V8Z',
+        width: 24,
+        height: 24,
+        fillRule: 'evenodd',
+      },
+    ]);
+
+    var nodeAndLink = [
+      {
+        group: 'nodes',
+        data: { id: 'n0', name: 'app-server', selectable: true },
+        labels: [
+          { text: 'app-server', textStyle: { fontSize: '12px' }, color: '#000' },
+          { text: 'primary', textStyle: { fontSize: '12px' }, color: '#888' },
+        ],
+        position: { x: 300, y: 300 },
+        style: {
+          width: 48, height: 48, image: 'server', color: '#006EFF',
+          border: 2, imageStyle: 'auto', background: {},
+          labelOffset: { y: 5 },
+        },
+        // 初始卫星：4个方位各一个，状态各异
+        attachments: [
+          {
+            id: 'sat-status',
+            image: 'warn',
+            imageStyle: 'auto',
+            status: 'warning',
+            name: 'CPU 使用率',
+            position: { layout: 'left', offset: { x: -10, y: 0 } },
+            size: { width: 18, height: 18 },
+            tooltip: {
+              title: 'CPU 使用率过高',
+              description: '当前 85%，超过阈值 80%',
+            },
+          },
+          {
+            id: 'sat-info',
+            image: 'info',
+            imageStyle: 'auto',
+            status: 'normal',
+            name: '版本信息',
+            position: { layout: 'top', offset: { x: 0, y: 10 } },
+            size: { width: 18, height: 18 },
+            tooltip: {
+              title: '当前版本',
+              description: 'v2.3.1（3 天前发布）',
+            },
+          },
+          {
+            id: 'sat-error',
+            image: 'error',
+            imageStyle: 'auto',
+            status: 'error',
+            name: '磁盘故障',
+            position: { layout: 'bottom', offset: { x: 0, y: 4 } },
+            size: { width: 18, height: 18 },
+            tooltip: {
+              title: '磁盘 I/O 异常',
+              description: '/dev/sda1 read error',
+            },
+          },
+          {
+            id: 'sat-lock',
+            image: 'lock',
+            imageStyle: 'auto',
+            status: 'disabled',
+            name: '维护中',
+            position: { layout: 'right', offset: { x: -4, y: 0 } },
+            size: { width: 18, height: 18 },
+            tooltip: {
+              title: '节点已锁定',
+              description: '维护中，暂不响应交互（禁用态）',
+            },
+          },
+        ],
+      },
+      {
+        group: 'nodes',
+        data: { id: 'n1', name: 'db-server' },
+        labels: [
+          { text: 'db-server', textStyle: { fontSize: '12px' }, color: '#000' },
+        ],
+        position: { x: 800, y: 300 },
+        style: {
+          width: 48, height: 48, image: 'server', color: '#00A870',
+          border: 2, imageStyle: 'auto', background: {},
+          labelOffset: { y: 5 },
+        },
+      },
+      {
+        group: 'edges',
+        data: { id: 'e01', source: 'n0', target: 'n1' },
+        style: { color: '#BBB', width: 2 },
+      },
+    ];
+
+    chart.network.add(nodeAndLink);
+    // 触发布局，让内容真正渲染出来（沿用参考 demo 的做法）
+    chart.network.layout('dagre', { rankdir: 'LR' }, { alignHCenter: true, alignVCenter: true });
+
+    // ============ 动态操作 ============
+    // 追加 warning 卫星
+    window.addWarnAttachment = function () {
+      var newId = 'sat-warn-' + Date.now();
+      var ok = chart.network.addAttachment('n1', {
+        id: newId,
+        image: 'warn',
+        imageStyle: 'auto',
+        status: 'warning',
+        name: '慢查询',
+        position: { layout: 'top', offset: { x: 0, y: -4 } },
+        size: { width: 18, height: 18 },
+        tooltip: {
+          title: '存在慢查询',
+          description: '过去 5 分钟 12 条慢 SQL',
+        },
+      });
+      console.log('[addAttachment warning]', ok ? '成功 id=' + newId : '失败');
+    };
+
+    // 追加 error 卫星
+    window.addErrorAttachment = function () {
+      var newId = 'sat-error-' + Date.now();
+      var ok = chart.network.addAttachment('n1', {
+        id: newId,
+        image: 'error',
+        imageStyle: 'auto',
+        status: 'error',
+        name: '连接失败',
+        position: { layout: 'bottom', offset: { x: 0, y: 4 } },
+        size: { width: 18, height: 18 },
+        tooltip: {
+          title: '主备同步中断',
+          description: 'replication lag > 30s',
+        },
+      });
+      console.log('[addAttachment error]', ok ? '成功 id=' + newId : '失败');
+    };
+
+    // 追加一个用内联 SVG 的卫星（免注册）。
+    // 示例来自用户原始 SVG：黑底白色右上箭头 + 白色圆环描边，
+    // <svg viewBox="0 0 18 18">
+    //   <rect x=0.5 y=0.5 w=17 h=17 rx=8.5 fill="black" fill-opacity=0.9 stroke="white"/>
+    //   <path d="M12.125..." fill="white"/>
+    // </svg>
+    // 转换要点：
+    //   1) rect(rx=w/2) 等价于一个圆 → 用两段圆弧 A 命令表示
+    //   2) fill-opacity 合并进 rgba()，颜色和透明度绑在一起
+    //   3) 每段的 fill / stroke 直接透传给底层 SvgPath
+    window.addInlineSvgAttachment = function () {
+      var newId = 'sat-arrow-' + Date.now();
+      var ok = chart.network.addAttachment('n1', {
+        id: newId,
+        svg: {
+          width: 18,
+          height: 18,
+          path: [
+            // 圆形背景（对应原 <rect> rx=8.5）
+            {
+              d: 'M0.5,9 A8.5,8.5 0 1,0 17.5,9 A8.5,8.5 0 1,0 0.5,9 Z',
+              fill: 'rgba(0,0,0,0.9)',
+              stroke: 'white',
+            },
+            // 右上外链箭头（对应原 <path>）
+            {
+              d: 'M12.125 11.8062H11.0244V7.99561L6.46387 12.5562L5.68652 11.7788L10.248 7.21729H6.58496V6.11768H12.125V11.8062Z',
+              fill: 'white',
+            },
+          ],
+        },
+        status: 'normal',
+        name: '外链',
+        // 目标位置：节点左上角、箭头一半压在节点圆边上
+        // 基准（layout:'top'）= 节点上方水平居中，然后 x 往左推、y 往下推压到左上角
+        // 对 48×48 节点、18×18 attachment：{ x: -18, y: 12 } 就是"左上角压半个"效果
+        position: { layout: 'top', offset: { x: -18, y: 12 } },
+        size: { width: 18, height: 18 },
+        tooltip: {
+          title: '打开外部详情',
+          description: '点击可跳转到外部监控/详情页',
+        },
+      });
+      console.log('[addAttachment inline-svg]', ok ? '成功 id=' + newId : '失败');
+    };
+
+    // 删除节点 n1 上最后一个卫星
+    window.removeLastAttachment = function () {
+      var node = chart.network.getElementById('n1');
+      var atts = node && node.getAttachments ? node.getAttachments() : [];
+      if (!atts || atts.length === 0) {
+        console.log('n1 没有卫星可删');
+        return;
+      }
+      var last = atts[atts.length - 1];
+      var ok = chart.network.removeAttachment('n1', last.id);
+      console.log('[removeAttachment]', ok ? '成功 id=' + last.id : '失败');
+    };
+
+    // 切换状态
+    window.toggleStatus = function (nodeId, attachmentId, status) {
+      var ok = chart.network.updateAttachmentStatus(nodeId, attachmentId, status);
+      console.log('[updateAttachmentStatus]', nodeId, attachmentId, '→', status, ok ? '成功' : '失败');
+    };
+
+    // 更新 tooltip 数据（不重绘卫星位置）
+    window.updateTooltip = function () {
+      var ok = chart.network.updateAttachmentTooltip('n0', 'sat-status', {
+        title: 'CPU 使用率（已刷新）',
+        description: '当前 92%！刷新时间：' + new Date().toLocaleTimeString(),
+      });
+      console.log('[updateAttachmentTooltip]', ok ? '成功，请重新 hover 到 n0 的 sat-status 查看' : '失败');
+    };
+
+    // 卫星点击事件（沿用旧机制：line 事件，data.attachmentId 有值即为卫星）
+    chart.on('click', 'line', function (params) {
+      var data = params && params.data;
+      if (data && data.attachmentId) {
+        console.log('[卫星点击]', {
+          nodeId: data.id,
+          attachmentId: data.attachmentId,
+        });
+      }
+    });
+  };
+</script>
+
+</html>

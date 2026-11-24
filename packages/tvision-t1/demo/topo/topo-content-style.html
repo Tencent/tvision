@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 1100px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：自定义 content 节点的 marginLeft / textAlign+textBaseline / lineHeight / 图标注册色保持
+    （对齐 v2 d17293b8 / a299e508 / b7b10cb1 / f432befa）</b><br />
+    1. <b>marginLeft</b>：左右两列内层带背景的矩形元素，<b>右列 marginLeft: 16</b>，其绘制矩形 x 整体右移 16px<br />
+    2. <b>lineHeight</b>：四行文本字号 20，左列 lineHeight: 22（默认 ≈ 20）紧凑，右列 lineHeight: 40 行间距明显更大<br />
+    3. <b>textAlign / textBaseline</b>：固定宽度 200 容器内的 ABC，左列默认（居中）右列 textAlign: 'right' + textBaseline: 'bottom'<br />
+    4. <b>图标注册色保持</b>（f432befa）：卫星 attachment 使用对象数组 path（每段自带 fill），显示白圆 + 绿勾多色图标，
+    不被节点色染成单色（修复前会被 attachment.setColor 的节点色覆盖）。
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      // 多色 SVG 图标（v2 f432befa 同款：白圆 + 绿勾），验证 attachment 不被节点色染色
+      const CONFIRM_ICON = [
+        {
+          d: 'M17.5 10C17.5 14.1421 14.1421 17.5 10 17.5C5.85786 17.5 2.5 14.1421 2.5 10C2.5 5.85786 5.85786 2.5 10 2.5C14.1421 2.5 17.5 5.85786 17.5 10Z',
+          fill: 'white',
+        },
+        {
+          d: 'M10 0C4.47717 0 0 4.47717 0 10C0 15.5228 4.47715 20 10 20C15.5229 20 20 15.5228 20 10C20 4.47717 15.5229 0 10 0ZM8.29291 13.2071L9.00002 13.9142L9.70713 13.2071L14.7071 8.20714L15.4142 7.50003L14 6.08582L13.2929 6.79292L9.00002 11.0858L7.20713 9.29293L6.50001 8.58581L5.08579 10L5.79291 10.7071L8.29291 13.2071Z',
+          fill: '#0BAD52',
+        },
+      ];
+
+      // 1. marginLeft 对照
+      const tagChild = (marginLeft) => ({
+        direction: 'horizontal',
+        style: {
+          width: 140, height: 50,
+          backgroundColor: '#D9E8FF', borderColor: '#0052D9', borderWidth: 1, borderRadius: 6,
+          marginLeft,
+        },
+        children: [{ style: { color: '#0052D9', fontSize: 14 }, text: 'ML = ' + marginLeft }],
+      });
+
+      // 2. lineHeight 对照
+      const multiTextChild = (lineHeight) => ({
+        style: { color: '#000000', fontSize: 20, lineHeight },
+        text: 'Line 1\nLine 2\nLine 3\nLine 4',
+      });
+
+      // 3. textAlign / textBaseline 对照
+      const alignTextChild = (extraStyle) => ({
+        direction: 'horizontal',
+        style: {
+          width: 200, height: 60,
+          backgroundColor: '#FFF4E5', borderColor: '#ED7B2F', borderWidth: 1,
+        },
+        children: [{
+          style: Object.assign({ color: '#000000', fontSize: 20 }, extraStyle),
+          text: 'ABC',
+        }],
+      });
+
+      const card = (label, child) => ({
+        direction: 'vertical',
+        style: {
+          width: 240,
+          backgroundColor: '#FAFBFC', borderColor: '#E6E9EF', borderRadius: 4, borderWidth: 1,
+          paddingTop: 8, paddingRight: 12, paddingBottom: 8, paddingLeft: 12,
+        },
+        children: [
+          { style: { color: '#888888', fontSize: 12 }, text: label },
+          { direction: 'horizontal', style: { paddingTop: 10 }, children: [child] },
+        ],
+      });
+
+      const chart = new TCharts('topo', document.getElementById('test'));
+      chart.setOption({ tooltip: { show: true } }, 'default');
+      chart.network.registerImages([
+        { id: 'confirmIcon', path: CONFIRM_ICON, width: 20, height: 20 },
+      ]);
+
+      chart.network.add([
+        {
+          group: 'nodes', style: { width: 240, height: 110 },
+          data: { id: 'ml0', name: 'ml0', content: card('marginLeft: 0', tagChild(0)), grabbable: false },
+          position: { x: 220, y: 180 },
+        },
+        {
+          group: 'nodes', style: { width: 240, height: 110 },
+          data: { id: 'ml60', name: 'ml60', content: card('marginLeft: 60 (明显右移)', tagChild(60)), grabbable: false },
+          position: { x: 540, y: 180 },
+        },
+        {
+          group: 'nodes', style: { width: 240, height: 160 },
+          data: { id: 'lh22', name: 'lh22', content: card('lineHeight: 22 (默认)', multiTextChild(22)), grabbable: false },
+          position: { x: 220, y: 340 },
+        },
+        {
+          group: 'nodes', style: { width: 240, height: 220 },
+          data: { id: 'lh40', name: 'lh40', content: card('lineHeight: 40', multiTextChild(40)), grabbable: false },
+          position: { x: 540, y: 340 },
+        },
+        {
+          group: 'nodes', style: { width: 240, height: 110 },
+          data: { id: 'taDef', name: 'taDef', content: card('默认对齐', alignTextChild({})), grabbable: false },
+          position: { x: 220, y: 600 },
+        },
+        {
+          group: 'nodes', style: { width: 240, height: 110 },
+          data: {
+            id: 'taRight', name: 'taRight',
+            content: card("textAlign: 'right' / baseline: 'bottom'", alignTextChild({ textAlign: 'right', textBaseline: 'bottom' })),
+            grabbable: false,
+          },
+          position: { x: 540, y: 600 },
+        },
+        {
+          group: 'nodes', style: { width: 240, height: 110 },
+          data: { id: 'att', name: 'att', content: card('卫星 attachment 验证', alignTextChild({ text: '颜色保持' })), grabbable: false },
+          position: { x: 860, y: 460 },
+          attachments: [
+            { id: 'attDot', image: 'confirmIcon', imageStyle: 'auto', position: { layout: 'left', offset: { x: -28, y: 0 } } },
+          ],
+        },
+      ]);
+
+      window.charts = { chart };
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .nav {
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 2;
+        }
+
+        .nav a {
+            display: inline-block;
+            padding: 3px 10px;
+            margin-right: 6px;
+            border: 1px solid #dcdcdc;
+            border-radius: 3px;
+            color: #0052d9;
+            text-decoration: none;
+        }
+
+        .nav a.active {
+            background: #0052d9;
+            border-color: #0052d9;
+            color: #fff;
+        }
+
+        h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .desc {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 不要给 .chart 加 padding/border：合成鼠标事件的 offsetX/offsetY 是相对
+           padding box 的，加内边距会让「canvas 坐标」和「offset 坐标」错位 */
+        .chart {
+            height: 800px;
+            width: 900px;
+            border: 1px solid #eee;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+            width: 160px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：磁盘分区图（hBar）支持虚拟滚动（对齐 v2 提交 b6a0e452）</b><br />
+        改前：行数一多内容就溢出画布，没有滚动条，下面几百上千行根本看不到。<br />
+        改后：内容超出可视区时挂 <code>ScrollView</code>，行内容裁剪在 body 区内随滚动条 / 滚轮上下滚，X 轴固定在底部。<br />
+        <b>本页一次只渲染一个用例</b>（每个用例几百行 × 每行 2~3 个文本渲染单元，同页放多张图会卡），
+        用上方按钮切换；四个用例共用同一份确定性伪随机数据生成逻辑，只有行数与 <code>hBar.virtualScroll</code> 不同。<br />
+        断言口径：<br />
+        1. <b>滚动是否启用</b>：<code>getScrollView()</code> 非空 + 竖直滚动条显示。<br />
+        2. <b>滑块可拖拽</b>：滑块高度被 <code>minScrollThumbSize</code> 兜底到 ≥30px（按比例算只有不到 1px）。<br />
+        3. <b>坐标随滚动变换</b>：同一个画布探针位置，滚动前后命中的行号必须不同。<br />
+        4. <b>能精确滚到底</b>：拖到底后 <code>viewLeftTop.y</code> 与 maxY 偏差 &lt;1px，且底部命中的是<b>最后一行</b>。<br />
+        5. <b>命中范围收敛</b>：body 之外（固定 X 轴 / 滚动条区域）不再命中任何行 → <code>getHitRect</code> 返回 <code>null</code>。<br />
+        6. <b>反向断言</b>：未启用滚动的用例，滚轮 / 拖拽都不该让画面动，命中行保持不变。
+    </div>
+
+    <div class="nav" id="nav"></div>
+
+    <h3 id="caseTitle"></h3>
+    <p class="desc" id="caseDesc"></p>
+    <div id="chart" class="chart"></div>
+
+    <h3 style="margin-top:16px;">断言结果（脚本自动跑：滚轮 → 拖滚动条到底 → 读命中行）</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    var ROW_BIG = 600;
+    var ROW_SMALL = 5;
+
+    var CASES = {
+        off: {
+            label: '1. 对照组：' + ROW_BIG + ' 行 + virtualScroll.enabled = false',
+            desc: '等价改前行为：内容溢出画布、无滚动条，滚轮/拖拽都不该让画面动',
+            rows: ROW_BIG, expectScroll: false,
+            extra: { hBar: { virtualScroll: { enabled: false } } },
+        },
+        on: {
+            label: '2. 实验组：' + ROW_BIG + ' 行 + virtualScroll.enabled = true',
+            desc: '有竖直滚动条，可精确滚到底并看到最后一行',
+            rows: ROW_BIG, expectScroll: true,
+            extra: { hBar: { virtualScroll: { enabled: true, showScrollbar: true, mouseWheel: true } } },
+        },
+        small: {
+            label: '3. 不回归：' + ROW_SMALL + ' 行 + virtualScroll.enabled = true',
+            desc: '内容没超出视口 → 不启用滚动，渲染与命中照旧',
+            rows: ROW_SMALL, expectScroll: false,
+            extra: { hBar: { virtualScroll: { enabled: true, showScrollbar: true, mouseWheel: true } } },
+        },
+        auto: {
+            label: '4. 默认自动：' + ROW_BIG + ' 行 + 不传 hBar',
+            desc: 'enabled 缺省 → 按「内容是否超出视口」自动开启，行为应同用例 2',
+            rows: ROW_BIG, expectScroll: true,
+            extra: null,
+        },
+    };
+    var CASE_KEYS = ['off', 'on', 'small', 'auto'];
+
+    window.onload = function () {
+        var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+        var caseKey = (/[?&]case=([^&]+)/.exec(location.search) || [])[1];
+        if (!CASES[caseKey]) { caseKey = 'on'; }
+        var current = CASES[caseKey];
+
+        // 顶部切换（每个页面只渲染一个用例，避免同页多张大数据图卡顿）
+        document.getElementById('nav').innerHTML = CASE_KEYS.map(function (k) {
+            return '<a class="' + (k === caseKey ? 'active' : '') + '" href="?case=' + k + '">'
+                + CASES[k].label.replace(/^(\d+)\. /, '$1. ') + '</a>';
+        }).join('');
+        document.getElementById('caseTitle').innerText = current.label;
+        document.getElementById('caseDesc').innerText = current.desc;
+
+        // 确定性伪随机，保证每次刷新数据一致
+        function buildData(count) {
+            var seed = 20260723;
+            function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+            var yAxisData = [];
+            var seriesList = [];
+            for (var i = 1; i <= count; i++) {
+                var instanceName = 'ins-demo859' + i;
+                var diskCount = Math.floor(rand() * 4) + 1;
+                var names = [], dataValues = [], maxDataValues = [];
+                for (var j = 0; j < diskCount; j++) {
+                    names.push(instanceName + '-/dev/vd' + String.fromCharCode(97 + j));
+                    dataValues.push(+(rand() * 80 + 10).toFixed(2));
+                    maxDataValues.push(+(rand() * 50 + 90).toFixed(2));
+                }
+                yAxisData.push(instanceName);
+                seriesList.push({
+                    name: instanceName, names: names, type: 'HBar',
+                    data: dataValues, maxData: maxDataValues,
+                });
+            }
+            return { yAxisData: yAxisData, seriesList: seriesList };
+        }
+
+        var data = buildData(current.rows);
+        var lastRow = data.yAxisData[current.rows - 1];
+
+        var option = {
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            grid: { left: 20, right: 20, bottom: 20, top: 20, containLabel: true },
+            xAxis: { type: 'value', unit: 'GB', formatter: function (v) { return v; } },
+            yAxis: {
+                type: 'category', description: [], data: data.yAxisData,
+                axisLine: { show: true, lineStyle: { color: '#f2f2f2', width: 1, type: 'solid' } },
+            },
+            series: data.seriesList,
+        };
+        for (var k in (current.extra || {})) { option[k] = current.extra[k]; }
+
+        var chart = new TCharts('HBar', document.getElementById('chart'));
+        chart.setOption(option, 'default');
+        window.chart = chart;
+        window.option = option;
+        // 事件必须派发到 chart.container：ChartCore.initDom 会新建一个 div 挂在
+        // 传入的 dom 里，监听器绑在它上面，绑在原始 dom 上收不到（不往下冒泡）
+        var target = chart.container;
+
+        var hbar = null;
+        var getHBar = function () {
+            return chart.dataContainer.getPipelines().filter(function (p) {
+                return p && typeof p.getScrollView === 'function';
+            })[0];
+        };
+
+        // 合成鼠标事件：显式写 offsetX/offsetY，保证 getEventPosition 读到确定值
+        var fire = function (type, offsetX, offsetY, extra) {
+            var r = target.getBoundingClientRect();
+            var init = {
+                clientX: r.left + offsetX, clientY: r.top + offsetY,
+                bubbles: true, cancelable: true, view: window,
+            };
+            var ev = type === 'mousewheel' ? new WheelEvent(type, init) : new MouseEvent(type, init);
+            if (extra) {
+                for (var key in extra) { Object.defineProperty(ev, key, { value: extra[key] }); }
+            }
+            Object.defineProperty(ev, 'offsetX', { value: offsetX });
+            Object.defineProperty(ev, 'offsetY', { value: offsetY });
+            target.dispatchEvent(ev);
+        };
+
+        var hitName = function (y) {
+            // rect.x 起点在 padding.left + 左侧 label 宽度之后，取画布横向中点必定落在行内。
+            // 纵向从 y 往下扫一个行步长：行高 30 + 行间距 10，固定探针可能正好落在行间隙里
+            for (var k = 0; k < 40; k++) {
+                var info = hbar.getHitRect({ x: hbar.width / 2, y: y + k });
+                if (info) { return info.seriesName; }
+            }
+            return null;
+        };
+
+        /**
+         * 数 body 顶第一个行高（y ∈ [bodyRect.y, +30]）内的「当前值柱」像素。
+         * 柱子用主题第一系列色 #529DFF(82,157,255)，文字/网格线都是灰系不会误判；
+         * maxData 柱是 0.15 透明度（alpha≈38）被 a>100 排除。
+         * 顶部空白带修复前该区域为 0，修复后第 0 行贴 body 顶、必然 > 0。
+         */
+        var countTopBandPixels = function (hbar) {
+            var count = 0;
+            var canvases = document.getElementById('chart').querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                var box = cv.getBoundingClientRect();
+                if (!cv.width || !cv.height || !box.width) continue;
+                var dpr = cv.width / box.width;
+                var sy0 = Math.max(0, Math.floor(hbar.bodyRect.y * dpr));
+                var sy1 = Math.min(cv.height, Math.ceil((hbar.bodyRect.y + 30) * dpr));
+                if (sy1 <= sy0) continue;
+                var data;
+                try { data = cv.getContext('2d').getImageData(0, sy0, cv.width, sy1 - sy0).data; }
+                catch (e) { continue; }
+                for (var p = 0; p < data.length; p += 4) {
+                    // #529DFF 的蓝系判定
+                    if (data[p + 3] > 100 && data[p] < 150 && data[p + 1] > 120 && data[p + 2] > 200) {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        };
+
+        var run = async function () {
+            hbar = getHBar();
+            var row = { label: current.label };
+            try {
+                var sv = hbar.getScrollView();
+                row.scrollView = sv ? 'ScrollView' : 'null';
+                row.vScrollbar = sv ? (sv.showScroll().vertical ? '显示' : '隐藏') : '-';
+                row.thumbHeight = '-';
+                if (sv) {
+                    var t0 = sv.getVerticalScrollRect();
+                    row.thumbHeight = t0 ? Math.round(t0.height * 10) / 10 : '-';
+                }
+
+                // ---- 命中：滚动前 ----
+                // 探针取 body 顶部往下 60px（行高 30 + 行距 10，扫描一个行步长保证落进某行）
+                row.hitBefore = hitName(hbar.bodyRect.y + 60);
+
+                // ---- 顶部空白带断言：滚到顶（viewLeftTop.y=0）时，第 0 行应贴 body 顶 ----
+                // 采样 body 顶第一个行高（y ∈ [bodyRect.y, bodyRect.y+30]）的内容像素。
+                // 修复前：行内容的坐标空间以 body 顶为原点而绘制坐标从 yAxisBegin 起，
+                // 滚到顶时第 0 行画在 body 顶下方 44px 处，该区域是空白（0 像素）。
+                row.topBandPixels = sv ? countTopBandPixels(hbar) : '-';
+
+                // ---- 滚轮 ×3：wheelDelta = -120，即真实浏览器「向下滚」的值 ----
+                // （浏览器约定向下滚 wheelDelta=-120；修方向后应 viewLeftTop.y 增大、命中行号增大）
+                for (var w = 0; w < 3; w++) {
+                    fire('mousewheel', 200, 300, { wheelDelta: -120 });
+                    await sleep(40);
+                }
+                await sleep(150);
+                row.viewYAfterWheel = sv ? Math.round(sv.viewLeftTop.y * 10) / 10 : '-';
+                row.hitAfterWheel = hitName(hbar.bodyRect.y + 60);
+
+                // ---- 拖滚动条到底 ----
+                if (sv) {
+                    var thumb = sv.getVerticalScrollRect();
+                    var outer = sv.getVerticalScrollOuterRect();
+                    if (thumb && outer) {
+                        var thumbX = thumb.x + thumb.width / 2;
+                        fire('mousedown', thumbX, thumb.y + thumb.height / 2);
+                        await sleep(60);
+                        // 故意多拖 300px，验证会被 clamp 到 maxY
+                        fire('mousemove', thumbX, outer.y + outer.height + 300);
+                        await sleep(80);
+                        fire('mouseup', thumbX, outer.y + outer.height + 300);
+                        await sleep(200);
+                    }
+                    var inner = sv.getInnerViewRect();
+                    var scroll = sv.showScroll();
+                    var sizes = sv.getScrollSizes(scroll.horizontal, scroll.vertical);
+                    var maxY = inner.y + inner.height - (sizes.usefulHeight / sv.getZoom());
+                    row.bottomY = Math.round(sv.viewLeftTop.y * 10) / 10;
+                    row.maxY = Math.round(maxY * 10) / 10;
+                    row.bottomGap = Math.round(Math.abs(sv.viewLeftTop.y - maxY) * 10) / 10;
+                    // 滚到底后，body 底部往上一个行步长内应该命中最后一行
+                    row.hitBottom = hitName(hbar.bodyRect.y + hbar.bodyRect.height - 40);
+                    // body 之外（固定 X 轴区域）不该命中
+                    row.hitOutside = hitName(hbar.bodyRect.y + hbar.bodyRect.height + 15);
+                } else {
+                    row.bottomY = '-'; row.maxY = '-'; row.bottomGap = '-';
+                    row.hitBottom = '-'; row.hitOutside = '-';
+                }
+
+                // ---- 结论 ----
+                var fails = [];
+                if (!!sv !== current.expectScroll) {
+                    fails.push('scrollView 应为 ' + (current.expectScroll ? '非空' : 'null') + '，实际 ' + row.scrollView);
+                }
+                if (current.expectScroll) {
+                    if (row.vScrollbar !== '显示') fails.push('竖直滚动条未显示');
+                    if (!(row.thumbHeight >= 30)) fails.push('滑块高 ' + row.thumbHeight + ' < 30（minScrollThumbSize 未生效）');
+                    if (!(row.topBandPixels > 0)) fails.push('body 顶部第一个行高内无内容（顶部空白带未消除，' + row.topBandPixels + ' 像素）');
+                    if (!(row.bottomGap < 1)) fails.push('滚到底偏差 ' + row.bottomGap + 'px ≥ 1');
+                    if (row.hitBottom !== lastRow) fails.push('底部命中 ' + row.hitBottom + '，应为 ' + lastRow);
+                    if (row.hitOutside !== null) fails.push('body 外仍命中 ' + row.hitOutside);
+                    if (row.hitBefore === row.hitAfterWheel) fails.push('滚动前后命中行未变化（坐标未随滚动变换）');
+                } else {
+                    if (row.hitBefore !== row.hitAfterWheel) {
+                        fails.push('未启用滚动却发生了滚动：' + row.hitBefore + ' → ' + row.hitAfterWheel);
+                    }
+                    if (!row.hitBefore) fails.push('未命中任何行（渲染异常）');
+                }
+                row.verdict = fails.length ? 'FAIL：' + fails.join('；') : 'PASS';
+            } catch (e) {
+                row.verdict = 'ERROR: ' + String((e && e.message) || e);
+            }
+            renderTable(row);
+            // 供自动化验证读取
+            window.__result = row;
+        };
+
+        var ROWS = [
+            ['用例', 'label'],
+            ['getScrollView()', 'scrollView'],
+            ['竖直滚动条', 'vScrollbar'],
+            ['滑块高(应≥30)', 'thumbHeight'],
+            ['顶部行像素(应>0)', 'topBandPixels'],
+            ['命中行(滚动前)', 'hitBefore'],
+            ['向下滚×3 后 viewY', 'viewYAfterWheel'],
+            ['命中行(滚动后)', 'hitAfterWheel'],
+            ['拖到底 viewY', 'bottomY'],
+            ['maxY', 'maxY'],
+            ['到底偏差(应<1)', 'bottomGap'],
+            ['底部命中行', 'hitBottom'],
+            ['body 外命中(应 null)', 'hitOutside'],
+            ['结论', 'verdict'],
+        ];
+
+        var renderTable = function (row) {
+            document.getElementById('resultTable').innerHTML = ROWS.map(function (r) {
+                return '<tr><th>' + r[0] + '</th><td>' + String(row[r[1]]) + '</td></tr>';
+            }).join('');
+        };
+
+        // 重画是异步的，等首帧画完再开始
+        setTimeout(function () { run(); }, 900);
+    };
+</script>
+
+</html>

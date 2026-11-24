@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 280px;
+            width: 100%;
+        }
+
+        .dark-cell {
+            background: #181B24;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：markline 标线配色 / 样式（v2 提交 f54f6c97 + f1ad2d8e）</b><br />
+        三张折线图共用同一份数据，都配了根级 <code>markLine: { data: [{ type: 'max' }] }</code>，只有主题名不同。<br />
+        1. <b>透明度</b>：<code>cloud3</code> / <code>cloud3.dark</code> 的 <code>markLine.lineStyle.normal.opacity</code> 应为 <b>0.5</b>（v2 两个提交把 1 改成 0.5）；
+        对照组 <code>cloud</code>（tCloud2）仍为 <b>1</b>。<br />
+        2. <b>样式嵌套</b>：三者的 <code>lineStyle.normal.color</code> 都应能读到（<code>cloud3</code> = #BCC2C8 虚线、<code>cloud3.dark</code> = #5C7699 实线）。
+        v2 在 f54f6c97 / f1ad2d8e 里把扁平的 <code>lineStyle</code> 改成了 <code>normal</code> 嵌套，master 这里从一开始就是 normal，两边已一致。<br />
+        3. <b>series.markLine 的删除（两主题不对称）</b>：v2 的 f54f6c97 删掉了 light 主题的 <code>series.markLine</code>，
+        但 f1ad2d8e 没删深色主题那份。看表格 <code>series[0].markLine</code> 一栏的颜色就能分辨 ——
+        master 的 <code>getDefaultOption()</code>（theme/default.ts:197）给所有主题兜了一份红色 <code>#e54545</code> 默认标线，
+        所以：<code>cloud3</code> 应读到 <b>#e54545</b>（主题那份已删，落到基础默认）、
+        <code>cloud3.dark</code> 应读到 <b>#5C7699</b>（主题那份保留，盖过默认）、<code>cloud</code> 为 <b>#BCC2C8</b>（tCloud2）。<br />
+        4. <b>渲染证据</b>：最后三列只统计指定颜色的像素，并按 alpha 分桶。<br />
+        &nbsp;&nbsp;&nbsp;&nbsp;a) <b>标线仍在画</b>（证明删掉 <code>series.markLine</code> 没搞坏渲染）：统计"标线颜色"且 alpha≈255 的像素数，三张图都应 &gt; 0。<br />
+        &nbsp;&nbsp;&nbsp;&nbsp;b) <b>opacity 真的生效</b>：统计"标线标签气泡"颜色（<code>bubble.fillStyle</code>）的像素 alpha。
+        注意 —— master 与 v2 都<b>只把 opacity 用在气泡上，线本身不吃 opacity</b>
+        （master: <code>markLine.ts:768</code> 取到 opacity 后只传给 <code>BubbleTextShape</code>；
+        v2: <code>drawBubble(..., opacity)</code>），线的 <code>LineShape</code>/<code>drawLine</code> 只用 color。
+        cloud3 与 cloud 的 <code>bubble.fillStyle</code> 都是 <code>#F0F4F7</code>，唯一区别就是 opacity（0.5 vs 1），
+        所以：<code>cloud3</code> 应 <b>气泡 alpha≈128 &gt; 0、alpha≈255 ≈ 0</b>；
+        对照组 <code>cloud</code> 应<b>反过来</b>。为了让标线画在透明画布上不被网格线混色，demo 关掉了 y 轴 splitLine。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>1. cloud3（本次改动）</h3>
+            <p>opacity 0.5，#BCC2C8 虚线，series.markLine 已删</p>
+            <div id="chartCloud3" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">2. cloud3.dark（本次改动）</h3>
+            <p style="color:#81868C;">opacity 0.5，#5C7699 实线</p>
+            <div id="chartCloud3Dark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>3. cloud（对照组，tCloud2）</h3>
+            <p>opacity 1（未改），用于对比</p>
+            <div id="chartCloud" class="chart"></div>
+        </div>
+        <div class="cell"></div>
+    </div>
+
+    <h3 style="font-size:14px;">标线配置解析结果 + 画布 alpha 分布</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var POINT_COUNT = 20;
+
+        var buildOption = function () {
+            var axisData = [];
+            var data = [];
+            for (var i = 0; i < POINT_COUNT; i++) {
+                axisData.push(`09-${String(i + 1).padStart(2, '0')}`);
+                data.push(Number((20 + Math.sin(i / 3) * 8 + i * 0.5).toFixed(2)));
+            }
+            return {
+                animation: false,
+                xAxis: { type: 'category', boundaryGap: false, data: axisData },
+                // 关掉 y 轴分隔线，让标线画在透明画布上，避免与网格线混色影响像素采样
+                yAxis: [{ type: 'value', splitLine: { show: false } }],
+                legend: { show: false },
+                tooltip: { show: false },
+                // 根级标线：最大值处画一条线
+                markLine: {
+                    data: [{ type: 'max', name: '最大值' }],
+                },
+                series: [{
+                    data: data,
+                    type: 'line',
+                    smooth: false,
+                    name: '带宽',
+                    lineStyle: { width: 2 },
+                }],
+            };
+        };
+
+        var CASES = [
+            { key: 'chartCloud3', theme: 'cloud3' },
+            { key: 'chartCloud3Dark', theme: 'cloud3.dark' },
+            { key: 'chartCloud', theme: 'cloud' },
+        ];
+
+        window.charts = {};
+        CASES.forEach(function (item) {
+            var chart = new TCharts('line', document.getElementById(item.key));
+            chart.setOption(buildOption(), item.theme);
+            window.charts[item.key] = chart;
+        });
+
+        /**
+         * 只统计"标线颜色"的像素，并按 alpha 分桶。
+         * 标线是单色描边：opacity 0.5 -> alpha 约 128；opacity 1 -> alpha 约 255。
+         * 这样就能把"配置里写了 0.5"和"画布上真的是半透明"对应起来。
+         */
+        var hexToRgb = function (hex) {
+            var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+            return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+        };
+
+        var countMarkLinePixels = function (container, hex) {
+            var rgb = hexToRgb(hex);
+            if (!rgb) return { half: 0, full: 0 };
+            var canvases = container.querySelectorAll('canvas');
+            var half = 0, full = 0;
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d;
+                try {
+                    d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue;
+                }
+                for (var p = 0; p < d.length; p += 4) {
+                    // 颜色允许 ±3 的容差（抗锯齿边缘会带一点偏移）
+                    if (Math.abs(d[p] - rgb[0]) > 3) continue;
+                    if (Math.abs(d[p + 1] - rgb[1]) > 3) continue;
+                    if (Math.abs(d[p + 2] - rgb[2]) > 3) continue;
+                    var a = d[p + 3];
+                    // 标线/气泡可能被多层叠加绘制，半透明描边合成后的 alpha 不固定在 128
+                    // （实测可见 128 / 192 / 237 等），这里按"是否接近不透明"来分桶
+                    if (a > 0 && a <= 240) half++;
+                    else if (a >= 245) full++;
+                }
+            }
+            return { half: half, full: full };
+        };
+
+        var COLUMNS = [
+            ['主题入参', function (om, item) { return item.theme; }],
+            ['getTheme()', function (om) { return String(om.getTheme()); }],
+            ['标线 color', function (om) { return String(om.getFromOption('markLine')?.lineStyle?.normal?.color); }],
+            ['标线 type', function (om) { return String(om.getFromOption('markLine')?.lineStyle?.normal?.type); }],
+            ['标线 opacity', function (om) { return String(om.getFromOption('markLine')?.lineStyle?.normal?.opacity); }],
+            ['series[0].markLine 色', function (om) {
+                return String(om.getFromOption('series')?.[0]?.markLine?.lineStyle?.normal?.color);
+            }],
+            ['标线像素(线) alpha≈255', function (om, item) {
+                var c = countMarkLinePixels(
+                    document.getElementById(item.key),
+                    om.getFromOption('markLine')?.lineStyle?.normal?.color,
+                );
+                return String(c.full);
+            }],
+            ['气泡半透明像素', function (om, item) {
+                var c = countMarkLinePixels(
+                    document.getElementById(item.key),
+                    om.getFromOption('markLine')?.bubble?.fillStyle,
+                );
+                return String(c.half);
+            }],
+            ['气泡不透明像素', function (om, item) {
+                var c = countMarkLinePixels(
+                    document.getElementById(item.key),
+                    om.getFromOption('markLine')?.bubble?.fillStyle,
+                );
+                return String(c.full);
+            }],
+        ];
+
+        var table = document.getElementById('resultTable');
+        var renderTable = function () {
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>'
+                + CASES.map(function (item) {
+                    var om = window.charts[item.key].optionManager;
+                    return '<tr>' + COLUMNS.map(function (c) { return `<td>${c[1](om, item)}</td>`; }).join('') + '</tr>';
+                }).join('');
+        };
+
+        renderTable();
+        setTimeout(renderTable, 1000);
+    };
+</script>
+
+</html>

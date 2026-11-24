@@ -1,0 +1,38 @@
+{
+  "name": "tvision-charts-vue-next",
+  "version": "3.3.27",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "clean": "rimraf ./dist",
+    "typecheck": "vue-tsc -p ./tsconfig.build.json --noEmit",
+    "build": "pnpm run typecheck && pnpm run clean && pnpm run build:js && pnpm run build:types",
+    "build:js": "rollup -c scripts/rollup.config.js",
+    "build:types": "tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
+    "build:demo": "vite build --outDir demo-dist",
+    "preview:demo": "vite preview --outDir demo-dist"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@babel/runtime": "7.21.0",
+    "@antv/layout": "0.3.25",
+    "ml-matrix": "6.10.4",
+    "proj4": "2.8.1",
+    "tvision-token": "1.0.4",
+    "tvision-charts": "^3.3.27"
+  },
+  "devDependencies": {
+    "vue": "^3.2.45",
+    "vue-tsc": "^2.2.0"
+  },
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-conventional-changelog"
+    }
+  }
+}

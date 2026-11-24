@@ -1,0 +1,18 @@
+{
+  "extends": [
+    "eslint-config-tencent",
+    "eslint-config-tencent/ts"
+  ],
+  "env": {
+    "browser": true,
+    "node": true,
+    "jest": true
+  },
+  "parserOptions": {
+    "ecmaVersion": 2019,
+    "sourceType": "module"
+  },
+  "rules": {
+    "@typescript-eslint/dot-notation": "off"
+  }
+}

@@ -1,0 +1,257 @@
+export default (prefix) => {
+  const _ = path => prefix ? `${prefix}/${path}` : path
+
+  const routes = {
+    title: '桌面图表库',
+    docs: [
+      {
+        title: '开始',
+        children: [
+          {
+            name: 'Intro',
+            title: '简介',
+            path: _('intro'),
+            meta: {
+              documentTitle: '简介 - TVision',
+              spline: 'intro.png'
+            },
+            component: () => import('@tvision/tchart/intro.md')
+          },
+          {
+            name: 'Quick Start',
+            title: '快速开始',
+            path: '/tchart/intro/quick-start',
+            meta: {
+              documentTitle: '快速开始 - TVision',
+              title: '快速开始',
+              desc: 'TVision 桌面图表库，基于原生 js 开发，同时也提供几种主流前端框架的封装库。',
+              spline: 'intro.png'
+            },
+            component: () => import('@/pages/tchart/intro/quick-start.vue')
+          },
+          {
+            name: 'Changelog',
+            title: '更新日志',
+            path: '/tchart/changelog',
+            meta: {
+              documentTitle: '更新日志 - TVision',
+              title: '更新日志',
+              desc: 'Changelog',
+              spline: 'intro.png'
+            },
+            component: () => import('@tvision/tchart/changelog.md')
+          }
+        ]
+      },
+      {
+        title: '示例',
+        children: [
+          {
+            name: 'Overview',
+            title: '图表概览',
+            path: _('chart/overview'),
+            meta: {
+              documentTitle: '图表概览 - TVision',
+              title: '图表概览',
+              desc: 'Overview',
+              spline: 'overview.png'
+            },
+            component: () => import('@/pages/tchart/intro/overview.vue')
+          },
+          {
+            name: 'Line',
+            title: '折线图',
+            path: _('chart/line'),
+            meta: {
+              documentTitle: '折线图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/line/line.md')
+          },
+          {
+            name: 'Area',
+            title: '面积图',
+            path: _('chart/area'),
+            meta: {
+              documentTitle: '面积图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/area/area.md')
+          },
+          {
+            name: 'Column',
+            title: '柱状图',
+            path: _('chart/column'),
+            meta: {
+              documentTitle: '柱状图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/column/column.md')
+          },
+          {
+            name: 'Bar',
+            title: '条形图',
+            path: _('chart/bar'),
+            meta: {
+              documentTitle: '条形图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/bar/bar.md')
+          },
+          {
+            name: 'Line Column',
+            title: '折线柱状图',
+            path: '/tchart/chart/line-column',
+            meta: {
+              documentTitle: '折线柱状图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/line-column/line-column.md')
+          },
+          {
+            name: 'Pie',
+            title: '饼图',
+            path: _('chart/pie'),
+            meta: {
+              documentTitle: '饼图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/pie/pie.md')
+          },
+          {
+            name: 'Ring',
+            title: '环图',
+            path: _('chart/ring'),
+            meta: {
+              documentTitle: '环图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/ring/ring.md')
+          },
+          {
+            name: 'Rose',
+            title: '玫瑰图',
+            path: _('chart/rose'),
+            meta: {
+              documentTitle: '玫瑰图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/rose/rose.md')
+          },
+          {
+            name: 'radar',
+            title: '雷达图',
+            path: _('chart/radar'),
+            meta: {
+              documentTitle: '雷达图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/radar/radar.md')
+          },
+          {
+            name: 'liquid-fill',
+            title: '水波图',
+            path: '/tchart/chart/liquid-fill',
+            meta: {
+              documentTitle: '水波图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/liquid-fill/liquid-fill.md')
+          },
+          {
+            name: 'gauge',
+            title: '仪表盘',
+            path: _('chart/gauge'),
+            meta: {
+              documentTitle: '仪表盘 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/gauge/gauge.md')
+          },
+          {
+            name: 'funnel',
+            title: '漏斗图',
+            path: _('chart/funnel'),
+            meta: {
+              documentTitle: '漏斗图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/funnel/funnel.md')
+          },
+          {
+            name: 'waterfall',
+            title: '瀑布图',
+            path: _('chart/waterfall'),
+            meta: {
+              documentTitle: '瀑布图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/waterfall/waterfall.md')
+          },
+          {
+            name: 'wordcloud',
+            title: '词云',
+            path: _('chart/wordcloud'),
+            meta: {
+              documentTitle: '词云 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/wordcloud/wordcloud.md')
+          },
+          {
+            name: 'sankey',
+            title: '桑基图',
+            path: _('chart/sankey'),
+            meta: {
+              documentTitle: '桑基图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/sankey/sankey.md')
+          },
+          {
+            name: 'hbar',
+            title: '磁盘分区图',
+            path: _('chart/hbar'),
+            meta: {
+              documentTitle: '磁盘分区图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/hbar/hbar.md')
+          },
+          {
+            name: 'heatmap',
+            title: '热力图',
+            path: _('chart/heatmap'),
+            meta: {
+              documentTitle: '热力图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/heatmap/heatmap.md')
+          },
+          {
+            name: 'flame',
+            title: '火焰图',
+            path: _('chart/flame'),
+            meta: {
+              documentTitle: '火焰图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/flame/flame.md')
+          },
+          {
+            name: 'topo',
+            title: '拓扑图',
+            path: _('chart/topo'),
+            meta: {
+              documentTitle: '拓扑图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/topo/topo.md')
+          }
+        ]
+      }
+    ]
+  }
+
+  return routes
+}

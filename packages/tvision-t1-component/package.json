@@ -1,0 +1,85 @@
+{
+  "name": "tvision-charts-component",
+  "version": "3.3.27",
+  "description": "当前为兼容版本，未来会逐步升级为 tvision-react，此包会被废弃，请谨慎使用。",
+  "main": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "dev": "webpack serve --config ./webpack/webpack.dev.js",
+    "build": "pnpm run build:esm",
+    "build:umd": "webpack --config ./webpack/webpack.prod.js",
+    "build:esm": "rm -rf ./dist/esm && tsc --build tsconfig.json && pnpm run copy-files",
+    "copy-files": "copyfiles -u 1 'src/**/*' -e 'src/**/*.ts' -e 'src/**/*.tsx' dist/esm",
+    "precommit": "lint-staged",
+    "lint": "eslint -c .eslintrc.json src/**/*.{tsx,ts,jsx}",
+    "lint:fix": "eslint -c .eslintrc.json --fix src/**/*.{tsx,ts,jsx}",
+    "stylelint": "stylelint 'src/**/*.less'",
+    "stylelint:fix": "stylelint --fix 'src/**/*.less'",
+    "serve": "pnpm run dev"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint-config-tencent": "^1.2.0",
+    "@types/react": "^17.0.0",
+    "@types/react-dom": "^17.0.0",
+    "@types/react-router-dom": "^5.1.6",
+    "@types/webpack-env": "^1.16.0",
+    "@typescript-eslint/eslint-plugin": "^5.4.0",
+    "@typescript-eslint/parser": "^5.4.0",
+    "@babel/core": "^7.17.2",
+    "@babel/plugin-transform-runtime": "^7.17.0",
+    "@babel/preset-env": "^7.16.11",
+    "@babel/preset-typescript": "^7.14.5",
+    "babel-loader": "^8.2.3",
+    "clean-webpack-plugin": "^0.1.19",
+    "copyfiles": "^2.4.1",
+    "css-loader": "^6.5.1",
+    "eslint": "^8.3.0",
+    "less": "^4.1.2",
+    "less-loader": "^10.2.0",
+    "lint-staged": "^12.1.2",
+    "postcss-less": "^5.0.0",
+    "react": "^16.3.2",
+    "react-document-title": "^2.0.3",
+    "react-dom": "^16.3.2",
+    "react-router-dom": "^4.2.2",
+    "react-transition-group": "^1.2.1",
+    "style-loader": "^3.3.1",
+    "stylelint": "^14.1.0",
+    "stylelint-config-standard": "^24.0.0",
+    "tslint": "^6.1.3",
+    "tslint-react": "^5.0.0",
+    "typescript": "^5.4.5",
+    "uglifyjs-webpack-plugin": "^2.2.0",
+    "webpack": "^5.64.4",
+    "webpack-cli": "^4.9.1",
+    "webpack-dev-server": "^4.6.0",
+    "webpack-merge": "^5.8.0"
+  },
+  "dependencies": {
+    "classnames": "^2.2.5",
+    "lodash-es": "^4.17.21",
+    "shallowequal": "^1.1.0",
+    "tslib": "^2.3.0",
+    "tvision-charts": "^3.3.27"
+  },
+  "lint-staged": {
+    "src/**/*.{less}": [
+      "pnpm run stylelint"
+    ]
+  },
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-conventional-changelog"
+    }
+  }
+}

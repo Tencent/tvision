@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>Visio 链路展示效果优化 - 对照矩阵 (v2 383dcaa2)</title>
+  <style>
+    body {
+      font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .tips {
+      font-size: 12px;
+      color: #333;
+      background: #f5f6f7;
+      border-left: 3px solid #0052d9;
+      padding: 10px 12px;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .tips b { color: #0052d9; }
+    .tips code { background: #fff; padding: 1px 4px; border-radius: 2px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 12px;
+    }
+    .cell {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      padding: 8px;
+    }
+    .cell h3 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      color: #0052d9;
+    }
+    .chart-box {
+      width: 100%;
+      height: 340px;
+      position: relative;
+    }
+    .verify {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+      line-height: 1.6;
+    }
+    .verify b { color: #ff8f1f; }
+  </style>
+</head>
+
+<body>
+  <div class="tips">
+    <b>验证点：visio 链路展示优化（v2 383dcaa2）</b>
+    <br />
+    对比 4 组配置，验证提交引入的 4 项能力：
+    <br />
+    ① <code>curveStyle: 'visio' + cornerRadius: N</code> → 拐角变<b>圆角</b>（二次贝塞尔曲线）；
+    <br />
+    ② 多条 visio 链路同侧出线 + 双端 <code>content</code> 节点 → 端口<b>自动分散</b>，间距由 <code>portGap</code> 控制；
+    <br />
+    ③ 多条 visio 链路水平段重叠 + 双端 <code>content</code> 节点 → 中段 midY <b>从中间开始依次渐短</b>，步长由 <code>overlapShrinkStep</code> 控制；
+    <br />
+    ④ <code>rankdir</code> 支持全四方向 (LR/RL/TB/BT)，直接影响 taxi/visio 出线方向（LayoutMgr.rankdir 已暴露）。
+  </div>
+
+  <div class="grid">
+    <div class="cell">
+      <h3>A. taxi（对照组，无圆角/无分散/无避让）</h3>
+      <div id="chartA" class="chart-box"></div>
+      <div class="verify">
+        预期：拐角是<b>直角</b>；多条同侧链路的中段完全<b>重叠成一条</b>；端点堆积在节点中心。
+      </div>
+    </div>
+
+    <div class="cell">
+      <h3>B. visio + cornerRadius:12</h3>
+      <div id="chartB" class="chart-box"></div>
+      <div class="verify">
+        预期：拐角变成明显<b>圆角</b>（相比 A 组）；其它保持默认。
+      </div>
+    </div>
+
+    <div class="cell">
+      <h3>C. visio + content 双端 + portGap:16</h3>
+      <div id="chartC" class="chart-box"></div>
+      <div class="verify">
+        预期：从 hub 节点出发的 4 条链路的<b>端口沿 x 轴均匀分散</b>（16px 一档）；下方 4 个节点上方端点也随之分散；对比 A 组端点堆积。
+      </div>
+    </div>
+
+    <div class="cell">
+      <h3>D. visio + content 双端 + overlapShrinkStep:14 (水平段重叠避让)</h3>
+      <div id="chartD" class="chart-box"></div>
+      <div class="verify">
+        预期：4 条竖向 visio 链路的水平段 midY 应<b>从中间往两侧依次渐短</b>（越靠边越靠近起点）；步长 14px 时肉眼可见分层。
+      </div>
+    </div>
+  </div>
+
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    // ---- 公共节点/边 mock ----
+    // A/B 组：无 content 的普通图标节点（不会触发 shouldAdjustForVisioContent）
+    function makeSimpleGraph(edgeStyle) {
+      return [
+        { group: 'nodes', data: { id: 'h', name: 'hub' }, position: { x: 300, y: 60 }, style: { width: 40, height: 40, color: '#0052d9', border: 2 } },
+        { group: 'nodes', data: { id: 'a' }, position: { x: 120, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'nodes', data: { id: 'b' }, position: { x: 240, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'nodes', data: { id: 'c' }, position: { x: 360, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'nodes', data: { id: 'd' }, position: { x: 480, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'edges', data: { id: 'e1', source: 'h', target: 'a' }, style: { color: '#666', width: 2, ...edgeStyle } },
+        { group: 'edges', data: { id: 'e2', source: 'h', target: 'b' }, style: { color: '#666', width: 2, ...edgeStyle } },
+        { group: 'edges', data: { id: 'e3', source: 'h', target: 'c' }, style: { color: '#666', width: 2, ...edgeStyle } },
+        { group: 'edges', data: { id: 'e4', source: 'h', target: 'd' }, style: { color: '#666', width: 2, ...edgeStyle } },
+      ];
+    }
+    // C/D 组：双端 content 的自定义节点（激活 shouldAdjustForVisioContent 分支）
+    function makeContentGraph(edgeStyle) {
+      const cardContent = {
+        content: `<div style="width:96px;padding:6px;border:1px solid #0052d9;border-radius:4px;background:#fff;font-size:11px;text-align:center;">card</div>`,
+      };
+      return [
+        { group: 'nodes', data: { id: 'h', name: 'hub', ...cardContent }, position: { x: 300, y: 60 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'a', ...cardContent }, position: { x: 100, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'b', ...cardContent }, position: { x: 240, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'c', ...cardContent }, position: { x: 380, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'd', ...cardContent }, position: { x: 520, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'edges', data: { id: 'e1', source: 'h', target: 'a' }, style: { color: '#0052d9', width: 2, ...edgeStyle } },
+        { group: 'edges', data: { id: 'e2', source: 'h', target: 'b' }, style: { color: '#0052d9', width: 2, ...edgeStyle } },
+        { group: 'edges', data: { id: 'e3', source: 'h', target: 'c' }, style: { color: '#0052d9', width: 2, ...edgeStyle } },
+        { group: 'edges', data: { id: 'e4', source: 'h', target: 'd' }, style: { color: '#0052d9', width: 2, ...edgeStyle } },
+      ];
+    }
+
+    function makeChart(domId, graph) {
+      const chart = new TCharts('topo', document.getElementById(domId));
+      chart.setOption({ node: { hideLabel: false } }, 'default');
+      chart.network.add(graph);
+      return chart;
+    }
+
+    window.onload = function () {
+      window.chartA = makeChart('chartA', makeSimpleGraph({ curveStyle: 'taxi' }));
+      window.chartB = makeChart('chartB', makeSimpleGraph({ curveStyle: 'visio', cornerRadius: 12 }));
+      window.chartC = makeChart(
+        'chartC',
+        makeContentGraph({ curveStyle: 'visio', cornerRadius: 8, portGap: 16 })
+      );
+      window.chartD = makeChart(
+        'chartD',
+        makeContentGraph({ curveStyle: 'visio', cornerRadius: 8, portGap: 16, overlapShrinkStep: 14 })
+      );
+
+      // 暴露给外部读取，便于自动化断言
+      window.__inspect = function () {
+        const collect = (chart) => {
+          const nm = chart.network;
+          const pipelines = nm?.extendParam?.dataContainer?.getPipelines?.() || [];
+          const links = pipelines.filter((p) => p.styles && p.styles.edgeType);
+          return links.map((link) => ({
+            id: link.id,
+            edgeType: link.styles.edgeType,
+            cornerRadius: link.styles.cornerRadius,
+            portGap: link.styles.portGap,
+            overlapShrinkStep: link.styles.overlapShrinkStep,
+            curveStyleOfTaxi: link.simpleLine?.curveStyle,
+            cornerRadiusOfTaxi: link.simpleLine?.cornerRadius,
+          }));
+        };
+        return {
+          chartA: collect(window.chartA),
+          chartB: collect(window.chartB),
+          chartC: collect(window.chartC),
+          chartD: collect(window.chartD),
+          rankdirOfChartA: window.chartA.network?.layoutManager?.rankdir,
+        };
+      };
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,19 @@
+{
+  "eslint.workingDirectories": [
+    "./",
+  ],
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "cSpell.words": [
+    "antv",
+    "Dagre",
+    "FONTGRAY",
+    "Fruchterman",
+    "Hbar",
+    "INRANGE",
+    "LINEHEIGHT",
+    "VISUALMAP"
+  ],
+}

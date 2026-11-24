@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+
+  <div id="test1" style="height:350px;width: 1000px;padding:10px;margin: 100px;border: 1px solid;"></div>
+  <div id="test2" style="height:350px;width: 1000px;padding:10px;margin: 100px;border: 1px solid;"></div>
+  <div id="test3" style="height:350px;width: 1000px;padding:10px;margin: 100px;border: 1px solid;"></div>
+  <div id="test4" style="height:350px;width: 1000px;padding:10px;margin: 100px;border: 1px solid;"></div>
+  <div id="test5" style="height:350px;width: 1000px;padding:10px;margin: 100px;border: 1px solid;"></div>
+  <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+
+  var buildOption = function () {
+    var result = {
+      "title": {
+        text: "布局",
+        show: true
+      },
+      "legend": {
+        type: 'scrollBar',
+        "data": ['Email', 'Union Ads', 'Video Ads', 'Direct', 'Search Engine'], "right": 10, "show": true,
+    
+      },
+      "xAxis": {
+        "data": ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      },
+      "yAxis": [{ "axisLabel": { formatter: function (value) { return Math.round(value) + '次' } } }],
+      // "color": ["#006eff", "#29cc85"],
+      "series": [
+        { "name": "Email", "type": "line", "showSymbol": false, smooth: true, "data": [160, 326, 20, 2, 0, 843, 0] },
+        { "name": "Union Ads", "type": "line", "showSymbol": false, smooth: true, "data": [199.72, 199.39, 85, 0, 0, 999.76, 0] },
+        { "name": "Video Ads", "type": "line", "showSymbol": false, smooth: true, "data": [389.72, 619.39, 258, 7, 0, 90.76, 0] },
+        { "name": "Direct", "type": "line", "showSymbol": false, smooth: true, "data": [179.72, 369.39, 955, 200, 355, 700, 150] },
+        { "name": "Search Engine", "type": "line", "showSymbol": false, smooth: true, "data": [259.72, 389.39, 75, 766, 0, 55.76, 0] },
+
+      ]
+    };
+    return result;
+  }
+
+  window.onload = function () {
+    const option1 = buildOption();
+    var chart1 = new TCharts('line', document.getElementById('test1'));
+    chart1.setOption(option1, 'tvision');
+    window.chart1 = chart1;
+
+    const option2 = buildOption();
+    option2.legend.align = 'left';
+    var chart2 = new TCharts('line', document.getElementById('test2'));
+    option2.layoutConfig = {
+      direction: 'horizontal',
+      children: [
+        {
+          direction: 'vertical',
+          children: [
+            {
+              direction: 'horizontal',
+              name: 'nn',
+              children: [
+                { name: 'title', maxWidth: '50%' },
+                {
+                  name: 'toolbox',
+                  horizontalAlign: 'left',
+                  maxHeight: 40,
+                },
+              ],
+            },
+            { name: 'main' },
+            { name: 'progressBar' },
+
+          ],
+        },
+        {
+          name: 'legend',
+          width: 120,
+        }
+      ],
+    };
+    chart2.setOption(option2, 'tvision');
+    window.chart2 = chart2;
+
+    const option3 = buildOption();
+    option3.legend.align = 'left';
+    var chart3 = new TCharts('line', document.getElementById('test3'));
+    option3.layoutConfig = {
+      direction: 'horizontal',
+      children: [
+        {
+          name: 'legend',
+          width: 120,
+        },
+        {
+          direction: 'vertical',
+          children: [
+
+            {
+              direction: 'horizontal',
+              name: 'nn',
+              children: [
+                { name: 'title', maxWidth: '50%' },
+                {
+                  name: 'toolbox',
+                  horizontalAlign: 'left',
+                  maxHeight: 40,
+                },
+              ],
+            },
+            { name: 'main' },
+            { name: 'progressBar' },
+          ],
+        }
+      ]
+    };
+    chart3.setOption(option3, 'tvision');
+    window.chart3 = chart3;
+
+    const option4 = buildOption();
+    var chart4 = new TCharts('line', document.getElementById('test4'));
+    option4.layoutConfig = {
+      direction: 'vertical',
+      children: [
+        {
+          direction: 'horizontal',
+          children: [
+            { name: 'title', maxWidth: '50%' },
+            {
+              name: 'toolbox',
+              maxHeight: 40,
+            },
+          ],
+        },
+        {
+          name: 'legend',
+          maxWidth: '50%',
+          height: 80,
+        },
+        { name: 'main' },
+        { name: 'progressBar' },
+      ],
+    };
+    chart4.setOption(option4, 'tvision');
+    window.chart4 = chart4;
+
+    const option5 = buildOption();
+    var chart5 = new TCharts('line', document.getElementById('test5'));
+    option5.layoutConfig = {
+      direction: 'horizontal',
+      children: [
+        {
+          name: 'legend',
+          width: '20%'
+        },
+        { name: 'title' ,width: '20%'},
+        { name: 'main',width: '20%' },
+        { name: 'progressBar', width: '20%' },
+        // {
+        //   name: 'toolbox',
+        //   horizontalAlign: 'left',
+        //   maxHeight: 40,
+        //   width: '20%'
+        // },
+      ]
+    };
+    
+    chart5.setOption(option5, 'tvision');
+    window.chart5 = chart5;
+  }
+</script>
+
+</html>

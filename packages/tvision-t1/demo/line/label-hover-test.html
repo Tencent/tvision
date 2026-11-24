@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>Line Chart Label Hover 测试</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .chart {
+      width: 100%;
+      height: 400px;
+      background: #242424;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      color: #888;
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Line Chart Label Hover 背景色效果</h1>
+  <p class="description">
+    测试line chart数据点label的hover背景色效果。将鼠标悬停在数据点的label上，背景色会发生变化。
+  </p>
+
+  <h3>基础用法 - Label Hover 背景色</h3>
+  <div id="chart1" class="chart"></div>
+
+  <h3>自定义样式 - Label Hover 背景色</h3>
+  <div id="chart2" class="chart"></div>
+
+</body>
+
+<script src="../../dist/umd/index.js"></script>
+<script>
+  window.onload = function () {
+    // 基础用法 - Label Hover 背景色
+    var option1 = {
+      title: {
+        text: 'Line Chart - Label Hover 背景色',
+        show: true,
+      },
+      xAxis: {
+        type: 'category',
+        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      },
+      yAxis: {
+        type: 'value',
+      },
+      series: [
+        {
+          name: 'Sales',
+          type: 'line',
+          data: [120, 200, 150, 80, 170, 130, 90],
+          color: '#5470c6',
+          // Label 配置 - 带 hover 背景色
+          label: {
+            show: true,
+            position: 'top',
+            color: '#fff',
+            backgroundColor: 'rgba(0,0,0,0.6)',
+            hoverBackgroundColor: 'rgba(64,158,255,0.9)',
+            borderRadius: 4,
+            padding: [4, 8],
+            formatter: function(pointInfo) {
+              return pointInfo.getYValue();
+            },
+          },
+        },
+      ],
+    };
+
+    var chart1 = new TCharts('line', document.getElementById('chart1'));
+    chart1.setOption(option1, 'tvision.dark');
+
+    // 自定义样式 - Label Hover 背景色
+    var option2 = {
+      title: {
+        text: 'Line Chart - 多系列 Label Hover',
+        show: true,
+      },
+      legend: {
+        show: true,
+        data: ['Product A', 'Product B'],
+      },
+      xAxis: {
+        type: 'category',
+        data: ['Q1', 'Q2', 'Q3', 'Q4'],
+      },
+      yAxis: {
+        type: 'value',
+      },
+      series: [
+        {
+          name: 'Product A',
+          type: 'line',
+          data: [320, 332, 301, 334],
+          color: '#3498db',
+          // Label 配置
+          label: {
+            show: true,
+            position: 'top',
+            color: '#fff',
+            backgroundColor: 'rgba(52, 152, 219, 0.7)',
+            hoverBackgroundColor: 'rgba(52, 152, 219, 1)',
+            borderRadius: 4,
+            padding: [6, 10],
+            formatter: function(pointInfo) {
+              return pointInfo.getYValue();
+            },
+          },
+        },
+        {
+          name: 'Product B',
+          type: 'line',
+          data: [220, 182, 191, 234],
+          color: '#e74c3c',
+          // Label 配置
+          label: {
+            show: true,
+            position: 'top',
+            color: '#fff',
+            backgroundColor: 'rgba(231, 76, 60, 0.7)',
+            hoverBackgroundColor: 'rgba(231, 76, 60, 1)',
+            borderRadius: 4,
+            padding: [6, 10],
+            formatter: function(pointInfo) {
+              return pointInfo.getYValue();
+            },
+          },
+        },
+      ],
+    };
+
+    var chart2 = new TCharts('line', document.getElementById('chart2'));
+    chart2.setOption(option2, 'tvision.dark');
+
+    // 保存到全局变量方便调试
+    window.chart1 = chart1;
+    window.chart2 = chart2;
+  };
+</script>
+
+</html>

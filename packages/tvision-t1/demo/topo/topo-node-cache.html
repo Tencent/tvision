@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        #topo {
+            height: 360px;
+            width: 100%;
+            border: 1px solid #e7e7e7;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：节点删除/清空的缓存清理（v2 提交 ef251f32「修改节点更新的缓存没有清空的问题」）</b><br />
+        <b>bug 机理</b>：<code>NetworkManager.nodeMap</code> 是 add 时建立的元素缓存，
+        <code>hideNodeImages/retNodeImages/setNodeStyle/calcMinScaleValue</code> 都遍历它。
+        此前 <code>removeElement()</code> 只 destroy 了 pipeline —— dataContainer 会经 destroy
+        事件联动清掉自己的 <code>pipelinesMap</code>，但 <b>nodeMap 的条目一直残留</b>：
+        删除/更新节点后，这些迭代器仍会碰到已销毁的元素（例如 minScaleValue 会按已删除的节点计算）。<br />
+        <b>修复</b>（2 处）：① <code>removeElement()</code> 开头 <code>delete this.nodeMap[id]</code>；
+        ② <code>removeAll()</code> 改为逐个走 <code>removeElement()</code>（顺带清 nodeMap + linkMap 关系），
+        不再调用一刀切的 <code>dataContainer.removeAll()</code>（它只清容器数组，nodeMap/linkMap 全清不到）。<br />
+        复现场景对齐 v2 的 topo-alarm demo：建图 → <code>remove('n0')</code> → <code>removeAll()</code> → 重新
+        <code>add()</code>（"修改节点"按钮的语义）。<br />
+        <b>断言</b>（直接读内部状态，nodeMap/dataContainer 均为运行时可访问）：<br />
+        1. 建图后：nodeMap = {n0, n1}，pipelines = 3（2 节点 + 1 链路）；<br />
+        2. <code>remove('n0')</code>：nodeMap 只剩 n1（<b>修复前 n0 残留</b>），pipelinesMap 无 n0，
+        且 n0 的关联链路 e0 被连带销毁；<br />
+        3. <code>removeAll()</code>：nodeMap <b>完全清空</b>（修复前残留全部条目），
+        dataContainer.pipelines 长度 0 —— 这一条同时检验"迭代中被同步 splice 是否会跳过元素"
+        （destroy 事件是同步派发的，moveElement 会当场 splice 正在迭代的数组）；<br />
+        4. removeAll 后重新 add 单节点：nodeMap/pipelinesMap 重新就位，add 的更新路径不受影响。<br />
+        注：v2 提交里 TopoNode.ts 的改动全是格式化噪声（注释缩进/let→const/换行），无行为变化，不搬运。
+    </div>
+
+    <div id="topo"></div>
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var chart = new TCharts('topo', document.getElementById('topo'));
+        chart.setOption({ animation: false }, 'default');
+        window.chart = chart;
+
+        chart.network.registerImages([
+            {
+                id: 'application',
+                path: 'M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+                color: '#8a8a8a',
+                width: 24,
+                height: 24,
+            },
+        ]);
+
+        chart.network.add([
+            { group: 'nodes', data: { id: 'n0', name: 'node-0' }, position: { x: 100, y: 120 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 4 } },
+            { group: 'nodes', data: { id: 'n1', name: 'node-1' }, position: { x: 400, y: 120 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 4 } },
+            { group: 'edges', data: { id: 'e0', source: 'n0', target: 'n1', name: 'link' }, style: { color: '#AAAAAA', width: 2 } },
+        ]);
+
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+        var nodeMapKeys = function () {
+            return Object.keys(chart.network.nodeMap).sort().join(',');
+        };
+        var pipelineIds = function () {
+            return chart.dataContainer.getPipelines().map(function (p) { return p.id; }).sort().join(',');
+        };
+        var inMap = function (id) {
+            return chart.dataContainer.getPipelineById(id) !== undefined && chart.dataContainer.getPipelineById(id) !== null;
+        };
+
+        var run = function () {
+            results = [];
+
+            // ---------- 1. 建图基线 ----------
+            add('① 建图后 nodeMap 键集', nodeMapKeys(), 'n0,n1');
+            add('① 建图后 pipelines 元素集', pipelineIds(), 'e0,n0,n1');
+
+            // ---------- 2. remove 单个节点 ----------
+            chart.network.remove('n0');
+            add('② remove(n0) 后 nodeMap 键集（修复前 n0 残留）', nodeMapKeys(), 'n1');
+            add('② remove(n0) 后 pipelinesMap 无 n0', inMap('n0'), false);
+            // n0 的关联链路 e0 应被连带销毁
+            add('② remove(n0) 后关联链路 e0 一并移除', inMap('e0'), false);
+            add('② remove(n0) 后剩余 pipelines', pipelineIds(), 'n1');
+
+            // ---------- 3. removeAll ----------
+            chart.network.removeAll();
+            add('③ removeAll 后 nodeMap 完全清空（修复前残留全部条目）', nodeMapKeys(), '');
+            add('③ removeAll 后 dataContainer.pipelines 长度（同步 splice 是否跳元素）',
+                chart.dataContainer.getPipelines().length, 0);
+            add('③ removeAll 后 n1 不在 pipelinesMap', inMap('n1'), false);
+
+            // ---------- 4. removeAll 后重新 add（v2 demo「修改节点」场景） ----------
+            chart.network.add([
+                { group: 'nodes', data: { id: 'n2', name: 'node-2' }, position: { x: 250, y: 120 }, style: { width: 60, height: 60, image: 'application' } },
+            ]);
+            add('④ 重新 add 后 nodeMap 键集', nodeMapKeys(), 'n2');
+            add('④ 重新 add 后 pipelines', pipelineIds(), 'n2');
+            add('④ 新节点可经 getElementById 查到', inMap('n2'), true);
+
+            // ---------- 5. 多元素 removeAll（快照迭代的严格场景） ----------
+            // removeElement → destroy 事件同步派发 → dataContainer.moveElement 当场 splice
+            // 正在迭代的数组。若 forEach 活数组（v2 的字面写法），元素被删后其后元素左移，
+            // forEach 索引跳过它们 —— 实测 6 个元素只删掉一半（残留 a,c,e）。
+            // 这里用 5 个互不相连节点 + 1 条链路的最坏情况验证快照迭代能全部清掉。
+            var d2 = document.createElement('div');
+            d2.style.cssText = 'width:600px;height:260px;border:1px solid #eee';
+            document.getElementById('topo').appendChild(d2);
+            var c2 = new TCharts('topo', d2);
+            c2.setOption({ animation: false }, 'default');
+            c2.network.add([
+                { group: 'nodes', data: { id: 'a' }, position: { x: 60, y: 60 }, style: { width: 30, height: 30 } },
+                { group: 'nodes', data: { id: 'b' }, position: { x: 160, y: 60 }, style: { width: 30, height: 30 } },
+                { group: 'nodes', data: { id: 'c' }, position: { x: 260, y: 60 }, style: { width: 30, height: 30 } },
+                { group: 'nodes', data: { id: 'd' }, position: { x: 360, y: 60 }, style: { width: 30, height: 30 } },
+                { group: 'nodes', data: { id: 'e' }, position: { x: 460, y: 60 }, style: { width: 30, height: 30 } },
+                { group: 'edges', data: { id: 'L', source: 'a', target: 'b' }, style: {} },
+            ]);
+            c2.network.removeAll();
+            add('⑤ 6 元素 removeAll 后 pipelines 残留（v2 字面写法实测残留 a,c,e）',
+                c2.dataContainer.getPipelines().length, 0);
+            add('⑤ 6 元素 removeAll 后 nodeMap 残留',
+                Object.keys(c2.network.nodeMap).length, 0);
+            d2.remove();
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + (r.actual === '' ? '(空)' : r.actual) + '</td><td>'
+                    + (r.expect === '' ? '(空)' : r.expect)
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(function () {
+            try {
+                run();
+            } catch (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+            }
+            render();
+        }, 1200);
+    };
+</script>
+
+</html>

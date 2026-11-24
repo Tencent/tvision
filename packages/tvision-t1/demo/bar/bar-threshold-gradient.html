@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background: #1a1a1a;
+            color: #eee;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #ddd;
+            background: #2a2a2a;
+            border-left: 3px solid #2ecc71;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cell {
+            width: 33%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .chart {
+            height: 240px;
+            width: 100%;
+            background: #111;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #444;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+            color: #eee;
+        }
+
+        #resultTable th,
+        #dynamicTable th,
+        #dynamicTable td {
+            border: 1px solid #444;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+            color: #eee;
+        }
+
+        #resultTable th,
+        #dynamicTable th {
+            background: #333;
+        }
+
+        button {
+            background: #2b2b2b;
+            border: 1px solid #555;
+            color: #eee;
+            padding: 4px 10px;
+            margin-right: 4px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        button:hover {
+            background: #3a3a3a;
+            border-color: #888;
+        }
+
+        .ok {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：柱状图阈值着色（thresholds = 分档数据 + 渐变模式）</b><br />
+        阈值本身只是一组「带颜色的分档数值」，柱子着色 =
+        <b>阈值解析</b>（命中哪一档）× <b>渐变模式</b>（<code>thresholds.gradientMode</code>）。
+        配了 <code>thresholds</code> 即启用阈值着色，不配就用系列色 —— 不存在「配了但不生效」的组合。<br />
+        数据固定为 <code>[90, 55, 20]</code>、数值轴固定 <code>min:0 max:100</code>，
+        阈值固定为 <code>0→绿 / 50→橙 / 80→红</code>。<br />
+        ① 对照组：不配 <code>thresholds</code> → 纯系列色；<br />
+        ② <code>gradientMode:'none'</code>：整根柱子 = 命中的档位纯色 → 90/55/20 分别为 红/橙/绿；<br />
+        ③ <code>gradientMode:'inside'</code>：<b>整张图共用一条按轴域铺开的色带</b>，柱子只是「窗口」截取色带 →
+        所有柱子在同一数值位置的颜色必须相同（这是 inside 的本质特征）；<br />
+        ④ <code>gradientMode:'bar'</code>：色带压缩到每根柱子自身的 <code>[0, value]</code> → 每根柱子都从绿完整渐变到自己的顶端色；<br />
+        ⑤ <code>mode:'percentage'</code> + <code>inside</code>：轴域恰为 0-100，百分比分档应与绝对分档完全等价；<br />
+        ⑥ 对照组：只配 <code>steps</code> 不写 <code>gradientMode</code>，应默认回落 <code>none</code>；<br />
+        ⑦ 水平柱状图：色带方向由变换矩阵自动适配，无需额外配置；<br />
+        ⑧ 渐变柱描边：描边必须也用渐变本身，边缘与柱身同色；<br />
+        ⑨ base 档（<code>steps</code> 首项省略 <code>value</code>）应与 <code>{value:0}</code> 完全等价；<br />
+        ⑩ 不配 base 档：<code>steps = [50 橙, 80 红]</code>，最小档自动兼作基础色 →
+        数值 20 会被染成<b>橙</b>（对比 ⑨ 的<b>绿</b>），而不是落到系列色；<br />
+        ⑪ 颜色解析单入口：柱子 / 图例 / tooltip / 数值标签必须同色，不能「图例蓝、柱子红」；<br />
+        ⑫ 重复 <code>value</code> 覆盖而非并列，保证命中顺序确定；<br />
+        ⑬ <code>decal</code> 纹理：颜色不是唯一区分手段；<br />
+        ⑭ inside 色带按 (轴域, 口径, 模式, 分档, 矩阵) 缓存，跨重绘复用；<br />
+        ⑮ 配置生命周期：更新 option → <code>setOption</code> → 等绘制帧 → 采样柱身像素；切主题、重放最新 option 后阈值不回退；<br />
+        ⑰ 非法输入：非法颜色 / 非法分档值 / ±Infinity / 注入串被过滤，不抛绘制异常；全部无效时回落系列色；<br />
+        ⑱ 透明度：none / inside / bar × 多种合法颜色格式 × decal × 显式边框，填充 / 纹理 / 描边只乘一次 opacity（Mock ctx 记录断言）；<br />
+        ⑲ 颜色语义：tooltip 的 <code>params.color</code> 与 pointInfo 代表色一致，显式 <code>label.color</code> 保留；<br />
+        ⑳ 堆叠：<code>bar</code> 渐变锚在实际柱段上（而非零基线）；plugin 只接收命中档位色，并对 gradientMode / decal 给出提示。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 对照组：无阈值（系列色）</h3>
+            <p>baseline，柱子应为纯系列色 #529DFF</p>
+            <div id="cControl" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② thresholds.gradientMode: 'none'</h3>
+            <p>90→红 / 55→橙 / 20→绿，整根纯色</p>
+            <div id="cNone" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>③ thresholds.gradientMode: 'inside'</h3>
+            <p>共用一条轴域色带，柱长截取</p>
+            <div id="cInside" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>④ thresholds.gradientMode: 'bar'</h3>
+            <p>色带压缩到每根柱子自身</p>
+            <div id="cBar" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑤ percentage + inside</h3>
+            <p>轴域 0-100，应与 ③ 完全等价</p>
+            <div id="cPercent" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑥ 对照组：不写 gradientMode</h3>
+            <p>默认回落 none，应与 ② 一致</p>
+            <div id="cDefault" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>⑦ 水平柱状图 + inside</h3>
+            <p>色带方向由矩阵自动适配，无需额外配置</p>
+            <div id="cHInside" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑨ base 档（省略 value）</h3>
+            <p>与 ② 的 {value:0} 应完全等价</p>
+            <div id="cBase" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑩ 不配 base 档</h3>
+            <p>steps = [50 橙, 80 红]，数值 20 → 橙</p>
+            <div id="cNoBase" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>⑫ 重复 value 覆盖</h3>
+            <p>[50 黑, 50 白, 80 红] → 只留 2 档，50 取后者</p>
+            <div id="cDup" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑬ 无障碍纹理 decal</h3>
+            <p>填充色之上叠加各档不同的图案</p>
+            <div id="cDecal" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑮ 配置生命周期</h3>
+            <p>改 option → setOption → 采像素（紫红）</p>
+            <div id="cRefresh" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>⑰ 非法输入（部分有效）</h3>
+            <p>非法项被过滤，仅余 base 绿 + 50 橙</p>
+            <div id="cInvalid" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑰ 非法输入（全部无效）</h3>
+            <p>无有效档位 → 回落系列色</p>
+            <div id="cAllInvalid" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>⑳ 堆叠 + bar 渐变</h3>
+            <p>上段（40）渐变铺在实际柱段 [30,70]</p>
+            <div id="cStack" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell" style="flex:1 1 100%;">
+            <h3>⑯ 动态数据验证</h3>
+            <p>
+                切换数据集 / 档位 / 口径后，用<b>独立于图表库的规则</b>算出每根柱子的期望色，
+                再与画布实际像素逐柱比对 —— 数据、档位、轴域全变也能验证正确性。
+                纹理按钮轮换预置样式，所有柱子共用同一种；开启后柱身像素被叠加，颜色逐柱断言暂停，只验证纹理可见。
+            </p>
+            <div style="margin:6px 0;">
+                <button id="dynData">换一组数据</button>
+                <button id="dynRand">随机 8 根</button>
+                <button id="dynSteps">换档位</button>
+                <button id="dynMode">absolute ⇄ percentage</button>
+                <button id="dynGm">gradientMode: none</button>
+                <button id="dynDecal" title="轮换预置纹理样式；开启后颜色取色断言暂停">纹理: 关</button>
+                <span id="dynInfo" style="margin-left:10px;font-size:12px;color:#666;"></span>
+            </div>
+            <div id="cDynamic" class="chart" style="height:200px;"></div>
+            <table id="dynamicTable" style="margin-top:6px;"></table>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var results = [];
+        var add = function (name, actual, expect) {
+            results.push({
+                name: name, actual: String(actual), expect: String(expect),
+                pass: String(actual) === String(expect),
+            });
+        };
+
+        var GREEN = '#2BA471', ORANGE = '#E37318', RED = '#D54941', SERIES = '#529DFF';
+        var MAGENTA = '#FF00FF';
+
+        var STEPS = [
+            { value: 0, color: GREEN },
+            { value: 50, color: ORANGE },
+            { value: 80, color: RED },
+        ];
+
+        var base = function (extra) {
+            var opt = {
+                animation: false,
+                tooltip: { show: false },
+                grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+                xAxis: { type: 'category', data: ['A', 'B', 'C'], boundaryGap: true },
+                yAxis: { type: 'value', min: 0, max: 100 },
+                series: [{
+                    name: 's', type: 'bar', data: [90, 55, 20],
+                    color: SERIES, barWidth: '50%',
+                }],
+            };
+            Object.keys(extra || {}).forEach(function (k) { opt.series[0][k] = extra[k]; });
+            return opt;
+        };
+
+        var mk = function (id, opts) {
+            var chart = new TCharts('bar', document.getElementById(id));
+            chart.setOption(opts, 'tvision.dark');
+            return chart;
+        };
+
+        // 阈值 = 分档数据 + 渐变模式，全部收在 thresholds 内；不配 thresholds 就走系列色
+        var cControl = mk('cControl', base());
+        var cNone = mk('cNone', base({ thresholds: { steps: STEPS, gradientMode: 'none' } }));
+        var cInside = mk('cInside', base({ thresholds: { steps: STEPS, gradientMode: 'inside' } }));
+        var cBar = mk('cBar', base({ thresholds: { steps: STEPS, gradientMode: 'bar' } }));
+        var cPercent = mk('cPercent', base({
+            thresholds: { mode: 'percentage', steps: STEPS, gradientMode: 'inside' },
+        }));
+        // ⑥ 对照组：只配 steps、不写 gradientMode，应默认回落 'none'
+        var cDefault = mk('cDefault', base({ thresholds: { steps: STEPS } }));
+
+        // ⑨ base 档：首项省略 value（Grafana 的 base step），应与 ② 的 {value:0} 完全等价
+        var STEPS_BASE = [
+            { color: GREEN },
+            { value: 50, color: ORANGE },
+            { value: 80, color: RED },
+        ];
+        var cBase = mk('cBase', base({ thresholds: { steps: STEPS_BASE, gradientMode: 'none' } }));
+
+        // ⑩ 不配 base 档：最小档（value 50 → 橙）自动兼作基础色
+        var STEPS_NO_BASE = [
+            { value: 50, color: ORANGE },
+            { value: 80, color: RED },
+        ];
+        var cNoBase = mk('cNoBase', base({ thresholds: { steps: STEPS_NO_BASE, gradientMode: 'none' } }));
+
+        // ⑫ 重复 value：必须「后者覆盖前者」，不能并列保留
+        var cDup = mk('cDup', base({
+            thresholds: {
+                gradientMode: 'none',
+                steps: [
+                    { value: 50, color: '#111111' },
+                    { value: 50, color: '#EEEEEE' },
+                    { value: 80, color: RED },
+                ],
+            },
+        }));
+
+        // ⑬ 无障碍纹理：颜色之外再给一层可区分的图案
+        var cDecal = mk('cDecal', base({ thresholds: { steps: STEPS, gradientMode: 'none', decal: true } }));
+
+        // ⑮ 配置生命周期：统一经 setOption 更新阈值（对齐 MR !417 code-review 2.1，不再有 refreshThresholds）。
+        // 独立于 ②③④ 的对照图，避免相互污染
+        var cRefresh = mk('cRefresh', base({ thresholds: { steps: STEPS, gradientMode: 'none' } }));
+
+        // ⑰ 非法输入：非法颜色 / 非法值 / ±Infinity / 注入串都要被过滤，不抛绘制异常。
+        // 过滤后只剩 base 绿 + 50 橙；用 bar 渐变模式让 addColorStop 真正参与
+        var INVALID_STEPS = [
+            { color: 'not-a-color' },
+            { value: 'abc', color: RED },
+            { value: NaN, color: RED },
+            { value: true, color: RED },
+            { value: Infinity, color: RED },
+            { value: -Infinity, color: RED },
+            { value: 70, color: 'red;position:fixed' },
+            { value: 70, color: 'red"><img src=x onerror=alert(1)>' },
+            { value: 70, color: 'url(javascript:1)' },
+            { color: GREEN },
+            { value: 50, color: ORANGE },
+        ];
+        var invalidError = null;
+        var cInvalid = null;
+        var cAllInvalid = null;
+        try {
+            cInvalid = mk('cInvalid', base({ thresholds: { steps: INVALID_STEPS, gradientMode: 'bar' } }));
+            cAllInvalid = mk('cAllInvalid', base({
+                thresholds: { steps: [{ color: 'bad-color' }, { value: 'x', color: RED }], gradientMode: 'inside' },
+            }));
+        } catch (e) {
+            invalidError = e;
+        }
+
+        // ⑳ 堆叠：上段 b（40）的 bar 渐变必须锚在实际柱段 [30,70]，而不是零基线 [0,40]
+        var cStack = (function () {
+            var chart = new TCharts('bar', document.getElementById('cStack'));
+            chart.setOption({
+                animation: false,
+                tooltip: { show: false },
+                grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+                xAxis: { type: 'category', data: ['A', 'B', 'C'], boundaryGap: true },
+                yAxis: { type: 'value', min: 0, max: 100, splitLine: { show: false } },
+                series: [
+                    { name: 'a', type: 'bar', stack: 't', data: [30, 30, 30], color: SERIES, barWidth: '50%' },
+                    {
+                        name: 'b', type: 'bar', stack: 't', data: [40, 40, 40], color: SERIES, barWidth: '50%',
+                        thresholds: {
+                            gradientMode: 'bar',
+                            steps: [{ color: GREEN }, { value: 20, color: ORANGE }, { value: 40, color: RED }],
+                        },
+                    },
+                ],
+            }, 'tvision.dark');
+            return chart;
+        })();
+
+        // ⑦ 水平柱状图：x 轴是数值轴、y 轴是类目轴。色带方向由变换矩阵自动适配
+        var cHInside = (function () {
+            var chart = new TCharts('bar', document.getElementById('cHInside'));
+            chart.setOption({
+                animation: false,
+                tooltip: { show: false },
+                grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+                xAxis: { type: 'value', min: 0, max: 100 },
+                yAxis: { type: 'category', data: ['A', 'B', 'C'], boundaryGap: true },
+                series: [{
+                    name: 's', type: 'bar', data: [90, 55, 20], color: SERIES, barWidth: '50%',
+                    thresholds: { steps: STEPS, gradientMode: 'inside' },
+                }],
+            }, 'tvision.dark');
+            return chart;
+        })();
+
+        window.charts = {
+            control: cControl, none: cNone, inside: cInside,
+            bar: cBar, percent: cPercent, default: cDefault, hInside: cHInside,
+            base: cBase, noBase: cNoBase, dup: cDup, decal: cDecal, refresh: cRefresh,
+            invalid: cInvalid, allInvalid: cAllInvalid, stack: cStack,
+        };
+
+        /* ---------- 采样工具 ---------- */
+        // 取柱子矩形：直接读运行时的 pointInfo.barRect（比按类目等分估算 x 精确，boundaryGap 下也不会偏）
+        var barRects = function (chart) {
+            var p = chart.dataContainer.getPipelines().filter(function (pl) {
+                return pl.pointInfoList && pl.pointInfoList.length;
+            })[0];
+            if (!p) return [];
+            return p.pointInfoList.map(function (pi) {
+                return pi.getAdditionalDataByKey('barRect');
+            }).filter(Boolean);
+        };
+
+        var pipelineOf = function (chart) {
+            return chart.dataContainer.getPipelines().filter(function (pl) {
+                return typeof pl.getGradientMode === 'function';
+            })[0];
+        };
+
+        // 在 (cssX, cssY) 处取色，返回 [r,g,b]；找不到（全透明）返回 null
+        var colorAt = function (id, cssX, cssY) {
+            var el = document.getElementById(id);
+            var list = el.querySelectorAll('canvas');
+            for (var i = 0; i < list.length; i++) {
+                var cv = list[i];
+                if (!cv.width) continue;
+                var sc = cv.width / cv.clientWidth;
+                var x = Math.round(cssX * sc);
+                var y = Math.round(cssY * sc);
+                if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) continue;
+                var d = cv.getContext('2d').getImageData(x, y, 1, 1).data;
+                if (d[3] > 60) return [d[0], d[1], d[2]];
+            }
+            return null;
+        };
+
+        var hex2rgb = function (hex) {
+            var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+        };
+
+        var nearHex = function (rgb, hex, tol) {
+            if (!rgb) return false;
+            var e = hex2rgb(hex);
+            var t = tol === undefined ? 8 : tol;
+            return Math.abs(rgb[0] - e[0]) <= t && Math.abs(rgb[1] - e[1]) <= t && Math.abs(rgb[2] - e[2]) <= t;
+        };
+
+        var near = function (a, b, tol) {
+            if (!a || !b) return false;
+            var t = tol === undefined ? 6 : tol;
+            return Math.abs(a[0] - b[0]) <= t && Math.abs(a[1] - b[1]) <= t && Math.abs(a[2] - b[2]) <= t;
+        };
+
+        var show = function (rgb) { return rgb ? rgb.join(',') : 'null'; };
+
+        // 柱子中心 x，以及「数值 t」在该柱子上对应的屏幕 y。
+        // 柱端内缩 3px 采样：柱子边缘是抗锯齿像素，直接取端点会取到半透明混合色。
+        var INS = 3;
+        var cx = function (r) { return r.x + r.width / 2; };
+        var cy = function (r) { return r.y + r.height / 2; };
+        var topOf = function (r) { return r.y + INS; };
+        var botOf = function (r) { return r.y + r.height - INS; };
+        // 柱子内「数值 value」对应的屏幕 y。
+        // 两种符号的柱子朝向相反：正柱 rect 顶 = barValue、rect 底 = 0；
+        // 负柱 rect 顶 = 0、rect 底 = barValue。插值系数必须分情况，
+        // 一律写 1 - value/barValue 会把负柱上下颠倒（v=barValue 反而算到 rect 顶）。
+        var yAt = function (r, value, barValue) {
+            if (!barValue) { return r.y + r.height; }
+            var t = barValue > 0 ? 1 - value / barValue : value / barValue;
+            return r.y + r.height * t;
+        };
+
+        // 描边像素：roundRectPath 用 lineWidth = 1 描边，描边中心落在路径上。
+        // 柱子左右（上下）边界各有一条 1px 描边，取「路径内侧半像素」所在的那个像素格。
+        var edgeL = function (r) { return Math.round(r.x - 0.5); };
+        var edgeR = function (r) { return Math.round(r.x + r.width - 0.5); };
+        var edgeT = function (r) { return Math.round(r.y - 0.5); };
+        var edgeB = function (r) { return Math.round(r.y + r.height - 0.5); };
+
+        // 描边线宽 1 + 抗锯齿，边缘像素 alpha 可能低于 colorAt 的阈值（60）；
+        // edge*() 又在 CSS 空间取整，高 DPR 下被 colorAt 的 sc 二次缩放会偏出描边像素
+        // （曾出现左描边取到 null 的假 FAIL）。改为沿法线按设备像素步长，从柱外向柱内
+        // 扫描 ±1 CSS 像素，取第一个不透明像素（描边外缘），与 DPR / 小数坐标无关。
+        var colorAtEdge = function (id, cssX, cssY, dirX, dirY) {
+            var list = document.getElementById(id).querySelectorAll('canvas');
+            var sc = 1;
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].width && list[i].clientWidth) { sc = list[i].width / list[i].clientWidth; break; }
+            }
+            var step = 1 / sc, span = Math.round(sc);
+            for (var k = -span; k <= span; k++) {
+                var c = colorAt(id, cssX + dirX * k * step, cssY + dirY * k * step);
+                if (c) { return c; }
+            }
+            return null;
+        };
+
+        // 渐变模式下柱子端点色是「邻近档位色的插值」，不能做等值断言；
+        // 改为方向性断言：更接近哪一档。纯色/平台区（越过最后一档）才用等值断言。
+        var dist2 = function (rgb, hex) {
+            if (!rgb) return Infinity;
+            var e = hex2rgb(hex);
+            var dr = rgb[0] - e[0], dg = rgb[1] - e[1], db = rgb[2] - e[2];
+            return dr * dr + dg * dg + db * db;
+        };
+        var closerTo = function (rgb, hexA, hexB) {
+            return !!rgb && dist2(rgb, hexA) < dist2(rgb, hexB);
+        };
+
+        var run = function () {
+            results = [];
+
+            var rC = barRects(cControl);
+            var rN = barRects(cNone);
+            var rI = barRects(cInside);
+            var rB = barRects(cBar);
+            var rP = barRects(cPercent);
+            var rD = barRects(cDefault);
+            var rH = barRects(cHInside);
+            var rBase = barRects(cBase);
+            var rNoBase = barRects(cNoBase);
+            var DATA = [90, 55, 20];
+
+            var rDup = barRects(cDup);
+            var rDecal = barRects(cDecal);
+            var rRefresh = barRects(cRefresh);
+            var ALL = [rC, rN, rI, rB, rP, rD, rH, rBase, rNoBase, rDup, rDecal, rRefresh];
+            add('十二图柱子数均为 3', ALL.map(function (r) { return r.length; }).join('/'), '3/3/3/3/3/3/3/3/3/3/3/3');
+
+            // ---------- 配置透传（gradientMode 现在来自 thresholds 内部）----------
+            var pN = pipelineOf(cNone), pI = pipelineOf(cInside), pB = pipelineOf(cBar),
+                pP = pipelineOf(cPercent), pD = pipelineOf(cDefault), pC = pipelineOf(cControl);
+            add("② thresholds.gradientMode", pN.getThresholds().gradientMode, 'none');
+            add("③ thresholds.gradientMode", pI.getThresholds().gradientMode, 'inside');
+            add("④ thresholds.gradientMode", pB.getThresholds().gradientMode, 'bar');
+            add("⑤ thresholds.mode", pP.getThresholds().mode, 'percentage');
+            add("⑥ 不写 gradientMode 时默认回落", pD.getThresholds().gradientMode + '/' + pD.getGradientMode(), 'none/none');
+            add("① 对照组无 thresholds", !!pC.getThresholds(), false);
+            add("① 对照组 gradientMode 为 none", pC.getGradientMode(), 'none');
+            add("series 上不再有平级 colorMode/gradientMode",
+                typeof pI.getColorMode === 'function', false);
+            add('轴域同步为 [0,100]', pI.getValueDomain().join(','), '0,100');
+
+            // ---------- ① 对照组：纯系列色 ----------
+            DATA.forEach(function (v, i) {
+                var top = colorAt('cControl', cx(rC[i]), topOf(rC[i]));
+                var bottom = colorAt('cControl', cx(rC[i]), botOf(rC[i]));
+                add('① 对照组 柱' + v + ' 顶/底均为系列色 [' + show(top) + ']',
+                    nearHex(top, SERIES) && nearHex(bottom, SERIES), true);
+            });
+
+            // ---------- ② none：命中的档位纯色，且整根一致 ----------
+            var expectNone = [RED, ORANGE, GREEN];
+            DATA.forEach(function (v, i) {
+                var top = colorAt('cNone', cx(rN[i]), topOf(rN[i]));
+                var bottom = colorAt('cNone', cx(rN[i]), botOf(rN[i]));
+                add('② none 柱' + v + ' 顶/底同色且命中档位色 [' + show(top) + '|' + show(bottom) + ']',
+                    nearHex(top, expectNone[i]) && nearHex(bottom, expectNone[i]), true);
+            });
+
+            // ---------- ③ inside：共用一条轴域色带 ----------
+            // 3.1 所有柱子底部（数值 0）都应落在第一档
+            DATA.forEach(function (v, i) {
+                var bottom = colorAt('cInside', cx(rI[i]), botOf(rI[i]));
+                add('③ inside 柱' + v + ' 底部落在第一档绿 [' + show(bottom) + ']',
+                    closerTo(bottom, GREEN, ORANGE), true);
+            });
+            // 3.2 数值 90 的柱子顶端越过最后一档 → 平台区，应精确等于红
+            var top90 = colorAt('cInside', cx(rI[0]), topOf(rI[0]));
+            add('③ inside 柱90 顶部越过最后一档 = 红 [' + show(top90) + ']', nearHex(top90, RED, 12), true);
+            // 3.3 inside 的本质：不同柱子在同一「数值位置」取到的是同一条色带 → 颜色必须相同
+            [10, 15].forEach(function (t) {
+                var c90 = colorAt('cInside', cx(rI[0]), yAt(rI[0], t, 90));
+                var c55 = colorAt('cInside', cx(rI[1]), yAt(rI[1], t, 55));
+                var c20 = colorAt('cInside', cx(rI[2]), yAt(rI[2], t, 20));
+                add('③ inside 数值' + t + ' 处三柱同色 [' + show(c90) + '/' + show(c55) + '/' + show(c20) + ']',
+                    near(c90, c55, 6) && near(c90, c20, 6), true);
+            });
+            // 3.4 与 none 的分水岭：同一根柱子顶/底不同色（none 是纯色）
+            add('③ inside 柱90 顶底不同色（区别于 none）', !near(top90, colorAt('cInside', cx(rI[0]), botOf(rI[0])), 20), true);
+
+            // ---------- ④ bar：色带压缩到每根柱子自身 ----------
+            DATA.forEach(function (v, i) {
+                var bottom = colorAt('cBar', cx(rB[i]), botOf(rB[i]));
+                add('④ bar 柱' + v + ' 底部落在第一档绿 [' + show(bottom) + ']',
+                    closerTo(bottom, GREEN, ORANGE), true);
+            });
+            var bTop90 = colorAt('cBar', cx(rB[0]), topOf(rB[0]));
+            add('④ bar 柱90 顶部 = 最后一档红 [' + show(bTop90) + ']', nearHex(bTop90, RED, 12), true);
+            var bTop20 = colorAt('cBar', cx(rB[2]), topOf(rB[2]));
+            // inside 下柱20 顶端只走到色带 20% 处（仍偏绿）；bar 下已被拉满到橙 —— 这是两种模式的分水岭
+            var iTop20 = colorAt('cInside', cx(rI[2]), topOf(rI[2]));
+            add('④ bar 柱20 顶部被拉到橙 [' + show(bTop20) + ']', closerTo(bTop20, ORANGE, GREEN), true);
+            add('④ bar 柱20顶端 != inside 柱20顶端 [' + show(bTop20) + ' vs ' + show(iTop20) + ']',
+                !near(bTop20, iTop20, 20), true);
+
+            // ---------- ⑤ percentage + inside 应与 absolute + inside 等价（轴域恰为 0-100）----------
+            var pTop90 = colorAt('cPercent', cx(rP[0]), topOf(rP[0]));
+            var pBot90 = colorAt('cPercent', cx(rP[0]), botOf(rP[0]));
+            add('⑤ percentage 柱90 顶部 == absolute 版 [' + show(pTop90) + ' vs ' + show(top90) + ']',
+                near(pTop90, top90, 6), true);
+            add('⑤ percentage 柱90 底部 == absolute 版 [' + show(pBot90) + ']',
+                near(pBot90, colorAt('cInside', cx(rI[0]), botOf(rI[0])), 6), true);
+
+            // ---------- ⑥ 对照组：只配 steps 不写 gradientMode，应默认 none（等同 ②）----------
+            DATA.forEach(function (v, i) {
+                var top = colorAt('cDefault', cx(rD[i]), topOf(rD[i]));
+                var bottom = colorAt('cDefault', cx(rD[i]), botOf(rD[i]));
+                add('⑥ 默认 gradientMode 柱' + v + ' 顶/底同色 [' + show(top) + '|' + show(bottom) + ']',
+                    nearHex(top, expectNone[i]) && nearHex(bottom, expectNone[i]), true);
+            });
+
+            // ---------- ⑦ 水平柱状图：色带方向由变换矩阵自动适配（沿 x 铺开） ----------
+            var cy = function (r) { return r.y + r.height / 2; };
+            var leftOf = function (r) { return r.x + INS; };
+            var rightOf = function (r) { return r.x + r.width - INS; };
+            var xAt = function (r, value, barValue) { return r.x + r.width * (value / barValue); };
+            add('⑦ 水平图 axis 域同步为 [0,100]', pipelineOf(cHInside).getValueDomain().join(','), '0,100');
+            DATA.forEach(function (v, i) {
+                var left = colorAt('cHInside', leftOf(rH[i]), cy(rH[i]));
+                add('⑦ 水平图 柱' + v + ' 数值0 端落在第一档绿 [' + show(left) + ']',
+                    closerTo(left, GREEN, ORANGE), true);
+            });
+            var hRight90 = colorAt('cHInside', rightOf(rH[0]), cy(rH[0]));
+            add('⑦ 水平图 柱90 数值90 端 = 红 [' + show(hRight90) + ']', nearHex(hRight90, RED, 12), true);
+            var h90At15 = colorAt('cHInside', xAt(rH[0], 15, 90), cy(rH[0]));
+            var h55At15 = colorAt('cHInside', xAt(rH[1], 15, 55), cy(rH[1]));
+            var h20At15 = colorAt('cHInside', xAt(rH[2], 15, 20), cy(rH[2]));
+            add('⑦ 水平图 数值15 处三柱同色 [' + show(h90At15) + '/' + show(h55At15) + '/' + show(h20At15) + ']',
+                near(h90At15, h55At15, 6) && near(h90At15, h20At15, 6), true);
+
+            // ---------- ⑧ 渐变柱不应有可见边框 ----------
+            // 柱子填充完之后还会 stroke 一次（lineWidth = 1）。若用一个纯色描边，
+            // 渐变柱上就会出现一圈与该处填充色不同的边 —— 所以描边必须也用渐变本身。
+            // 断言：柱身同一 y 上「描边像素」与「内部像素」同色。
+            // 只比对「与渐变方向平行」的那两条边：渐变沿 y 铺开时，同一 y 上 x 方向颜色恒定，
+            // 左右描边就该等于同 y 的柱身色；水平柱子反之，比对上下描边。
+            var checkEdge = function (id, rs, tag, horizontal) {
+                var r = rs[0]; // 取数值 90 的柱子，跨度最大、渐变最明显
+                if (horizontal) {
+                    var mx = r.x + r.width * 0.8;
+                    var t = colorAtEdge(id, mx, edgeT(r), 0, 1);
+                    var b = colorAtEdge(id, mx, edgeB(r), 0, -1);
+                    var mid = colorAt(id, mx, cy(r));
+                    add('⑧ ' + tag + ' 上下描边与柱身同色 [' + show(t) + '/' + show(mid) + '/' + show(b) + ']',
+                        near(t, mid, 12) && near(b, mid, 12), true);
+                } else {
+                    var my = r.y + r.height * 0.8;
+                    var l = colorAtEdge(id, edgeL(r), my, 1, 0);
+                    var rr = colorAtEdge(id, edgeR(r), my, -1, 0);
+                    var inner = colorAt(id, cx(r), my);
+                    add('⑧ ' + tag + ' 左右描边与柱身同色 [' + show(l) + '/' + show(inner) + '/' + show(rr) + ']',
+                        near(l, inner, 12) && near(rr, inner, 12), true);
+                }
+            };
+            checkEdge('cInside', rI, 'inside 渐变柱', false);
+            checkEdge('cBar', rB, 'bar 渐变柱', false);
+            checkEdge('cHInside', rH, '水平渐变柱', true);
+
+            // ---------- ⑨ base 档：首项省略 value，应与 ② 的 {value:0} 完全等价 ----------
+            var pBase = pipelineOf(cBase);
+            add('⑨ base 档归一化后 value 落在色带起点',
+                pBase.getThresholds().steps.map(function (s) { return s.value; }).join(','), '-Infinity,50,80');
+            DATA.forEach(function (v, i) {
+                var top = colorAt('cBase', cx(rBase[i]), topOf(rBase[i]));
+                var expect = colorAt('cNone', cx(rN[i]), topOf(rN[i]));
+                add('⑨ base 档 柱' + v + ' == ② {value:0} 版 [' + show(top) + ' vs ' + show(expect) + ']',
+                    near(top, expect, 4), true);
+            });
+
+            // ---------- ⑩ 不配 base 档：最小档自动兼作基础色 ----------
+            // steps = [50 橙, 80 红]，数值 20 低于最小档 → 应取到最小档（橙），而不是系列色
+            var nb20 = colorAt('cNoBase', cx(rNoBase[2]), topOf(rNoBase[2]));
+            add('⑩ 无 base 档 柱20 落到最小档橙 [' + show(nb20) + ']', nearHex(nb20, ORANGE), true);
+            var nb55 = colorAt('cNoBase', cx(rNoBase[1]), topOf(rNoBase[1]));
+            add('⑩ 无 base 档 柱55 = 橙 [' + show(nb55) + ']', nearHex(nb55, ORANGE), true);
+            var nb90 = colorAt('cNoBase', cx(rNoBase[0]), topOf(rNoBase[0]));
+            add('⑩ 无 base 档 柱90 = 红 [' + show(nb90) + ']', nearHex(nb90, RED), true);
+
+            // ---------- ⑪ 颜色解析单入口：不能「图例蓝、柱子红」----------
+            // pointInfo.color 是图例 / tooltip 色块 / 数值标签的数据源，
+            // 必须与柱子走同一个 resolveColor，否则三者会各说各话。
+            var pNone = pipelineOf(cNone);
+            DATA.forEach(function (v, i) {
+                var actual = pNone.pointInfoList[i].getAdditionalDataByKey('color');
+                add('⑪ 柱' + v + ' pointInfo.color == 柱色 [' + actual + ']',
+                    String(actual).toLowerCase(), String(expectNone[i]).toLowerCase());
+            });
+            // 对照组：不配阈值时 pointInfo.color 应回落系列色
+            var pC = pipelineOf(cControl);
+            add('⑪ 对照组 pointInfo.color = 系列色',
+                String(pC.pointInfoList[0].getAdditionalDataByKey('color')).toLowerCase(),
+                String(SERIES).toLowerCase());
+
+            // ---------- ⑫ 重复 value 覆盖而非并列 ----------
+            var pDup = pipelineOf(cDup);
+            add('⑫ 重复 value 只保留 1 档（3 档配成 2 档）', pDup.getThresholds().steps.length, 2);
+            add('⑫ 重复 value 保留后者（50 → #EEEEEE）',
+                pDup.getThresholds().steps[0].color.toUpperCase(), '#EEEEEE');
+            var dup20 = colorAt('cDup', cx(barRects(cDup)[2]), topOf(barRects(cDup)[2]));
+            add('⑫ 柱20 取到覆盖后的白档 [' + show(dup20) + ']', nearHex(dup20, '#EEEEEE'), true);
+
+            // ---------- ⑬ 无障碍纹理 decal ----------
+            // 同一行上应出现「底色 + 纹理色」多种像素，而不是单一纯色
+            var rowColors = function (id, r) {
+                var seen = {};
+                var y = cy(r);
+                for (var x = Math.ceil(r.x) + 1; x < Math.floor(r.x + r.width) - 1; x++) {
+                    var c = colorAt(id, x, y);
+                    if (c) { seen[c.join(',')] = 1; }
+                }
+                return Object.keys(seen).length;
+            };
+            var nDecal = rowColors('cDecal', rDecal[2]);
+            var nPlain = rowColors('cNone', rN[2]);
+            add('⑬ decal 柱身出现多种像素 [' + nDecal + ' 种] vs 无 decal [' + nPlain + ' 种]',
+                nDecal > 3 && nPlain <= 2, true);
+            // 所有柱子必须共用同一个 CanvasPattern（纹理不按命中档位区分）。
+            var pDecal = pipelineOf(cDecal);
+            var nPatterns = pDecal.decalPatterns ? pDecal.decalPatterns.size : -1;
+            add('⑬ 所有柱子共用同一纹理图案 [pattern 数 ' + nPatterns + ']', nPatterns, 1);
+
+            // ---------- ⑭ inside 色带跨重绘复用 ----------
+            // 直接在 pipeline 层验证缓存语义（色带锚点/分档/矩阵未变时复用同一对象）
+            var pIn = pipelineOf(cInside);
+            // 用缓存里记录的同一个 ctx，才能验证「键未变 → 命中」而不是「换了 ctx → 重建」
+            var ctxIn = pIn.gradientCache && pIn.gradientCache.ctx;
+            var g1 = pIn.gradientCache && pIn.gradientCache.gradient;
+            add('⑭ inside 已建立色带缓存', !!g1, true);
+            var gHit = pIn.getOrCreateAxisGradient(ctxIn);
+            add('⑭ 轴域/分档/矩阵未变时命中缓存（同一对象）', !!(g1 && gHit === g1), true);
+            // updateThresholds 已移除（统一走 setOption），这里直接在 pipeline 层重设同一份分档来验证失效语义
+            pIn.setThresholds(pIn.getThresholds());
+            add('⑭ 换分档后缓存失效', pIn.gradientCache, null);
+            var g3 = pIn.getOrCreateAxisGradient(ctxIn);
+            add('⑭ 失效后重建新对象', !!(g3 && g3 !== g1), true);
+        };
+
+        /* ---------- 异步用例：必须等绘制帧后再采像素 ---------- */
+        var wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+
+        // Mock ctx：只记录 fill / stroke 发生时的样式与 globalAlpha，
+        // 用来断言「填充 / 纹理 / 描边只乘一次 opacity」，与 DPR / 抗锯齿无关
+        var mockCtx = function () {
+            var state = { fillStyle: '#000000', strokeStyle: '#000000', globalAlpha: 1 };
+            var log = { fills: [], strokes: [] };
+            var ctx = new Proxy(state, {
+                get: function (t, k) {
+                    if (k === 'fill') { return function () { log.fills.push({ style: t.fillStyle, alpha: t.globalAlpha }); }; }
+                    if (k === 'stroke') { return function () { log.strokes.push({ style: t.strokeStyle, alpha: t.globalAlpha }); }; }
+                    if (k === 'createLinearGradient') {
+                        return function () { return { isGradient: true, addColorStop: function () {} }; };
+                    }
+                    if (k === 'createPattern') { return function () { return { isPattern: true }; }; }
+                    if (k in t) { return t[k]; }
+                    return function () {};
+                },
+                set: function (t, k, v) { t[k] = v; return true; },
+            });
+            return { ctx: ctx, log: log };
+        };
+
+        var runAsync = async function () {
+            var DATA = [90, 55, 20];
+
+            // ---------- ⑮ 配置生命周期：改 option → setOption → 等绘制帧 → 采像素 ----------
+            // 矩形不变只能证明几何没变，不能证明重绘；这里直接采柱身像素
+            var optMagenta = base({ thresholds: { steps: [{ color: MAGENTA }], gradientMode: 'none' } });
+            var optSteps = base({ thresholds: { steps: STEPS, gradientMode: 'none' } });
+            // 切到浅色主题后底层画布带不透明背景，colorAt 取「第一张有色画布」会取到背景；
+            // 这里按 DOM 顺序把所有图层合成到 1×1 离屏画布再取色，得到用户真实看到的像素
+            var compositeAt = function (id, cssX, cssY) {
+                var off = document.createElement('canvas');
+                off.width = 1;
+                off.height = 1;
+                var octx = off.getContext('2d');
+                document.getElementById(id).querySelectorAll('canvas').forEach(function (cv) {
+                    if (!cv.width) { return; }
+                    var sc = cv.width / cv.clientWidth;
+                    octx.drawImage(cv, Math.round(cssX * sc), Math.round(cssY * sc), 1, 1, 0, 0, 1, 1);
+                });
+                var d = octx.getImageData(0, 0, 1, 1).data;
+                return [d[0], d[1], d[2]];
+            };
+            var sampleRefresh = function () {
+                var rs = barRects(cRefresh);
+                return compositeAt('cRefresh', cx(rs[2]), topOf(rs[2]));
+            };
+            await wait(300);
+            add('⑮ 初始：柱20 = 绿 [' + show(sampleRefresh()) + ']', nearHex(sampleRefresh(), GREEN), true);
+            var rectBefore = JSON.stringify(barRects(cRefresh)[2]);
+            cRefresh.setOption(optMagenta, 'tvision.dark');
+            await wait(400);
+            add('⑮ setOption 后重绘：柱20 = 紫红 [' + show(sampleRefresh()) + ']', nearHex(sampleRefresh(), MAGENTA), true);
+            add('⑮ optionManager 快照同步（阈值回写）',
+                cRefresh.optionManager.getFromOption('series.0.thresholds.steps.0.color'), MAGENTA);
+            add('⑮ 几何不变（布局与基线一致）', JSON.stringify(barRects(cRefresh)[2]), rectBefore);
+            // 切主题：显式 steps[].color 不随主题变化，且阈值不回退
+            cRefresh.setOption(optMagenta, 'default');
+            await wait(400);
+            add('⑮ 切到 default 主题后阈值不回退 [' + show(sampleRefresh()) + ']', nearHex(sampleRefresh(), MAGENTA), true);
+            cRefresh.setOption(optMagenta, 'tvision.dark');
+            await wait(400);
+            add('⑮ 切回 tvision.dark 后阈值不回退 [' + show(sampleRefresh()) + ']', nearHex(sampleRefresh(), MAGENTA), true);
+            // 重放旧 option：由调用方传入的 option 决定，阈值回到旧值属于预期，用来证明 setOption 是唯一入口
+            cRefresh.setOption(optSteps, 'tvision.dark');
+            await wait(400);
+            add('⑮ 重放旧 option 后回到绿（setOption 是唯一入口）[' + show(sampleRefresh()) + ']',
+                nearHex(sampleRefresh(), GREEN), true);
+            add('⑮ ChartCore 不再暴露 refreshThresholds', typeof cRefresh.refreshThresholds, 'undefined');
+
+            // ---------- ⑰ 非法输入 ----------
+            add('⑰ 非法输入创建图表不抛异常', invalidError ? invalidError.message : 'ok', 'ok');
+            if (cInvalid) {
+                var pInv = pipelineOf(cInvalid);
+                var invValues = pInv.getThresholds().steps.map(function (s) { return s.value; }).join(',');
+                add('⑰ 非法值 / ±Infinity / 非法颜色 / 注入串全部过滤，仅余 base + 50', invValues, '-Infinity,50');
+                var invColors = pInv.getThresholds().steps.map(function (s) { return s.color; }).join(',');
+                add('⑰ 过滤后颜色 = 绿,橙', invColors.toLowerCase(), (GREEN + ',' + ORANGE).toLowerCase());
+                var rInv = barRects(cInvalid);
+                var invTop = colorAt('cInvalid', cx(rInv[0]), topOf(rInv[0]));
+                var invBot = colorAt('cInvalid', cx(rInv[0]), botOf(rInv[0]));
+                add('⑰ 柱90 bar 渐变正常绘制：底≈绿 / 顶≈橙 [' + show(invBot) + ' → ' + show(invTop) + ']',
+                    closerTo(invBot, GREEN, ORANGE) && nearHex(invTop, ORANGE, 12), true);
+            }
+            if (cAllInvalid) {
+                var pAll = pipelineOf(cAllInvalid);
+                add('⑰ 全部无效 → thresholds 视为未配置', pAll.getThresholds(), null);
+                var rAll = barRects(cAllInvalid);
+                var allTop = colorAt('cAllInvalid', cx(rAll[0]), topOf(rAll[0]));
+                add('⑰ 全部无效 → 回落系列色 [' + show(allTop) + ']', nearHex(allTop, SERIES), true);
+            }
+
+            // ---------- ⑱ 透明度：Mock ctx 记录 fill / stroke 的样式与 globalAlpha ----------
+            var OPACITY = 0.3;
+            var BORDER = '#112233';
+            var COLORS = ['#E37318', 'rgb(227, 115, 24)', 'hsl(25, 80%, 50%)', 'orange', 'rgba(227,115,24,0.5)'];
+            [['none', cNone], ['inside', cInside], ['bar', cBar]].forEach(function (pair) {
+                var mode = pair[0];
+                var pp = pipelineOf(pair[1]);
+                COLORS.forEach(function (color) {
+                    var okAll = true;
+                    var detail = [];
+                    [false, true].forEach(function (decalOn) {
+                        [null, BORDER].forEach(function (border) {
+                            var saved = { th: pp.thresholds, op: pp.opacity, bc: pp.borderColor, cache: pp.gradientCache };
+                            pp.thresholds = Object.assign({}, saved.th, {
+                                steps: [{ value: -Infinity, color: color }, { value: 50, color: color }],
+                                decal: decalOn ? 'cross' : false,
+                            });
+                            pp.opacity = OPACITY;
+                            pp.borderColor = border;
+                            pp.gradientCache = null;
+                            var m = mockCtx();
+                            try {
+                                pp.drawBars(m.ctx, pp.pickOutPointInfo()[0]);
+                            } finally {
+                                pp.thresholds = saved.th;
+                                pp.opacity = saved.op;
+                                pp.borderColor = saved.bc;
+                                pp.gradientCache = saved.cache;
+                                pp.decalPatterns.clear();
+                            }
+                            var expectFills = DATA.length * (decalOn ? 2 : 1);
+                            var alphaOk = m.log.fills.concat(m.log.strokes).every(function (x) { return x.alpha === OPACITY; });
+                            var countOk = m.log.fills.length === expectFills && m.log.strokes.length === DATA.length;
+                            // 描边：显式 borderColor 原样（不被 hex2Rgba 再乘 opacity）；否则与填充同源
+                            var strokeOk = m.log.strokes.every(function (s, i) {
+                                if (border) { return s.style === border; }
+                                var f = m.log.fills[decalOn ? i * 2 : i];
+                                return s.style === f.style;
+                            });
+                            // none 模式：纯色原样交给 Canvas（rgb / hsl / 命名色 / 自带 alpha 都不再被 hex2Rgba 漏掉）
+                            var fillOk = mode !== 'none' || m.log.fills.filter(function (f, i) {
+                                return !decalOn || i % 2 === 0;
+                            }).every(function (f) { return f.style === color; });
+                            var decalFillOk = !decalOn || m.log.fills.filter(function (f, i) { return i % 2 === 1; })
+                                .every(function (f) { return f.style && f.style.isPattern; });
+                            var ok = alphaOk && countOk && strokeOk && fillOk && decalFillOk;
+                            okAll = okAll && ok;
+                            detail.push((decalOn ? 'decal' : '-') + '/' + (border ? 'border' : '-') + (ok ? '' : ' ✗'));
+                        });
+                    });
+                    add('⑱ ' + mode + ' × ' + color + '：填充/纹理/描边 globalAlpha=' + OPACITY + ' 仅一次 [' + detail.join(' ') + ']',
+                        okAll, true);
+                });
+            });
+
+            // ---------- ⑲ 颜色语义：tooltip 的 params.color / marker 与 pointInfo 代表色一致 ----------
+            var tipColors = [];
+            var markerOk = true;
+            var rTip = barRects(cNone);
+            DATA.forEach(function (v, i) {
+                var tip = cNone.handleLineHoverData(cx(rTip[i]), cy(rTip[i]), cNone.dataContainer.getPipelines());
+                var item = tip && tip.items && tip.items[0];
+                tipColors.push(item ? String(item.color).toLowerCase() : 'null');
+                if (!item || String(item.marker).toLowerCase().indexOf(expectColor(i)) < 0) { markerOk = false; }
+            });
+            function expectColor(i) { return [RED, ORANGE, GREEN][i].toLowerCase(); }
+            add('⑲ params.color = 命中档位色 [' + tipColors.join('/') + ']',
+                tipColors.join('/'), [RED, ORANGE, GREEN].join('/').toLowerCase());
+            add('⑲ marker 与 params.color 同色', markerOk, true);
+            var tipCtl = cControl.handleLineHoverData(cx(barRects(cControl)[0]), cy(barRects(cControl)[0]),
+                cControl.dataContainer.getPipelines());
+            add('⑲ 无阈值对照：params.color = 系列色', String(tipCtl.items[0].color).toLowerCase(), SERIES.toLowerCase());
+
+            // ---------- ⑳ 堆叠：bar 渐变锚在实际柱段 ----------
+            var pStackB = cStack.dataContainer.getPipelines().filter(function (pl) {
+                return typeof pl.getGradientMode === 'function' && pl.getThresholds();
+            })[0];
+            var rStack = pStackB.pointInfoList.map(function (pi) { return pi.getAdditionalDataByKey('barRect'); });
+            var stackTop = colorAt('cStack', cx(rStack[0]), topOf(rStack[0]));
+            var stackBot = colorAt('cStack', cx(rStack[0]), botOf(rStack[0]));
+            add('⑳ 堆叠上段：柱段底（值 30）仍是色带起点≈绿 [' + show(stackBot) + ']', closerTo(stackBot, GREEN, ORANGE), true);
+            add('⑳ 堆叠上段：柱段顶（值 70）= 色带末端红 [' + show(stackTop) + ']', nearHex(stackTop, RED, 12), true);
+            add('⑳ 阈值命中按原始分量（40 → 红）[' + pStackB.pointInfoList[0].getAdditionalDataByKey('color') + ']',
+                String(pStackB.pointInfoList[0].getAdditionalDataByKey('color')).toLowerCase(), RED.toLowerCase());
+
+            // ---------- ⑳ plugin：只接收命中档位代表色；gradientMode / decal 不生效并提示一次 ----------
+            var runPlugin = function (chart) {
+                var pp = pipelineOf(chart);
+                var got = [];
+                var warns = 0;
+                var oldWarn = console.warn;
+                var savedPlugin = pp.barPlugin;
+                console.warn = function () { warns += 1; };
+                pp.barPlugin = { draw: function (ctx, o) { got.push(o.color); } };
+                pp.pluginThresholdWarned = false;
+                try {
+                    var list = pp.pickOutPointInfo()[0];
+                    pp.drawBars(mockCtx().ctx, list);
+                    pp.drawBars(mockCtx().ctx, list);
+                } finally {
+                    console.warn = oldWarn;
+                    pp.barPlugin = savedPlugin;
+                    pp.pluginThresholdWarned = false;
+                    pp.gradientCache = null;
+                }
+                return { got: got, warns: warns };
+            };
+            var plIn = runPlugin(cInside);
+            add('⑳ plugin 收到命中档位代表色 [' + plIn.got.slice(0, 3).join('/') + ']',
+                plIn.got.slice(0, 3).join('/').toLowerCase(), [RED, ORANGE, GREEN].join('/').toLowerCase());
+            add('⑳ plugin + inside 渐变：给出提示且只提示一次', plIn.warns, 1);
+            var plNone = runPlugin(cNone);
+            add('⑳ plugin + none（无渐变/纹理）：无提示', plNone.warns, 0);
+        };
+
+        // ---------- ⑯ 动态数据验证 ----------
+        // 数据 / 档位 / 口径全都能变。期望色由「独立于图表库」的命中规则算出，
+        // 再与画布实际像素、pointInfo.color 逐柱比对，从而验证任意组合下的正确性。
+        var DYN_STEP_SETS = [
+            // 必须是真 base 档（STEPS_BASE，省略 value → -Infinity）。
+            // STEPS 是旧写法 {value: 0}：在负柱的 [v, 0] 区间上 0 档落在 offset 1，
+            // 后面几档也全被钳到 1，applyThresholdStops 只剩 1 个 colorStop → 整根柱子纯色。
+            { name: 'base绿/50橙/80红', steps: STEPS_BASE },
+            {
+                name: 'base蓝/30黄/60紫/90红',
+                steps: [
+                    { color: '#0052D9' },
+                    { value: 30, color: '#FFAA00' },
+                    { value: 60, color: '#9B51E0' },
+                    { value: 90, color: RED },
+                ],
+            },
+            { name: '无 base：20橙/70红', steps: [{ value: 20, color: ORANGE }, { value: 70, color: RED }] },
+            {
+                // 含负档位：负柱会真正跨档，用来验证 bar 模式的色带方向
+                name: 'base蓝/-50绿/-20橙/30黄',
+                steps: [
+                    { color: '#0052D9' },
+                    { value: -50, color: '#2BA471' },
+                    { value: -20, color: '#E37318' },
+                    { value: 30, color: '#FFAA00' },
+                ],
+            },
+            // 旧写法 {value: 0} 单独成组：它在 v >= 0 时等价于 base 档，v < 0 时不等价
+            // （没有 -Infinity 基础档，负柱够不到任何档位，bar 模式会退化成纯色）。
+            // 保留这一组用来锁住兼容行为，也方便和上面的真 base 档直接对比。
+            { name: '旧写法 0绿/50橙/80红', steps: STEPS },
+        ];
+
+        var DYN_DATASETS = [
+            { name: '固定 [90,55,20]', data: [90, 55, 20], axis: { min: 0, max: 100 } },
+            { name: '全低值 [5,15,35]', data: [5, 15, 35], axis: { min: 0, max: 100 } },
+            { name: '全高值 [85,95,120]', data: [85, 95, 120], axis: { min: 0, max: 150 } },
+            { name: '含负值 [-40,10,60]', data: [-40, 10, 60], axis: { min: -50, max: 100 } },
+            { name: '全负值 [-15,-70,-40]', data: [-15, -70, -40], axis: { min: -80, max: 0 } },
+            { name: '大跨度 [130,160,200]', data: [130, 160, 200], axis: { min: 0, max: 200 } },
+            { name: '自动轴域（不配 min/max）', data: [12, 88, 46], axis: {} },
+        ];
+
+        var DYN_GM = ['none', 'inside', 'bar'];
+        // 预置纹理样式。false = 关闭；'diagonal' 也是 decal: true 的默认值。
+        var DYN_DECALS = [
+            { key: false, name: '关' },
+            { key: 'diagonal', name: '斜线' },
+            { key: 'backDiagonal', name: '反斜线' },
+            { key: 'cross', name: '十字网格' },
+            { key: 'dot', name: '点阵' },
+        ];
+
+        var dynState = { dataIdx: 0, stepIdx: 0, gmIdx: 0, mode: 'absolute', randData: null, decalIdx: 0 };
+
+        // 独立实现阈值命中规则（不调用库内函数），用于交叉验证
+        var dynSortSteps = function (steps) {
+            return steps.slice().map(function (s) {
+                return {
+                    value: (s.value === undefined || s.value === null) ? -Infinity : s.value,
+                    color: s.color,
+                };
+            }).sort(function (a, b) { return a.value - b.value; });
+        };
+
+        var dynExpect = function (v, steps, mode, domain) {
+            var x = v;
+            if (mode === 'percentage') {
+                var mn = domain[0];
+                var mx = domain[1];
+                if (isFinite(mn) && isFinite(mx) && mx !== mn) {
+                    x = (v - mn) / (mx - mn) * 100;
+                }
+            }
+            var ordered = dynSortSteps(steps);
+            var hit = ordered[0];
+            for (var i = 0; i < ordered.length; i++) {
+                if (x >= ordered[i].value) { hit = ordered[i]; } else { break; }
+            }
+            return hit.color;
+        };
+
+        // 独立实现「色带停靠点」：offset 计算 → 钳到 [0,1] → 保证严格递增 → 超 1 丢弃。
+        // 渐变模式没有单一的「档位色」可比，只能拿这条色带去比对，所以这里把规则完整重写一遍，
+        // 而不是复用库里的 buildThresholdStops / applyThresholdStops。
+        var dynStops = function (steps, domain, mode) {
+            var mn = domain[0]; var mx = domain[1]; var span = mx - mn;
+            var raw = dynSortSteps(steps).map(function (s) {
+                var off;
+                if (mode === 'percentage') {
+                    off = s.value / 100;
+                } else if (span === 0) {
+                    off = s.value <= mn ? 0 : 1;
+                } else {
+                    off = (s.value - mn) / span;
+                }
+                return { offset: Math.max(0, Math.min(1, off)), color: s.color };
+            });
+            var out = [];
+            var last = -1;
+            var MIN_GAP = 1e-4;
+            for (var i = 0; i < raw.length; i++) {
+                var o = Math.max(0, Math.min(1, raw[i].offset));
+                if (o <= last) { o = last + MIN_GAP; }
+                if (o > 1) { break; }
+                out.push({ offset: o, color: raw[i].color });
+                last = o;
+            }
+            return out;
+        };
+
+        var lerpRgb = function (c1, c2, t) {
+            var a = hex2rgb(c1); var b = hex2rgb(c2);
+            return [
+                Math.round(a[0] + (b[0] - a[0]) * t),
+                Math.round(a[1] + (b[1] - a[1]) * t),
+                Math.round(a[2] + (b[2] - a[2]) * t),
+            ];
+        };
+
+        // 色带在 offset 处的颜色（相邻停靠点线性插值；两端取端点色）
+        // 注意：一律返回 [r,g,b] 数组而不是 hex 串 —— 端点直接取的是档位色（hex），
+        // 插值是算出来的数组，两种返回类型混着用会让下游的 show() / near() 炸掉。
+        var dynColorAtOffset = function (stops, off) {
+            if (!stops.length) return null;
+            if (off <= stops[0].offset) return hex2rgb(stops[0].color);
+            for (var i = 1; i < stops.length; i++) {
+                if (off <= stops[i].offset) {
+                    var a = stops[i - 1]; var b = stops[i];
+                    var t = (b.offset - a.offset) < 1e-9
+                        ? 0
+                        : (off - a.offset) / (b.offset - a.offset);
+                    return lerpRgb(a.color, b.color, t);
+                }
+            }
+            return hex2rgb(stops[stops.length - 1].color);
+        };
+
+        // 采样点存在 ±1px 的几何误差（rect 是浮点、getImageData 取整、端点还有抗锯齿），
+        // 换算成色带 offset 就是 ±1.2/柱高。柱子越矮这个误差占比越大，所以不能只比单点，
+        // 而是要求实测色落在该 offset 区间对应的色带范围内。
+        var dynNearBand = function (act, stops, f, delta, tol) {
+            var lo = Math.max(0, f - delta);
+            var hi = Math.min(1, f + delta);
+            for (var k = 0; k <= 8; k++) {
+                if (near(act, dynColorAtOffset(stops, lo + (hi - lo) * (k / 8)), tol)) { return true; }
+            }
+            return false;
+        };
+
+        var cDyn = null;
+
+        var dynCurrentData = function () {
+            return dynState.randData || DYN_DATASETS[dynState.dataIdx].data;
+        };
+
+        var dynLabel = function () {
+            var ds = dynState.randData
+                ? '随机 ' + dynState.randData.length + ' 根'
+                : DYN_DATASETS[dynState.dataIdx].name;
+            return ds + ' × ' + DYN_STEP_SETS[dynState.stepIdx].name
+                + ' × ' + dynState.mode + ' × ' + DYN_GM[dynState.gmIdx]
+                + ' × decal:' + DYN_DECALS[dynState.decalIdx].name;
+        };
+
+        var dynBuild = function () {
+            var data = dynCurrentData();
+            var axis = dynState.randData ? { min: 0, max: 120 } : DYN_DATASETS[dynState.dataIdx].axis;
+            var yAxis = {
+                type: 'value',
+                // 关掉网格线：它是一层 alpha≈76 的浅色横线，会盖在柱身上干扰取色。
+                // 本图目的是验证「柱色 == 档位色」，不需要网格线。
+                splitLine: { show: false },
+            };
+            if (typeof axis.min === 'number') { yAxis.min = axis.min; }
+            if (typeof axis.max === 'number') { yAxis.max = axis.max; }
+            var option = {
+                animation: false,
+                tooltip: { show: false },
+                grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: data.map(function (_, i) { return String(i + 1); }),
+                    boundaryGap: true,
+                },
+                yAxis: yAxis,
+                series: [{
+                    name: 's', type: 'bar', data: data, color: SERIES, barWidth: '50%',
+                    thresholds: {
+                        mode: dynState.mode,
+                        gradientMode: DYN_GM[dynState.gmIdx],
+                        steps: DYN_STEP_SETS[dynState.stepIdx].steps,
+                        decal: DYN_DECALS[dynState.decalIdx].key,
+                    },
+                }],
+            };
+            if (!cDyn) {
+                cDyn = new TCharts('bar', document.getElementById('cDynamic'));
+            }
+            cDyn.setOption(option, 'default');
+        };
+
+        // 柱内 4×4 网格采样取众数。
+        // 单点采样不可靠：网格线（alpha≈76 的浅色横线）会横穿柱身，
+        // 柱子正中还有 label 图层的一个连接点标记，两者都会盖住柱色。
+        // 采样点刻意避开 x/y 的正中，让它们最多命中 1 行 / 0 列，众数即可稳定取到柱身本色。
+        var dynSample = function (r) {
+            var counts = {};
+            var best = null; var bestN = 0;
+            [0.2, 0.35, 0.65, 0.8].forEach(function (fx) {
+                [0.2, 0.4, 0.6, 0.8].forEach(function (fy) {
+                    var c = colorAt('cDynamic', r.x + r.width * fx, r.y + r.height * fy);
+                    if (!c) { return; }
+                    var k = c.join(',');
+                    counts[k] = (counts[k] || 0) + 1;
+                    if (counts[k] > bestN) { bestN = counts[k]; best = c; }
+                });
+            });
+            return best;
+        };
+
+        // 纹理是 8px 周期的白色半透明图案；渐变只沿数值轴（y）变化，
+        // 所以「同一行内 x 方向的亮度跳变」就是纹理的直接证据，三种 gradientMode 都成立。
+        // x、y 都必须按像素连续扫过完整图案周期：比例网格的步长可能恰好≈8px 而与图案
+        // 周期混叠，导致采样点全落在同一相位（点阵的空白行/空隙），出现假 FAIL。
+        // 从左上内缩 2px 起，避开描边与柱心 label 连接点；canvas 列表只查一次。
+        var dynDecalSpread = function (r) {
+            var list = document.getElementById('cDynamic').querySelectorAll('canvas');
+            var layers = [];
+            for (var j = 0; j < list.length; j++) {
+                var cv = list[j];
+                if (!cv.width) { continue; }
+                layers.push({ ctx: cv.getContext('2d'), sc: cv.width / cv.clientWidth,
+                    w: cv.width, h: cv.height });
+            }
+            var sample = function (cssX, cssY) {
+                for (var i = 0; i < layers.length; i++) {
+                    var L = layers[i];
+                    var x = Math.round(cssX * L.sc), y = Math.round(cssY * L.sc);
+                    if (x < 0 || y < 0 || x >= L.w || y >= L.h) { continue; }
+                    var d = L.ctx.getImageData(x, y, 1, 1).data;
+                    if (d[3] > 60) { return d[0] + d[1] + d[2]; }
+                }
+                return null;
+            };
+            var x0 = Math.round(r.x + 2);
+            var x1 = Math.round(Math.min(r.x + r.width - 2, x0 + 24));
+            var y0 = Math.round(r.y + 2);
+            var y1 = Math.round(Math.min(r.y + r.height - 2, y0 + 8));
+            var best = 0, total = 0;
+            for (var y = y0; y <= y1; y++) {
+                var lo = Infinity, hi = -Infinity, n = 0;
+                for (var x = x0; x <= x1; x += 2) {
+                    var l = sample(x, y);
+                    if (l === null) { continue; }
+                    lo = Math.min(lo, l);
+                    hi = Math.max(hi, l);
+                    n += 1;
+                }
+                if (n < 4) { continue; }
+                total += n;
+                if (hi - lo > best) { best = hi - lo; }
+            }
+            return total === 0 ? null : { spread: best, total: total };
+        };
+
+        // 纹理开启时柱身像素已被白色图案改写，颜色逐柱断言不再适用（会整片假 FAIL）。
+        // 改为验证样式归一化正确 + 纹理确实可见，并在 dynInfo 里标注断言已暂停。
+        var dynVerifyDecal = function () {
+            var p = pipelineOf(cDyn);
+            var rs = barRects(cDyn);
+            var style = DYN_DECALS[dynState.decalIdx];
+            var html = '<tr><th>检查项</th><th>实测</th><th>说明</th><th>结果</th></tr>';
+            var pass = 0, fail = 0, skip = 0;
+            var row = function (name, actual, text, state) {
+                if (state === 'SKIP') { skip += 1; } else if (state === 'PASS') { pass += 1; } else { fail += 1; }
+                html += '<tr><td>' + name + '</td><td>' + actual + '</td><td>' + text
+                    + '</td><td class="' + (state === 'PASS' ? 'ok' : (state === 'FAIL' ? 'fail' : ''))
+                    + '">' + state + '</td></tr>';
+            };
+            row('样式归一化', String(p.thresholds.decal), 'thresholds.decal 应为 ' + style.key,
+                p.thresholds.decal === style.key ? 'PASS' : 'FAIL');
+            rs.forEach(function (r, i) {
+                var v = p.pointInfoList[i].getYValue();
+                if (r.height < 12) { row('柱 #' + (i + 1) + ' 纹理像素', '-', '柱高不足一个 8px 图案周期，跳过', 'SKIP'); return; }
+                var s = dynDecalSpread(r);
+                if (!s) { row('柱 #' + (i + 1) + ' 纹理像素', '-', '取色不足，跳过', 'SKIP'); return; }
+                row('柱 #' + (i + 1) + ' 同行亮度差（v=' + v + '）', s.spread,
+                    '同一行内纹理亮像素 vs 柱身底色（≥60 判定可见）',
+                    s.spread >= 60 ? 'PASS' : 'FAIL');
+            });
+            document.getElementById('dynamicTable').innerHTML = html;
+            document.getElementById('dynInfo').textContent =
+                dynLabel() + ' → ' + pass + ' PASS / ' + fail + ' FAIL / ' + skip + ' SKIP'
+                + '（纹理 ' + style.name + '：颜色断言暂停，仅验证纹理可见）';
+        };
+
+        var dynVerify = function (intoResults) {
+            if (dynState.decalIdx > 0) { dynVerifyDecal(); return; }
+            var p = pipelineOf(cDyn);
+            var rs = barRects(cDyn);
+            var domain = p.getValueDomain();
+            var steps = DYN_STEP_SETS[dynState.stepIdx].steps;
+            var mode = dynState.mode;
+            var gm = DYN_GM[dynState.gmIdx];
+            var html = '<tr><th>柱子</th><th>数值</th><th>轴域</th><th>期望色（' + gm + '）</th>'
+                + '<th>画布实测</th><th>pointInfo.color</th><th>结果</th></tr>';
+            var pass = 0; var fail = 0; var skip = 0;
+
+            var row = function (name, val, expText, act, pic, okk) {
+                if (okk === null) { skip += 1; } else if (okk) { pass += 1; } else { fail += 1; }
+                var state = okk === null ? 'SKIP' : (okk ? 'PASS' : 'FAIL');
+                html += '<tr><td>' + name + '</td><td>' + val + '</td><td>[' + domain[0] + ', ' + domain[1]
+                    + ']</td><td>' + expText + '</td><td>' + show(act) + '</td><td>' + pic
+                    + '</td><td class="' + (state === 'PASS' ? 'ok' : (state === 'FAIL' ? 'fail' : ''))
+                    + '">' + state + '</td></tr>';
+            };
+
+            rs.forEach(function (r, i) {
+                var v = p.pointInfoList[i].getYValue();
+                var pic = p.pointInfoList[i].getAdditionalDataByKey('color');
+                // 命中档位色：与 pointInfo.color 同源，三种模式下都应当一致
+                var hitHex = dynExpect(v, steps, mode, domain);
+                if (r.height < 4) { row('#' + (i + 1), v, hitHex + ' [档位色]', null, pic, null); return; }
+
+                // none：整根柱子纯色 == 命中档位色
+                if (gm === 'none') {
+                    var act = dynSample(r);
+                    if (!act) { row('#' + (i + 1), v, hitHex + ' [档位色]', null, pic, null); return; }
+                    row('#' + (i + 1), v, hitHex + ' [档位色]', act, pic,
+                        nearHex(act, hitHex, 10) && String(pic).toLowerCase() === String(hitHex).toLowerCase());
+                    return;
+                }
+
+                // inside：色带沿轴域铺开，柱子在「数值 v0 处」的颜色 = 色带在 offset(v0) 处的插值
+                if (gm === 'inside') {
+                    var span = domain[1] - domain[0];
+                    var v0 = v / 2;
+                    var off = span === 0 ? 0 : (v0 - domain[0]) / span;
+                    var expIn = dynColorAtOffset(dynStops(steps, domain, mode), off);
+                    var yIn = yAt(r, v0, v);
+                    // 避开柱心（label 图层在那儿有一个亮点）
+                    var aIn = colorAt('cDynamic', r.x + r.width * 0.3, yIn);
+                    if (!aIn) { row('#' + (i + 1), v, show(expIn) + ' @' + v0, null, pic, null); return; }
+                    row('#' + (i + 1), v, show(expIn) + ' @' + v0, aIn, pic, near(aIn, expIn, 12));
+                    return;
+                }
+
+                // bar 模式把整条色带压进柱子自身，柱子越矮色带被压得越陡：
+                // 6px 高的柱子要塞下 4 个档位，相邻像素颜色能差 100+，
+                // 此时逐像素断言没有意义（量到的是抗锯齿而不是色带），直接跳过。
+                if (r.height < 12) {
+                    row('#' + (i + 1), v, '柱高 ' + r.height.toFixed(1) + 'px < 12，色带无法分辨', null, pic, null);
+                    return;
+                }
+                // bar：色带铺在柱子自身的数值区间 [min(0,v), max(0,v)] 上，
+                // offset 沿数值递增方向。区间低端恒在屏幕下方（= rect 底）、高端恒在上方（= rect 顶），
+                // 所以正负柱都用「顶端内缩 3px」采样，offset = 1 - (y - r.y) / h。
+                var stopsBar = dynStops(steps, [Math.min(0, v), Math.max(0, v)], mode);
+                // 只有 1 个 colorStop 时，Canvas 渐变等价于纯色（多见于负柱 + 档位全在柱子上方）。
+                // 明确标注并按「整根纯色」验证，避免本该渐变却退化成纯色时被单点插值静默放过。
+                if (stopsBar.length < 2) {
+                    var aSolid = dynSample(r);
+                    var solidRgb = stopsBar.length ? hex2rgb(stopsBar[0].color) : null;
+                    if (!aSolid || !solidRgb) { row('#' + (i + 1), v, '单色停→纯色', null, pic, null); return; }
+                    row('#' + (i + 1), v, show(solidRgb) + ' [单色停→纯色]', aSolid, pic,
+                        near(aSolid, solidRgb, 10));
+                    return;
+                }
+                var yy = topOf(r);
+                var f = 1 - (yy - r.y) / r.height;
+                var expBar = dynColorAtOffset(stopsBar, f);
+                var aBar = colorAt('cDynamic', r.x + r.width * 0.3, yy);
+                if (!aBar) { row('#' + (i + 1), v, show(expBar) + ' @' + f.toFixed(2), null, pic, null); return; }
+                row('#' + (i + 1), v, show(expBar) + ' @' + f.toFixed(2), aBar, pic,
+                    dynNearBand(aBar, stopsBar, f, 1.2 / r.height, 12));
+            });
+
+            // inside 额外验证「共用一条色带」：同号柱子在同一个数值高度上必须同色
+            if (gm === 'inside') {
+                var vals = rs.map(function (r, i) { return p.pointInfoList[i].getYValue(); });
+                var tall = [];
+                rs.forEach(function (r, i) { if (r.height >= 8) { tall.push(i); } });
+                var sameSign = tall.length > 1 && tall.every(function (i) { return vals[i] > 0; })
+                    || tall.length > 1 && tall.every(function (i) { return vals[i] < 0; });
+                if (sameSign) {
+                    var vmin = null;
+                    tall.forEach(function (i) {
+                        if (vmin === null || Math.abs(vals[i]) < Math.abs(vmin)) { vmin = vals[i]; }
+                    });
+                    var vc = vmin / 2;
+                    var cols = tall.map(function (i) {
+                        return colorAt('cDynamic', rs[i].x + rs[i].width * 0.3, yAt(rs[i], vc, vals[i]));
+                    });
+                    var same = cols.every(function (c) { return c && near(c, cols[0], 6); });
+                    row('共用色带', '数值 ' + vc, '各柱同色 ' + show(cols[0]), cols[0], '-', same);
+                } else {
+                    row('共用色带', '-', '需同号数据', null, '-', null);
+                }
+            }
+
+            document.getElementById('dynamicTable').innerHTML = html;
+            document.getElementById('dynInfo').textContent =
+                dynLabel() + ' → ' + pass + ' PASS / ' + fail + ' FAIL / ' + skip + ' SKIP';
+            if (intoResults) {
+                var total = pass + fail;
+                add('⑯ 动态数据：' + dynLabel(), pass + '/' + total, total + '/' + total);
+            }
+            return { pass: pass, fail: fail, skip: skip };
+        };
+
+        var dynRefresh = function () {
+            dynBuild();
+            // 重画是异步的，必须等一拍再采像素。异常也要写进 dynInfo：
+            // 否则验证函数一抛错，面板上留的是上一次的旧结果，看起来像「通过」。
+            setTimeout(function () {
+                try {
+                    dynVerify(false);
+                } catch (e) {
+                    document.getElementById('dynInfo').textContent =
+                        '验证异常：' + e.message;
+                    document.getElementById('dynamicTable').innerHTML = '';
+                }
+            }, 250);
+        };
+
+        document.getElementById('dynData').onclick = function () {
+            dynState.randData = null;
+            dynState.dataIdx = (dynState.dataIdx + 1) % DYN_DATASETS.length;
+            dynRefresh();
+        };
+        document.getElementById('dynRand').onclick = function () {
+            var arr = [];
+            for (var i = 0; i < 8; i++) { arr.push(Math.round(Math.random() * 120)); }
+            dynState.randData = arr;
+            dynRefresh();
+        };
+        document.getElementById('dynSteps').onclick = function () {
+            dynState.stepIdx = (dynState.stepIdx + 1) % DYN_STEP_SETS.length;
+            dynRefresh();
+        };
+        document.getElementById('dynMode').onclick = function () {
+            dynState.mode = dynState.mode === 'absolute' ? 'percentage' : 'absolute';
+            dynRefresh();
+        };
+        document.getElementById('dynGm').onclick = function () {
+            dynState.gmIdx = (dynState.gmIdx + 1) % DYN_GM.length;
+            document.getElementById('dynGm').textContent = 'gradientMode: ' + DYN_GM[dynState.gmIdx];
+            dynRefresh();
+        };
+        document.getElementById('dynDecal').onclick = function () {
+            dynState.decalIdx = (dynState.decalIdx + 1) % DYN_DECALS.length;
+            document.getElementById('dynDecal').textContent = '纹理: ' + DYN_DECALS[dynState.decalIdx].name;
+            dynRefresh();
+        };
+        dynBuild();
+        window.charts = window.charts || {};
+        window.charts.dynamic = cDyn;
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(async function () {
+            try {
+                run();
+            } catch (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+            }
+            try {
+                await runAsync();
+            } catch (e3) {
+                results.push({ name: '异步用例执行异常', actual: e3.message, expect: '-', pass: false });
+            }
+            try {
+                dynVerify(true);
+            } catch (e2) {
+                results.push({ name: '⑯ 动态数据执行异常', actual: e2.message, expect: '-', pass: false });
+            }
+            render();
+            window.__done = true;
+        }, 1500);
+    };
+</script>
+
+</html>

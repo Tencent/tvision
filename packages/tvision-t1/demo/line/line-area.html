@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 12px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：堆叠面积图填充区域优化 + 面积图渐变填充（对齐 v2 bd489e76）</b><br />
+        1. <b>堆叠图（左上）</b>：三条 stack:'a' 的折线，填充区域应为
+        <b>相邻两条折线之间的带状区域</b>，自上而下应能看到三种不同颜色的色带（系列3/系列2/系列1），
+        而不是每条各自填充到 0 基线导致的互相覆盖；<br />
+        2. <b>非堆叠图（右上，option）</b>：填充下边界仍为 0 基线，行为不变（与堆叠图对照）；<br />
+        3. <b>渐变图（下方）</b>：<code>areaStyle.gradient: true</code> 时面积图为渐变填充
+        （master 侧由既有的 <code>areaStyle.gradient</code> 实现支持，另含 step 图自动渐变）。
+    </div>
+    <div id="test1" style="height:400px;width:45%;float:left;padding:10px;"></div>
+    <div id="test2" style="height:400px;width:45%;float:left;padding:10px;"></div>
+    <div id="test" style="height:200px;width:50%;float:left;padding:10px;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // 1) 非堆叠（对照）：填充下边界为 0 基线
+        const option = {
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月']
+            },
+            yAxis: {
+                axisLabel: { formatter: function (value) { return Math.round(value) } }
+            },
+            inverseColor: true,
+            series: [
+                { name: '工资收入', type: 'line', data: [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000] },
+                { name: '兼职收入', type: 'line', data: [2100, 2600, 1600, 2300, 1800, 1500, 1700, 3000] },
+                { name: '理财收入', type: 'line', data: [1007, 1260, 1630, 1302, 1402, 1203, 1600, 2000] },
+            ]
+        }
+
+        // 2) 堆叠：填充区域为相邻折线之间
+        const option1 = {
+            title: {
+                text: '个人收入统计（堆叠）',
+                show: true
+            },
+            pointSelectedAnimation: true,
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月']
+            },
+            yAxis: {
+                axisLabel: { inside: false }
+            },
+            series: [
+                {
+                    name: '工资收入', type: 'line', areaStyle: { gradient: false },
+                    data: [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000], stack: 'a'
+                },
+                {
+                    name: '兼职收入', type: 'line', areaStyle: { gradient: false },
+                    data: [2100, 2600, 1600, 2300, 1800, 1500, 1700, 3000], stack: 'a'
+                },
+                {
+                    name: '理财收入', type: 'line', areaStyle: { gradient: false },
+                    data: [1007, 1260, 1630, 1302, 1402, 1203, 1600, 2000], stack: 'a'
+                }
+            ]
+        }
+
+        // 3) 渐变填充
+        const options2 = {
+            title: { text: '中国人口出生情况走势图（渐变）', show: true },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['1950', '1960', '1970', '1980', '1990', '2000', '2010', '2020']
+            },
+            yAxis: {
+                axisLabel: {
+                    inside: false,
+                    formatter: (value) => (value ? `${value}亿` : value)
+                }
+            },
+            series: [
+                { data: [10, 11, 11, 10, 9, 10, 10, 9], type: 'line', name: '出生人口', areaStyle: { gradient: true } },
+            ]
+        }
+
+        // 非堆叠（对照）
+        var chart = new TCharts('line', document.getElementById('test2'));
+        chart.setOption(option, 'default');
+        // 堆叠（实验）
+        var chart1 = new TCharts('line', document.getElementById('test1'));
+        chart1.setOption(option1, 'default');
+        // 渐变
+        var chart2 = new TCharts('line', document.getElementById('test'));
+        chart2.setOption(options2, 'default');
+
+        window.charts = { plain: chart, stacked: chart1, gradient: chart2 };
+    };
+</script>
+
+</html>

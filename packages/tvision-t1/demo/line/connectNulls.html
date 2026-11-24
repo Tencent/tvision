@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:350px;width:100%;float:left;padding:10px;"></div>
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const line = 2;
+        const point = 36;
+        const mock = [];
+        for (let i = 0; i < line; i++) {
+            let line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (let j = 0; j < point; j++) {
+                line.xAxis.push(1587959414 + j * 60);
+                if (j == 10 || j == 11 || j == 12 || j == 13) {
+                    line.data.push(null);
+                } else {
+                    line.data.push(Math.random() * 20);
+                }
+                line.name = `ins-demo674-${i}`;
+            }
+            // for (let j = 0; j < 3; j++) {
+            //     line.xAxis.push(1587959414 + j * 60);
+            //     line.data.push(null);
+            //     line.name = `ins-demo674-${i}`;
+            // }
+            mock.push(line);
+        }
+        let axisData = [];
+        const seriesData = [];
+        mock.forEach((lineData, index) => {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data: lineData.data,
+                type: 'line',
+                smooth: true,
+                name: lineData.name,
+                areaStyle: {},
+                sampling: true,
+                lineStyle: {
+                    normal: { width: 1 }
+                },
+                // 是否连接空数据。
+                connectNulls: true,
+                areaStyle: {
+                  opacity: 0.3, 
+                },
+                // 是否自动填充空数据为0
+                fullNulls: false
+            });
+        });
+
+        var option = {
+            // 是否使用离线canvas，默认是使用离线canvas
+            // useOfflineCanvas:false,
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+                axisLabel: { formatter: function (value) { return Math.round(value) + '次' } }
+            },
+            tooltip: {
+                trigger: 'axis',
+                show: true,
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'line',        // 默认为直线，可选为：'line' | 'shadow'
+                    shadowStyle: {
+                        color: '#e5e5e5'
+                    }
+                }
+            },
+            color: ['#8B3A62', '#7D9EC0', '#fff0aa'],
+            dataZoom: [{ "start": 0 }, { "type": "inside", show: false, resetText: "重置" }],
+            yAxis: {
+                type: 'value'
+            },
+            // legend: { data: ['降雨量', '湿度'] },
+            legend: { show: true },
+            // color: ['#ff00ff'],
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.option = option;
+        window.chart = chart;
+        window.chart.on('click', 'line', function (params) {
+            console.log(params);
+        });
+    };
+</script>
+
+</html>

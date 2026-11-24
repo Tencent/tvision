@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>Visio 链路连线规则优化 - 对照矩阵 (v2 635b1d17)</title>
+  <style>
+    body {
+      font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 12px;
+      background: #fafafa;
+    }
+    .tips {
+      font-size: 12px;
+      color: #333;
+      background: #f5f6f7;
+      border-left: 3px solid #0052d9;
+      padding: 10px 12px;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .tips b { color: #0052d9; }
+    .tips code { background: #fff; padding: 1px 4px; border-radius: 2px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-gap: 12px;
+    }
+    .cell {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      padding: 8px;
+    }
+    .cell h3 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      color: #0052d9;
+    }
+    .chart-box {
+      width: 100%;
+      height: 340px;
+      position: relative;
+    }
+    .verify {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+      line-height: 1.6;
+    }
+    .verify b { color: #ff8f1f; }
+  </style>
+</head>
+
+<body>
+  <div class="tips">
+    <b>验证点：Visio 链路连线规则优化（v2 635b1d17）</b>
+    <br />
+    针对 <b>v2 383dcaa2 之后</b>的连线规则增强，重点验证 3 项能力：
+    <br />
+    ① <b>端点修正到"节点边中心"</b>：visio + 双端 <code>content</code> 时，端点从"节点中心"精确到 left/right/top/bottom 边中心 + <code>portOffsetX/Y</code>；
+    <br />
+    ② <b>重叠避让算法重构</b>：多端口链路重叠时，若存在"中间对齐节点"，非中间链路按远离基准的方向拉回；否则按到 nodeCoord 距离推出/拉回；
+    <br />
+    ③ <b>水平布局对称支持</b>：新增 <code>getNodePortOffsetY</code> + <code>getHorizontalMiddleXWithOverlapAvoidInfo</code>，LR/RL 布局也能同侧端点分散 + midX 避让。
+    <br />
+    <b>额外验证</b>：默认 <code>portGap</code> 从 12 → 8（更紧凑）；箭头位置在 visio+content 时改为 lastEnd（不再修剪）。
+  </div>
+
+  <div class="grid">
+    <div class="cell">
+      <h3>A. 383dcaa2 基线 (visio + content + portGap 未设)</h3>
+      <div id="chartA" class="chart-box"></div>
+      <div class="verify">
+        预期：4 条链路端点<b>分散</b>（默认 portGap = 8，更紧凑；对比 v2 383dcaa2 老版本默认 12）；箭头在<b>节点边中心</b>，不再有 getRealTaxiLinkPoint 的修剪回退。
+      </div>
+    </div>
+
+    <div class="cell">
+      <h3>B. 中间节点场景（触发 calcMidWithMiddleNode）</h3>
+      <div id="chartB" class="chart-box"></div>
+      <div class="verify">
+        预期：hub 到 4 个下方节点，其中 2 个下方节点<b>正下方对齐 hub</b>（isMiddleNode = true）；<br />
+        非中间的 2 条链路的 midY 应<b>被拉回靠近 hub</b>，让中间链路保持在 baseMid、非中间的更靠近起点。
+      </div>
+    </div>
+
+    <div class="cell">
+      <h3>C. LR 布局水平对称避让（新增能力）</h3>
+      <div id="chartC" class="chart-box"></div>
+      <div class="verify">
+        预期：4 条同侧水平链路（hub 在左，4 个 content 节点在右），端点沿<b>Y 轴</b>分散（用 <code>getNodePortOffsetY</code>）；midX 避让走 <code>getHorizontalMiddleXWithOverlapAvoidInfo</code>。
+      </div>
+    </div>
+
+    <div class="cell">
+      <h3>D. 单端 collapsed 节点也生效端点分散</h3>
+      <div id="chartD" class="chart-box"></div>
+      <div class="verify">
+        预期：即使目标节点不是 content 节点，只要<b>源节点 collapsed = true</b>（模拟分组折叠场景），端点分散/重叠避让也应生效（<code>fromCollapsed / toCollapsed</code> 单独触发）。
+      </div>
+    </div>
+  </div>
+
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    function content(text = 'card') {
+      return { content: `<div style="width:96px;padding:6px;border:1px solid #0052d9;border-radius:4px;background:#fff;font-size:11px;text-align:center;">${text}</div>` };
+    }
+
+    // A: hub 上方，4 个下方，全部 content，无 portGap
+    function makeA() {
+      return [
+        { group: 'nodes', data: { id: 'h', ...content('hub') }, position: { x: 320, y: 60 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'a', ...content('A') }, position: { x: 100, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'b', ...content('B') }, position: { x: 240, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'c', ...content('C') }, position: { x: 400, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'd', ...content('D') }, position: { x: 540, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'edges', data: { id: 'e1', source: 'h', target: 'a' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+        { group: 'edges', data: { id: 'e2', source: 'h', target: 'b' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+        { group: 'edges', data: { id: 'e3', source: 'h', target: 'c' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+        { group: 'edges', data: { id: 'e4', source: 'h', target: 'd' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+      ];
+    }
+    // B: 让 b/c 正对齐 hub 的 x, a/d 偏离 → 触发 middleNode 场景
+    function makeB() {
+      return [
+        { group: 'nodes', data: { id: 'h', ...content('hub') }, position: { x: 320, y: 60 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'a', ...content('A') }, position: { x: 100, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'b', ...content('B(mid)') }, position: { x: 320, y: 200 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'c', ...content('C(mid)') }, position: { x: 320, y: 280 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'd', ...content('D') }, position: { x: 540, y: 240 }, style: { width: 96, height: 32 } },
+        { group: 'edges', data: { id: 'e1', source: 'h', target: 'a' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8, overlapShrinkStep: 10 } },
+        { group: 'edges', data: { id: 'e2', source: 'h', target: 'b' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8, overlapShrinkStep: 10 } },
+        { group: 'edges', data: { id: 'e3', source: 'h', target: 'c' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8, overlapShrinkStep: 10 } },
+        { group: 'edges', data: { id: 'e4', source: 'h', target: 'd' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8, overlapShrinkStep: 10 } },
+      ];
+    }
+    // C: LR 布局，hub 在左，4 个 content 在右
+    function makeC() {
+      return [
+        { group: 'nodes', data: { id: 'h', ...content('hub') }, position: { x: 100, y: 180 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'a', ...content('A') }, position: { x: 500, y: 60 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'b', ...content('B') }, position: { x: 500, y: 140 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'c', ...content('C') }, position: { x: 500, y: 220 }, style: { width: 96, height: 32 } },
+        { group: 'nodes', data: { id: 'd', ...content('D') }, position: { x: 500, y: 300 }, style: { width: 96, height: 32 } },
+        { group: 'edges', data: { id: 'e1', source: 'h', target: 'a' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+        { group: 'edges', data: { id: 'e2', source: 'h', target: 'b' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+        { group: 'edges', data: { id: 'e3', source: 'h', target: 'c' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+        { group: 'edges', data: { id: 'e4', source: 'h', target: 'd' }, style: { color: '#0052d9', width: 2, curveStyle: 'visio', cornerRadius: 8 } },
+      ];
+    }
+    // D: hub 是普通图标节点但 collapsed=true, 目标节点也是普通图标；单端 collapsed 触发端点分散
+    function makeD() {
+      return [
+        { group: 'nodes', data: { id: 'h', name: 'hub-collapsed', collapsed: true }, position: { x: 320, y: 60 }, style: { width: 40, height: 40, color: '#0052d9', border: 2 } },
+        { group: 'nodes', data: { id: 'a', name: 'A' }, position: { x: 120, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'nodes', data: { id: 'b', name: 'B' }, position: { x: 240, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'nodes', data: { id: 'c', name: 'C' }, position: { x: 400, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'nodes', data: { id: 'd', name: 'D' }, position: { x: 520, y: 240 }, style: { width: 40, height: 40, color: '#00a870', border: 2 } },
+        { group: 'edges', data: { id: 'e1', source: 'h', target: 'a' }, style: { color: '#666', width: 2, curveStyle: 'visio', cornerRadius: 6, portGap: 10 } },
+        { group: 'edges', data: { id: 'e2', source: 'h', target: 'b' }, style: { color: '#666', width: 2, curveStyle: 'visio', cornerRadius: 6, portGap: 10 } },
+        { group: 'edges', data: { id: 'e3', source: 'h', target: 'c' }, style: { color: '#666', width: 2, curveStyle: 'visio', cornerRadius: 6, portGap: 10 } },
+        { group: 'edges', data: { id: 'e4', source: 'h', target: 'd' }, style: { color: '#666', width: 2, curveStyle: 'visio', cornerRadius: 6, portGap: 10 } },
+      ];
+    }
+
+    function makeChart(domId, graph) {
+      const chart = new TCharts('topo', document.getElementById(domId));
+      chart.setOption({ node: { hideLabel: false } }, 'default');
+      chart.network.add(graph);
+      return chart;
+    }
+
+    window.onload = function () {
+      window.chartA = makeChart('chartA', makeA());
+      window.chartB = makeChart('chartB', makeB());
+      window.chartC = makeChart('chartC', makeC());
+      window.chartD = makeChart('chartD', makeD());
+
+      // 便于自动化断言
+      window.__inspect = function () {
+        const collect = (chart) => {
+          const nm = chart.network;
+          const pipelines = nm?.extendParam?.dataContainer?.getPipelines?.() || [];
+          const links = pipelines.filter((p) => p.styles && p.styles.edgeType);
+          return links.map((link) => {
+            const taxi = link.simpleLine;
+            return {
+              id: link.id,
+              edgeType: link.styles.edgeType,
+              cornerRadius: link.styles.cornerRadius,
+              portGap: link.styles.portGap,
+              overlapShrinkStep: link.styles.overlapShrinkStep,
+              // 链路实际渲染的点，用于外部比对
+              points: taxi?.points?.map?.((p) => ({ x: Math.round(p.x), y: Math.round(p.y) })) || null,
+            };
+          });
+        };
+        return {
+          chartA: collect(window.chartA),
+          chartB: collect(window.chartB),
+          chartC: collect(window.chartC),
+          chartD: collect(window.chartD),
+        };
+      };
+    };
+  </script>
+</body>
+
+</html>

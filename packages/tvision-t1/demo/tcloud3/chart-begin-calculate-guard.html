@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 200px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：容器已销毁时设置尺寸不再崩溃（v2 提交 b8a95382「fix: Cannot read properties of undefined (reading 'style')」）</b><br />
+        <b>bug</b>：<code>beginCalculate()</code> 里直接 <code>this.container.style.width/height = ...</code>，
+        容器已被销毁/解绑（React 组件卸载后异步触发尺寸设置、或宿主 DOM 被移除）时
+        <code>this.container</code> 为 undefined → 抛
+        <code>Cannot read properties of undefined (reading 'style')</code>，且<b>中断后续</b>
+        的画布尺寸设置等逻辑。<br />
+        <b>修复</b>：加 <code>if (this.container)</code> 守卫 —— 容器不存在时只跳过样式设置，
+        <b>后续逻辑照常执行</b>（width/height 赋值、各层 canvas 尺寸、padding 计算等）。<br />
+        ① <b>正常路径不受影响</b>：容器存在时 container.style.width 仍被正确设置；<br />
+        ② <b>崩溃修复</b>：把 container 置 undefined 后调 <code>beginCalculate()</code> ——
+        不抛异常（修复前必抛），且后续逻辑完成（width/height 已赋值、各层 canvas 尺寸已设置）；<br />
+        ③ <b>前提对照</b>：同样状态下"直接读 container.style"确实会抛该异常 ——
+        证明守卫挡下的正是这个崩溃点（而非测了个不会崩的场景）。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 正常路径（容器存在）</h3>
+            <p>beginCalculate 后 container 样式 + 画布尺寸均正确</p>
+            <div id="chartA" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② 容器销毁后（container = undefined）</h3>
+            <p>beginCalculate 不抛异常，后续逻辑照常完成</p>
+            <div id="chartB" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+
+        var mk = function (id) {
+            var chart = new TCharts('line', document.getElementById(id));
+            chart.setOption({
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: false },
+                xAxis: { type: 'category', data: ['a', 'b', 'c', 'd', 'e'] },
+                yAxis: { type: 'value' },
+                series: [{ type: 'line', data: [12, 34, 21, 45, 38] }],
+            }, 'cloud3');
+            return chart;
+        };
+
+        var cA = mk('chartA');
+        var cB = mk('chartB');
+        window.charts = { cA: cA, cB: cB };
+
+        var run = function () {
+            results = [];
+
+            // ---------- ① 正常路径 ----------
+            cA.beginCalculate();
+            add('① 正常路径：container.style.width 被设置', cA.container.style.width,
+                document.getElementById('chartA').clientWidth + 'px');
+            add('① 正常路径：chart.width 已赋值', cA.width, document.getElementById('chartA').clientWidth);
+            add('① 正常路径：topCanvas 尺寸已设置（> 0）', cA.topCanvas.width > 0, true);
+
+            // ---------- ② 容器销毁后 ----------
+            var err = null;
+            var styleErr = null;
+            var widthBefore = cB.width;
+            // 前提对照：此状态下直接读 container.style 必然抛该异常（证明守卫挡的是真崩溃点）
+            cB.container = undefined;
+            try {
+                var dummy = cB.container.style;
+            } catch (e) {
+                styleErr = e.message;
+            }
+            try {
+                cB.beginCalculate();
+            } catch (e) {
+                err = e.message;
+            }
+            add('③ 前提：直接读 container.style 抛错', /reading 'style'/.test(styleErr || ''), true);
+            add('② 容器销毁后 beginCalculate 不抛异常', err === null, true);
+            add('② 后续逻辑完成：width 已重新赋值', cB.width > 0, true);
+            add('② 后续逻辑完成：topCanvas 尺寸已设置（> 0）', cB.topCanvas.width > 0, true);
+            add('② 后续逻辑完成：middleCanvas 尺寸已设置（> 0）', cB.middleCanvas.width > 0, true);
+            add('② 后续逻辑完成：paddings 已计算', typeof cB.paddings === 'object' && cB.paddings !== null, true);
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(function () {
+            try {
+                run();
+            } catch (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+            }
+            render();
+        }, 1200);
+    };
+</script>
+
+</html>

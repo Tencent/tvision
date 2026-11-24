@@ -1,0 +1,35 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "moduleResolution": "Node",
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "lib": ["ESNext", "DOM"],
+    "baseUrl": "./",
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "files": ["vue-shim.d.ts"],
+  "paths": {                           
+    "tvision-charts": ["packages/tvision-t1"],   
+    "tvision-charts/*": ["packages/tvision-t1/src/*"]
+  },
+  "include": [
+    "src",
+    "vite.config.ts",
+    "examples/**/*.ts",
+    "examples/**/*.d.ts",
+    "examples/**/*.tsx",
+    "examples/**/*.vue"
+  ],
+  "exclude": [
+    "node_modules",
+    "scripts",
+    "babel.config.js"
+  ]
+}

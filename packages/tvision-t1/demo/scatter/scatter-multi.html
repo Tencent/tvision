@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <title>散点图 - 多系列与混合</title>
+</head>
+
+<body>
+    <h3 style="font:14px/20px sans-serif;margin:20px 40px 0;">多个散点系列（图例可点击切换显隐）</h3>
+    <div id="multi" style="height:420px;width:800px;padding:10px;margin:0 40px 20px;"></div>
+
+    <h3 style="font:14px/20px sans-serif;margin:20px 40px 0;">散点与折线共存</h3>
+    <div id="mixed" style="height:420px;width:800px;padding:10px;margin:0 40px 20px;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var multiOption = {
+            xAxis: {},
+            // default（tCloud）主题默认把 y 轴 label 画在绘图区内部
+            // （theme/presets/tCloud.ts: yAxis.axisLabel.inside = true、margin = 0，且 axisLine.show = false）。
+            // 这里改回常规的外置显示：inside = false，并给回 8px 间距。
+            yAxis: {
+                axisLabel: { inside: false, margin: 8 },
+                axisLine: { show: true }
+            },
+            tooltip: { trigger: 'item' },
+            legend: { show: true },
+            series: [
+                {
+                    name: '组 A',
+                    type: 'scatter',
+                    symbolSize: 16,
+                    data: [
+                        [1.0, 2.1], [2.4, 3.4], [3.8, 3.0], [4.6, 4.8],
+                        [5.9, 4.2], [7.1, 5.9], [8.3, 5.1], [9.5, 6.7]
+                    ]
+                },
+                {
+                    name: '组 B',
+                    type: 'scatter',
+                    symbolSize: 16,
+                    data: [
+                        [1.4, 6.5], [2.9, 6.0], [4.1, 7.4], [5.2, 6.8],
+                        [6.4, 8.1], [7.8, 7.6], [9.0, 8.9], [10.2, 8.2]
+                    ]
+                },
+                {
+                    name: '组 C（自定义样式）',
+                    type: 'scatter',
+                    symbolSize: 22,
+                    itemStyle: {
+                        color: '#ffd591',
+                        borderColor: '#fa8c16',
+                        borderWidth: 2,
+                        opacity: 0.9
+                    },
+                    data: [[2.0, 1.0], [5.0, 1.6], [8.0, 1.2], [10.5, 2.0]]
+                }
+            ]
+        };
+
+        var multiChart = new TCharts('scatter', document.getElementById('multi'));
+        multiChart.setOption(multiOption, 'default');
+
+        // 散点与折线共存。
+        // 注意：custom option 取自 series[0].type，散点不在首位时需显式声明 xAxis.type = 'value'。
+        // 折线按类目索引定位（画在 x = 下标处），因此这里让折线的下标与散点的 x 值处在同一量级。
+        var mixedOption = {
+            xAxis: { type: 'value' },
+            // 同上：把 y 轴 label 放到绘图区外侧
+            yAxis: {
+                axisLabel: { inside: false, margin: 8 },
+                axisLine: { show: true }
+            },
+            tooltip: { trigger: 'item' },
+            legend: { show: true },
+            series: [
+                {
+                    name: '实测散点',
+                    type: 'scatter',
+                    symbolSize: 16,
+                    data: [
+                        [0, 2.2], [1, 3.1], [2, 3.4], [3, 4.6], [4, 4.9],
+                        [5, 6.0], [6, 6.4], [7, 7.5], [8, 7.9], [9, 9.1]
+                    ]
+                },
+                {
+                    // 取值区间刻意与散点拉开，用于核对纵轴范围同时覆盖两个系列
+                    name: '基线折线',
+                    type: 'line',
+                    smooth: true,
+                    data: [15.0, 16.2, 17.1, 16.5, 18.0, 17.4, 16.1, 15.6, 17.2, 18.3]
+                }
+            ]
+        };
+
+        var mixedChart = new TCharts('scatter', document.getElementById('mixed'));
+        mixedChart.setOption(mixedOption, 'default');
+
+        window.multiChart = multiChart;
+        window.mixedChart = mixedChart;
+    };
+</script>
+
+</html>

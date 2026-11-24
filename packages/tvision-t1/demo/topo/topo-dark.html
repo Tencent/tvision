@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cell {
+            width: 33%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 240px;
+            width: 100%;
+        }
+
+        .dark-bg {
+            background: #181B24;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：拓扑图 dark 主题适配（v2 merge !384 = c7425648，分支提交 98453d63 + 4ccaa30a）</b><br />
+        <b>改动内容</b>（5 个源码文件）：① dark / cloud3.dark 主题新增 <code>node.textStyle.color =
+        rgba(255,255,255,0.90)</code>（dark 下节点 label 默认黑不可读）；② <code>NetworkManager.createNode</code>
+        读取该配置调 <code>node.setLabelStyle()</code>；③ BirdEye 缩略图支持 dark 配色（<code>isDark</code> 经
+        <code>optionManager.isDarkTheme()</code> 传入）：容器边框/背景、视口矩形的边/填充色按主题切换；
+        ④ cloud3/cloud3.dark 注册进 LIGHT/DARK_THEMES —— master 此前已同步（isDarkTheme 依赖该列表）。<br />
+        <b>主题名注意</b>：tCloudDark 的注册名是 <code>'dark'</code>（v2 本提交的 demo 用的就是它）；
+        <code>'cloud.dark'</code> 在 master 上是 tCloud2Dark 的注册名（cloud2 系深色，不在本提交范围）。<br />
+        ① <b>节点文字色</b>：cloud3.dark / dark 下 <code>node.labelStyle.color === 'rgba(255, 255, 255, 0.90)'</code>；
+        light 主题（cloud3）下为 undefined（走 TopoNode 默认黑）；同时像素采样 dark 图的 label 白色墨迹；<br />
+        ② <b>isDark 传递</b>：dark 主题 <code>birdEye.isDark === true</code>，light 为 false；<br />
+        ③ <b>缩略图容器配色</b>：开启 overview 后 dark 容器 border/background 为 <code>#2C2C2C</code>，
+        light 为 <code>#F7F8FB</code>；<br />
+        ④ <b>视口矩形颜色</b>：dark 边 <code>rgb(33,116,255)</code>、填充 <code>rgb(0,0,0)</code>；light 为
+        <code>rgb(64,126,228)</code> / <code>#ffffffff</code>（读 operateCanvas 像素验证）；<br />
+        ⑤ <b>主题切换后 BirdEye 重建</b>（v2 1023d674「拓扑图支持深色模式」）：开启缩略图的 light 图
+        setOption 换 <code>cloud3.dark</code> → 缩略图 isDark 翻转为 true、容器配色变深、
+        节点 labelStyle 同步变白 —— 缩略图与 label 都跟随新主题。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① cloud3.dark（深色）</h3>
+            <p>节点 label 白色 90%，缩略图深色配色</p>
+            <div id="chartCloud3Dark" class="chart dark-bg"></div>
+        </div>
+        <div class="cell">
+            <h3>① dark（深色）</h3>
+            <p>同上（tCloudDark 主题。注意：注册名是 'dark' 而非 'cloud.dark' ——
+            'cloud.dark' 在 master 上是 tCloud2Dark 的注册名，与 v2 一致）。
+            节点 + 链路 label 均为 90% 白（c7425648 + 68662598 + 64d3aeae）</p>
+            <div id="chartCloudDark" class="chart dark-bg"></div>
+        </div>
+        <div class="cell">
+            <h3>① cloud3（浅色对照）</h3>
+            <p>节点 label 默认黑，缩略图浅色配色</p>
+            <div id="chartCloud3" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({ name: name, actual: String(actual), expect: String(expect), pass: pass });
+        };
+
+        var mk = function (id, theme) {
+            var chart = new TCharts('topo', document.getElementById(id));
+            chart.setOption({ animation: false, tooltip: { show: false } }, theme);
+            chart.network.add([
+                { group: 'nodes', data: { id: 'n0', name: 'node-label-0' }, position: { x: 80, y: 110 }, style: { width: 60, height: 60, color: '#0052D9', border: 2 } },
+                { group: 'nodes', data: { id: 'n1', name: 'node-label-1' }, position: { x: 330, y: 110 }, style: { width: 60, height: 60, color: '#0052D9', border: 2 } },
+                { group: 'edges', data: { id: 'e0', source: 'n0', target: 'n1', name: 'link' }, style: { color: '#AAAAAA', width: 2 } },
+            ]);
+            // 开启缩略图（BirdEye）
+            chart.network.showOverview({ show: true });
+            return chart;
+        };
+
+        var c1 = mk('chartCloud3Dark', 'cloud3.dark');
+        // 'dark' 主题 = tCloudDark（v2 本提交的 demo 用的就是 'dark'）
+        var c2 = mk('chartCloudDark', 'dark');
+        var c3 = mk('chartCloud3', 'cloud3');
+        window.charts = { c1: c1, c2: c2, c3: c3 };
+
+        var nodesOf = function (chart) {
+            return chart.dataContainer.getPipelines().filter(function (p) { return p.location && !p.fromNode; });
+        };
+        var linkOf = function (chart) {
+            return chart.dataContainer.getPipelines().find(function (p) { return p.fromNode && p.toNode; });
+        };
+
+        /** 采样某图节点 label 的白色墨迹（alpha 加权，dark 底上白字） */
+        var whiteInkNearNode = function (chart, node) {
+            var loc = node.location;
+            var n = 0;
+            var canvases = chart.container.querySelectorAll('canvas');
+            // label 通常绘制在节点下方，扫节点下方一条带
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width) continue;
+                var scale = cv.width / cv.clientWidth;
+                var x0 = Math.round((loc.x - 40) * scale), x1 = Math.round((loc.x + 70) * scale);
+                var y0 = Math.round((loc.y + 30) * scale), y1 = Math.round((loc.y + 62) * scale);
+                if (x0 < 0 || y0 < 0) continue;
+                var d = cv.getContext('2d').getImageData(
+                    x0, y0, Math.min(x1, cv.width) - x0, Math.min(y1, cv.height) - y0
+                ).data;
+                for (var p = 0; p < d.length; p += 4) {
+                    if (d[p + 3] > 100 && d[p] > 220 && d[p + 1] > 220 && d[p + 2] > 220) n++;
+                }
+            }
+            return n;
+        };
+
+        var run = async function () {
+            results = [];
+            var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+            var n1a = nodesOf(c1)[0];
+            var n2a = nodesOf(c2)[0];
+            var n3a = nodesOf(c3)[0];
+
+            // ---------- ① 节点文字色 ----------
+            add('① cloud3.dark labelStyle.color', n1a.labelStyle?.color, 'rgba(255, 255, 255, 0.90)');
+            add('① dark labelStyle.color', n2a.labelStyle?.color, 'rgba(255, 255, 255, 0.90)');
+            add('① cloud3（对照）labelStyle（未配置，走默认黑）', String(n3a.labelStyle?.color), 'undefined');
+            add('① cloud3.dark label 白色墨迹像素', whiteInkNearNode(c1, n1a) > 100, true);
+            add('① cloud3（对照）label 白色墨迹像素（黑色 label 应为 0）', whiteInkNearNode(c3, n3a), 0);
+
+            // ---------- ①-2 链路 label 样式（v2 68662598） ----------
+            var e1 = linkOf(c1), e2 = linkOf(c2), e3 = linkOf(c3);
+            add('① cloud3.dark 链路 labelStyle.color', e1.labelStyle?.color, 'rgba(255, 255, 255, 0.90)');
+            add('① dark 链路 labelStyle.color（64d3aeae 补齐）', e2.labelStyle?.color, 'rgba(255, 255, 255, 0.90)');
+            add('① cloud3（对照）链路 labelStyle', String(e3.labelStyle?.color), 'undefined');
+
+            // ---------- ② isDark 传递 ----------
+            add('② cloud3.dark birdEye.isDark', c1.network.birdEye.isDark, true);
+            add('② dark birdEye.isDark', c2.network.birdEye.isDark, true);
+            add('② cloud3（对照）birdEye.isDark', c3.network.birdEye.isDark, false);
+
+            // ---------- ③ 缩略图容器配色 ----------
+            // 注意：浏览器会把 CSS 颜色归一化成 rgb() 形式（#2C2C2C → rgb(44, 44, 44)），
+            // 断言按归一化后的值比较
+            var dom1 = c1.network.birdEye.overviewDom;
+            var dom3 = c3.network.birdEye.overviewDom;
+            add('③ dark 容器 border', dom1.style.border, '1px solid rgb(44, 44, 44)');
+            add('③ dark 容器 background', dom1.style.background, 'rgb(44, 44, 44)');
+            add('③ light 容器 border', dom3.style.border, '1px solid rgb(230, 233, 239)');
+            add('③ light 容器 background', dom3.style.background, 'rgb(247, 248, 251)');
+
+            // ---------- ④ 视口矩形颜色 ----------
+            // 视口矩形画在 operateCanvas 上：dark 边 rgb(33,116,255)、填充 rgb(0,0,0)（alpha 0.5）
+            // light 边 rgb(64,126,228)、填充 #ffffff。采样画布上的边框色像素。
+            var rectColorPx = function (chart, rgb) {
+                var cv = chart.network.birdEye.operateCanvas;
+                if (!cv || !cv.width) return -1;
+                var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                var n = 0;
+                for (var p = 0; p < d.length; p += 4) {
+                    if (d[p + 3] < 60) continue; // 半透明矩形，边框线 alpha 较低
+                    if (Math.abs(d[p] - rgb[0]) <= 6 && Math.abs(d[p + 1] - rgb[1]) <= 6
+                        && Math.abs(d[p + 2] - rgb[2]) <= 6) n++;
+                }
+                return n;
+            };
+            add('④ dark 视口矩形边框色 rgb(33,116,255) 像素 > 0', rectColorPx(c1, [33, 116, 255]) > 0, true);
+            add('④ dark 视口矩形不含 light 边框色 rgb(64,126,228)', rectColorPx(c1, [64, 126, 228]) > 0, false);
+            add('④ light 视口矩形边框色 rgb(64,126,228) 像素 > 0', rectColorPx(c3, [64, 126, 228]) > 0, true);
+
+            // ---------- ⑤ 主题切换后 BirdEye 重建（1023d674） ----------
+            // c3 是 cloud3（light）且缩略图已开启：换 cloud3.dark 后缩略图应重建为深色配色
+            var be3 = c3.network.birdEye;
+            add('⑤ 切换前（cloud3）缩略图 isDark', be3.isDark, false);
+            c3.setOption({ animation: false, tooltip: { show: false } }, 'cloud3.dark');
+            await sleep(400);
+            var be3n = c3.network.birdEye;
+            add('⑤ 切换后（cloud3.dark）缩略图 isDark（重建跟随新主题）', be3n.isDark, true);
+            add('⑤ 缩略图容器重建为深色 border', be3n.overviewDom.style.border, '1px solid rgb(44, 44, 44)');
+            add('⑤ 缩略图容器重建为深色 background', be3n.overviewDom.style.background, 'rgb(44, 44, 44)');
+            add('⑤ 缩略图仍显示（display）', be3n.overviewDom.style.display, 'block');
+            var n3after = nodesOf(c3)[0];
+            add('⑤ 节点 labelStyle 同步变白（回归 2d85eca6）', n3after.labelStyle?.color, 'rgba(255, 255, 255, 0.90)');
+            // 主题切换的全量 updateElement 覆盖 edges 分支：链路 labelStyle 也跟随变白
+            var e3after = linkOf(c3);
+            add('⑤ 链路 labelStyle 同步变白（68662598 + 2d85eca6 联动）', e3after.labelStyle?.color, 'rgba(255, 255, 255, 0.90)');
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        setTimeout(function () {
+            run().then(render).catch(function (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+                render();
+            });
+        }, 1500);
+    };
+</script>
+
+</html>

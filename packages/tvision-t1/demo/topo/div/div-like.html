@@ -1,0 +1,234 @@
+<html>
+
+<head>
+  <script src="../../../dist/umd/index.js"></script>
+</head>
+
+<body style="margin:0;padding:0">
+
+
+
+
+  <div id="test" style="height: 800px;width: 100%;border: 1px solid black;"></div>
+
+</body>
+<script>
+
+function renderNode(data = {name: 'test'}) {
+  console.log("ddddata=>", data);
+
+  const planNodeId = { value:'aaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk11'};
+
+  return {
+    style: {
+      width: 300,
+      // height: 90,
+      
+      backgroundColor: "#ccc",
+      borderColor: "#FBE0E0",
+      borderRadius: 4,
+      fontFamily: 'PingFang SC',
+     // boxShadow: '10px 10px 10px 20px red',
+    },
+    selectedStyle: {
+      //boxShadow: '10px 10px 10px 20px blue',
+      backgroundColor: "red",
+    },
+    hoverStyle: {
+      backgroundColor: "blue",
+    },
+    name: 'root',
+    children: [
+      {
+        style: {
+          paddingTop: 6,
+          paddingRight:8,
+          paddingBottom: 6,
+          paddingLeft: 8,
+          width: '100%',
+        },
+        children: [
+          {
+            style: {
+              fontWeight: 600,
+              fontSize: 12,
+            },
+            horizontalAlign: "left",
+            text: data.name,
+          },
+          {
+            style: {
+              textOverflow:'ellipsis',
+              whiteSpace: 'nowrap',
+            },
+            text: planNodeId?.value,
+          },
+        ]
+      },
+      {
+        style: {
+          // backgroundColor: 'white',
+          backgroundImage: 'url(./16pic_s.jpg)',
+          width: 200,
+          paddingTop: 6,
+          paddingRight:8,
+          paddingBottom: 6,
+          paddingLeft: 8,
+          borderBottomLeftRadius: 4,
+          borderBottomRightRadius: 4,
+        },
+        children: [
+          {
+            direction: "horizontal",
+            style: {
+              flexDirection: "row",
+              // backgroundColor: "green",
+             // width: 200,
+              height: 50, // flex布局要指定高度
+              fontWeight: 400,
+            },
+            children: [
+              {
+                style: {
+                  // maxWidth: 80,
+                  
+                },
+                selectedStyle: {
+                  color: 'green',
+                },
+                horizontalAlign: "left",
+                text: "哈哈222",
+                verticalAlign: "bottom",
+              },
+              {
+                style: {
+                  color: '#E54545',
+                },
+                text: "13%",
+                horizontalAlign: "right",
+                verticalAlign: "bottom",
+              },
+            ],
+          },
+          {
+            style: {
+              paddingTop: 10,
+            },
+   
+            children: [
+              // 进度条样式
+              {
+                style: {
+                  display: "block",
+                  width: "100%",
+                  height: 4,
+                  borderBottomRightRadius: "50%",
+                  borderTopRightRadius: "50%",
+                  borderBottomLeftRadius: "50%",
+                  borderTopLeftRadius: "50%",
+                  backgroundColor: "#ccc",
+                },
+                name: 'pp',
+                children: [
+                  {
+                    name: 'pp1',
+                    style: {
+                      height: 4,
+                      width: "50%",
+                      borderBottomRightRadius: "50%",
+                      borderTopRightRadius: "50%",
+                      borderBottomLeftRadius: "50%",
+                      borderTopLeftRadius: "50%",
+                      // backgroundColor: "orange",
+                      
+                    },
+                    selectedStyle: {
+                      backgroundColor: 'green',
+                    },
+                  },
+                ],
+              },
+            ]
+          }
+
+        ],
+      },
+    ],
+  };
+}
+  var config1 = {
+    style: {
+    backgroundColor: '#ccc',
+      width: 300,
+      height: 100,
+      borderColor: 'red',
+    },
+    selectedStyle: {
+      // backgroundImage: 'url(./16pic_s.jpg)',
+      // backgroundSize: 'contain',
+      // backgroundPosition: 'right center',
+      backgroundColor: 'red',
+    },
+    hoverStyle:  {
+      backgroundColor: 'yellow',
+    },
+    children: [
+      {
+        style: {
+          fontSize: 20,
+          fontStyle: 'italic'
+        },
+        text: '测试一下!'
+      },
+      {
+        style: {
+          width: 20,
+          height: 20,
+          backgroundColor: 'blue',
+          borderTopLeftRadius: '50%',
+          borderTopRightRadius: '50%',
+          borderBottomLeftRadius: '50%',
+          borderBottomRightRadius: '50%',
+          opacity: 0.3,
+        }
+
+      }
+    ]
+  }
+
+
+
+  window.onload = function () {
+
+    var chart = new TCharts('topo', document.getElementById('test'));
+    chart.setOption({
+      // link: {
+      //           curve: {
+      //               direction: { x: 0, y: 1},
+      //               // 二次贝塞尔曲线
+      //               type:'bazier',
+      //               // 三次贝塞尔曲线
+      //               // type:'unbundled-bazier',
+      //           },
+      //           curveStyle: 'visio',
+      //           // escapeDistance: 30,
+      //           // slotDistance: 30,
+      //       },
+    }, 'default');
+    window.chart = chart;
+    chart.network.add([
+   // { group: 'groups', data: { id: 'nz' }, position: { x: 500, y: 100 }, style: {color: 'red',border: 3, lineDash:[2, 2]} },
+    { group: 'nodes', data: { id: 'n0', content: renderNode() }, position: { x: 500, y: 100 } },
+     
+      { group: 'nodes', data: { id: 'n1', content: renderNode(), parentId: 'nz' }, position: { x: 200, y: 400 } },
+      
+      { group: 'nodes', data: { id: 'n2', content: config1, parentId: 'nz' }, position: { x: 800, y: 400 } },
+     { group: 'edges', data: {
+         content: config1,
+       id: 'l1',name: 'hhhh', source: 'n1', target: 'n0', parallel: true }, style:{ color:'#B22222', width:1, curveStyle:'visio'}},
+     { group: 'edges', data: { id: 'l2', source: 'n2', target: 'n0' }, style:{ color:'#B22222', width:1}, style: {curveStyle: 'visio',}},
+    ]);
+  };
+</script>
+
+</html>

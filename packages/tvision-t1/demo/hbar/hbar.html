@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:800px;width:850px;float:left;padding:10px;"></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button
+            onclick="saveAsImage()">导出图片</button></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+
+
+
+    window.onload = function () {
+
+
+        var yAxis = {
+            type: 'category',
+            data: ['ins-demo488', 'ins-demo789', 'ins-demo790', 'ins-demo791', 'ins-demo792', 'ins-demo793', 'ins-demo488-long-test'],
+            description: ['ins-demo788', 'ins-demo853', 'ins-demo888', 'ins-demo022', 'ins-demo056', 'ins-demo090', 'ins-demo488-long-test66'],
+        };
+        var dataSource = [
+            {
+                name: '磁盘容量',
+                type: 'HBar',
+                stack: '总量',
+                label: {
+                    show: true,
+                    position: 'insideRight',
+                },
+                data: [10, 23, 50, 10, 15, 30, 40],
+                maxData: [59.01, 40.04, 59.04, 59.04, 59.04, 59.04, 59.04],
+            },
+        ];
+
+        var grid = {
+            left: 20,
+            right: 20,
+            bottom: 20,
+            top: 20,
+            containLabel: true,
+        };
+
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {            // 坐标轴指示器，坐标轴触发有效
+                    type: 'shadow'        // 默认为直线，可选为：'line' | 'shadow'
+                }
+            },
+            grid: grid,
+
+            yAxis: yAxis,
+            series: dataSource,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('HBar', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.chart = chart;
+        window.chart.on('click', 'bar', function (params) {
+            console.log(params);
+        });
+    };
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+
+</script>
+
+</html>

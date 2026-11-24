@@ -1,0 +1,1396 @@
+{
+  "data": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "name": "__pthread_cond_timedwait",
+                                      "value": 240
+                                    }
+                                  ],
+                                  "name": "Monitor::IWait(Thread*, long)",
+                                  "value": 240
+                                }
+                              ],
+                              "name": "Monitor::wait(bool, long, bool)",
+                              "value": 240
+                            }
+                          ],
+                          "name": "CompileQueue::get()",
+                          "value": 240
+                        }
+                      ],
+                      "name": "CompileBroker::compiler_thread_loop()",
+                      "value": 240
+                    }
+                  ],
+                  "name": "JavaThread::thread_main_inner()",
+                  "value": 240
+                }
+              ],
+              "name": "java_start(Thread*)",
+              "value": 240
+            }
+          ],
+          "name": "start_thread",
+          "value": 240
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "name": "sun.reflect.DelegatingMethodAccessorImpl.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.scheduling.support.ScheduledMethodRunnable.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "__pthread_cond_timedwait",
+                              "value": 120
+                            }
+                          ],
+                          "name": "os::sleep(Thread*, long, bool)",
+                          "value": 120
+                        }
+                      ],
+                      "name": "JVM_Sleep",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.lang.Thread.sleep(J)V",
+                  "value": 120
+                }
+              ],
+              "name": "com.example.HotspotCommandProcessor.collectJavaFlameGraph(Lcom/tencent/qcloudmiddleware/tencentcloudjvmmonitor/jvmmonitoragent/FlameGraphArguments;Lcom/tencent/qcloudmiddleware/tencentcloudjvmmonitor/utils/Command;)Lcom/tencent/qcloudmiddleware/tencentcloudjvmmonitor/utils/TaskStatusInfo;",
+              "value": 120
+            }
+          ],
+          "name": "com.example.HotspotCommandProcessor$FlameGraphCollectionThread.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "name": "pthread_cond_wait@@GLIBC_2.3.2",
+                                                  "value": 3840
+                                                }
+                                              ],
+                                              "name": "Unsafe_Park",
+                                              "value": 3840
+                                            }
+                                          ],
+                                          "name": "sun.misc.Unsafe.park(ZJ)V",
+                                          "value": 3840
+                                        }
+                                      ],
+                                      "name": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V",
+                                      "value": 3840
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await()V",
+                                  "value": 3840
+                                }
+                              ],
+                              "name": "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take()Ljava/util/concurrent/RunnableScheduledFuture;",
+                              "value": 3840
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take()Ljava/lang/Object;",
+                          "value": 3840
+                        }
+                      ],
+                      "name": "java.util.concurrent.ThreadPoolExecutor.getTask()Ljava/lang/Runnable;",
+                      "value": 3840
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 3840
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 3840
+            },
+            {
+              "children": [
+                {
+                  "name": "java.lang.Thread.sleep(J)V",
+                  "value": 120
+                }
+              ],
+              "name": "org.apache.coyote.AbstractProtocol$AsyncTimeout.run()V",
+              "value": 120
+            },
+            {
+              "children": [
+                {
+                  "name": "java.lang.Thread.sleep(J)V",
+                  "value": 120
+                }
+              ],
+              "name": "sun.net.www.http.KeepAliveCache.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 4080
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "__pthread_cond_timedwait",
+                                  "value": 121
+                                }
+                              ],
+                              "name": "Monitor::IWait(Thread*, long)",
+                              "value": 121
+                            }
+                          ],
+                          "name": "Monitor::wait(bool, long, bool)",
+                          "value": 121
+                        }
+                      ],
+                      "name": "VMThread::loop()",
+                      "value": 121
+                    }
+                  ],
+                  "name": "VMThread::run()",
+                  "value": 121
+                }
+              ],
+              "name": "java_start(Thread*)",
+              "value": 121
+            }
+          ],
+          "name": "start_thread",
+          "value": 121
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "name": "sun.reflect.GeneratedMethodAccessor212.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                                      "value": 120
+                                                    }
+                                                  ],
+                                                  "name": "sun.reflect.DelegatingMethodAccessorImpl.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.scheduling.support.ScheduledMethodRunnable.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "name": "__pthread_cond_timedwait",
+                                                  "value": 600
+                                                }
+                                              ],
+                                              "name": "Unsafe_Park",
+                                              "value": 600
+                                            }
+                                          ],
+                                          "name": "sun.misc.Unsafe.park(ZJ)V",
+                                          "value": 600
+                                        }
+                                      ],
+                                      "name": "java.util.concurrent.locks.LockSupport.parkNanos(Ljava/lang/Object;J)V",
+                                      "value": 600
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(J)J",
+                                  "value": 600
+                                }
+                              ],
+                              "name": "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take()Ljava/util/concurrent/RunnableScheduledFuture;",
+                              "value": 600
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take()Ljava/lang/Object;",
+                          "value": 600
+                        }
+                      ],
+                      "name": "java.util.concurrent.ThreadPoolExecutor.getTask()Ljava/lang/Runnable;",
+                      "value": 600
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 720
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 720
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 720
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "__pthread_cond_timedwait",
+                              "value": 360
+                            }
+                          ],
+                          "name": "ObjectMonitor::wait(long, bool, Thread*)",
+                          "value": 360
+                        }
+                      ],
+                      "name": "JVM_MonitorWait",
+                      "value": 360
+                    }
+                  ],
+                  "name": "java.lang.Object.wait(J)V",
+                  "value": 360
+                }
+              ],
+              "name": "java.util.TimerThread.mainLoop()V",
+              "value": 360
+            }
+          ],
+          "name": "java.util.TimerThread.run()V",
+          "value": 360
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "name": "com.example.UpdatedListOfServers()Ljava/util/List;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "com.netflix.loadbalancer.DynamicServerListLoadBalancer.updateListOfServers()V",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "com.netflix.loadbalancer.DynamicServerListLoadBalancer$1.doUpdate()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "com.example.ConsulPollingServerListUpdater$1.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "name": "__pthread_cond_timedwait",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "os::sleep(Thread*, long, bool)",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "JVM_Sleep",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.lang.Thread.sleep(J)V",
+                              "value": 120
+                            }
+                          ],
+                          "name": "com.example.InvocationAggregator.run()V",
+                          "value": 120
+                        }
+                      ],
+                      "name": "org.springframework.cloud.sleuth.instrument.async.TraceRunnable.run()V",
+                      "value": 120
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "name": "pthread_cond_wait@@GLIBC_2.3.2",
+                                              "value": 600
+                                            }
+                                          ],
+                                          "name": "Unsafe_Park",
+                                          "value": 600
+                                        }
+                                      ],
+                                      "name": "sun.misc.Unsafe.park(ZJ)V",
+                                      "value": 600
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V",
+                                  "value": 600
+                                }
+                              ],
+                              "name": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await()V",
+                              "value": 600
+                            }
+                          ],
+                          "name": "java.util.concurrent.LinkedBlockingQueue.take()Ljava/lang/Object;",
+                          "value": 600
+                        }
+                      ],
+                      "name": "java.util.concurrent.ThreadPoolExecutor.getTask()Ljava/lang/Runnable;",
+                      "value": 600
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "name": "sun.reflect.DelegatingMethodAccessorImpl.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.scheduling.support.ScheduledMethodRunnable.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 840
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 840
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 840
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "epoll_wait",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "sun.nio.ch.EPollArrayWrapper.epollWait(JIJI)I",
+                              "value": 120
+                            }
+                          ],
+                          "name": "sun.nio.ch.EPollArrayWrapper.poll(J)I",
+                          "value": 120
+                        }
+                      ],
+                      "name": "sun.nio.ch.EPollSelectorImpl.doSelect(J)I",
+                      "value": 120
+                    }
+                  ],
+                  "name": "sun.nio.ch.SelectorImpl.lockAndDoSelect(J)I",
+                  "value": 120
+                }
+              ],
+              "name": "sun.nio.ch.SelectorImpl.select(J)I",
+              "value": 120
+            }
+          ],
+          "name": "org.apache.tomcat.util.net.NioBlockingSelector$BlockPoller.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "name": "java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.scheduling.support.ScheduledMethodRunnable.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 120
+        },
+        {
+          "name": "pthread_join",
+          "value": 121
+        },
+        {
+          "name": "do_futex_wait.constprop.1",
+          "value": 121
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "name": "com.ecwid.consul.v1.catalog.CatalogConsulClient.getCatalogServices(Lcom/ecwid/consul/v1/catalog/CatalogServicesRequest;)Lcom/ecwid/consul/v1/Response;",
+                                                          "value": 120
+                                                        }
+                                                      ],
+                                                      "name": "com.ecwid.consul.v1.catalog.CatalogConsulClient.getCatalogServices(Lcom/ecwid/consul/v1/QueryParams;Ljava/lang/String;)Lcom/ecwid/consul/v1/Response;",
+                                                      "value": 120
+                                                    }
+                                                  ],
+                                                  "name": "com.ecwid.consul.v1.ConsulClient.getCatalogServices(Lcom/ecwid/consul/v1/QueryParams;Ljava/lang/String;)Lcom/ecwid/consul/v1/Response;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "com.example.ServicesWatch()V",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "com.example.CatalogWatch$$Lambda$450.1599556802.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "pthread_cond_wait@@GLIBC_2.3.2",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "Monitor::IWait(Thread*, long)",
+                              "value": 120
+                            }
+                          ],
+                          "name": "Monitor::wait(bool, long, bool)",
+                          "value": 120
+                        }
+                      ],
+                      "name": "ServiceThread::service_thread_entry(JavaThread*, Thread*)",
+                      "value": 120
+                    }
+                  ],
+                  "name": "JavaThread::thread_main_inner()",
+                  "value": 120
+                }
+              ],
+              "name": "java_start(Thread*)",
+              "value": 120
+            }
+          ],
+          "name": "start_thread",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "pthread_cond_wait@@GLIBC_2.3.2",
+                                  "value": 121
+                                }
+                              ],
+                              "name": "ObjectMonitor::wait(long, bool, Thread*)",
+                              "value": 121
+                            }
+                          ],
+                          "name": "JVM_MonitorWait",
+                          "value": 121
+                        }
+                      ],
+                      "name": "java.lang.Object.wait(J)V",
+                      "value": 121
+                    }
+                  ],
+                  "name": "java.lang.ref.ReferenceQueue.remove(J)Ljava/lang/ref/Reference;",
+                  "value": 121
+                }
+              ],
+              "name": "java.lang.ref.ReferenceQueue.remove()Ljava/lang/ref/Reference;",
+              "value": 121
+            }
+          ],
+          "name": "java.lang.ref.Finalizer$FinalizerThread.run()V",
+          "value": 121
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "name": "pthread_cond_wait@@GLIBC_2.3.2",
+                                                          "value": 1200
+                                                        }
+                                                      ],
+                                                      "name": "Unsafe_Park",
+                                                      "value": 1200
+                                                    }
+                                                  ],
+                                                  "name": "sun.misc.Unsafe.park(ZJ)V",
+                                                  "value": 1200
+                                                }
+                                              ],
+                                              "name": "java.util.concurrent.locks.LockSupport.park(Ljava/lang/Object;)V",
+                                              "value": 1200
+                                            }
+                                          ],
+                                          "name": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await()V",
+                                          "value": 1200
+                                        }
+                                      ],
+                                      "name": "java.util.concurrent.LinkedBlockingQueue.take()Ljava/lang/Object;",
+                                      "value": 1200
+                                    }
+                                  ],
+                                  "name": "org.apache.tomcat.util.threads.TaskQueue.take()Ljava/lang/Runnable;",
+                                  "value": 1200
+                                }
+                              ],
+                              "name": "org.apache.tomcat.util.threads.TaskQueue.take()Ljava/lang/Object;",
+                              "value": 1200
+                            }
+                          ],
+                          "name": "java.util.concurrent.ThreadPoolExecutor.getTask()Ljava/lang/Runnable;",
+                          "value": 1200
+                        }
+                      ],
+                      "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                      "value": 1200
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+                  "value": 1200
+                }
+              ],
+              "name": "org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run()V",
+              "value": 1200
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            },
+            {
+              "children": [
+                {
+                  "name": "sun.nio.ch.SelectorImpl.select(J)I",
+                  "value": 120
+                }
+              ],
+              "name": "sun.net.httpserver.ServerImpl$Dispatcher.run()V",
+              "value": 120
+            },
+            {
+              "children": [
+                {
+                  "name": "sun.nio.ch.SelectorImpl.select(J)I",
+                  "value": 240
+                }
+              ],
+              "name": "org.apache.tomcat.util.net.NioEndpoint$Poller.run()V",
+              "value": 240
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "name": "org.springframework.cloud.consul.config.ConfigWatch.watchApplicationConfig()V",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.cloud.consul.config.ConfigWatch$$Lambda$452.1222094219.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 1800
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "name": "__pthread_cond_timedwait",
+                              "value": 120
+                            }
+                          ],
+                          "name": "os::sleep(Thread*, long, bool)",
+                          "value": 120
+                        }
+                      ],
+                      "name": "JVM_Sleep",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.lang.Thread.sleep(J)V",
+                  "value": 120
+                }
+              ],
+              "name": "org.apache.catalina.core.StandardServer.await()V",
+              "value": 120
+            }
+          ],
+          "name": "org.springframework.boot.web.embedded.tomcat.TomcatWebServer$1.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "name": "com.ecwid.consul.transport.AbstractHttpTransport.makeGetRequest(Ljava/lang/String;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                          "value": 120
+                                                        }
+                                                      ],
+                                                      "name": "com.ecwid.consul.v1.ConsulRawClient.makeGetRequest(Ljava/lang/String;Ljava/util/List;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                      "value": 120
+                                                    }
+                                                  ],
+                                                  "name": "com.ecwid.consul.v1.ConsulRawClient.makeGetRequest(Ljava/lang/String;[Lcom/ecwid/consul/UrlParameters;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "org.springframework.cloud.route.sync.RouteRuleKVLoader.execute()V",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.cloud.route.sync.RouteRuleKVLoader.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 120
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 120
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 120
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 120
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 120
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 120
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 120
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 120
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "name": "Monitor::wait(bool, long, bool)",
+                          "value": 120
+                        }
+                      ],
+                      "name": "WatcherThread::sleep() const",
+                      "value": 120
+                    }
+                  ],
+                  "name": "WatcherThread::run()",
+                  "value": 120
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "name": "Monitor::wait(bool, long, bool)",
+                          "value": 242
+                        }
+                      ],
+                      "name": "GCTaskManager::get_task(unsigned int)",
+                      "value": 242
+                    }
+                  ],
+                  "name": "GCTaskThread::run()",
+                  "value": 242
+                }
+              ],
+              "name": "java_start(Thread*)",
+              "value": 362
+            }
+          ],
+          "name": "start_thread",
+          "value": 362
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "name": "sun.reflect.DelegatingMethodAccessorImpl.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "java.lang.reflect.Method.invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.scheduling.support.ScheduledMethodRunnable.run()V",
+                                          "value": 120
+                                        },
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [
+                                                                {
+                                                                  "children": [
+                                                                    {
+                                                                      "children": [
+                                                                        {
+                                                                          "children": [
+                                                                            {
+                                                                              "children": [
+                                                                                {
+                                                                                  "children": [
+                                                                                    {
+                                                                                      "name": "org.apache.http.impl.execchain.RedirectExec.execute(Lorg/apache/http/conn/routing/HttpRoute;Lorg/apache/http/client/methods/HttpRequestWrapper;Lorg/apache/http/client/protocol/HttpClientContext;Lorg/apache/http/client/methods/HttpExecutionAware;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+                                                                                      "value": 120
+                                                                                    }
+                                                                                  ],
+                                                                                  "name": "org.apache.http.impl.client.InternalHttpClient.doExecute(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+                                                                                  "value": 120
+                                                                                }
+                                                                              ],
+                                                                              "name": "org.apache.http.impl.client.CloseableHttpClient.execute(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/protocol/HttpContext;)Lorg/apache/http/client/methods/CloseableHttpResponse;",
+                                                                              "value": 120
+                                                                            }
+                                                                          ],
+                                                                          "name": "org.apache.http.impl.client.CloseableHttpClient.execute(Lorg/apache/http/HttpHost;Lorg/apache/http/HttpRequest;Lorg/apache/http/client/ResponseHandler;Lorg/apache/http/protocol/HttpContext;)Ljava/lang/Object;",
+                                                                          "value": 120
+                                                                        }
+                                                                      ],
+                                                                      "name": "org.apache.http.impl.client.CloseableHttpClient.execute(Lorg/apache/http/client/methods/HttpUriRequest;Lorg/apache/http/client/ResponseHandler;Lorg/apache/http/protocol/HttpContext;)Ljava/lang/Object;",
+                                                                      "value": 120
+                                                                    }
+                                                                  ],
+                                                                  "name": "org.apache.http.impl.client.CloseableHttpClient.execute(Lorg/apache/http/client/methods/HttpUriRequest;Lorg/apache/http/client/ResponseHandler;)Ljava/lang/Object;",
+                                                                  "value": 120
+                                                                }
+                                                              ],
+                                                              "name": "com.ecwid.consul.transport.AbstractHttpTransport.executeRequest(Lorg/apache/http/client/methods/HttpUriRequest;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                              "value": 120
+                                                            }
+                                                          ],
+                                                          "name": "com.ecwid.consul.transport.AbstractHttpTransport.makeGetRequest(Ljava/lang/String;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                          "value": 120
+                                                        }
+                                                      ],
+                                                      "name": "com.ecwid.consul.v1.ConsulRawClient.makeGetRequest(Ljava/lang/String;Ljava/util/List;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                      "value": 120
+                                                    }
+                                                  ],
+                                                  "name": "com.ecwid.consul.v1.ConsulRawClient.makeGetRequest(Ljava/lang/String;[Lcom/ecwid/consul/UrlParameters;)Lcom/ecwid/consul/transport/RawResponse;",
+                                                  "value": 120
+                                                }
+                                              ],
+                                              "name": "org.springframework.cloud.route.sync.RouteAffinityKVLoader.execute()V",
+                                              "value": 120
+                                            }
+                                          ],
+                                          "name": "org.springframework.cloud.route.sync.RouteAffinityKVLoader.run()V",
+                                          "value": 120
+                                        }
+                                      ],
+                                      "name": "org.springframework.scheduling.support.DelegatingErrorHandlingRunnable.run()V",
+                                      "value": 240
+                                    }
+                                  ],
+                                  "name": "java.util.concurrent.Executors$RunnableAdapter.call()Ljava/lang/Object;",
+                                  "value": 240
+                                }
+                              ],
+                              "name": "java.util.concurrent.FutureTask.runAndReset()Z",
+                              "value": 240
+                            }
+                          ],
+                          "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.access$301(Ljava/util/concurrent/ScheduledThreadPoolExecutor$ScheduledFutureTask;)Z",
+                          "value": 240
+                        }
+                      ],
+                      "name": "java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run()V",
+                      "value": 240
+                    }
+                  ],
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker(Ljava/util/concurrent/ThreadPoolExecutor$Worker;)V",
+                  "value": 240
+                }
+              ],
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run()V",
+              "value": 240
+            }
+          ],
+          "name": "java.lang.Thread.run()V",
+          "value": 240
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "name": "pthread_cond_wait@@GLIBC_2.3.2",
+                                  "value": 121
+                                }
+                              ],
+                              "name": "ObjectMonitor::wait(long, bool, Thread*)",
+                              "value": 121
+                            }
+                          ],
+                          "name": "JVM_MonitorWait",
+                          "value": 121
+                        }
+                      ],
+                      "name": "java.lang.Object.wait(J)V",
+                      "value": 121
+                    }
+                  ],
+                  "name": "java.lang.Object.wait()V",
+                  "value": 121
+                }
+              ],
+              "name": "java.lang.ref.Reference.tryHandlePending(Z)Z",
+              "value": 121
+            }
+          ],
+          "name": "java.lang.ref.Reference$ReferenceHandler.run()V",
+          "value": 121
+        }
+      ],
+      "name": "root",
+      "value": 10327
+    }
+  ]
+}

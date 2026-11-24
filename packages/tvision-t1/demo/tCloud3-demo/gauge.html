@@ -1,0 +1,88 @@
+<!--
+ * @Date: 2022-07-20 10:15:06
+ * @LastEditTime: 2022-07-27 15:49:46
+ * @FilePath: \tvision-t1\packages\tvision-t1\demo\gauge-test.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+  <div id="test20" style="height:600px;width:600px;float:left;padding:10px;"></div>
+  <div id="test21" style="height:400px;width:400px;float:left;padding:10px;"></div>
+  <div id="test22" style="height:400px;width:400px;float:left;padding:10px"></div>
+  <div id="test23" style="height:100px;width:100px;float:left;padding:10px"></div>
+  <div id="test24" style="height:50px;width:50px;float:left;padding:10px"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  var gaugeOption = {
+    // 仪表盘不需要图例，直接将 legend 的 show 置为 false
+    legend: {
+      show: false,
+    },
+    series: [
+      {
+        name: '访问来源',
+        type: 'gauge',
+        min: 1000, // 起始值，默认为0
+        max: 3000, // 最大值，即仪表盘最右侧代表的值大小
+        thresholds: [1200,2000,2500],
+        data: [
+          { value: 1100, name: '实例监控sssss' } // 数据项，目前仅支持一个数据点
+        ],
+        // axisLine: {
+        //   show: true,
+        //   // 刻度线阈值（比例）和每个区间的颜色，不传则默认绿色
+        //   lineStyle: {
+        //     color: ['#78BD6D', '#FF7F47', '#F54E4E'],
+        //   },
+        //   width: '4%', // 刻度线宽度，支持百分比字符串或数字
+        //   gapWidth: '2%', // 刻度线与扇形间的间隔，支持百分比字符串或数字
+        // },
+        axisLabel: {
+          show: true,
+          formatter: (value) => {
+            return value.toFixed(2);
+          },
+          // lineHeight: 40, // 刻度值的行高
+        },
+        // 指标名称配置项
+        title: {
+          show: true,
+          // fontSize: 16,
+          color: '#333',
+        },
+        // 值详情配置项
+        detail: {
+          show: true,
+          // 对值进行回调处理，返回值需要是一个数字，如格式化、小数有效位等
+          formatter: (value) => {
+            return value.toFixed(2);
+          },
+          unit: '%',
+        },
+        // background: '#262A38',
+      }
+    ]
+  };
+
+  window.onload = function () {
+    var chart = new TCharts('gauge', document.getElementById('test21'));
+    chart.setOption(gaugeOption,'cloud3');
+    var chart1 = new TCharts('gauge', document.getElementById('test22'));
+    chart1.setOption(gaugeOption,'cloud3');
+    var chart2 = new TCharts('gauge', document.getElementById('test23'));
+    chart2.setOption(gaugeOption, 'cloud3');
+    var chart3 = new TCharts('gauge', document.getElementById('test24'));
+    chart3.setOption(gaugeOption, 'cloud3');
+    var chart4 = new TCharts('gauge', document.getElementById('test20'));
+    chart4.setOption(gaugeOption, 'cloud3');
+  };
+</script>
+
+</html>

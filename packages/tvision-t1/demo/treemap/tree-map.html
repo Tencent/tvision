@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:800px;width:850px;float:left;padding:10px;"></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="saveAsImage()">导出图片</button></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var option = {
+            series: [
+               {
+                    type: 'treemap',
+                    data: [
+                        {
+                        name: 'nodeA',
+                        value: 10,
+                        children: [
+                            {
+                            name: 'nodeAa',
+                            value: 4
+                            },
+                            {
+                            name: 'nodeAb',
+                            value: 6
+                            }
+                        ]
+                        },
+                        {
+                        name: 'nodeB',
+                        value: 20,
+                        children: [
+                            {
+                            name: 'nodeBa',
+                            value: 20,
+                            children: [
+                                {
+                                name: 'nodeBa1',
+                                value: 20
+                                }
+                            ]
+                            }
+                        ]
+                        }
+                    ]
+                }
+            ]
+        };
+        window.begin = new Date();
+        var chart = new TCharts('treemap', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.chart = chart;
+        window.chart.on('click', 'bar', function (params) {
+            console.log(params);
+        });
+    };
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+
+</script>
+
+</html>

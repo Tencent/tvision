@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 260px;
+            width: 100%;
+        }
+
+        .dark-cell {
+            background: #181B24;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：仪表盘（gauge）与磁盘分区图（HBar）在 tcloud3 新主题下的表现（对应 v2 提交 7d914e6d）</b><br />
+        v2 的这个提交<b>只有 demo、没有源码改动</b>，本质是用 gauge / hBar 把新主题跑一遍。这里在 master 上做同样的验证并补对照。<br />
+        注意：master 的 HBar 图表类型名是 <code>'HBar'</code>（v2 是 <code>'hBar'</code>），option 里 series 的 type 同理。<br />
+        1. <b>能否渲染</b>：表格最后一列统计画布非空像素数，&gt; 0 即渲染成功。<br />
+        2. <b>gauge 主题字段</b>：tCloud3 主题把 gauge 配置（<code>background: '#ebf4ff'</code>、<code>axisLine.lineStyle.color</code>）放在根级
+        <code>series</code> 里，会被合并进每个 series。表格读取合并后的 <code>series[0].background</code> / <code>axisLine.lineStyle.color</code>。<br />
+        3. <b>已知差异</b>：v2 的 tCloud3Dark <b>没有配 gauge 深色样式</b>（<code>series</code> 里只有 markLine），
+        所以 <code>cloud3.dark</code> 的 gauge 会回落到默认背景 —— 如实呈现 v2 现状，不擅自补。
+    </div>
+
+    <h3 style="font-size:14px;">仪表盘 gauge</h3>
+
+    <div class="row">
+        <div class="cell">
+            <h3>gauge — cloud3</h3>
+            <p>主题 series.background 应为 #ebf4ff</p>
+            <div id="gaugeLight" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">gauge — cloud3.dark</h3>
+            <p style="color:#81868C;">v2 未配 gauge 深色样式 → 走默认背景</p>
+            <div id="gaugeDark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>gauge — cloud（对照组，tCloud2）</h3>
+            <p>getTCloudGauge 与 tCloud3 相同，背景同为 #ebf4ff</p>
+            <div id="gaugeCloud" class="chart"></div>
+        </div>
+        <div class="cell"></div>
+    </div>
+
+    <h3 style="font-size:14px;">磁盘分区图 HBar</h3>
+
+    <div class="row">
+        <div class="cell">
+            <h3>HBar — cloud3</h3>
+            <div id="hbarLight" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">HBar — cloud3.dark</h3>
+            <div id="hbarDark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>HBar — cloud（对照组，tCloud2）</h3>
+            <p>tCloud2 在 customs.hbar 里配了 tooltip formatter，tCloud3 没有</p>
+            <div id="hbarCloud" class="chart"></div>
+        </div>
+        <div class="cell"></div>
+    </div>
+
+    <h3 style="font-size:14px;">解析结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // ---------- gauge（造数对齐 v2 的 gauge demo）----------
+        var buildGaugeOption = function () {
+            return {
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: true },
+                series: [{
+                    type: 'gauge',
+                    splitNumber: 5,
+                    min: 1000,
+                    max: 3000,
+                    thresholds: [1800, 2300],
+                    data: [2574],
+                    axisLabel: { show: true },
+                    title: { show: true },
+                    detail: {
+                        formatter: function (value) {
+                            return value;
+                        },
+                    },
+                }],
+            };
+        };
+
+        // ---------- HBar（结构对齐 master 既有 demo/hbar/hbar-group.html）----------
+        var buildHBarOption = function () {
+            return {
+                animation: false,
+                tooltip: { show: true, trigger: 'axis' },
+                legend: { show: true },
+                grid: { left: 20, right: 20, bottom: 20, top: 20, containLabel: true },
+                xAxis: { type: 'value', unit: 'GB' },
+                yAxis: {
+                    type: 'category',
+                    data: ['ins-demo813', 'ins-demo814'],
+                },
+                series: [
+                    { name: 'CPU利用率', names: ['c', 'd', 'e'], type: 'HBar', data: [3.766, 10, 20], maxData: [40, 50, 50] },
+                    { name: 'CPU利用率1', names: ['ins-demo652-CPU利用率'], type: 'HBar', data: [4.883], maxData: [30] },
+                ],
+            };
+        };
+
+        var CASES = [
+            { key: 'gaugeLight', kind: 'gauge', theme: 'cloud3' },
+            { key: 'gaugeDark', kind: 'gauge', theme: 'cloud3.dark' },
+            { key: 'gaugeCloud', kind: 'gauge', theme: 'cloud' },
+            { key: 'hbarLight', kind: 'HBar', theme: 'cloud3' },
+            { key: 'hbarDark', kind: 'HBar', theme: 'cloud3.dark' },
+            { key: 'hbarCloud', kind: 'HBar', theme: 'cloud' },
+        ];
+
+        window.charts = {};
+        CASES.forEach(function (item) {
+            var option = item.kind === 'gauge' ? buildGaugeOption() : buildHBarOption();
+            var chart = new TCharts(item.kind, document.getElementById(item.key));
+            chart.setOption(option, item.theme);
+            window.charts[item.key] = chart;
+        });
+
+        /** 统计容器里所有 canvas 的非透明像素数，用来判断"有没有真的画出来" */
+        var countPaintedPixels = function (container) {
+            var canvases = container.querySelectorAll('canvas');
+            var total = 0;
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                try {
+                    var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                    for (var p = 3; p < d.length; p += 4) {
+                        if (d[p] > 0) total++;
+                    }
+                } catch (e) { /* 取不到的画布跳过 */ }
+            }
+            return total;
+        };
+
+        var COLUMNS = [
+            ['用例', function (om, item) { return item.kind; }],
+            ['主题入参', function (om, item) { return item.theme; }],
+            ['getTheme()', function (om) { return String(om.getTheme()); }],
+            ['isDarkTheme()', function (om) { return String(om.isDarkTheme()); }],
+            ['series[0].background', function (om) { return String(om.getFromOption('series')?.[0]?.background); }],
+            ['axisLine颜色', function (om) {
+                return JSON.stringify(om.getFromOption('series')?.[0]?.axisLine?.lineStyle?.color);
+            }],
+            ['画布非空像素', function (om, item) {
+                var n = countPaintedPixels(document.getElementById(item.key));
+                var cls = n > 0 ? '' : ' class="fail"';
+                return `<span${cls}>${n}</span>`;
+            }],
+        ];
+
+        var table = document.getElementById('resultTable');
+        var renderTable = function () {
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>'
+                + CASES.map(function (item) {
+                    var om = window.charts[item.key].optionManager;
+                    return '<tr>' + COLUMNS.map(function (c) { return `<td>${c[1](om, item)}</td>`; }).join('') + '</tr>';
+                }).join('');
+        };
+
+        renderTable();
+        setTimeout(renderTable, 1000);
+    };
+</script>
+
+</html>

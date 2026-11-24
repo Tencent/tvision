@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+  <head> </head>
+
+  <body>
+    <!-- <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="myFunction()">测试高亮显示曲线</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="downplayFunction()">取消高亮</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="saveAsImage()">导出图片</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeColor()">设置颜色</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeMarkLine()">设置markLine</button></div> -->
+    <div
+      id="test"
+      style="height: 550px; width: 90%; border: 1px solid black"
+    ></div>
+  </body>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      var option = {
+        color: ['#5f92f1', '#7ecbda', '#e27858', '#eed175'],
+        tooltip: {},
+        legend: {
+          show: true,
+          data: ['hadoop3', 'hadoop', 'hadoop2'],
+        },
+        xAxis: [
+          {
+            type: 'value',
+            axisLine: {
+              show: true,
+              inside: false,
+            },
+            axisLabel: {},
+          },
+        ],
+        yAxis: {
+          boundaryGap: true,
+          axisLabel: {
+            inside: false,
+          },
+          type: 'category',
+          data: ['root1', 'root', 'root2', 'root.default'],
+          axisTick: {
+            alignWithLabel: true,
+          },
+        },
+        series: [
+          {
+            name: 'Direct',
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: true,
+            },
+            emphasis: {
+              focus: 'series',
+            },
+            data: [320, 302, 301, 334, 390, 330, 320],
+          },
+          {
+            name: 'Mail Ad',
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: true,
+            },
+            // emphasis: {
+            //   focus: 'series',
+            // },
+            data: [120, 132, 101, 134, 90, 230, 210],
+          },
+          {
+            name: 'Affiliate Ad',
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: true,
+            },
+            emphasis: {
+              focus: 'series',
+            },
+            data: [220, 182, 191, 234, 290, 330, 310],
+          },
+          {
+            name: 'Video Ad',
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: true,
+            },
+            emphasis: {
+              focus: 'series',
+            },
+            data: [150, 212, 201, 154, 190, 330, 410],
+          },
+          {
+            name: 'Search Engine',
+            type: 'bar',
+            stack: 'total',
+            label: {
+              show: true,
+            },
+            emphasis: {
+              focus: 'series',
+            },
+            data: [820, 832, 901, 934, 1290, 1330, 1320],
+          },
+        ],
+      };
+
+      var chart = new TCharts('line', document.getElementById('test'));
+      chart.setOption(option, 'tvision');
+      window.option = option;
+      window.chart = chart;
+    };
+  </script>
+</html>

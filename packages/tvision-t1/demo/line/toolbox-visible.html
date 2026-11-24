@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 300px;
+            width: 100%;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：toolbox 的 visible 判定（Toolbox.isVisible / ToolboxLocalElement.isVisible / getRect）</b><br />
+        1. 左图配置了 <code>toolbox.feature.dataZoom</code>：右上角应渲染出「区域缩放 / 区域缩放还原」两个按钮；<br />
+        2. 点击左图「区域缩放」按钮，按钮应切换为<b>启用态</b>（高亮），再次点击恢复 —— 说明按钮可点击（命中测试生效）；<br />
+        3. 右图<b>不配置 toolbox</b>：feature 为空，toolbox 判定为不可见，<b>不渲染</b>按钮、getRect 返回 undefined；<br />
+        4. 两图折线主体、坐标轴应完全一致，说明修复只影响 toolbox 自身。<br />
+        背景：修复前 <code>Toolbox</code> 没有 <code>isVisible()</code> 方法，
+        <code>ToolboxLocalElement.getRect()</code> 里的 <code>this.toolbox?.isVisible?.()</code> 沿原型链
+        回落到 <code>BasicRenderItem.isVisible()</code>，始终返回 <code>visible</code> 默认值 <code>true</code>，
+        导致空 toolbox 也被判为「可见」、仍参与 Layer 命中测试和 paint。本提交把判定改为
+        <b>feature 配置驱动</b>：feature 非空才视为可见，getRect 才返回真实 rect；反之不可见，
+        getRect 返回 undefined，被排除在 paint 与命中测试之外。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>1. feature.dataZoom 已配置（对照组）</h3>
+            <p>按钮应渲染且可点击</p>
+            <div id="chartWith" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>2. 未配置 toolbox（实验组）</h3>
+            <p>toolbox 判定不可见，不应渲染任何按钮</p>
+            <div id="chartNoToolbox" class="chart"></div>
+        </div>
+    </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const POINT_COUNT = 40;
+        const LINE_COUNT = 2;
+
+        // 两图共用同一份数据，便于横向比对
+        const seriesData = [];
+        for (let i = 0; i < LINE_COUNT; i++) {
+            const data = [];
+            for (let j = 0; j < POINT_COUNT; j++) {
+                data.push(Number((20 + Math.random() * 20).toFixed(2)));
+            }
+            seriesData.push({
+                data,
+                type: 'line',
+                smooth: false,
+                name: `ins-demo674-${i}`,
+            });
+        }
+
+        const buildOption = (toolbox) => {
+            const opt = {
+                animation: false,
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: seriesData[0].data.map((_, i) => `point-${i}`),
+                },
+                yAxis: [{ type: 'value' }],
+                legend: { show: true },
+                tooltip: { trigger: 'item', show: true },
+                series: seriesData,
+            };
+            // 传 'ABSENT' 表示完全不配置 toolbox 键（与传空对象不同：空对象会被默认值回填 feature）
+            if (toolbox !== 'ABSENT') {
+                opt.toolbox = toolbox;
+            }
+            return opt;
+        };
+
+        // 1. 配置了 dataZoom feature
+        const chartWith = new TCharts('line', document.getElementById('chartWith'));
+        chartWith.setOption(buildOption({
+            feature: {
+                dataZoom: {
+                    title: { zoom: '区域缩放', back: '区域缩放还原' },
+                },
+            },
+        }), 'default');
+
+        // 2. 完全不配置 toolbox：feature 为空 -> 不可见
+        const chartNoToolbox = new TCharts('line', document.getElementById('chartNoToolbox'));
+        chartNoToolbox.setOption(buildOption('ABSENT'), 'default');
+
+        window.charts = { chartWith, chartNoToolbox };
+    };
+</script>
+
+</html>

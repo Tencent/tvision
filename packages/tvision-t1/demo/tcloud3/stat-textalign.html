@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            /* 固定宽度：50% 在奇数列宽下会四舍五入，
+               两张对照图 canvas 宽度差 2px，居中位置对不上 */
+            width: 620px;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 400px;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #e7e7e7;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .pass { color: #0a7a2f; font-weight: bold; }
+        .fail { color: #c0392b; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：stat 支持配置项 <code>textAlign</code>（v2 提交 b33c3204「feat: stat增加支持配置项textAlign」）</b><br />
+        <code>textAlign: 'center'</code>（默认，居中）| <code>'left'</code>（左对齐，文本距坐标区域左边界 16px）。<br />
+        1. ① 对照组：不传 <code>textAlign</code> → 大数字/单位/标题整体<b>水平居中</b>。<br />
+        2. ② 对照组：显式传 <code>'center'</code> → 渲染应与 ① <b>完全一致</b>（显式 center 等价默认）。<br />
+        3. ③ 实验组：<code>'left'</code> + unit → 大数字 + 单位整体靠左，左边缘距坐标区域左边 16px。<br />
+        4. ④ 实验组：<code>'left'</code> 不带 unit → 大数字靠左 16px；墨迹块应比 ③ 窄（少了 unit），
+        证明 unit 只在配置了 unit 时才参与布局。<br />
+        5. 反向断言：④ 与 ③ 左边缘一致、② 与 ① 完全一致 → 新特性只按配置生效，不污染未配置实例。<br />
+        <b>采样注意</b>：折线设为透明（<code>lineStyle.opacity = 0</code>），避免折线像素污染墨迹测量；
+        库画布是透明的，测量前先把容器内所有图层按 alpha 合成到白底上。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 对照组：不传 textAlign（默认 center）</h3>
+            <p>大数字 + unit + title 应整体居中</p>
+            <div id="statCenterDefault" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② 对照组：显式 textAlign: 'center'</h3>
+            <p>应与 ① 完全一致（渲染位置逐像素可比）</p>
+            <div id="statCenterExplicit" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>③ 实验组：textAlign: 'left' + unit</h3>
+            <p>大数字 + 单位整体靠左，左边缘距坐标区左边界 16px</p>
+            <div id="statLeftUnit" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>④ 实验组：textAlign: 'left' 不带 unit</h3>
+            <p>大数字靠左 16px；墨迹块比 ③ 窄（没有 unit）</p>
+            <div id="statLeftNoUnit" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var axisData = ['1日', '2日', '3日', '4日', '5日', '6日', '7日'];
+        var values = [12, 34, 21, 45, 38, 52, 47];
+
+        /**
+         * 构造 stat 图配置。模型对齐 BasicStat.adaptorStatOptions()：
+         * grid 铺满、坐标轴整轴隐藏、折线透明（只留统计文字）。
+         * @param {string=} textAlign 'center' | 'left' | 不传（默认 center）
+         * @param {string=} unit 单位文本
+         */
+        var buildStatOption = function (textAlign, unit) {
+            var stat = {
+                title: { padding: [4, 10], value: 'CPU利用率' },
+                label: {
+                    formatter: function (value) { return value; },
+                    padding: [10, 10],
+                    value: 102.6,
+                },
+                // showArea 语义与名字相反：true 只画统计文字、不画折线；false 才一起画。
+                // 这里只关心文字，用 false 让坐标系正常建立。
+                showArea: false,
+            };
+            if (textAlign) {
+                stat.textAlign = textAlign;
+            }
+            if (unit) {
+                stat.unit = unit;
+            }
+            return {
+                animation: false,
+                backgroundColor: '#ffffff',
+                grid: { top: 0, left: 0, bottom: 0, right: 0 },
+                legend: { show: false },
+                tooltip: { show: false },
+                xAxis: { show: false, type: 'category', boundaryGap: false, data: axisData },
+                yAxis: {
+                    type: 'value',
+                    show: false,
+                    axisLabel: { inside: false, show: false },
+                    splitLine: { show: false },
+                    axisLine: { show: false },
+                    max: 70,
+                },
+                series: [{
+                    data: values,
+                    type: 'line',
+                    smooth: false,
+                    name: '新注册用户数',
+                    // 折线设为透明：这一组图只关心统计文字，避免折线像素污染墨迹采样
+                    lineStyle: { width: 1, opacity: 0 },
+                }],
+                stat: stat,
+            };
+        };
+
+        window.charts = {};
+        var mk = function (id, option) {
+            var chart = new TCharts('line', document.getElementById(id));
+            chart.setOption(option, 'cloud3');
+            window.charts[id] = chart;
+            return chart;
+        };
+        mk('statCenterDefault', buildStatOption(undefined, 'K'));
+        mk('statCenterExplicit', buildStatOption('center', 'K'));
+        mk('statLeftUnit', buildStatOption('left', 'K'));
+        mk('statLeftNoUnit', buildStatOption('left', undefined));
+
+        /* ---------------- 采样工具 ---------------- */
+
+        /**
+         * 把容器里所有 canvas 图层按 alpha 合成到一块白底缓冲区上。
+         * 库画布本身是透明的，直接 getImageData 拿到的是未合成原始值。
+         */
+        var flatten = function (container) {
+            var canvases = container.querySelectorAll('canvas');
+            var W = 0, H = 0, layers = [];
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                try {
+                    layers.push(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data);
+                } catch (e) { continue; }
+                W = Math.max(W, cv.width);
+                H = Math.max(H, cv.height);
+            }
+            var buf = new Float64Array(W * H * 3);
+            for (var p = 0; p < W * H; p++) {
+                buf[p * 3] = 255; buf[p * 3 + 1] = 255; buf[p * 3 + 2] = 255;
+            }
+            for (var l = 0; l < layers.length; l++) {
+                var d = layers[l];
+                for (var q = 0; q < d.length / 4; q++) {
+                    var a = d[q * 4 + 3] / 255;
+                    if (a === 0) continue;
+                    buf[q * 3] = d[q * 4] * a + buf[q * 3] * (1 - a);
+                    buf[q * 3 + 1] = d[q * 4 + 1] * a + buf[q * 3 + 1] * (1 - a);
+                    buf[q * 3 + 2] = d[q * 4 + 2] * a + buf[q * 3 + 2] * (1 - a);
+                }
+            }
+            return { buf: buf, W: W, H: H };
+        };
+
+        /**
+         * 在合成图指定高度带内，求墨迹（非背景色像素）的横向包围盒。
+         * @returns {{left:number, right:number, width:number, center:number, ink:number}}
+         */
+        var inkBox = function (container, y0f, y1f) {
+            var f = flatten(container);
+            var y0 = Math.max(0, Math.floor(f.H * y0f));
+            var y1 = Math.min(f.H, Math.ceil(f.H * y1f));
+            var left = Infinity, right = -Infinity, ink = 0;
+            for (var y = y0; y < y1; y++) {
+                for (var x = 0; x < f.W; x++) {
+                    var p = (y * f.W + x) * 3;
+                    var r = f.buf[p], g = f.buf[p + 1], b = f.buf[p + 2];
+                    if (Math.abs(r - 255) + Math.abs(g - 255) + Math.abs(b - 255) < 30) continue;
+                    ink++;
+                    if (x < left) left = x;
+                    if (x > right) right = x;
+                }
+            }
+            if (!isFinite(left)) return { left: 0, right: 0, width: 0, center: 0, ink: 0, W: f.W, H: f.H };
+            return { left: left, right: right, width: right - left + 1, center: (left + right) / 2, ink: ink, W: f.W, H: f.H };
+        };
+
+        /**
+         * 从 chart 实例里找出 StatRenderItem（特征是持有 centerTextRender）。
+         */
+        var findStatItem = function (chart) {
+            var seen = [];
+            var queue = [chart];
+            var budget = 60000;
+            while (queue.length && budget-- > 0) {
+                var obj = queue.shift();
+                if (!obj || typeof obj !== 'object') continue;
+                if (seen.indexOf(obj) >= 0) continue;
+                seen.push(obj);
+                if (obj.centerTextRender) return obj;
+                for (var k in obj) {
+                    try {
+                        var v = obj[k];
+                        if (v && typeof v === 'object') queue.push(v);
+                    } catch (e) { /* getter 抛错则跳过 */ }
+                }
+            }
+            return null;
+        };
+
+        /* ---------------- 断言 ---------------- */
+        var RESULTS = [];
+        var addResult = function (name, ok, detail) {
+            RESULTS.push({ name: name, ok: ok, detail: detail });
+        };
+
+        var rectOf = function (chart) {
+            return chart.coordinateControl.getCoordinate().getCoordinateRect();
+        };
+
+        var dpOf = function (container) {
+            var f = flatten(container);
+            var dpr = container.clientWidth > 0 ? f.W / container.clientWidth : 1;
+            return dpr;
+        };
+
+        var near = function (a, b, tol) {
+            return Math.abs(a - b) <= (tol === undefined ? 3 : tol);
+        };
+
+        var runChecks = function () {
+            RESULTS = [];
+            var ids = ['statCenterDefault', 'statCenterExplicit', 'statLeftUnit', 'statLeftNoUnit'];
+
+            /* --- 运行时断言：RenderItem 位置与对齐方式 --- */
+            var rt = {};
+            ids.forEach(function (id) {
+                var chart = window.charts[id];
+                var item = findStatItem(chart);
+                var rect = rectOf(chart);
+                rt[id] = {
+                    item: item,
+                    rect: rect,
+                    value: item && item.centerTextRender ? {
+                        x: item.centerTextRender.x,
+                        horizontal: item.centerTextRender.horizontal,
+                    } : null,
+                    unit: item && item.unitTextRender ? {
+                        x: item.unitTextRender.x,
+                        horizontal: item.unitTextRender.horizontal,
+                    } : null,
+                    title: item && item.titleTextRender ? {
+                        x: item.titleTextRender.x,
+                        horizontal: item.titleTextRender.horizontal,
+                    } : null,
+                };
+            });
+
+            // ① 默认：value 走居中分支（x = (width - totalWidth)/2，非 rect.x+16）
+            var c0 = rt.statCenterDefault;
+            addResult('① 运行时 value 居中分支',
+                c0.value && !near(c0.value.x, c0.rect.x + 16, 0.5) && c0.value.horizontal === 'left',
+                'value.x=' + (c0.value && c0.value.x.toFixed(2)) + '（居中分支，≠ rect.x+16=' + (c0.rect.x + 16).toFixed(2) + '）');
+            addResult('① 运行时 title 居中', c0.title && c0.title.horizontal === 'middle',
+                'title.horizontal=' + (c0.title && c0.title.horizontal) + ', title.x=' + (c0.title && c0.title.x.toFixed(2))
+                + '（期望 rect.x+width/2=' + (c0.rect.x + c0.rect.width / 2).toFixed(2) + '）');
+            addResult('① 运行时 unit 居中分支', c0.unit && c0.unit.horizontal === 'left' && !near(c0.unit.x, c0.rect.x + 16, 0.5),
+                'unit.x=' + (c0.unit && c0.unit.x.toFixed(2)) + ', horizontal=' + (c0.unit && c0.unit.horizontal));
+
+            // ② 显式 center：与 ① 完全一致
+            var c1 = rt.statCenterExplicit;
+            var samePos = c0.value && c1.value && near(c0.value.x, c1.value.x, 0.001)
+                && c0.title && c1.title && near(c0.title.x, c1.title.x, 0.001)
+                && c0.unit && c1.unit && near(c0.unit.x, c1.unit.x, 0.001);
+            addResult('② 显式 center 与 ① 位置完全一致', !!samePos,
+                'value ①=' + (c0.value && c0.value.x.toFixed(2)) + ' ②=' + (c1.value && c1.value.x.toFixed(2))
+                + ' / title ①=' + (c0.title && c0.title.x.toFixed(2)) + ' ②=' + (c1.title && c1.title.x.toFixed(2))
+                + ' / unit ①=' + (c0.unit && c0.unit.x.toFixed(2)) + ' ②=' + (c1.unit && c1.unit.x.toFixed(2)));
+
+            // ③④ 左对齐：value.x = rect.x + 16，horizontal='left'
+            var c2 = rt.statLeftUnit;
+            var c3 = rt.statLeftNoUnit;
+            addResult('③ 运行时 value 左对齐 16px',
+                c2.value && near(c2.value.x, c2.rect.x + 16, 0.5) && c2.value.horizontal === 'left',
+                'value.x=' + (c2.value && c2.value.x.toFixed(2)) + '，期望 ' + (c2.rect.x + 16).toFixed(2)
+                + '，horizontal=' + (c2.value && c2.value.horizontal));
+            addResult('④ 运行时 value 左对齐 16px',
+                c3.value && near(c3.value.x, c3.rect.x + 16, 0.5) && c3.value.horizontal === 'left',
+                'value.x=' + (c3.value && c3.value.x.toFixed(2)) + '，期望 ' + (c3.rect.x + 16).toFixed(2)
+                + '，horizontal=' + (c3.value && c3.value.horizontal));
+            addResult('③ 运行时 title 左对齐', c2.title && c2.title.horizontal === 'left' && near(c2.title.x, c2.rect.x + 16, 0.5),
+                'title.horizontal=' + (c2.title && c2.title.horizontal) + ', title.x=' + (c2.title && c2.title.x.toFixed(2))
+                + '，期望 ' + (c2.rect.x + 16).toFixed(2));
+            addResult('④ 运行时 title 左对齐', c3.title && c3.title.horizontal === 'left' && near(c3.title.x, c3.rect.x + 16, 0.5),
+                'title.horizontal=' + (c3.title && c3.title.horizontal) + ', title.x=' + (c3.title && c3.title.x.toFixed(2))
+                + '，期望 ' + (c3.rect.x + 16).toFixed(2));
+            // ③ unit 紧跟 value：x = value.x + value 宽度 + 10
+            if (c2.unit && c2.value && c2.item && c2.item.centerTextRender) {
+                var valueW = c2.item.centerTextRender.getSize().width;
+                addResult('③ 运行时 unit 紧跟 value 右侧',
+                    near(c2.unit.x, c2.value.x + valueW + 10, 0.5) && c2.unit.horizontal === 'left',
+                    'unit.x=' + c2.unit.x.toFixed(2) + '，期望 value.x+width+10=' + (c2.value.x + valueW + 10).toFixed(2)
+                    + '，horizontal=' + c2.unit.horizontal);
+            } else {
+                addResult('③ 运行时 unit 紧跟 value 右侧', false, '未找到 unitTextRender');
+            }
+            addResult('④ 运行时无 unitTextRender', !c3.unit, 'unitTextRender=' + (c3.unit ? '存在（异常）' : '不存在（符合预期）'));
+
+            /* --- 像素断言：实际渲染的墨迹包围盒 --- */
+            // 值带：大数字垂直居中（y 锚点 = rect.y + height/2），取 35%~65% 高度带
+            var boxes = {};
+            ids.forEach(function (id) {
+                boxes[id] = inkBox(document.getElementById(id), 0.35, 0.65);
+            });
+            // 标题带：标题在顶部（top 对齐 + paddingTop 20），取 0~25% 高度带
+            var titleBoxes = {};
+            ids.forEach(function (id) {
+                titleBoxes[id] = inkBox(document.getElementById(id), 0, 0.25);
+            });
+
+            var dpr0 = dpOf(document.getElementById('statCenterDefault'));
+            var rect0 = rt.statCenterDefault.rect;
+            // ① 居中：墨迹中心 ≈ 画布中心
+            var center0 = boxes.statCenterDefault;
+            var w0 = center0.W;
+            // 库算法：value 起点 = (W - totalWidth)/2，value 与 unit 之间另有 +10 间隔（未计入 totalWidth），
+            // 故「value+unit 合成块」的中心在 W/2 右侧 (10/2)*dpr 处，再叠加字形侧轴承，允许 25 设备px 容差。
+            addResult('① 像素：value 墨迹水平居中',
+                center0.ink > 0 && center0.center >= w0 / 2 - 10 && center0.center <= w0 / 2 + 30,
+                '墨迹 [' + center0.left + '..' + center0.right + '] 中心=' + center0.center.toFixed(1)
+                + '，画布中心=' + (w0 / 2).toFixed(1) + '（期望右偏约 ' + (5 * dpr0).toFixed(0) + 'px：value→unit 的 +10 间隔），ink=' + center0.ink);
+            // ② 与 ① 墨迹一致
+            var b1 = boxes.statCenterExplicit;
+            addResult('② 像素：与 ① 墨迹包围盒一致',
+                b1.ink > 0 && near(b1.left, center0.left, 4) && near(b1.right, center0.right, 4),
+                '① [' + center0.left + '..' + center0.right + ']，② [' + b1.left + '..' + b1.right + ']');
+            // ③④ 左对齐：墨迹左缘 ≈ (rect.x + 16) * dpr + 字形侧轴承（数字'1'有左bearing，实测约 9 设备px）
+            var expLeft = (rect0.x + 16) * dpr0;
+            var b2 = boxes.statLeftUnit;
+            var b3 = boxes.statLeftNoUnit;
+            var inLeftBand = function (left) {
+                return left >= expLeft - 4 && left <= expLeft + 40;
+            };
+            addResult('③ 像素：value 墨迹左缘在 16px 附近', b2.ink > 0 && inLeftBand(b2.left),
+                '实测左缘=' + b2.left + '，期望区间 [' + Math.round(expLeft - 4) + '..' + Math.round(expLeft + 40)
+                + ']（rect.x=' + rect0.x.toFixed(1) + ' dpr=' + dpr0.toFixed(2) + '）');
+            addResult('④ 像素：value 墨迹左缘在 16px 附近', b3.ink > 0 && inLeftBand(b3.left),
+                '实测左缘=' + b3.left + '，期望区间 [' + Math.round(expLeft - 4) + '..' + Math.round(expLeft + 40)
+                + ']（rect.x=' + rect0.x.toFixed(1) + ' dpr=' + dpr0.toFixed(2) + '）');
+            // ③④ 同一左缘（左对齐不受 unit 影响）
+            addResult('③④ 像素：左缘一致', near(b2.left, b3.left, 2),
+                '③ 左缘=' + b2.left + '，④ 左缘=' + b3.left);
+            // ④ 比 ③ 窄（少了 unit）
+            addResult('④ 像素：墨迹块比 ③ 窄（无 unit）', b3.width < b2.width - 10,
+                '③ 宽=' + b2.width + '，④ 宽=' + b3.width);
+            // 左对齐明显靠左：③ 墨迹中心显著小于画布中心
+            addResult('③ 像素：明显偏离画布中心（靠左）', b2.center < b2.W / 2 - 50,
+                '墨迹中心=' + b2.center.toFixed(1) + '，画布中心=' + (b2.W / 2).toFixed(1));
+            // 标题带：① 居中、③ 左对齐
+            var t0 = titleBoxes.statCenterDefault;
+            var t2 = titleBoxes.statLeftUnit;
+            addResult('① 像素：title 墨迹水平居中', t0.ink > 0 && near(t0.center, t0.W / 2, 10),
+                'title 墨迹中心=' + t0.center.toFixed(1) + '，画布中心=' + (t0.W / 2).toFixed(1) + '，ink=' + t0.ink);
+            addResult('③ 像素：title 墨迹左缘 ≈ 16px', t2.ink > 0 && t2.left >= expLeft - 4 && t2.left <= expLeft + 12,
+                '实测左缘=' + t2.left + '，期望≈' + expLeft.toFixed(1) + '，ink=' + t2.ink);
+        };
+
+        var renderTable = function () {
+            var rows = RESULTS.map(function (r) {
+                return '<tr><th>' + r.name + '</th><td>' + r.detail + '</td>'
+                    + '<td class="' + (r.ok ? 'pass' : 'fail') + '">' + (r.ok ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            var passN = RESULTS.filter(function (r) { return r.ok; }).length;
+            document.getElementById('resultTable').innerHTML =
+                '<tr><th>检查项</th><th>实测值</th><th>判定</th></tr>' + rows.join('')
+                + '<tr><th>合计</th><td colspan="2" class="' + (passN === RESULTS.length ? 'pass' : 'fail') + '">'
+                + passN + ' / ' + RESULTS.length + ' PASS</td></tr>';
+        };
+
+        // 等首帧渲染完成后再采样（重画是异步的）
+        runChecks();
+        renderTable();
+        setTimeout(function () { runChecks(); renderTable(); }, 800);
+        setTimeout(function () { runChecks(); renderTable(); }, 2000);
+    };
+</script>
+
+</html>

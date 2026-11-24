@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    body { background: #14161c; }
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #242833; color: #d0d4dc; }
+    .row { display: flex; }
+    .cell { width: 50%; }
+    .chart { height: 320px; background-color: #202020; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; color: #e8ebf0; }
+    .toolbar { margin: 10px 12px; }
+    .toolbar button { margin-right: 8px; padding: 4px 10px; font: 12px sans-serif; cursor: pointer; }
+    /* 结果表样式只作用于 #resultTable，避免命中 body 下的 tooltip 容器 */
+    #resultTable { border-collapse: collapse; margin: 10px 12px; font: 12px/1.6 sans-serif; color: #d0d4dc; }
+    #resultTable th, #resultTable td { border: 1px solid #3a4050; padding: 4px 10px; text-align: left; }
+    #resultTable th { background: #242833; }
+    .pass { color: #95de64; font-weight: bold; }
+    .fail { color: #ff7875; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：深色主题（dark）下 tooltip 箭头颜色继承 + 边界收敛（对齐 v2 1060ee2f）</b><br />
+    配置：enterable + sortable + columns。左图 arrow:false（对照），右图 arrow 默认开启。<br />
+    1. 右图悬浮任意数据点：箭头<b>填充色与浮层背景色一致</b>、描边色与浮层边框色一致，浑然一体（不再是白色三角）；<br />
+    2. 悬浮最左 / 最右数据点：tooltip 水平收敛不被裁剪，箭头仍指向数据点；<br />
+    3. 左图任何位置都不出现箭头元素；<br />
+    4. 「箭头换金色」后右图箭头填充色变为 #ffd666（验证 arrow.color 显式覆盖）。
+  </div>
+  <div class="toolbar">
+    <button onclick="window.__runVerify()">运行自动验证</button>
+    <button onclick="window.__toggleArrow()">切换右图箭头 (arrow)</button>
+    <button onclick="window.__setArrowColor()">箭头换金色 / 恢复默认</button>
+  </div>
+  <div class="row">
+    <div class="cell"><h3>1. 对照组 arrow: false（dark）</h3><div id="chartCtrl" class="chart"></div></div>
+    <div class="cell"><h3>2. 实验组 arrow 默认开启（dark）</h3><div id="chartExp" class="chart"></div></div>
+  </div>
+  <table id="resultTable">
+    <thead><tr><th>#</th><th>断言</th><th>期望</th><th>实测</th><th>结果</th></tr></thead>
+    <tbody id="resultBody"></tbody>
+  </table>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    const POINT_COUNT = 12;
+    const EDGE_MARGIN = 8;
+    const TOL = 0.6;
+    let expArrowColor = null; // null = 继承浮层背景色
+
+    function buildData() {
+      const axisData = [];
+      for (let h = 0; h < POINT_COUNT; h++) {
+        axisData.push(`${String(h * 2).padStart(2, '0')}:00`);
+      }
+      const seriesNames = [
+        'kimi-k2.7-code-highspeed-cluster-a',
+        'hunyuan-role-play-preview-v4',
+        'deepseek-v4-pro-longcontext',
+        'glm-5.2-turbo-experimental',
+        'hy4-preview-internal-canary',
+        'mimo-v2.5-pro-reasoning',
+      ];
+      const seriesData = seriesNames.map((name) => {
+        const data = [];
+        for (let j = 0; j < POINT_COUNT; j++) {
+          data.push(Math.round(1000 + Math.random() * 40000));
+        }
+        return { data, type: 'line', smooth: true, name, lineStyle: { normal: { width: 2 } } };
+      });
+      return { axisData, seriesData };
+    }
+
+    function buildOption(tooltipExtra) {
+      const { axisData, seriesData } = buildData();
+      return {
+        animation: false,
+        xAxis: { type: 'category', boundaryGap: false, data: axisData },
+        yAxis: [{ type: 'value' }],
+        interaction: { hover: true },
+        tooltip: {
+          sortable: true,
+          enterable: true,
+          columns: [
+            { key: 'name', header: '名称' },
+            { key: 'value', header: '值' },
+          ],
+          ...tooltipExtra,
+        },
+        legend: { show: true, paddings: [10, 0, 0, 0] },
+        series: seriesData,
+      };
+    }
+
+    window.onload = function () {
+      const chartCtrl = new TCharts('line', document.getElementById('chartCtrl'));
+      chartCtrl.setOption(buildOption({ arrow: false }), 'dark');
+      const chartExp = new TCharts('line', document.getElementById('chartExp'));
+      chartExp.setOption(buildOption({}), 'dark');
+
+      window.charts = { ctrl: chartCtrl, exp: chartExp };
+    };
+
+    function rerenderExp() {
+      const arrow = expArrowColor === false ? false : (expArrowColor ? { color: expArrowColor } : true);
+      window.charts.exp.setOption(buildOption({ arrow }), 'dark');
+    }
+    window.__toggleArrow = function () {
+      expArrowColor = expArrowColor === false ? null : false;
+      rerenderExp();
+    };
+    window.__setArrowColor = function () {
+      expArrowColor = expArrowColor === '#ffd666' ? null : '#ffd666';
+      rerenderExp();
+    };
+
+    window.__runVerify = async function () {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const body = document.getElementById('resultBody');
+      body.innerHTML = '';
+      const results = [];
+      const check = (name, expected, actual, pass) => {
+        results.push({ name, expected, actual, pass });
+      };
+
+      const hoverAt = async (chart, idx) => {
+        const container = chart.container;
+        const cr = container.getBoundingClientRect();
+        const coord = chart.coordinateControl.getCoordinate().getCoordinateRect();
+        const px = cr.left + coord.x + (idx / (POINT_COUNT - 1)) * coord.width;
+        const py = cr.top + coord.y + coord.height * 0.5;
+        const e = new MouseEvent('mousemove', { clientX: px, clientY: py, bubbles: true, cancelable: true, view: window });
+        Object.defineProperty(e, 'offsetX', { get: () => px - cr.left });
+        Object.defineProperty(e, 'offsetY', { get: () => py - cr.top });
+        container.dispatchEvent(e);
+        // 320ms：与浅色 demo 一致，避开非 enterable tooltip 的 mouseleave 隐藏定时器（300ms）
+        await sleep(320);
+        return { x: px, y: py };
+      };
+
+      const readTip = (chart) => {
+        const tip = chart.tipContainer;
+        const innerLayer = tip.firstElementChild; // createInnerLayer 产物（箭头 append 在其后）
+        const arrow = tip.querySelector('[data-role="tvision-tooltip-arrow"]');
+        const left = parseFloat(tip.style.left);
+        const width = tip.clientWidth;
+        const scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+        const clientWidth = document.documentElement.clientWidth || window.innerWidth;
+        const viewportLeft = scrollX;
+        const viewportRight = scrollX + clientWidth;
+        let fillColor = null;
+        let borderColor = null;
+        if (arrow) {
+          const fill = arrow.lastElementChild; // fillTriangle
+          const border = arrow.firstElementChild; // borderTriangle
+          fillColor = fill ? (fill.style.borderBottomColor || fill.style.borderTopColor) : null;
+          borderColor = border ? (border.style.borderBottomColor || border.style.borderTopColor) : null;
+        }
+        // style.border 简写设置后，浏览器会把 borderColor 规范化为 rgb() 形式，与箭头
+        // borderTriangle 的 borderBottomColor 同为规范化值，可直接字符串比较
+        const bg = innerLayer ? innerLayer.style.backgroundColor : null;
+        const layerBorderColor = innerLayer ? innerLayer.style.borderColor : null;
+        return {
+          display: tip.style.display,
+          left,
+          width,
+          right: left + width,
+          viewportLeft,
+          viewportRight,
+          arrow: !!arrow,
+          arrowLeft: arrow ? parseFloat(arrow.style.left) : null,
+          fillColor,
+          borderColor,
+          bg,
+          layerBorderColor,
+        };
+      };
+
+      const fmt = (v) => (typeof v === 'number' ? Number(v.toFixed(2)) : String(v));
+
+      // 预热：master 首次 hover 会被吞掉，先在其他位置 hover 一次建立状态
+      await hoverAt(window.charts.exp, 7);
+
+      // D1 深色主题箭头颜色继承（中部命中）
+      await hoverAt(window.charts.exp, (POINT_COUNT - 1) / 2);
+      let t = readTip(window.charts.exp);
+      check(
+        'D1 箭头填充色 = 浮层背景色（dark）',
+        `fillColor == bg (${t.bg})`,
+        `fillColor=${t.fillColor} / bg=${t.bg}`,
+        t.arrow && t.fillColor === t.bg,
+      );
+      check(
+        'D2 箭头描边色 = 浮层边框色（dark）',
+        `borderColor == ${t.layerBorderColor}`,
+        `borderColor=${t.borderColor} / 浮层=${t.layerBorderColor}`,
+        t.arrow && !!t.layerBorderColor && t.borderColor === t.layerBorderColor,
+      );
+
+      // D3 左边缘收敛
+      await hoverAt(window.charts.exp, 0);
+      t = readTip(window.charts.exp);
+      check(
+        'D3 左边缘收敛（exp, dark）',
+        `left >= ${EDGE_MARGIN}`,
+        `left=${fmt(t.left)}`,
+        t.display !== 'none' && t.left >= t.viewportLeft + EDGE_MARGIN - TOL,
+      );
+      check(
+        'D3 左边缘箭头存在（exp, dark）',
+        'arrow 存在',
+        t.arrow ? `arrowLeft=${fmt(t.arrowLeft)}` : '无箭头',
+        t.arrow,
+      );
+
+      // D4 右边缘收敛
+      await hoverAt(window.charts.exp, POINT_COUNT - 1);
+      t = readTip(window.charts.exp);
+      check(
+        'D4 右边缘收敛（exp, dark）',
+        `right <= viewportRight - ${EDGE_MARGIN}`,
+        `right=${fmt(t.right)} / 视口右缘=${fmt(t.viewportRight)}`,
+        t.display !== 'none' && t.right <= t.viewportRight - EDGE_MARGIN + TOL,
+      );
+
+      // D5 对照组无箭头
+      await hoverAt(window.charts.ctrl, (POINT_COUNT - 1) / 2);
+      t = readTip(window.charts.ctrl);
+      check(
+        'D5 对照组无箭头（ctrl, dark）',
+        '无 [data-role=tvision-tooltip-arrow] 元素',
+        t.arrow ? '存在箭头' : '无箭头',
+        !t.arrow,
+      );
+
+      // D6 arrow.color 覆盖。setOption 后同位置 hover 可能不刷新，先 hover 到新位置再回读
+      const prevColor = expArrowColor;
+      expArrowColor = '#ffd666';
+      rerenderExp();
+      await hoverAt(window.charts.exp, 8);
+      await hoverAt(window.charts.exp, 9);
+      t = readTip(window.charts.exp);
+      check(
+        'D6 arrow.color 显式覆盖（dark）',
+        "fillColor = 'rgb(255, 214, 102)' (#ffd666)",
+        `fillColor=${t.fillColor}`,
+        t.fillColor === 'rgb(255, 214, 102)',
+      );
+      expArrowColor = prevColor;
+      rerenderExp();
+      await hoverAt(window.charts.exp, 4);
+      await hoverAt(window.charts.exp, 3);
+
+      results.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i + 1}</td><td>${r.name}</td><td>${r.expected}</td><td>${r.actual}</td>`
+          + `<td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</td>`;
+        body.appendChild(tr);
+      });
+      return results.map((r) => `${r.pass ? 'PASS' : 'FAIL'} ${r.name}`);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 240px;
+            width: 100%;
+        }
+
+        .dark-cell {
+            background: #181B24;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: 100%;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：饼图无数据占位色改读主题的 <code>noDataColor</code>（v2 提交 9cdf05c9）</b><br />
+        六张饼图的 <code>series.data</code> 都是<b>空数组</b>，都会走「无数据占位饼」分支，只有主题名 / 用户配置不同。<br />
+        改前：<code>chartPieComponent</code> 硬编码 <code>getTheme() === 'dark' ? '#2C2C2C' : '#DCDCDC'</code>，
+        <b>只有主题名恰为 <code>dark</code> 才给深色占位</b>，<code>cloud.dark</code> / <code>tvision.dark</code> / <code>cloud3.dark</code> 都只能拿到浅灰 <code>#DCDCDC</code>。<br />
+        改后：读 <code>option.noDataColor</code>，由各主题声明。<br />
+        1. <b>主题字段</b>：表格 <code>option.noDataColor</code> 一栏 —— <code>default</code>/<code>cloud3</code> 为 <code>#DCDCDC</code>；<code>dark</code>/<code>cloud3.dark</code> 为 <code>#2C2C2C</code>；
+        <code>cloud.dark</code> 为 <code>undefined</code>（v2 没给 tCloud2 系列配，属于 v2 现状，会走 <code>#DCDCDC</code> 兜底）。<br />
+        2. <b>实际渲染</b>：表格最后一列统计画布上<b>出现次数最多的颜色</b>（占位饼是单色实心环），应与上面的配置值一致 ——
+        <code>rgb(220,220,220)</code> = <code>#DCDCDC</code>，<code>rgb(44,44,44)</code> = <code>#2C2C2C</code>。<br />
+        3. <b>关键差异</b>：<code>cloud3.dark</code> 这一张，改前是浅灰 <code>#DCDCDC</code>、改后应为深灰 <code>#2C2C2C</code>。<br />
+        4. <b>用户优先级</b>：最后一张在 <code>setOption</code> 里显式传 <code>noDataColor: '#C40011'</code>，应盖过主题值 → <code>rgb(196,0,17)</code>。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>1. default</h3>
+            <p>主题配 #DCDCDC</p>
+            <div id="chartDefault" class="chart"></div>
+        </div>
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">2. dark</h3>
+            <p style="color:#81868C;">主题配 #2C2C2C（改前唯一生效的深色）</p>
+            <div id="chartDark" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">3. cloud.dark（v2 未配）</h3>
+            <p style="color:#81868C;">主题无 noDataColor → 兜底 #DCDCDC</p>
+            <div id="chartCloudDark" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>4. cloud3</h3>
+            <p>主题配 #DCDCDC</p>
+            <div id="chartCloud3" class="chart"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="cell dark-cell">
+            <h3 style="color:#fff;">5. cloud3.dark（本次关键差异）</h3>
+            <p style="color:#81868C;">改前浅灰 → 改后应为 #2C2C2C</p>
+            <div id="chartCloud3Dark" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>6. cloud3 + 用户覆盖</h3>
+            <p>显式传 noDataColor: #C40011，应盖过主题</p>
+            <div id="chartUser" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">占位饼配色解析结果 + 画布主色统计</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // 空数据 -> 走「无数据占位饼」分支
+        var buildOption = function (extra) {
+            var option = {
+                animation: false,
+                legend: { show: false },
+                tooltip: { show: false },
+                series: [{
+                    name: '访问来源',
+                    type: 'pie',
+                    radius: ['0', '60%'],
+                    data: [],
+                }],
+            };
+            if (extra) {
+                for (var k in extra) option[k] = extra[k];
+            }
+            return option;
+        };
+
+        var CASES = [
+            { key: 'chartDefault', theme: 'default', label: 'default', extra: null },
+            { key: 'chartDark', theme: 'dark', label: 'dark', extra: null },
+            { key: 'chartCloudDark', theme: 'cloud.dark', label: 'cloud.dark', extra: null },
+            { key: 'chartCloud3', theme: 'cloud3', label: 'cloud3', extra: null },
+            { key: 'chartCloud3Dark', theme: 'cloud3.dark', label: 'cloud3.dark', extra: null },
+            { key: 'chartUser', theme: 'cloud3', label: 'cloud3 + 用户覆盖', extra: { noDataColor: '#C40011' } },
+        ];
+
+        window.charts = {};
+        CASES.forEach(function (item) {
+            var chart = new TCharts('pie', document.getElementById(item.key));
+            chart.setOption(buildOption(item.extra), item.theme);
+            window.charts[item.key] = chart;
+        });
+
+        /**
+         * 统计容器里所有 canvas 上出现次数最多的颜色。
+         * 占位饼是单色实心圆环，所以主色就是它的填充色。
+         */
+        var dominantColor = function (container) {
+            var canvases = container.querySelectorAll('canvas');
+            var hist = {};
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var data;
+                try {
+                    data = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue;
+                }
+                for (var p = 0; p < data.length; p += 4) {
+                    // 只统计不透明像素，避免抗锯齿边缘干扰
+                    if (data[p + 3] < 250) continue;
+                    var key = data[p] + ',' + data[p + 1] + ',' + data[p + 2];
+                    hist[key] = (hist[key] || 0) + 1;
+                }
+            }
+            var bestKey = null, bestCnt = 0;
+            for (var k in hist) {
+                if (hist[k] > bestCnt) { bestCnt = hist[k]; bestKey = k; }
+            }
+            if (!bestKey) return null;
+            var rgb = bestKey.split(',');
+            return { r: +rgb[0], g: +rgb[1], b: +rgb[2], count: bestCnt };
+        };
+
+        var COLUMNS = [
+            ['主题入参', function (om, item) { return item.label; }],
+            ['getTheme()', function (om) { return String(om.getTheme()); }],
+            ['isDarkTheme()', function (om) { return String(om.isDarkTheme()); }],
+            ['option.noDataColor', function (om) { return String(om.getOption()?.noDataColor); }],
+            ['画布主色', function (om, item) {
+                var c = dominantColor(document.getElementById(item.key));
+                return c ? `rgb(${c.r}, ${c.g}, ${c.b}) × ${c.count}` : '(采样失败)';
+            }],
+        ];
+
+        var table = document.getElementById('resultTable');
+        var renderTable = function () {
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>'
+                + CASES.map(function (item) {
+                    var om = window.charts[item.key].optionManager;
+                    return '<tr>' + COLUMNS.map(function (c) { return `<td>${c[1](om, item)}</td>`; }).join('') + '</tr>';
+                }).join('');
+        };
+
+        // 主题字段同步可读，先渲染一版；像素统计要等画布画完，800ms 后再刷新
+        renderTable();
+        setTimeout(renderTable, 800);
+    };
+</script>
+
+</html>

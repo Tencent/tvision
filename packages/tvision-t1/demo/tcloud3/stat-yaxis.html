@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .cell {
+            width: 50%;
+        }
+
+        .cell h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .cell p {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .chart {
+            height: 200px;
+            width: 100%;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：数字统计组件（BasicStat）的 y 轴样式（v2 提交 9a519ff3 + f635a4c2）</b><br />
+        React 组件包（<code>tvision-t1-component</code>）因缺少 react / tvision-charts 依赖<b>无法构建运行</b>，
+        所以这里用 umd 产物直接渲染 <code>BasicStat.adaptorStatOptions()</code> 生成的 yAxis 配置，对比改动前后的效果。<br />
+        <b>为什么必须用 cloud3 主题</b>：cloud3 的 <code>yAxis.axisLine.show</code> 是 <b>true</b>（见 <code>theme/presets/tcloud3/tCloud3.ts</code>），
+        而其他主题（default / cloud / dark 等）本来就是 false。只有用 cloud3，改动前后的差异才看得出来 ——
+        这也正是 v2 在测 tcloud3 皮肤时才会发现这个问题并提交的原因。<br />
+        1. <b>配置</b>：右侧（新）应 <code>show = false</code>、<code>axisLine.show = false</code>；左侧（旧）两者都缺失/为 true。<br />
+        2. <b>渲染</b>：统计轴线颜色 <code>#f2f2f2</code> 的像素数 —— 左侧（旧）应 &gt; 0（能看到一条竖线），右侧（新）应 ≈ 0。
+        x 轴已整轴隐藏，避免同色干扰。<br />
+        3. <b>layout</b>：<code>AbstractAxis.getViewRect()</code> 里 <code>show</code> 也会参与计算，
+        隐藏后 y 轴不再占用布局空间，右侧绘图区会更靠左（对比两张图折线的最左端 x）。
+    </div>
+
+    <div class="row">
+        <div class="cell">
+            <h3>① 旧配置（改动前）</h3>
+            <p>yAxis 只关了 axisLabel / splitLine，cloud3 的轴线仍会画出来</p>
+            <div id="statOld" class="chart"></div>
+        </div>
+        <div class="cell">
+            <h3>② 新配置（两个提交后）</h3>
+            <p>yAxis.show = false + axisLine.show = false</p>
+            <div id="statNew" class="chart"></div>
+        </div>
+    </div>
+
+    <h3 style="font-size:14px;">解析结果 + 轴线像素统计</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var axisData = ['1日', '2日', '3日', '4日', '5日', '6日', '7日'];
+        var values = [12, 34, 21, 45, 38, 52, 47];
+
+        // 公共部分：与 BasicStat.adaptorStatOptions() 保持一致
+        var buildBase = function () {
+            return {
+                animation: false,
+                grid: { top: 0, left: 0, bottom: 0, right: 0 },
+                legend: { show: false },
+                tooltip: { show: false },
+                // x 轴整轴隐藏，避免与 y 轴同色（cloud3 轴线都是 #f2f2f2）干扰像素统计
+                xAxis: { show: false, type: 'category', boundaryGap: false, data: axisData },
+                series: [{
+                    data: values,
+                    type: 'line',
+                    smooth: false,
+                    name: '新注册用户数',
+                    lineStyle: { width: 1 },
+                    areaStyle: { color: '#E8F0FF', opacity: 0.6 },
+                }],
+                stat: {
+                    title: { padding: [4, 10], value: '' },
+                    label: {
+                        formatter: function (value) { return value; },
+                        padding: [10, 10],
+                        value: 0,
+                    },
+                    // 注意：showArea 的语义和名字相反 —— 实测 showArea: true 时只画统计文字、
+                    // 折线不画；showArea: false 才会把折线一起画出来（v2 的 stat.html 用的也是 false）。
+                    // 这里要看到 y 轴区域，所以用 false。
+                    showArea: false,
+                    unit: 'K',
+                },
+            };
+        };
+
+        // ① 旧配置：v2 两个提交之前 master / v2 的 BasicStat 生成的样子
+        var oldOption = buildBase();
+        oldOption.yAxis = {
+            type: 'value',
+            axisLabel: { inside: false, show: false },
+            max: 70,
+            splitLine: {
+                show: false,
+                formatter: function () { return ''; },
+            },
+        };
+
+        // ② 新配置：BasicStat.adaptorStatOptions() 现在的样子
+        var newOption = buildBase();
+        newOption.yAxis = {
+            type: 'value',
+            show: false,
+            axisLabel: { inside: false, show: false },
+            splitLine: {
+                show: false,
+            },
+            axisLine: {
+                show: false,
+            },
+            max: 70,
+        };
+
+        window.charts = {};
+        [['statOld', oldOption], ['statNew', newOption]].forEach(function (pair) {
+            var chart = new TCharts('line', document.getElementById(pair[0]));
+            chart.setOption(pair[1], 'cloud3');
+            window.charts[pair[0]] = chart;
+        });
+
+        /** 统计容器里所有 canvas 上指定颜色的像素数（cloud3 轴线色 #f2f2f2） */
+        var countColor = function (container, hex) {
+            var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            var rgb = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+            var n = 0;
+            var canvases = container.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d;
+                try {
+                    d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue;
+                }
+                for (var p = 0; p < d.length; p += 4) {
+                    if (Math.abs(d[p] - rgb[0]) > 2) continue;
+                    if (Math.abs(d[p + 1] - rgb[1]) > 2) continue;
+                    if (Math.abs(d[p + 2] - rgb[2]) > 2) continue;
+                    if (d[p + 3] > 0) n++;
+                }
+            }
+            return n;
+        };
+
+        /** 最左侧被绘制像素的 x（用于看 y 轴是否仍占用布局空间） */
+        var leftmostPaintedX = function (container) {
+            var min = Infinity;
+            var canvases = container.querySelectorAll('canvas');
+            for (var i = 0; i < canvases.length; i++) {
+                var cv = canvases[i];
+                if (!cv.width || !cv.height) continue;
+                var d;
+                try {
+                    d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+                } catch (e) {
+                    continue;
+                }
+                for (var y = 0; y < cv.height; y++) {
+                    for (var x = 0; x < cv.width; x++) {
+                        if (d[(y * cv.width + x) * 4 + 3] > 0) {
+                            if (x < min) min = x;
+                            break;
+                        }
+                    }
+                    if (min === 0) break;
+                }
+            }
+            return min === Infinity ? -1 : min;
+        };
+
+        var CASES = [
+            { key: 'statOld', label: '① 旧配置' },
+            { key: 'statNew', label: '② 新配置' },
+        ];
+
+        var COLUMNS = [
+            ['用例', function (om, item) { return item.label; }],
+            ['getTheme()', function (om) { return String(om.getTheme()); }],
+            ['yAxis.show', function (om) {
+                var y = om.getFromOption('yAxis');
+                return String((Array.isArray(y) ? y[0] : y)?.show);
+            }],
+            ['yAxis.axisLine.show', function (om) {
+                var y = om.getFromOption('yAxis');
+                return String((Array.isArray(y) ? y[0] : y)?.axisLine?.show);
+            }],
+            ['yAxis.axisLabel.show', function (om) {
+                var y = om.getFromOption('yAxis');
+                return String((Array.isArray(y) ? y[0] : y)?.axisLabel?.show);
+            }],
+            ['#f2f2f2 轴线像素', function (om, item) {
+                return String(countColor(document.getElementById(item.key), '#f2f2f2'));
+            }],
+            ['最左绘制像素 x', function (om, item) {
+                return String(leftmostPaintedX(document.getElementById(item.key)));
+            }],
+        ];
+
+        var table = document.getElementById('resultTable');
+        var renderTable = function () {
+            table.innerHTML = '<tr>' + COLUMNS.map(function (c) { return `<th>${c[0]}</th>`; }).join('') + '</tr>'
+                + CASES.map(function (item) {
+                    var om = window.charts[item.key].optionManager;
+                    return '<tr>' + COLUMNS.map(function (c) { return `<td>${c[1](om, item)}</td>`; }).join('') + '</tr>';
+                }).join('');
+        };
+
+        renderTable();
+        setTimeout(renderTable, 1000);
+    };
+</script>
+
+</html>

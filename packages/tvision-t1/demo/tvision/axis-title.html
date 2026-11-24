@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TVision风格Demo</title>
+  <style>
+    .box {
+        height:400px;
+        width:1000px;
+        margin-bottom: 40px;
+    }
+    .box.dark {
+        background-color: #242424;
+    }
+    .toolbox label {
+        display: inline-flex;
+        width: 400px;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .toolbox input, .toolbox select {
+        width: 160px;
+        box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="test" class="box"></div>
+  <div class="toolbox">
+    <div>
+        <label for="whichAxis">坐标轴：
+            <select id="whichAxis" name="whichAxis">
+                <option value="x" selected>X轴</option>
+                <Option value="y">Y轴</Option>
+            </select>
+        </label>
+    </div>
+    <div>
+        <label for="titlePosition">标题位置：
+            <select id="titlePosition" name="titlePosition">
+                <option value="default" selected>默认位置</option>
+                <option value="bottom">底部（旧版）</option>
+                <option value="start">坐标轴起点</option>
+                <option value="middle">坐标轴中点</option>
+                <option value="end">坐标轴终点</option>
+            </select>
+        </label>
+        <span>选择“默认”时对齐方向配置无效</span>
+    </div>
+    <div>
+        <label for="titleAlign">标题对齐方向：
+            <select id="titleAlign" name="titleAlign">
+                <option value="left">左对齐</option>
+                <option value="middle" selected>居中</option>
+                <option value="right">右对齐</option>
+            </select>
+        </label>
+    </div>
+    <div>
+        <label for="titleGap">标题与坐标轴区域间距：
+            <input type="number" name="titleGap" id="titleGap" placeholder="" value="" />
+        </label>
+    </div>
+    <div>
+        <br/>
+        <button id="update">更新</button>
+    </div>
+  </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+var copy = function(obj) {
+  return JSON.parse(JSON.stringify(obj));
+};
+function loadJSON(url, callback) {
+    var request = new XMLHttpRequest();
+    request.open("get", url);/*设置请求方法与路径*/
+    request.send(null);/*不发送数据到服务器*/
+    request.onload = function () {/*XHR对象获取到返回信息后执行*/
+        if (request.status == 200) {/*返回状态为200，即为数据获取成功*/
+        var json = JSON.parse(request.responseText);
+        callback && callback(json)
+        }
+    }
+}
+</script>
+
+<script>
+var barOption = {
+    tooltip: {
+        trigger: 'axis',
+        show: true,
+    },
+    grid: { "left": 60, "right": 60, "bottom": 40, "top": 40, "containLabel": true },
+    xAxis:
+    {
+        title: {
+            text: 'x轴名称',
+            // position: 'top',
+            textStyle: {},
+        },
+        boundaryGap: true,
+        type: 'category',
+        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        axisTick: {
+            alignWithLabel: true
+        },
+    },
+    yAxis: {
+        type: 'value',
+        title: {
+            text: 'y轴名称',
+            // gap: 20,
+            // position: 'bottom',
+            textStyle: {
+            }
+        }
+    },
+    series: [
+        {
+            name: '直接访问',
+            type: 'bar',
+            data: [10, 52, 200, 334, 390, 330, 220],
+        },
+    ]
+};
+const chart = new TCharts('bar', document.getElementById('test'));
+window.barChart = chart;
+chart.setOption(barOption, 'tvision');
+
+document.getElementById('update').addEventListener('click', function(event) {
+    const whichAxis = document.getElementById('whichAxis');
+    const titlePosition = document.getElementById('titlePosition');
+    const titleAlign = document.getElementById('titleAlign');
+    const titleGap = document.getElementById('titleGap');
+    const option = copy(barOption);
+    const axis = option[`${whichAxis.value}Axis`];
+    if (axis) {
+      axis.title.position = titlePosition.value === 'default' ? '' : titlePosition.value;
+      axis.title.textStyle.align = titleAlign.value;
+      axis.title.gap = Number(titleGap.value);
+      option.title = {
+        text: `${whichAxis.value}轴，位置${axis.title.position}，对齐${axis.title.textStyle.align}，间距${axis.title.gap}`,
+        show: true,
+      }
+    }
+    console.log(option);
+    barChart.setOption(option, 'tvision');
+});
+</script>
+
+</html>

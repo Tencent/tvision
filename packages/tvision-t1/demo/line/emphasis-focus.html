@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>Line - emphasis.focus Demo</title>
+  <style>
+    body {
+      font-family: PingFang SC, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f7fa;
+    }
+    h2 { margin: 8px 0; }
+    .desc { color: #666; font-size: 12px; margin-bottom: 12px; }
+    .tip {
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+      color: #8b7212;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.7;
+    }
+    .tip.blue {
+      background: #e6f4ff;
+      border-color: #91caff;
+      color: #0958d9;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 20px 0;
+    }
+    .toolbar button {
+      padding: 6px 14px;
+      border: 1px solid #d5dbe0;
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #333;
+    }
+    .toolbar button:hover { border-color: #3266FF; color: #3266FF; }
+    .toolbar button.active {
+      background: #3266FF;
+      color: #fff;
+      border-color: #3266FF;
+    }
+    .chart-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      padding: 20px 20px 40px 20px;
+      margin-bottom: 24px;
+    }
+    .chart-title { font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+    .chart-sub { color: #999; font-size: 12px; margin-bottom: 10px; }
+    .chart { width: 100%; height: 320px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-green { background: #e6ffed; color: #0f7a3f; border: 1px solid #b4e8c7; }
+    .badge-blue  { background: #e6f4ff; color: #0958d9; border: 1px solid #91caff; }
+    .badge-orange{ background: #fff2e8; color: #d4642c; border: 1px solid #ffcfa6; }
+  </style>
+</head>
+
+<body>
+  <h2>折线图 · emphasis.focus 联动淡化验证</h2>
+  <div class="desc">
+    图例 hover、折线自身 hover 两种输入都会触发 focus='series' 的联动淡化。鼠标离开后恢复。
+  </div>
+
+  <!-- ========== Card 1: 图例 hover · focus 切换对比 ========== -->
+  <div class="chart-card">
+    <div class="chart-title">1. 图例 hover 联动 <span class="badge badge-blue">focus 可切换</span></div>
+    <div class="chart-sub">切换下方按钮，观察把鼠标悬停到图例项上时折线的淡化行为。</div>
+    <div class="tip">
+      ✅ 预期：<br>
+      · <b>focus: 'none'</b>（默认）：hover 图例项时其它系列<b>不发生任何淡化</b><br>
+      · <b>focus: 'series'</b>：hover 图例项时，其它系列 lineOpacity=0.15，命中系列保持 1<br>
+      · 鼠标移出图例或离开画布时，所有系列恢复 lineOpacity=1<br>
+      · 图例点击隐藏/显示系列的能力不受影响
+    </div>
+    <div class="toolbar">
+      <button id="btn-none" class="active" onclick="setFocus('none')">focus: 'none'（默认）</button>
+      <button id="btn-series" onclick="setFocus('series')">focus: 'series'</button>
+    </div>
+    <div id="chart1" class="chart"></div>
+  </div>
+
+  <!-- ========== Card 2: 折线自身 hover 验证 ========== -->
+  <div class="chart-card">
+    <div class="chart-title">2. 折线自身 hover 联动 <span class="badge badge-green">focus='series' 固定</span></div>
+    <div class="chart-sub">鼠标直接压在任意一条折线轨迹上，该条保持高亮，其它淡化。</div>
+    <div class="tip blue">
+      ✅ 预期：<br>
+      · 鼠标<b>直接压在折线轨迹上</b>（smooth 的曲线/直线都支持）→ 命中线 opacity=1，其它 0.15<br>
+      · 鼠标移开轨迹但仍在坐标区内 → 自动恢复<br>
+      · 鼠标离开坐标区 → 全部恢复<br>
+      · 与图例 hover <b>共存</b>且<b>折线 hover 优先</b>（鼠标在图例上又移到折线时以折线命中为准）
+    </div>
+    <div id="chart2" class="chart"></div>
+  </div>
+
+  <!-- ========== Card 3: visualMap 分色 + focus ========== -->
+  <div class="chart-card">
+    <div class="chart-title">
+      3. visualMap 分色场景 <span class="badge badge-orange">focus='series' + pieces</span>
+    </div>
+    <div class="chart-sub">验证 focus 淡化在 visualMap 分色折线上是否生效。</div>
+    <div class="tip">
+      ✅ 预期：<br>
+      · hover 图例或折线轨迹时，<b>整条分色折线（含渐变过渡段）均按 0.15 淡化</b><br>
+      · <b>分色点标记（showType=scatter / scatter-triangle）同步淡化</b><br>
+      · <b>柱型标记（barWidth&gt;0）同步淡化</b><br>
+      · 命中线保持原色不变
+    </div>
+    <div id="chart3" class="chart"></div>
+  </div>
+
+  <!-- ========== Card 4: tooltip 不显示时 focus 仍生效 ========== -->
+  <div class="chart-card">
+    <div class="chart-title">
+      4. tooltip 关闭时的 focus 行为 <span class="badge badge-blue">tooltip.show=false</span>
+    </div>
+    <div class="chart-sub">验证 focus 联动淡化独立于 tooltip UI 是否显示。</div>
+    <div class="tip">
+      ✅ 预期：<br>
+      · 虽然 tooltip 不弹出，<b>图例 hover 与折线 hover 的淡化仍然生效</b><br>
+      · focus 淡化与 tooltip 完全解耦，<code>tooltip.show=false</code> 不影响淡化联动
+    </div>
+    <div id="chart4" class="chart"></div>
+  </div>
+
+  <!-- ========== Card 5: focus 与 tooltip.triggerOn='click' 解耦 ========== -->
+  <div class="chart-card">
+    <div class="chart-title">
+      5. focus 与 triggerOn='click' 解耦 <span class="badge badge-orange">focus='series' + triggerOn:'click'</span>
+    </div>
+    <div class="chart-sub">对齐 ECharts：tooltip 由点击触发，但 hover 淡化联动不受影响。</div>
+    <div class="tip">
+      ✅ 预期（两套机制互不干扰）：<br>
+      · <b>hover 图例/折线</b> → 淡化联动正常生效（<b>不</b>因 triggerOn='click' 而失效）<br>
+      · <b>hover</b> 时 <b>不</b>弹 tooltip（triggerOn='click' 的行为）<br>
+      · <b>点击</b>数据点 → 弹出 tooltip，与淡化状态互不影响<br>
+      · 移出图表 → 淡化复位、tooltip 关闭
+    </div>
+    <div id="chart5" class="chart"></div>
+  </div>
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  // ==================== 公共数据 ====================
+  var xData = [];
+  for (var h = 9; h < 17; h++) {
+    for (var m = 0; m < 60; m += 5) {
+      xData.push((h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m));
+    }
+  }
+  function seed(n, base, delta, phase) {
+    var arr = [];
+    for (var i = 0; i < n; i++) {
+      arr.push(base + Math.round(Math.sin((i + (phase || 0)) / 6) * delta + Math.random() * delta / 3));
+    }
+    return arr;
+  }
+  var seriesA = seed(xData.length, 78, 6, 0);
+  var seriesB = seed(xData.length, 42, 8, 1);
+  var seriesC = seed(xData.length, 20, 5, 2);
+  var seriesD = seed(xData.length, 60, 10, 3);
+
+  // ==================== Card 1: 图例 hover 切换 ====================
+  var currentFocus = 'none';
+  var chart1;
+
+  function buildOption1() {
+    return {
+      tooltip: { show: true },
+      grid: { top: 30, left: 40, bottom: 40, right: 20 },
+      legend: { show: true, data: ['数据A', '数据B', '数据C', '数据D'], right: 10 },
+      xAxis: { data: xData },
+      yAxis: { axisLabel: { formatter: function (v) { return v; } } },
+      series: [
+        { name: '数据A', type: 'line', showSymbol: false, smooth: true, data: seriesA,
+          lineStyle: { normal: { width: 2, color: '#006eff' } }, emphasis: { focus: currentFocus } },
+        { name: '数据B', type: 'line', showSymbol: false, data: seriesB,
+          lineStyle: { normal: { width: 1, color: '#29cc85' } }, emphasis: { focus: currentFocus } },
+        { name: '数据C', type: 'line', showSymbol: false, data: seriesC,
+          lineStyle: { normal: { width: 1, color: '#ffbb00' } }, emphasis: { focus: currentFocus } },
+        { name: '数据D', type: 'line', showSymbol: false, data: seriesD,
+          lineStyle: { normal: { width: 1, color: '#e54545' } }, emphasis: { focus: currentFocus } },
+      ],
+    };
+  }
+
+  function setFocus(f) {
+    currentFocus = f;
+    ['none', 'series'].forEach(function (k) {
+      var el = document.getElementById('btn-' + k);
+      if (el) el.classList.toggle('active', k === f);
+    });
+    chart1.setOption(buildOption1(), 'default');
+  }
+
+  // ==================== Card 2: 折线自身 hover ====================
+  // 为了便于命中，用稀疏点 + 加粗线
+  var xData2 = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+  function buildOption2() {
+    return {
+      tooltip: { show: true },
+      grid: { top: 30, left: 40, bottom: 40, right: 20 },
+      legend: { show: true, data: ['CPU', '内存', '磁盘', '网络'], right: 10 },
+      xAxis: { data: xData2, type: 'category' },
+      yAxis: {},
+      series: [
+        { name: 'CPU', type: 'line', showSymbol: true, smooth: true,
+          data: [10, 32, 25, 45, 60, 55, 48, 70, 65, 50, 42, 38],
+          lineStyle: { normal: { width: 3, color: '#006eff' } },
+          emphasis: { focus: 'series' } },
+        { name: '内存', type: 'line', showSymbol: true,
+          data: [40, 45, 50, 55, 60, 65, 70, 72, 68, 60, 55, 52],
+          lineStyle: { normal: { width: 3, color: '#29cc85' } },
+          emphasis: { focus: 'series' } },
+        { name: '磁盘', type: 'line', showSymbol: true, smooth: true,
+          data: [80, 82, 85, 83, 86, 88, 90, 89, 91, 90, 88, 87],
+          lineStyle: { normal: { width: 3, color: '#ffbb00' } },
+          emphasis: { focus: 'series' } },
+        { name: '网络', type: 'line', showSymbol: true,
+          data: [20, 15, 25, 30, 22, 18, 28, 35, 30, 25, 20, 15],
+          lineStyle: { normal: { width: 3, color: '#e54545' } },
+          emphasis: { focus: 'series' } },
+      ],
+    };
+  }
+
+  // ==================== Card 3: visualMap 分色 ====================
+  function buildOption3() {
+    return {
+      tooltip: { show: true },
+      grid: { top: 30, left: 50, bottom: 40, right: 20 },
+      legend: { show: true, data: ['工资收入', '兼职收入'], right: 10 },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月'],
+      },
+      yAxis: {},
+      series: [
+        {
+          name: '工资收入',
+          type: 'line',
+          data: [3500, 3800, 4100, 3200, 10600, 15300, 20000, 22000],
+          showType: ['line', 'scatter'],
+          lineStyle: { normal: { width: 3 } },
+          emphasis: { focus: 'series' },
+        },
+        {
+          name: '兼职收入',
+          type: 'line',
+          data: [2100, 15000, 8000, 500, 18000, 1500, 17500, 3000],
+          showType: ['line', 'scatter'],
+          lineStyle: { normal: { width: 3 } },
+          emphasis: { focus: 'series' },
+        },
+      ],
+      visualMap: {
+        show: false,
+        dimension: 1,
+        pieces: [
+          { lte: 5000,  color: '#29cc85' },
+          { gt: 5000, lte: 12000, color: '#ffbb00' },
+          { gt: 12000, color: '#e54545' },
+        ],
+      },
+    };
+  }
+
+  // ==================== Card 4: tooltip.show=false ====================
+  function buildOption4() {
+    return {
+      tooltip: { show: false }, // 关键：tooltip UI 不显示
+      grid: { top: 30, left: 40, bottom: 40, right: 20 },
+      legend: { show: true, data: ['服务A', '服务B', '服务C'], right: 10 },
+      xAxis: { data: xData2, type: 'category' },
+      yAxis: {},
+      series: [
+        { name: '服务A', type: 'line', showSymbol: false, smooth: true,
+          data: [30, 42, 55, 48, 62, 70, 65, 72, 80, 78, 70, 65],
+          lineStyle: { normal: { width: 3, color: '#006eff' } },
+          emphasis: { focus: 'series' } },
+        { name: '服务B', type: 'line', showSymbol: false,
+          data: [55, 50, 58, 65, 70, 68, 72, 75, 70, 65, 60, 58],
+          lineStyle: { normal: { width: 3, color: '#29cc85' } },
+          emphasis: { focus: 'series' } },
+        { name: '服务C', type: 'line', showSymbol: false, smooth: true,
+          data: [20, 25, 22, 30, 28, 35, 40, 38, 42, 45, 40, 35],
+          lineStyle: { normal: { width: 3, color: '#e54545' } },
+          emphasis: { focus: 'series' } },
+      ],
+    };
+  }
+
+  // ==================== Card 5: focus + triggerOn='click' 解耦 ====================
+  function buildOption5() {
+    return {
+      tooltip: { show: true, triggerOn: 'click' }, // 关键：tooltip 仅点击触发
+      grid: { top: 30, left: 40, bottom: 40, right: 20 },
+      legend: { show: true, data: ['集群A', '集群B', '集群C'], right: 10 },
+      xAxis: { data: xData2, type: 'category' },
+      yAxis: {},
+      series: [
+        { name: '集群A', type: 'line', showSymbol: true, smooth: true,
+          data: [30, 42, 55, 48, 62, 70, 65, 72, 80, 78, 70, 65],
+          lineStyle: { normal: { width: 3, color: '#006eff' } },
+          emphasis: { focus: 'series' } },
+        { name: '集群B', type: 'line', showSymbol: true,
+          data: [55, 50, 58, 65, 70, 68, 72, 75, 70, 65, 60, 58],
+          lineStyle: { normal: { width: 3, color: '#29cc85' } },
+          emphasis: { focus: 'series' } },
+        { name: '集群C', type: 'line', showSymbol: true, smooth: true,
+          data: [20, 25, 22, 30, 28, 35, 40, 38, 42, 45, 40, 35],
+          lineStyle: { normal: { width: 3, color: '#e54545' } },
+          emphasis: { focus: 'series' } },
+      ],
+    };
+  }
+
+  // ==================== init ====================
+  window.onload = function () {
+    chart1 = new TCharts('line', document.getElementById('chart1'));
+    chart1.setOption(buildOption1(), 'default');
+
+    var chart2 = new TCharts('line', document.getElementById('chart2'));
+    chart2.setOption(buildOption2(), 'default');
+
+    var chart3 = new TCharts('line', document.getElementById('chart3'));
+    chart3.setOption(buildOption3(), 'default');
+
+    var chart4 = new TCharts('line', document.getElementById('chart4'));
+    chart4.setOption(buildOption4(), 'default');
+
+    var chart5 = new TCharts('line', document.getElementById('chart5'));
+    chart5.setOption(buildOption5(), 'default');
+
+    // 调试便利
+    window.chart1 = chart1;
+    window.chart2 = chart2;
+    window.chart3 = chart3;
+    window.chart4 = chart4;
+    window.chart5 = chart5;
+  };
+</script>
+
+</html>

@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - site
+
+# 保留 npm 安装时已使用的依赖安装脚本。
+allowBuilds:
+  core-js: true
+  core-js-pure: true
+  ejs: true
+  esbuild: true
+  husky: true

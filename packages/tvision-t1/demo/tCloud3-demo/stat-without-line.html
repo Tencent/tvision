@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+</head>
+<body>
+    <div style="display: flex;width: 90%;"> 
+        <div id="test" style="height:200px;padding:10px;width: 50%;"></div>
+        <div id="test2" style="height:200px;padding:10px;width: 50%;"></div>
+    </div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const line = 1;
+        const point = 60;
+        const mock = [];
+        for (let i = 0; i < line; i++) {
+            let line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (let j = 0; j < point; j++) {
+                line.xAxis.push(1587959414 + j * 60);
+                line.data.push(null);
+                line.name = `ins-demo674-${i}`;
+            }
+            mock.push(line);
+        }
+        let axisData = [];
+        const seriesData = [];
+        mock.forEach((lineData, index) => {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data: lineData.data,
+                type: 'line',
+                smooth: false,
+                name: lineData.name,
+                sampling: true,
+                lineStyle: {
+                    width: 1,
+                    opacity: 0,
+                },
+                areaStyle: {
+                   color: "#fff",
+                   opacity: 0.2
+                },
+            });
+        });
+
+        var option = {
+            title:{
+                show: true,
+                text:'新注册用户数',
+                textStyle:{
+                    color:'#262626',
+                    fontSize: 14,
+                },
+                textAlign:'center'
+            },
+            xAxis: {
+                show: false,
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+                splitLine: {
+                    show: false,
+                },
+            },
+            tooltip: {
+               show: false,
+               axisPointer: {   
+                 show: false,        
+               },
+            },
+            dataZoom: [{ start: 0 }, { enable: false }],
+            yAxis: {
+                show: false,
+                type: 'value',
+                splitLine:{
+                    show: false,
+                }
+            },
+            legend:{
+                show: false,
+            },
+            // 统计信息
+            stat:{
+              label : {
+                formatter:function(value){
+                    return value;
+                },
+                padding: [10, 10],
+                value: 2.6,
+                size: 130,
+              },
+              showArea: true,
+              unit: 'K',
+              background: {
+                show: true,
+                fillColor: '#67338E',
+                radius: 5
+              },
+            },
+            series: seriesData,
+        };
+
+        var option2 = {
+            title:{
+                show: true,
+                text:'首页PV',
+                textStyle:{
+                    color:'#262626',
+                    fontSize: 14,
+                },
+                textAlign:'center'
+            },
+            xAxis: {
+                show: false,
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+                splitLine: {
+                    show: false,
+                },
+            },
+            tooltip: {
+               show: false,
+               axisPointer: {   
+                 show: false,        
+               },
+            },
+            dataZoom: [{ start: 0 }, { enable: false }],
+            yAxis: {
+                show: false,
+                type: 'value',
+                splitLine:{
+                    show: false,
+                }
+            },
+            legend:{
+                show: false,
+            },
+            // 统计信息
+            stat:{
+              label : {
+                formatter:function(value){
+                    return value;
+                },
+                padding: [10, 10],
+                value: 15.7,
+                size: 130,
+                color: "#fff"
+              },
+              showArea: false,
+              unit: 'KiBytes',
+              background: {
+                show: true,
+                fillColor: '#619E52',
+                radius: 5
+              },
+            },
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        var chart2 = new TCharts('line', document.getElementById('test2'));
+        chart.setOption(option, 'default');
+        chart2.setOption(option2, 'default')
+        window.option = option;
+        window.chart = chart;
+        window.option2 = option2;
+        window.chart2 = chart2;
+    };
+</script>
+
+</html>

@@ -1,0 +1,151 @@
+div[name="DOC"] .section > ul:not([class]) li,
+div[name="DOC"] .section > ol:not([class]) li {
+  margin-top: 4px;
+}
+div[name="DOC"] .section > h5:not([class]) {
+  font-weight: 500;
+}
+div[name="DOC"] .section > p:not([class]) {
+  margin: 16px 0 8px;
+}
+div[name="DOC"] > .section:nth-child(2) > :first-child {
+  margin-top: 0;
+}
+
+div[name="DOC"] .section > table {
+  width: 100%;
+  background: var(--bg-color-table);
+  border-radius: 6px;
+  border-collapse: collapse;
+  overflow: hidden;
+  margin: 16px 0;
+  box-shadow: var(--table-box-shadow);
+}
+div[name="DOC"] .section > table thead {
+  background: var(--bg-color-tag);
+  font-weight: normal;
+}
+div[name="DOC"] .section > table thead th {
+  border: 0;
+}
+div[name="DOC"] .section > table thead tr:hover {
+  background: var(--bg-color-tag);
+}
+div[name="DOC"] .section > table tr {
+  transition: all 0.2s;
+}
+div[name="DOC"] .section > table tr:hover {
+  background-color: var(--bg-color-table-hover);
+}
+div[name="DOC"] .section > table td:first-child {
+  font-weight: bold;
+}
+div[name="DOC"] .section > table td:nth-child(1) {
+  font-weight: bold;
+}
+div[name="DOC"] .section > table td:nth-child(4) {
+  word-break: break-all;
+}
+div[name="DOC"] .section > table th,
+div[name="DOC"] .section > table td {
+  padding: 16px;
+  line-height: 22px;
+  text-align: left;
+  font-size: 14px;
+  border-bottom: 1px solid var(--component-stroke);
+}
+div[name="DOC"] .section > table th {
+  white-space: nowrap;
+}
+div[name="DOC"] .section > h1 {
+  font-weight: bold;
+  font-size: 48px;
+  line-height: 56px;
+  margin-bottom: 24px;
+}
+div[name="DOC"] .section > h2 {
+  font-weight: bold;
+  font-size: 28px;
+  line-height: 36px;
+  margin: 64px 0 24px;
+  display: flex;
+  align-items: center;
+}
+div[name="DOC"] .section > h2 .tdesign-header-anchor,
+div[name="DOC"] .section > h2 .header-anchor {
+  width: 32px;
+  height: 32px;
+  background-image: url(../images/link.svg);
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  margin-left: 8px;
+  font-size: 0;
+}
+div[name="DOC"] .section > h2:hover a {
+  opacity: 1;
+}
+div[name="DOC"] .section > h3 {
+  font-weight: bold;
+  font-size: 20px;
+  line-height: 28px;
+  margin: 48px 0 8px;
+  display: flex;
+  align-items: center;
+}
+div[name="DOC"] .section > h3 .tdesign-header-anchor,
+div[name="DOC"] .section > h3 .header-anchor {
+  width: 24px;
+  height: 24px;
+  background-image: url(../images/link.svg);
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  margin-left: 8px;
+  font-size: 0;
+}
+div[name="DOC"] .section > h3:hover a {
+  opacity: 1;
+}
+div[name="DOC"] .section > h4 {
+  font-size: 16px;
+  line-height: 24px;
+  margin: 32px 0 8px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+}
+div[name="DOC"] .section > h4 .tdesign-header-anchor,
+div[name="DOC"] .section > h4 .header-anchor {
+  width: 20px;
+  height: 20px;
+  background-image: url(../images/link.svg);
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  margin-left: 8px;
+  font-size: 0;
+}
+div[name="DOC"] .section > h4:hover a,
+div[name="DEMO"] > h4:hover a,
+div[name="API"] > h4:hover a,
+div[name="DESIGN"] > h4:hover a {
+  opacity: 1;
+}
+div[name="DOC"] .section > h5,
+div[name="DEMO"] > h5,
+div[name="API"] > h5,
+div[name="DESIGN"] > h5 {
+  font-size: 14px;
+  line-height: 22px;
+  margin: 8px 0 16px;
+  font-weight: normal;
+  display: flex;
+  align-items: center;
+}
+div[name="DOC"] .section > h5 .tdesign-header-anchor,
+div[name="DOC"] .section > h5 .header-anchor {
+  display: none;
+}
+div[name="DOC"] .section > p {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-primary);
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <!-- <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="myFunction()">测试高亮显示曲线</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="downplayFunction()">取消高亮</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="saveAsImage()">导出图片</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeColor()">设置颜色</button></div>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:10px;"><button onclick="changeMarkLine()">设置markLine</button></div> -->
+    <div id="test" style="height:350px;width: 80%;position:absolute;padding:10px;margin: 100px"></div>
+
+</body>
+<script src="../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const line = 1;
+        const point = 360;
+        const mock = [];
+        for (let i = 0; i < line; i++) {
+            let line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (let j = 0; j < point; j++) {
+                line.xAxis.push(1587959414 + j * 60);
+                line.data.push(null);
+                line.name = `ins-demo674-${i}`;
+            }
+            mock.push(line);
+        }
+        let axisData = [];
+        const seriesData = [];
+        mock.forEach((lineData, index) => {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data:  lineData.data,
+                type: 'line',
+                smooth: false,
+                name: lineData.name,
+                sampling: true,
+                areaStyle: {},
+                lineStyle: {
+                    normal: { width: 1 }
+                }
+            });
+        });
+
+        var option = {
+            // 是否使用离线canvas，默认是使用离线canvas
+            // useOfflineCanvas:false,
+            grid: { top: 0, left: 0, bottom: 0, right: 0 },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+                axisLabel: { formatter: function (value) { return Math.round(value) + '次' } },
+                splitLine:{
+                    show:false,
+                }
+            },
+            tooltip: {
+                trigger: 'axis',
+                show: false,
+                axisPointer: {   
+                    show: false,         // 坐标轴指示器，坐标轴触发有效
+                    type: 'line',        // 默认为直线，可选为：'line' | 'shadow'
+                    shadowStyle: {
+                        color: '#e5e5e5'
+                    }
+                },
+                position: [null, "70%"],
+            },
+
+            yAxis: {
+                type: 'value',
+                axisLabel:{
+                    inside:false,
+                    formatter: function (params) {
+                    return '';
+                    }
+                },
+                max:180,
+                splitLine:{
+                    show:false,
+                }
+            },
+            legend:{
+                show: false,
+            },
+            // 统计信息
+            stat:{
+              title:{
+                padding: [4, 10],
+                value:'',
+                // color:'#000000',
+                // size : 30,
+              },
+              label : {
+                formatter:function(value){
+                    return value;
+                },
+                padding: [10, 10],
+                value: 0,
+                // value: 683.44,
+              },
+              showArea:true,
+              unit:'%',
+            },
+            // color: ['#ff00ff'],
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'default');
+        window.option = option;
+        window.chart = chart;
+        window.chart.on('click', 'xAxis',function (params) {
+            console.log(params);
+        });
+    };
+        function myFunction() {
+            window.chart.dispatchAction({
+                type: 'highlight',
+                // 可选，系列 index，可以是一个数组指定多个系列
+                seriesIndex: 0,//number | Array,
+                // 可选，系列名称，可以是一个数组指定多个系列
+                //seriesName:"ins-demo674-0",//string | Array,
+                seriesName:["ins-demo674-0"],//string | Array,
+                // // 可选，数据的 index
+                // dataIndex?: number,
+                // // 可选，数据的 名称
+                // name?: string
+            })
+        }
+
+        function saveAsImage() {
+            window.chart.dispatchAction({
+                type: 'saveAsImage',
+                fileName:'fileNameTest'
+            })
+        }
+        function downplayFunction(){
+            window.chart.dispatchAction({
+                type: 'downplay',
+                // 可选，系列 index，可以是一个数组指定多个系列
+                seriesIndex: 0,//number | Array,
+                // 可选，系列名称，可以是一个数组指定多个系列
+                //seriesName:"ins-demo674-0",//string | Array,
+                seriesName:["ins-demo674-0"],//string | Array,
+                // // 可选，数据的 index
+                // dataIndex?: number,
+                // // 可选，数据的 名称
+                // name?: string
+            })
+        }
+        function changeColor(){
+            window.chart.dispatchAction({
+                type: 'changeTheme',
+                // 可选，系列 index，可以是一个数组指定多个系列
+                theme:{
+                    color:['#FF0000','#436EEE','#68228B']
+                },
+                seriesName:["ins-demo674-0", "ins-demo674-1", "ins-demo674-2"],//string | Array,
+            })
+        }
+        function changeMarkLine(){
+            window.chart.setOption({...window.option, color:['#FF0000','#436EEE','#68228B']});
+
+        }
+</script>
+
+</html>

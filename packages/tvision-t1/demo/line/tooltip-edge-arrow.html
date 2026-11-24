@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .cell { width: 100%; }
+    .chart { height: 320px; }
+    h3 { font: 14px/1.4 sans-serif; margin: 6px 12px; }
+    .toolbar { margin: 10px 12px; }
+    .toolbar button { margin-right: 8px; padding: 4px 10px; font: 12px sans-serif; cursor: pointer; }
+    /* 结果表样式只作用于 #resultTable，避免命中 body 下的 tooltip 容器 */
+    #resultTable { border-collapse: collapse; margin: 10px 12px; font: 12px/1.6 sans-serif; }
+    #resultTable th, #resultTable td { border: 1px solid #d9d9d9; padding: 4px 10px; text-align: left; }
+    #resultTable th { background: #fafafa; }
+    .pass { color: #237804; font-weight: bold; }
+    .fail { color: #cf1322; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：tooltip 边界自适应 + 指向数据点的箭头（对齐 v2 1060ee2f，merge request !409）</b><br />
+    配置：enterable + sortable + columns（表格模式）。三图<b>纵向排列</b>（非左右）：
+    <b>图 1 实验组（arrow 默认开启）</b>、图 2 对照组（arrow:false）、图 3 验证非 enterable 路径。
+    纵向铺满整行是为了让最左/最右数据点贴近视口边缘，真实触发边界收敛。<br />
+    <b>注意（易误判为「没有箭头」）：箭头默认与浮层同色——浅色主题为白色填充 + 1px #ccc 描边、尺寸 8px，
+    紧贴浮层顶边并朝上，在白底上对比极低。可用工具栏「箭头换金色 / 恢复默认」提高对比后再肉眼确认。</b><br />
+    1. 悬浮<b>最左侧</b>数据点：图 1、图 2 tooltip 均不被视口左边缘裁剪（left ≥ 8）；图 1 箭头存在且靠浮层左边指向数据点；<br />
+    2. 悬浮<b>最右侧</b>数据点：图 1、图 2 tooltip 均向左收敛完整可见（right ≤ 视口右缘-8）；图 1 箭头靠浮层右边仍指向数据点；<br />
+    3. 悬浮<b>中间</b>数据点：两图 tooltip 仍按锚点居中（无回归），图 1 箭头位于浮层水平中央；<br />
+    4. 图 2 任何位置都<b>不出现</b>箭头元素；<br />
+    5. 「箭头换金色」后图 1 箭头填充色变为 #ffd666（验证 arrow.color 显式覆盖）；<br />
+    6. 底部第三图（非 enterable + arrow:true + position 覆盖）：tooltip 落在 position 指定位置且同样<b>被水平收敛</b>，
+    悬浮图上半部箭头<b>朝上</b>，悬浮下半部箭头<b>朝下</b>。
+  </div>
+  <div class="toolbar">
+    <button onclick="window.__runVerify()">运行自动验证</button>
+    <button onclick="window.__toggleArrow()">切换图 1 箭头 (arrow)</button>
+    <button onclick="window.__setArrowColor()">箭头换金色 / 恢复默认</button>
+  </div>
+  <div class="row">
+    <div class="cell"><h3>1. 实验组：arrow 默认开启（箭头与浮层同色，白色 8px 三角紧贴浮层顶边朝上）</h3><div id="chartExp" class="chart"></div></div>
+    <div class="cell"><h3>2. 对照组：arrow: false（任何位置都不应出现箭头）</h3><div id="chartCtrl" class="chart"></div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><h3>3. 非 enterable：arrow:true + position 覆盖（验证 setTooltipPosition 路径）</h3><div id="chartPos" class="chart"></div></div>
+  </div>
+  <table id="resultTable">
+    <thead><tr><th>#</th><th>断言</th><th>期望</th><th>实测</th><th>结果</th></tr></thead>
+    <tbody id="resultBody"></tbody>
+  </table>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    const POINT_COUNT = 12;
+    const EDGE_MARGIN = 8;
+    const TOL = 0.6;
+    let expArrowColor = null; // null = 继承浮层背景色
+
+    function buildData() {
+      const axisData = [];
+      for (let h = 0; h < POINT_COUNT; h++) {
+        axisData.push(`${String(h * 2).padStart(2, '0')}:00`);
+      }
+      // 长系列名使浮层更宽，容易触发边界收敛
+      const seriesNames = [
+        'kimi-k2.7-code-highspeed-cluster-a',
+        'hunyuan-role-play-preview-v4',
+        'deepseek-v4-pro-longcontext',
+        'glm-5.2-turbo-experimental',
+        'hy4-preview-internal-canary',
+        'mimo-v2.5-pro-reasoning',
+      ];
+      const seriesData = seriesNames.map((name) => {
+        const data = [];
+        for (let j = 0; j < POINT_COUNT; j++) {
+          data.push(Math.round(1000 + Math.random() * 40000));
+        }
+        return { data, type: 'line', smooth: true, name, lineStyle: { normal: { width: 2 } } };
+      });
+      return { axisData, seriesData };
+    }
+
+    function buildOption(tooltipExtra) {
+      const { axisData, seriesData } = buildData();
+      return {
+        animation: false,
+        xAxis: { type: 'category', boundaryGap: false, data: axisData },
+        yAxis: [{ type: 'value' }],
+        interaction: { hover: true },
+        tooltip: {
+          sortable: true,
+          enterable: true,
+          columns: [
+            { key: 'name', header: '名称' },
+            { key: 'value', header: '值' },
+          ],
+          ...tooltipExtra,
+        },
+        legend: { show: true, paddings: [10, 0, 0, 0] },
+        series: seriesData,
+      };
+    }
+
+    window.onload = function () {
+      const chartCtrl = new TCharts('line', document.getElementById('chartCtrl'));
+      chartCtrl.setOption(buildOption({ arrow: false }), 'default');
+      const chartExp = new TCharts('line', document.getElementById('chartExp'));
+      chartExp.setOption(buildOption({}), 'default');
+      // 非 enterable：tooltip 跟随鼠标（setTooltipPosition 路径），
+      // 显式 position 覆盖到右下角以验证该路径同样被水平收敛
+      const chartPos = new TCharts('line', document.getElementById('chartPos'));
+      chartPos.setOption(buildOption({ arrow: true, enterable: false, position: ['95%', '95%'] }), 'default');
+
+      // 必须挂到 window，供自动化验证读取
+      window.charts = { ctrl: chartCtrl, exp: chartExp, pos: chartPos };
+      window.__baseOptions = { ctrl: buildOption({ arrow: false }), exp: buildOption({}) };
+    };
+
+    function rerenderExp() {
+      const arrow = expArrowColor === false ? false : (expArrowColor ? { color: expArrowColor } : true);
+      window.charts.exp.setOption(buildOption({ arrow }), 'default');
+    }
+    window.__toggleArrow = function () {
+      // arrow:false 强制关闭；否则回落到「默认开启」
+      expArrowColor = expArrowColor === false ? null : false;
+      rerenderExp();
+    };
+    window.__setArrowColor = function () {
+      expArrowColor = expArrowColor === '#ffd666' ? null : '#ffd666';
+      rerenderExp();
+    };
+
+    window.__runVerify = async function () {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const body = document.getElementById('resultBody');
+      body.innerHTML = '';
+      const results = [];
+      const check = (name, expected, actual, pass) => {
+        results.push({ name, expected, actual, pass });
+      };
+
+      // 在指定数据点索引处悬停。boundaryGap:false 时第 i 个点位于绘图区（coordinateRect）
+      // 宽度的 i/(N-1) 处；必须用绘图区而非 canvas，避免落在 y 轴标签区。
+      // 注意：master 的 getEventPosition 读取合成事件中不存在的 offsetX/offsetY，需手动注入；
+      // 且 master 存在「首次 hover 被吞」「同位置重复 hover 不刷新」的状态机行为，验证脚本已规避
+      const hoverAt = async (chart, idx, yFrac = 0.5) => {
+        const container = chart.container;
+        const cr = container.getBoundingClientRect();
+        const coord = chart.coordinateControl.getCoordinate().getCoordinateRect();
+        const px = cr.left + coord.x + (idx / (POINT_COUNT - 1)) * coord.width;
+        const py = cr.top + coord.y + coord.height * yFrac;
+        const e = new MouseEvent('mousemove', { clientX: px, clientY: py, bubbles: true, cancelable: true, view: window });
+        Object.defineProperty(e, 'offsetX', { get: () => px - cr.left });
+        Object.defineProperty(e, 'offsetY', { get: () => py - cr.top });
+        container.dispatchEvent(e);
+        // 320ms：需大于非 enterable tooltip 的 mouseleave 隐藏定时器（300ms），
+        // 否则 E 系列会偶发读到上一次 hover 遗留的箭头方向（表现为 E2 假 FAIL）
+        await sleep(320);
+        return { x: px, y: py };
+      };
+
+      // 命中数据点竖线的页面横坐标（与 renderArrow 使用的锚点同源）
+      const getAnchorPageX = (chart, pos) => {
+        const cr = chart.container.getBoundingClientRect();
+        const data = chart.handleLineHoverData(pos.x - cr.left, pos.y - cr.top, chart.dataContainer.getPipelines());
+        const pointX = data && data.selectedPoints && data.selectedPoints[0]
+          && data.selectedPoints[0].point && data.selectedPoints[0].point.x;
+        const anchorX = typeof pointX === 'number' ? pointX : pos.x - cr.left;
+        return chart.tooltip.getBoundingClientLeft(chart.optionManager) + anchorX;
+      };
+
+      const readTip = (chart) => {
+        const tip = chart.tipContainer;
+        const arrow = tip.querySelector('[data-role="tvision-tooltip-arrow"]');
+        const left = parseFloat(tip.style.left);
+        const width = tip.clientWidth;
+        const scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+        const clientWidth = document.documentElement.clientWidth || window.innerWidth;
+        const viewportLeft = scrollX;
+        const viewportRight = scrollX + clientWidth;
+        let fillColor = null;
+        let fillBottom = null;
+        let fillTop = null;
+        if (arrow) {
+          const fill = arrow.lastElementChild; // fillTriangle 在 borderTriangle 之上
+          fillColor = fill ? (fill.style.borderBottomColor || fill.style.borderTopColor) : null;
+          fillBottom = fill ? fill.style.borderBottomColor : null;
+          fillTop = fill ? fill.style.borderTopColor : null;
+        }
+        return {
+          display: tip.style.display,
+          left,
+          width,
+          right: left + width,
+          viewportLeft,
+          viewportRight,
+          arrow: !!arrow,
+          arrowLeft: arrow ? parseFloat(arrow.style.left) : null,
+          fillColor,
+          fillBottom,
+          fillTop,
+        };
+      };
+
+      const fmt = (v) => (typeof v === 'number' ? Number(v.toFixed(2)) : String(v));
+
+      // 断言箭头精确指向锚点：raw 在有效范围内时精确对准，越界时停靠在 min/max
+      const checkArrowAnchor = (name, t, anchorPageX) => {
+        const raw = anchorPageX - t.left;
+        const min = 6 + 8;
+        const max = t.width - 6 - 8;
+        const expected = raw < min ? min : (raw > max ? max : raw);
+        check(
+          name,
+          `arrowLeft ≈ ${fmt(expected)}（锚点偏移收敛后）`,
+          `arrowLeft=${fmt(t.arrowLeft)} / 锚点偏移=${fmt(raw)}`,
+          t.arrow && Math.abs(t.arrowLeft - expected) < 2,
+        );
+      };
+
+      // 预热：master 首次 hover 会被吞掉，先在其他位置 hover 一次建立状态
+      await hoverAt(window.charts.exp, 7);
+
+      // A1 最左侧：实验组
+      const pos0 = await hoverAt(window.charts.exp, 0);
+      let t = readTip(window.charts.exp);
+      check(
+        'A1 左边缘收敛（exp）',
+        `left >= ${EDGE_MARGIN}`,
+        `left=${fmt(t.left)}`,
+        t.display !== 'none' && t.left >= t.viewportLeft + EDGE_MARGIN - TOL,
+      );
+      check(
+        'A1 左边缘箭头存在（exp）',
+        'arrow 存在',
+        t.arrow ? `arrowLeft=${fmt(t.arrowLeft)}` : '无箭头',
+        t.arrow,
+      );
+      if (t.arrow) {
+        checkArrowAnchor('A1 箭头指向数据点（exp）', t, getAnchorPageX(window.charts.exp, pos0));
+      }
+
+      // A2 最右侧：实验组
+      const pos11 = await hoverAt(window.charts.exp, POINT_COUNT - 1);
+      t = readTip(window.charts.exp);
+      check(
+        'A2 右边缘收敛（exp）',
+        `right <= viewportRight - ${EDGE_MARGIN}`,
+        `right=${fmt(t.right)} / 视口右缘=${fmt(t.viewportRight)}`,
+        t.display !== 'none' && t.right <= t.viewportRight - EDGE_MARGIN + TOL,
+      );
+      check(
+        'A2 右边缘箭头存在（exp）',
+        'arrow 存在',
+        t.arrow ? `arrowLeft=${fmt(t.arrowLeft)}` : '无箭头',
+        t.arrow,
+      );
+      if (t.arrow) {
+        checkArrowAnchor('A2 箭头指向数据点（exp）', t, getAnchorPageX(window.charts.exp, pos11));
+      }
+
+      // A3 中间：实验组（未溢出 → 浮层水平中心对准数据点竖线，箭头指向竖线）
+      const posMid = await hoverAt(window.charts.exp, (POINT_COUNT - 1) / 2);
+      t = readTip(window.charts.exp);
+      const anchorMid = getAnchorPageX(window.charts.exp, posMid);
+      const expectedLeftMid = anchorMid - t.width / 2;
+      check(
+        'A3 中间命中：浮层中心对准数据点竖线（exp）',
+        `left ≈ 竖线x - width/2 = ${fmt(expectedLeftMid)}`,
+        `left=${fmt(t.left)}`,
+        t.display !== 'none' && Math.abs(t.left - expectedLeftMid) < 2,
+      );
+      check(
+        'A3 箭头指向竖线（exp）',
+        `arrowLeft ≈ 竖线x - left = ${fmt(anchorMid - t.left)}`,
+        t.arrow ? `arrowLeft=${fmt(t.arrowLeft)}` : '无箭头',
+        t.arrow && Math.abs(t.arrowLeft - (anchorMid - t.left)) < 2,
+      );
+
+      // B1 对照组：中间无箭头，且仍居中（收敛不改变未溢出场景）
+      await hoverAt(window.charts.ctrl, (POINT_COUNT - 1) / 2);
+      t = readTip(window.charts.ctrl);
+      check(
+        'B1 对照组无箭头（ctrl）',
+        '无 [data-role=tvision-tooltip-arrow] 元素',
+        t.arrow ? '存在箭头' : '无箭头',
+        !t.arrow,
+      );
+
+      // B2 对照组：最左侧也收敛（arrow:false 不影响边界收敛本身）
+      await hoverAt(window.charts.ctrl, 0);
+      t = readTip(window.charts.ctrl);
+      check(
+        'B2 左边缘收敛（ctrl）',
+        `left >= ${EDGE_MARGIN}`,
+        `left=${fmt(t.left)}`,
+        t.display !== 'none' && t.left >= t.viewportLeft + EDGE_MARGIN - TOL,
+      );
+      check(
+        'B2 对照组仍无箭头（ctrl）',
+        '无箭头元素',
+        t.arrow ? '存在箭头' : '无箭头',
+        !t.arrow,
+      );
+
+      // C1 箭头换色验证。setOption 后同位置 hover 可能不刷新，先 hover 到新位置再回读
+      const prevColor = expArrowColor;
+      expArrowColor = '#ffd666';
+      rerenderExp();
+      await hoverAt(window.charts.exp, 8);
+      await hoverAt(window.charts.exp, 9);
+      t = readTip(window.charts.exp);
+      check(
+        'C1 arrow.color 显式覆盖',
+        "fillColor = 'rgb(255, 214, 102)' (#ffd666)",
+        `fillColor=${t.fillColor}`,
+        t.fillColor === 'rgb(255, 214, 102)',
+      );
+      expArrowColor = prevColor;
+      rerenderExp();
+      await hoverAt(window.charts.exp, 4);
+      await hoverAt(window.charts.exp, 3);
+
+      // E 系列：非 enterable（setTooltipPosition 路径）—— position 覆盖 + 收敛 + 箭头方向翻转
+      const posChart = window.charts.pos;
+      await hoverAt(posChart, 6); // 预热
+      await hoverAt(posChart, 5, 0.25); // 上半部 → 箭头朝上
+      t = readTip(posChart);
+      check(
+        'E1 非enterable 箭头朝上（hover 上半部）',
+        'fill 三角 borderBottom 有值、borderTop 为空',
+        `bottom=${t.fillBottom} / top=${t.fillTop}`,
+        t.arrow && !!t.fillBottom && !t.fillTop,
+      );
+      check(
+        'E1 position 覆盖后仍被水平收敛（pos）',
+        `right <= viewportRight - ${EDGE_MARGIN}`,
+        `right=${fmt(t.right)} / 视口右缘=${fmt(t.viewportRight)}`,
+        t.display !== 'none' && t.right <= t.viewportRight - EDGE_MARGIN + TOL,
+      );
+      // 连续两次落在下半部：master 存在「同位置/连续 hover 不刷新」的状态机行为，
+      // 单次 hover 偶发不重画，追加一次同区域 hover 稳定触发
+      await hoverAt(posChart, 3, 0.75);
+      await hoverAt(posChart, 4, 0.75); // 下半部 → 箭头朝下
+      t = readTip(posChart);
+      check(
+        'E2 非enterable 箭头朝下（hover 下半部）',
+        'fill 三角 borderTop 有值、borderBottom 为空',
+        `bottom=${t.fillBottom} / top=${t.fillTop}`,
+        t.arrow && !!t.fillTop && !t.fillBottom,
+      );
+
+      // 渲染结果表
+      results.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i + 1}</td><td>${r.name}</td><td>${r.expected}</td><td>${r.actual}</td>`
+          + `<td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</td>`;
+        body.appendChild(tr);
+      });
+      return results.map((r) => `${r.pass ? 'PASS' : 'FAIL'} ${r.name}`);
+    };
+  </script>
+</body>
+</html>

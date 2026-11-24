@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <style>
+    .tips {
+      font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      color: #333;
+      background: #f5f6f7;
+      border-left: 3px solid #0052d9;
+      padding: 10px 12px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="tips">
+    <b>验证点：imageNodeMiniSize 与 hoverToggle（v2 0ddf8739 mininode 特性）</b><br />
+    1. 配置了 <code>node.imageNodeMiniSize: 20</code>（节点 40x40，20/40 = 0.5）：
+    连续点击「缩小」，当整体缩放比例降到 <b>0.5 以下</b>时，所有节点应<b>隐藏名称与图标、退化为实心圆</b>；
+    再点「放大」应恢复名称与图标；<br />
+    2. 「更新」把 n0 改为 120x120（20/120 ≈ 0.2），最小缩放阈值应随之降低（0.5 → 0.2 附近）；<br />
+    3. 「删除」n0 后阈值按剩余节点重算，功能不报错；<br />
+    4. 配置了 <code>hoverToggle: { enable: true, dotted: [4, 2] }</code>：
+    鼠标悬停到链路/节点上，关联链路出现<b>蚂蚁线动画</b>，虚线段为 4-2 密排样式（默认 10-5）；
+    移开后动画停止；<br />
+    5. 若去掉 <code>hoverToggle</code> 配置（可改代码验证），悬停<b>不出现</b>蚂蚁线动画。
+  </div>
+  <div id="test2" style="height: 60px; width: 100%; padding: 10px">
+    <button onclick="zoomSmall()">缩小</button>
+    <button onclick="zoomBig()">放大</button>
+    <button onclick="deleteNode()">删除</button>
+    <button onclick="updateNode()">更新</button>
+    <span id="scaleInfo" style="margin-left: 12px; font-size: 12px; color: #666"></span>
+  </div>
+
+  <div id="test" style="height: 700px; width: 1100px; position: relative; padding: 10px; margin: 20px"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  window.onload = function () {
+    var chart = new TCharts("topo", document.getElementById("test"));
+    chart.setOption(
+      {
+        // 如果需要定制节点label的最大长度，在props中增加node配置
+        node: {
+          maxLabelLen: 130,
+          hideLabel: false,
+          // 新增配置最小化节点大小：节点缩放到小于该值（相对比例）时隐藏名称/图标
+          imageNodeMiniSize: 20,
+        },
+        hoverToggle: {
+          enable: true,
+          // 一个是实线像素，一个是间隔像素（蚂蚁线样式，缺省 [10, 5]）
+          dotted: [4, 2],
+        },
+        tooltip: {
+          trigger: "item",
+          formatter: (items) => {
+            const content = "节点ID: " + items.id + "<br />";
+            return content;
+          },
+          styles: {
+            backgroundColor: "rgba(255, 255, 255, 0.9)",
+            padding: "12px 16px",
+            borderRadius: "0px",
+          },
+          enterable: true,
+        },
+      },
+      "default"
+    );
+
+    window.chart = chart;
+    chart.network.registerImages([
+      {
+        id: "application",
+        path: "M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z",
+        color: "#AAAAAA",
+        width: 32,
+        height: 32,
+      },
+    ]);
+    chart.network.registerImages([
+      {
+        id: "database",
+        path: "M170.666667 798.464V262.101333C170.666667 235.178667 192.512 213.333333 219.434667 213.333333h585.130666C831.488 213.333333 853.333333 235.178667 853.333333 262.101333v536.362667c0 26.922667-21.845333 48.768-48.768 48.768H219.434667A48.768 48.768 0 0 1 170.666667 798.464z m48.768-146.261333v146.261333h585.130666v-146.261333H219.434667z m0-48.768h585.130666v-146.304H219.434667v146.304z m0-195.072h585.130666V262.101333H219.434667V408.32z m73.130666-97.493334h97.536a24.362667 24.362667 0 1 1 0 48.768H292.565333a24.362667 24.362667 0 1 1 0-48.768z m0 195.029334h97.536a24.362667 24.362667 0 1 1 0 48.768H292.565333a24.362667 24.362667 0 0 1 0-48.768z m0 195.072h97.536a24.362667 24.362667 0 0 1 0 48.725333H292.565333a24.362667 24.362667 0 0 1 0-48.725333z",
+        color: "#AAAAAA",
+        width: 32,
+        height: 32,
+      },
+    ]);
+    const nodeAndLink = [
+      {
+        group: "nodes",
+        data: {
+          id: "n0",
+          name: "skywalking-watch",
+        },
+        position: { x: 100, y: 100 },
+        style: {
+          width: 40,
+          height: 40,
+          image: "application",
+          color: "#D2514C",
+          border: 2,
+          imageStyle: "auto",
+          labelOffset: { y: 20 },
+          cursor: "crosshair",
+        },
+        property: { type: "server" },
+      },
+      {
+        group: "nodes",
+        data: { id: "n1", name: "skywalking-agent" },
+        position: { x: 300, y: 300 },
+        style: {
+          width: 40,
+          height: 40,
+          image: "database",
+          color: "#D2514C",
+          border: 2,
+          imageStyle: "auto",
+          background: {},
+        },
+        property: { type: "cpu" },
+      },
+      {
+        group: "nodes",
+        data: { id: "n2", name: "skywalking-agent2" },
+        position: { x: 500, y: 100 },
+        style: {
+          width: 40,
+          height: 40,
+          image: "application",
+          imageStyle: "auto",
+          background: {},
+        },
+      },
+      {
+        group: "nodes",
+        data: { id: "n3", name: "skywalking-agent3" },
+        position: { x: 300, y: 500 },
+        style: {
+          width: 40,
+          height: 40,
+          image: "database",
+          color: "#F0A139",
+          border: 2,
+          imageStyle: "auto",
+          background: {},
+        },
+      },
+      {
+        group: "edges",
+        data: { id: "e0", source: "n0", target: "n1", selectable: true },
+        style: { color: "#B22222", width: 1 },
+      },
+      {
+        group: "edges",
+        data: { id: "e1", source: "n1", target: "n2" },
+        style: { color: "#B22222", width: 1 },
+      },
+      {
+        group: "edges",
+        data: { id: "e2", source: "n1", target: "n3" },
+        style: { color: "#B22222", width: 1 },
+      },
+      {
+        group: "edges",
+        data: { id: "e3", source: "n3", target: "n1" },
+        style: { color: "#B22222", width: 1 },
+      },
+    ];
+    chart.network.add(nodeAndLink);
+    chart.network.layout(
+      "dagre",
+      { rankDir: "LR" },
+      { alignHCenter: false, alignVCenter: true }
+    );
+      // 开启鼠标滚轮缩放（对齐 v2 285a2c91：测试 minZoom 最小缩放限制）
+      chart.network.scrollView.setEnableMouseWheel(true);
+      chart.network.scrollView.setMouseWheelAction?.('zoom');
+    window.getNodeStates = () => {
+      const ids = ["n0", "n1", "n2", "n3"];
+      const out = {};
+      ids.forEach((id) => {
+        const node = window.chart.network.getElementById(id);
+        if (node) {
+          out[id] = {
+            isShowImage: node.isShowImage,
+            isShowLabel: node.isShowLabel,
+            imageNodeMiniSize: node.imageNodeMiniSize,
+          };
+        }
+      });
+      return {
+        nodes: out,
+        scaleTotal: window.chart.network.scaleTotal,
+      };
+    };
+    window.refreshScaleInfo = () => {
+      const s = window.getNodeStates();
+      document.getElementById("scaleInfo").textContent =
+        "scaleTotal: " + s.scaleTotal.toFixed(2);
+    };
+  };
+
+  function zoomSmall() {
+    window.chart.network.zoomIn();
+    window.refreshScaleInfo();
+  }
+  function zoomBig() {
+    window.chart.network.zoomOut();
+    window.refreshScaleInfo();
+  }
+  function deleteNode() {
+    window.chart.network.remove("n0");
+  }
+  function updateNode() {
+    window.chart.network.updateNode([
+      {
+        data: { id: "n0", name: "skywalking-watch" },
+        style: { width: 120, height: 120 },
+      },
+    ]);
+  }
+</script>
+
+</html>

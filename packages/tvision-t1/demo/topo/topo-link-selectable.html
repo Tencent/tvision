@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        #topo {
+            height: 420px;
+            width: 100%;
+            border: 1px solid #e7e7e7;
+            margin-bottom: 16px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+        }
+
+        .ok {
+            color: #0a8f4b;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #c40011;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：拓扑图 link「不可点击」属性（v2 merge !377 = b384f0cf「修复拓扑图link不可点击属性失效问题」 + 3bbc1986 删 console）</b><br />
+        <b>bug 复现</b>：链路数据带 <code>selectable: false</code> 时，ClickHandler 里的 <code>isSelectable()</code> 门禁只挡住了
+        <code>lineClick</code> <b>事件</b>（TooltipHandler 还用它挡手型光标），但 <code>setSelected(true)</code> 仍会把链路置为
+        <b>选中高亮态</b> —— 「不可点击」对选中态失效。<br />
+        <b>修复</b>：<code>TopoLink.setSelected()</code> 开头加早退 —— <code>data.selectable === false</code> 直接 return，
+        选中态与事件/光标行为对齐。节点（<code>TopoNode.setSelected</code>）不加守卫 —— v2 的修复只改了 link，保持一致。<br />
+        图里两条链路：n0→n1 正常链路（<code>eNormal</code>），n2→n3 带 <code>selectable: false</code>（<code>eFixed</code>）。<br />
+        1. <b>直接调用</b>（改的就是这个方法）：对两条链路各调一次 <code>setSelected(true)</code>，
+        <code>eFixed</code> 应保持未选中（修复前会被置为 true），<code>eNormal</code> 应变为选中（正常路径不受影响）。<br />
+        2. <b>真实点击</b>（走 ClickHandler 全链路）：分别在两条链路中点派发 click 事件，
+        <code>eFixed</code> 不进入选中态、<code>eNormal</code> 进入。<br />
+        3. <b>事件门禁（既有行为，反向断言）</b>：点击 <code>eFixed</code> 不触发 <code>lineClick</code>；
+        点击 <code>eNormal</code> 触发且 id 为 <code>eNormal</code> —— 证明修复没有碰坏事件门禁。<br />
+        4. <b>节点不受影响</b>：点击节点 n0 仍可选中（修复只针对 link）。
+    </div>
+
+    <div id="topo"></div>
+    <h3 style="font-size:14px;">实测结果</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var chart = new TCharts('topo', document.getElementById('topo'));
+        chart.setOption({
+            animation: false,
+        }, 'default');
+        window.chart = chart;
+
+        chart.network.registerImages([
+            {
+                id: 'application',
+                path: 'M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+                color: '#8a8a8a',
+                width: 24,
+                height: 24,
+            },
+        ]);
+
+        chart.network.add([
+            { group: 'nodes', data: { id: 'n0', name: 'node-0' }, position: { x: 100, y: 100 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 4 } },
+            { group: 'nodes', data: { id: 'n1', name: 'node-1' }, position: { x: 300, y: 300 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 4 } },
+            { group: 'nodes', data: { id: 'n2', name: 'node-2' }, position: { x: 500, y: 100 }, style: { width: 60, height: 60, image: 'application' } },
+            { group: 'nodes', data: { id: 'n3', name: 'node-3' }, position: { x: 700, y: 300 }, style: { width: 60, height: 60, image: 'application', color: '#F0A139', border: 5 } },
+            // 正常链路（不设 selectable）—— 对照组
+            { group: 'edges', data: { id: 'eNormal', source: 'n0', target: 'n1', name: 'normal-link' }, style: { color: '#AAAAAA', width: 2 } },
+            // 不可点击链路 —— 修复目标
+            { group: 'edges', data: { id: 'eFixed', source: 'n2', target: 'n3', name: 'selectable-false-link', selectable: false }, style: { color: '#AAAAAA', width: 2 } },
+        ]);
+
+        // ---------- 工具 ----------
+        var pipelines = function () {
+            return chart.dataContainer.getPipelines();
+        };
+        var links = function () {
+            return pipelines().filter(function (p) { return p.fromNode && p.toNode; });
+        };
+        var nodes = function () {
+            return pipelines().filter(function (p) { return p.location && !p.fromNode; });
+        };
+        var byId = function (arr, id) {
+            return arr.find(function (p) { return p.id === id; });
+        };
+
+        /** 在链路上找一个 isSelected 命中的点。从几何中点开始、向两侧扩展采样。
+         *  不要从端点附近开始采 —— 链路起点贴着源节点的边，靠近源节点的点会同时命中
+         *  节点（节点的 lineClick 也会触发），干扰断言。 */
+        var hitPoint = function (link) {
+            var a = link.fromNode.location;
+            var b = link.toNode.location;
+            var offsets = [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65];
+            for (var i = 0; i < offsets.length; i++) {
+                var t = offsets[i];
+                var p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+                if (link.isSelected(p)) {
+                    return p;
+                }
+            }
+            return null;
+        };
+
+        /** 在容器坐标 (x,y) 模拟一次点击（getEventPosition 读 offsetX/offsetY）。
+         *  注意：click 监听挂在 chart.container（#topo 内部生成的 DIV）上，
+         *  派发到外层 #topo 不会触发 —— 事件只冒泡不下沉。
+         *
+         *  必须派发 mousedown + mouseup 而非 click：自 v2 MR!359「区分节点拖拽与点击」后，
+         *  图表不再监听原生 click，改由 EventHandler.mouseupListener 按
+         *  「位移 ≤5px 且 时长 ≤300ms」自行合成 —— 直接派发 click 不会被任何监听接收。
+         *  两次派发同坐标、同一 tick 完成，天然满足上述阈值。 */
+        var fireClick = function (x, y) {
+            var build = function (type) {
+                var ev = new MouseEvent(type, {
+                    clientX: x, clientY: y,
+                    bubbles: true, cancelable: true, view: window,
+                });
+                Object.defineProperty(ev, 'offsetX', { get: function () { return x; } });
+                Object.defineProperty(ev, 'offsetY', { get: function () { return y; } });
+                return ev;
+            };
+            var target = chart.container || document.getElementById('topo');
+            target.dispatchEvent(build('mousedown'));
+            target.dispatchEvent(build('mouseup'));
+        };
+
+        var results = [];
+        var add = function (name, actual, expect) {
+            var pass = String(actual) === String(expect);
+            results.push({
+                name: name,
+                actual: String(actual),
+                expect: String(expect),
+                pass: pass,
+            });
+        };
+
+        var run = function () {
+            results = [];
+            var eNormal = byId(links(), 'eNormal');
+            var eFixed = byId(links(), 'eFixed');
+            var n0 = byId(nodes(), 'n0');
+            if (!eNormal || !eFixed || !n0) {
+                results.push({ name: '链路/节点未找到', actual: '-', expect: '-', pass: false });
+                return;
+            }
+
+            // ---------- 1. 直接调用（改动的代码路径） ----------
+            add('① isSelectable：eNormal（未配置）', eNormal.isSelectable(), true);
+            add('① isSelectable：eFixed（selectable:false）', eFixed.isSelectable(), false);
+
+            eFixed.setSelected(true);
+            add('① setSelected(true) 后 eFixed 选中态', eFixed.getSelected(), false);
+
+            eNormal.setSelected(true);
+            add('① setSelected(true) 后 eNormal 选中态', eNormal.getSelected(), true);
+            eNormal.setSelected(false);
+            add('① eNormal 复位后选中态', eNormal.getSelected(), false);
+
+            // ---------- 2/3. 真实点击（ClickHandler 全链路 + lineClick 事件门禁） ----------
+            var clicks = [];
+            // 注意公开 API 的映射：chart.on('click', 'line', h) 才是订阅 lineClick 事件
+            // （dispatchActionHandler.on 里 query='line' → Event.listen(EVENT_IDS.lineClick)），
+            // 直接写 chart.on('lineClick', h) 不会注册到任何事件组。
+            chart.on('click', 'line', function (params) {
+                clicks.push(params && params.data ? params.data.id : '(blank)');
+            });
+
+            var pFixed = hitPoint(eFixed);
+            var pNormal = hitPoint(eNormal);
+            add('② eFixed 中点命中测试（前置条件）', !!pFixed, true);
+            add('② eNormal 中点命中测试（前置条件）', !!pNormal, true);
+
+            if (pFixed) {
+                fireClick(pFixed.x, pFixed.y);
+            }
+            add('② 点击 eFixed 后选中态（应保持 false）', eFixed.getSelected(), false);
+            add('③ 点击 eFixed 触发的 lineClick', clicks.length === 0 ? '(无)' : clicks.join(','), '(无)');
+
+            if (pNormal) {
+                fireClick(pNormal.x, pNormal.y);
+            }
+            add('② 点击 eNormal 后选中态（应选中）', eNormal.getSelected(), true);
+            add('③ 点击 eNormal 触发的 lineClick', clicks.indexOf('eNormal') >= 0 ? 'eNormal' : '(无)', 'eNormal');
+            add('③ 点击 eNormal 未误触其它元素事件', clicks.length, 1);
+
+            // ---------- 4. 节点不受影响 ----------
+            var nodePoint = { x: n0.location.x, y: n0.location.y };
+            fireClick(nodePoint.x, nodePoint.y);
+            add('④ 点击节点 n0 后选中态（节点可正常选中）', n0.getSelected(), true);
+        };
+
+        var render = function () {
+            var html = '<tr><th>检查项</th><th>实测</th><th>期望</th><th>结果</th></tr>';
+            results.forEach(function (r) {
+                html += '<tr><td>' + r.name + '</td><td>' + r.actual + '</td><td>' + r.expect
+                    + '</td><td class="' + (r.pass ? 'ok' : 'fail') + '">' + (r.pass ? 'PASS' : 'FAIL') + '</td></tr>';
+            });
+            document.getElementById('resultTable').innerHTML = html;
+        };
+
+        // 等拓扑布局/渲染完成再跑
+        setTimeout(function () {
+            try {
+                run();
+            } catch (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+            }
+            render();
+        }, 1500);
+        setTimeout(function () {
+            try {
+                run();
+            } catch (e) {
+                results.push({ name: '执行异常', actual: e.message, expect: '-', pass: false });
+            }
+            render();
+        }, 3000);
+    };
+</script>
+
+</html>

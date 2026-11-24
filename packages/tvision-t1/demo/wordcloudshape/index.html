@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+
+        var chart = new TCharts('wordcloudShape', document.getElementById('test'));
+        const data = []
+        for (let index = 0; index < 60; index++) {
+          data.push({
+            name:  '关键字-'+Math.random().toString(36).slice(-6),
+            value: index > 10? Math.random(): Math.random() * 10,
+          })
+        }
+
+        chart.setOption({
+            wordcloudShape: {
+              // dataIndexKey: 'id', // 可以配置数据项的key对应的属性名称，默认是就是id(即dataItem.id可以获取到key)，一般不用配置
+              // size: [1300, 450], // 词云图大小，传入会写死，不传入可以就自动适配容器大小
+              // 配置字重
+              // fontWeight: defaultFontWeight,
+              // fillingFontWeight: defaultFontWeight,
+
+              // 颜色主题的循环策略
+              // colorMode: 'ordinal',
+              // colorField: {
+              //   field: 'name',
+              // },
+              // fillingColorField: {
+              //   field: 'name',
+              // },
+
+              // 配置关键字（填充词）的间距
+              // padding: 0.5,
+              // fillingPadding: 0.5,
+
+              // 颜色主题
+              // colorList: defaultColorList,
+              // fillingColorList: defaultColorList,
+
+              // 自定义外部形状
+              shape: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="7" fill="black"/></svg>`,
+
+              // 配置字体大小的适配策略
+              // fillingRatio: 1,
+              // ratio: 1,
+              // fillingRotateList: [0],
+              // random: false,
+              // textLayoutTimes: 5,
+              // fontSizeShrinkFactor: 0.8,
+              // stepFactor: 2,
+              // layoutMode: 'ensureMappingEnlarge',
+              // fontSizeEnlargeFactor: 1.5,
+              // fillingInitialFontSize: 20,
+              // fillingDeltaFontSize: 5,
+              // fillingDeltaFontSizeFactor: 0.8,
+              // fillingInitialOpacity: opacityForFillingWord,
+              // fillingDeltaOpacity: opacityForFillingWord,
+              // fillingXRatioStep: 0.008,
+              // fillingYRatioStep: 0.008,
+            },
+            // animation: false,
+            series: [{
+                name: '形状词云', 
+                type: 'wordcloudShape', 
+                data,
+            }]
+        }, 'default');
+        window.chart = chart;
+    };
+</script>
+
+</html>

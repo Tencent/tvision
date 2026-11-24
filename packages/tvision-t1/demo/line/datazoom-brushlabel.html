@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+  <title>DataZoom - Brush Label Demo</title>
+  <style>
+    body {
+      font-family: PingFang SC, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f7fa;
+    }
+    h2 { margin: 8px 0; }
+    .desc { color: #666; font-size: 12px; margin-bottom: 12px; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 20px 0;
+    }
+    .toolbar button {
+      padding: 6px 14px;
+      border: 1px solid #d5dbe0;
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #333;
+    }
+    .toolbar button:hover { border-color: #3266FF; color: #3266FF; }
+    .toolbar button.active {
+      background: #3266FF;
+      color: #fff;
+      border-color: #3266FF;
+    }
+    .chart-card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      padding: 20px 20px 40px 20px;
+      margin-bottom: 24px;
+    }
+    .chart-title { font-weight: 500; font-size: 14px; margin-bottom: 8px; }
+    .chart {
+      width: 100%;
+      height: 300px;
+    }
+    .tip {
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+      color: #8b7212;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>拖拽框选缩放 · 起止 x 轴标签</h2>
+  <div class="desc">在图表内按住鼠标左键并水平拖拽，框选范围两端会显示当前 x 轴文本；松开鼠标即触发缩放。</div>
+
+  <div class="tip">
+    ✅ 验证要点：<br>
+    1. 拖拽时能实时看到起、止两个蓝色胶囊标签（默认样式：#2174FF 底 / 白字 / 圆角 2）<br>
+    2. 切换 <b>顶部 / 底部</b> 后位置能正确反映在绘图区上下沿<br>
+    3. 靠近左右边界时标签能自动钳制在绘图区内<br>
+    4. 距离过近（&lt;4px）或长按未拖动时只显示单个标签<br>
+    5. 切换到自定义 formatter 时文本会带前缀「t=」
+  </div>
+
+  <div class="toolbar">
+    <button id="btn-bottom" class="active" onclick="setPosition('bottom')">位置：底部（默认）</button>
+    <button id="btn-top" onclick="setPosition('top')">位置：顶部</button>
+    <button id="btn-off" onclick="setPosition('off')">关闭标签</button>
+    <span style="width: 24px;"></span>
+    <button id="btn-formatter-off" class="active" onclick="setFormatter(false)">默认 formatter</button>
+    <button id="btn-formatter-on" onclick="setFormatter(true)">自定义 formatter</button>
+    <span style="width: 24px;"></span>
+    <button onclick="reset()">重置缩放</button>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Heap 内存 (MB)</div>
+    <div id="chart" class="chart"></div>
+  </div>
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  // ---------------- mock 数据（20 个时间点，1 分钟粒度） ----------------
+  var xData = [];
+  for (var h = 9; h < 17; h++) {
+    for (var m = 0; m < 60; m += 5) {
+      xData.push((h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m));
+    }
+  }
+  function seed(n, base, delta) {
+    var arr = [];
+    for (var i = 0; i < n; i++) {
+      arr.push(base + Math.round(Math.sin(i / 6) * delta + Math.random() * delta / 2));
+    }
+    return arr;
+  }
+  var seriesA = seed(xData.length, 78, 6);
+  var seriesB = seed(xData.length, 42, 8);
+  var seriesC = seed(xData.length, 20, 5);
+
+  // ---------------- 基础 option ----------------
+  var baseOption = {
+    tooltip: { show: true },
+    dataZoom: [
+      { start: 0 },
+      {
+        type: 'inside',
+        show: true,
+        showResetBtn: true,
+        resetText: '重置',
+        enable: true,
+        strokeColor: '#DDECFF',
+        fillColor: '#DDECFF',
+        height: 10,
+        fillOpacity: 0.8,
+        btnStrokeColor: '#006EFF',
+        // ★★★ 本次新增的配置 ★★★
+        brushLabel: {
+          show: true,
+          position: 'bottom',   // 'top' | 'bottom'
+          offset: 6,
+          // formatter: undefined,
+          // style: {
+          //   backgroundColor: '#2174FF',
+          //   color: '#FFFFFF',
+          //   borderRadius: 2,
+          //   fontSize: 12,
+          //   fontWeight: 600,
+          //   padding: [4, 4],
+          // },
+        },
+      },
+    ],
+    grid: { top: 30, left: 40, bottom: 40, right: 20 },
+    legend: { show: true, data: ['数据A', '数据B', '数据C'], right: 10 },
+    xAxis: {
+      data: xData,
+    },
+    yAxis: {
+      axisLabel: {
+        inside: false,
+        formatter: function (value) { return value; },
+      },
+    },
+    series: [
+      { name: '数据A', type: 'line', showSymbol: false, smooth: true, data: seriesA, lineStyle: { normal: { width: 2, color: '#006eff' } } },
+      { name: '数据B', type: 'line', showSymbol: false, data: seriesB, lineStyle: { normal: { width: 1, color: '#29cc85' } } },
+      { name: '数据C', type: 'line', showSymbol: false, data: seriesC, lineStyle: { normal: { width: 1, color: '#ffbb00' } } },
+    ],
+  };
+
+  var chart;
+  var currentPosition = 'bottom';
+  var useCustomFormatter = false;
+
+  function rebuildOption() {
+    var opt = JSON.parse(JSON.stringify(baseOption));
+    if (currentPosition === 'off') {
+      opt.dataZoom[1].brushLabel = { show: false };
+    } else {
+      opt.dataZoom[1].brushLabel = {
+        show: true,
+        position: currentPosition,
+        offset: 6,
+      };
+    }
+    if (useCustomFormatter && opt.dataZoom[1].brushLabel.show) {
+      // 注意：formatter 是函数，走 setOption 时不能被 JSON 序列化，
+      // 所以要在这里挂上
+      opt.dataZoom[1].brushLabel.formatter = function (v) {
+        // v 是反算得到的相对索引（类目轴）或值（数值轴），
+        // 这里直接展示原始 v，前缀 t=
+        var text = xData[Math.max(0, Math.min(xData.length - 1, Math.round(v)))] || v;
+        return 't=' + text;
+      };
+    }
+    return opt;
+  }
+
+  function apply() {
+    var opt = rebuildOption();
+    chart.setOption(opt, 'default');
+    window._opt = opt;
+  }
+
+  function setPosition(p) {
+    currentPosition = p;
+    ['bottom', 'top', 'off'].forEach(function (k) {
+      var el = document.getElementById('btn-' + k);
+      if (el) el.classList.toggle('active', k === p);
+    });
+    apply();
+  }
+
+  function setFormatter(on) {
+    useCustomFormatter = !!on;
+    document.getElementById('btn-formatter-on').classList.toggle('active', on);
+    document.getElementById('btn-formatter-off').classList.toggle('active', !on);
+    apply();
+  }
+
+  function reset() {
+    // 重置为初始 dataZoom 范围
+    var opt = rebuildOption();
+    opt.dataZoom[0].start = 0;
+    opt.dataZoom[0].end = 100;
+    chart.setOption(opt, 'default');
+  }
+
+  window.onload = function () {
+    chart = new TCharts('line', document.getElementById('chart'));
+    apply();
+    window.chart = chart;
+
+    chart.on('dataZoom', 'xAxis.category', function (params) {
+      console.log('[dataZoom]', params);
+    });
+  };
+</script>
+
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:350px;width: 90%;position:absolute;padding:10px;background-color: #202020;"></div>
+    <!-- <div id="test1" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 400px;"></div>
+    <div id="test2" style="height:450px;width: 1300px;position:absolute;padding:10px;margin: 100px;top: 800px;"></div> -->
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        const line = 1;
+        const point = 300;
+        const mock = [];
+        for (let i = 0; i < line; i++) {
+            let line = {
+                xAxis: [],
+                data: [],
+                name: 'ins-demo674',
+            };
+            for (let j = 0; j < point; j++) {
+                line.xAxis.push( j * 60);
+                line.data.push(20 + Math.random() * 20);
+                line.name = `ins-demo674-${i}`;
+            }
+            mock.push(line);
+        }
+        let axisData = [];
+        const seriesData = [];
+        mock.forEach((lineData, index) => {
+            if (index === 0) {
+                axisData = lineData.xAxis;
+            }
+            seriesData.push({
+                data: lineData.data,
+                type: 'line',
+                smooth: false,
+                // showType: [ 'scatter-triangle'],
+                name: lineData.name,
+                sampling: true,
+                yAxisIndex: index % 2,
+            });
+        });
+
+        var option = {
+            pointSelectedAnimation: true,
+            animation: true,
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: axisData,
+            },
+            interaction: {
+                hover: true,
+            },
+            pointSelectedAnimation: true,
+            markLine: {
+                data: [
+                    { type: 'max', name: '最大值' },
+                ],
+                label: {
+                    formatter: (params) => {
+                        const { xValue, yValue } = params;
+                        return `(2020-09-01 09:30, ${yValue})`;
+                    },
+                    advancedFormatter: (params) => {
+                        const { xValue, yValue } = params;
+                        return {
+                            xValue: '2020-09-01 09:30',
+                            yValue: yValue.toFixed(2)
+                        };
+                    },
+                },
+            },
+            tooltip: {
+                show: true,
+            },
+            // color: ['#8B3A62', '#7D9EC0', '#fff0aa'],
+            dataZoom: [{ "start": 0 }, { "type": "inside", show: false, showResetBtn: true, resetText: "重置", enable: true }],
+            yAxis: [{
+                type: 'value',
+                // axisLabel: { 
+                //     inside: false, 
+                // },
+            }],
+            // legend: { data: ['降雨量', '湿度'] },
+            legend: {
+                show: true,
+                paddings:[ 10,  0 , 0, 0],
+            },
+            // color: ['#ff00ff'],
+            series: seriesData,
+        };
+        window.begin = new Date();
+        var chart = new TCharts('line', document.getElementById('test'));
+        chart.setOption(option, 'cloud3.dark');
+        // var chart1 = new TCharts('line', document.getElementById('test1'));
+        // chart1.setOption(option, 'default');
+        // var chart2 = new TCharts('line', document.getElementById('test2'));
+        // chart2.setOption(option, 'default');
+        window.option = option;
+        window.chart = chart;
+        window.chart.on('click', 'line', function (params) {
+            console.log(params);
+        });
+        // window.chart.on('didMount', 'xAxis.category', function (params) {
+        //     console.log('didMount', params);
+        // });
+        window.chart.on('dataZoom', 'xAxis.category', function (params) {
+            console.log('dataZoom', params);
+        });
+        window.chart.on('hover', 'line', function (params) {
+            console.log('hover ====line:', params);
+        });
+    };
+    function myFunction() {
+        window.chart.dispatchAction({
+            type: 'highlight',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+
+    function myFunction2() {
+        window.chart.dispatchAction({
+            type: 'visible',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+
+    function saveAsImage() {
+        window.chart.dispatchAction({
+            type: 'saveAsImage',
+            fileName: 'fileNameTest'
+        })
+    }
+    function downplayFunction() {
+        window.chart.dispatchAction({
+            type: 'downplay',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            seriesIndex: 0,//number | Array,
+            // 可选，系列名称，可以是一个数组指定多个系列
+            //seriesName:"ins-demo674-0",//string | Array,
+            seriesName: ["ins-demo674-0"],//string | Array,
+            // // 可选，数据的 index
+            // dataIndex?: number,
+            // // 可选，数据的 名称
+            // name?: string
+        })
+    }
+    function changeColor() {
+        window.chart.dispatchAction({
+            type: 'changeTheme',
+            // 可选，系列 index，可以是一个数组指定多个系列
+            theme: {
+                color: ['#FF0000', '#436EEE', '#68228B']
+            },
+            seriesName: ["ins-demo674-0", "ins-demo674-1", "ins-demo674-2"],//string | Array,
+        })
+    }
+    function changeMarkLine() {
+        window.chart.setOption({ ...window.option, color: ['#FF0000', '#436EEE', '#68228B'] });
+
+    }
+</script>
+
+</html>

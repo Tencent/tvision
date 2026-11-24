@@ -1,0 +1,15 @@
+export { default as basicLine } from './_raw/basicLine.option.js';
+export { default as smoothedLine } from './_raw/smoothedLine.option.js';
+export { default as groupLine } from './_raw/groupLine.option.js';
+export { default as stepLine } from './_raw/stepLine.option.js';
+export { default as doubleYAxes } from './_raw/doubleYAxes.option.js';
+export { default as lineWithDatazoom } from './_raw/lineWithDatazoom.option.js';
+export { default as lineWithMarkLine } from './_raw/lineWithMarkLine.option.js';
+export { default as lineWithHorizontalAuxiliaryLine } from './_raw/lineWithHorizontalAuxiliaryLine.option.js';
+export { default as lineWithVerticalAuxiliaryLine } from './_raw/lineWithVerticalAuxiliaryLine.option.js';
+export { default as lineWithHorizontalMarkArea } from './_raw/lineWithHorizontalMarkArea.option.js';
+export { default as lineWithVerticalMarkArea } from './_raw/lineWithVerticalMarkArea.option.js';
+export { default as thresholdLine } from './_raw/thresholdLine.option.js';
+export { default as largeScaleLine } from './_raw/largeScaleLine.option.js';
+export { default as dashedLine } from './_raw/dashedLine.option.js';
+export { default as customColorLine } from './_raw/customColorLine.option.js';

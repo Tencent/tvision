@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TVision风格Demo</title>
+  <style>
+    .box {
+      height: 400px;
+      width: 1000px;
+      float: left;
+      margin-bottom: 40px;
+    }
+
+    .box.dark {
+      background-color: #242424;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="test3" class="box" style="background-color: #242424;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+  var copy = function (obj) {
+    return JSON.parse(JSON.stringify(obj));
+  };
+</script>
+
+<script>
+  var pieOption = {
+    title: {
+      show: true,
+      text: '自动合并-默认配置(1%)'
+    },
+    legend: {
+      orient: 'vertical',
+      x: 'left',
+    },
+    series: [
+      {
+        name: '访问来源',
+        type: 'pie',
+        radius: ['0', '60%'],
+        autoMerge: true,
+        label: {
+          show: false,
+        },
+        labelLine: {
+          normal: {
+            show: false
+          }
+        },
+        data: [
+          { value: 500, name: '直接访问' },
+          { value: 14, name: '邮件营销' },
+          { value: 501, name: '联盟广告' },
+          { value: 140, name: '视频广告' },
+          { value: 181, name: '搜索引擎' },
+          { value: 108, name: '搜索引擎1' },
+          { value: 98, name: '搜索引擎2' },
+          { value: 88, name: '搜索引擎3' },
+          { value: 78, name: '搜索引擎4' },
+          { value: 68, name: '搜索引擎5' },
+          { value: 58, name: '搜索引擎21' },
+          { value: 48, name: '搜索引擎22' },
+          { value: 38, name: '搜索引擎23' },
+          { value: 28, name: '搜索引擎24' },
+          { value: 18, name: '搜索引擎25' },
+          { value: 8, name: '搜索引擎31' },
+          { value: 8, name: '搜索引擎32' },
+          { value: 8, name: '搜索引擎33' },
+          { value: 8, name: '搜索引擎34' },
+          { value: 8, name: '搜索引擎35' },
+        ],
+      }
+    ]
+  };
+  
+  var pieOption3 = copy(pieOption);
+  pieOption3.series[0].data = [];
+  pieOption3.series[0].autoMerge = true;
+  pieOption3.title.text = `自动合并-空数据`;
+  const chart3 = new TCharts('pie', document.getElementById('test3'));
+  window.pieChart3 = chart3;
+  chart3.setOption(pieOption3, 'cloud3.dark');
+  console.log(pieOption3.title.text, pieOption3.series[0].data);
+</script>
+
+</html>

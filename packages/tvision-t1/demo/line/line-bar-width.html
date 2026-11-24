@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+<head>
+  <style>
+    .tips { padding: 8px 12px; font: 13px/1.6 sans-serif; background: #f5f5f5; }
+    .chart { height: 340px; }
+  </style>
+</head>
+<body>
+  <div class="tips">
+    <b>验证点：折线图柱状形态的 barWidth 定制（核验 master 既有实现 87effde2 / v2 MR !382）</b><br />
+    1. 三个系列均为 line 类型 + showType ['bar']：<br />
+    &nbsp;&nbsp;系列1 不配 barWidth（默认宽度）；系列2 配 <code>barWidth: '60%'</code>；系列3 配 <code>barWidth: 20</code>（像素）；<br />
+    2. 自动化验证读取各 pipeline 的 percent / barWidth，确认三种配置分别生效。
+  </div>
+  <div id="test" class="chart"></div>
+  <script src="../../dist/umd/index.js"></script>
+  <script>
+    window.onload = function () {
+      const chart = new TCharts('line', document.getElementById('test'));
+      chart.setOption({
+        animation: false,
+        xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
+        yAxis: { type: 'value' },
+        series: [
+          { name: '默认宽', type: 'line', showType: ['bar'], data: [82, 55, 91, 45, 73, 62] },
+          { name: '百分比宽', type: 'line', showType: ['bar'], barWidth: '60%', data: [45, 62, 38, 71, 55, 49] },
+          { name: '像素宽', type: 'line', showType: ['bar'], barWidth: 20, data: [60, 40, 70, 30, 50, 65] },
+        ],
+      }, 'default');
+      window.charts = { chart };
+    };
+  </script>
+</body>
+</html>
