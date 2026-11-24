@@ -1,18 +1,18 @@
 {
   "name": "tvision-charts-vue-next",
-  "version": "3.3.27",
-  "main": "dist/cjs/index.js",
-  "module": "dist/esm/index.js",
-  "types": "dist/types/index.d.ts",
+  "version": "3.3.28",
+  "main": "dist2/cjs/index.js",
+  "module": "dist2/esm/index.js",
+  "types": "dist2/types/index.d.ts",
   "files": [
-    "dist"
+    "dist2"
   ],
   "scripts": {
     "dev": "vite",
-    "clean": "rimraf ./dist",
+    "clean": "rimraf ./dist2",
     "typecheck": "vue-tsc -p ./tsconfig.build.json --noEmit",
     "build": "pnpm run typecheck && pnpm run clean && pnpm run build:js && pnpm run build:types",
-    "build:js": "rollup -c scripts/rollup.config.js",
+    "build:js": "NODE_ENV=production rollup -c scripts/rollup.config.js",
     "build:types": "tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
     "build:demo": "vite build --outDir demo-dist",
     "preview:demo": "vite preview --outDir demo-dist"
@@ -24,7 +24,7 @@
     "ml-matrix": "6.10.4",
     "proj4": "2.8.1",
     "tvision-token": "1.0.4",
-    "tvision-charts": "^3.3.27"
+    "tvision-charts": "^3.3.28"
   },
   "devDependencies": {
     "vue": "^3.2.45",

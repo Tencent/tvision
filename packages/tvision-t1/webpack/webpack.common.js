@@ -40,7 +40,7 @@ module.exports = {
   output: {
     libraryTarget: 'umd',
     filename: 'index.js',
-    path: path.resolve(__dirname, '../dist/umd'),
+    path: path.resolve(__dirname, '../dist2/umd'),
     clean: true,
   },
   module: {

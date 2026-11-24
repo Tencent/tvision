@@ -4,7 +4,7 @@
     "target": "ES5",
     "importHelpers": true,
     "baseUrl": "./",
-    "outDir": "./dist/esm",
+    "outDir": "./dist2/esm",
     "jsx": "react",
     "allowJs": true,
     "strictNullChecks": true,
@@ -22,7 +22,7 @@
     "vite.config.ts",
   ],
   "exclude": [
-    "./dist",
+    "./dist2",
     "node_modules",
     "scripts",
     "babel.config.js"

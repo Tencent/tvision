@@ -9,7 +9,7 @@ import {
   watch,
 } from 'vue';
 import { Chart as TCharts } from 'tvision-charts';
-import { ChartOption } from 'tvision-charts/dist/types/export/options';
+import type { ChartOption } from 'tvision-charts/dist2/types/export/options';
 
 interface ChartComponentData {
   instance: TCharts | null;

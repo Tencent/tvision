@@ -3,7 +3,7 @@
   "compilerOptions": {
     "rootDir": "./src",
     "baseUrl": "./",
-    "outDir": "./dist/types",
+    "outDir": "./dist2/types",
     "jsx": "react-jsx",
     "allowJs": true,
     "strictNullChecks": true,

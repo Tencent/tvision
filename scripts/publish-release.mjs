@@ -8,10 +8,10 @@ const isWindows = process.platform === 'win32';
 
 // 发布顺序：原生核心包优先，其余包依赖其已可从 registry 获取后再发布
 const RELEASE_ORDER = [
-  { file: 'packages/tvision-t1/package.json', dir: 'packages/tvision-t1', core: true },
-  { file: 'packages/tvision-t1-react/package.json', dir: 'packages/tvision-t1-react' },
-  { file: 'packages/tvision-t1-vue-next/package.json', dir: 'packages/tvision-t1-vue-next' },
-  { file: 'packages/tvision-t1-component/package.json', dir: 'packages/tvision-t1-component' },
+  { file: 'packages/tvision-t1/package.json', dir: 'packages/tvision-t1', output: 'dist2', core: true },
+  { file: 'packages/tvision-t1-react/package.json', dir: 'packages/tvision-t1-react', output: 'dist2' },
+  { file: 'packages/tvision-t1-vue-next/package.json', dir: 'packages/tvision-t1-vue-next', output: 'dist2' },
+  { file: 'packages/tvision-t1-component/package.json', dir: 'packages/tvision-t1-component', output: 'dist' },
 ];
 
 const options = parseArgs(process.argv.slice(2));
@@ -47,9 +47,9 @@ function registryArgs() {
 
 /** 读取并校验四个包的版本一致性 */
 function loadPackages() {
-  const packages = RELEASE_ORDER.map(({ file, dir, core }) => {
+  const packages = RELEASE_ORDER.map(({ file, dir, output, core }) => {
     const manifest = JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
-    return { ...manifest, dir, core };
+    return { ...manifest, dir, output, core };
   });
   const core = packages.find(pkg => pkg.core);
   const version = core.version;
@@ -74,7 +74,7 @@ function preflight(packages, version) {
   const dirty = run('git', ['status', '--porcelain']).trim();
   if (dirty) throw new Error('请先提交工作区改动，再执行发布。');
 
-  const missing = packages.filter(pkg => !existsSync(new URL(`../${pkg.dir}/dist`, import.meta.url)));
+  const missing = packages.filter(pkg => !existsSync(new URL(`../${pkg.dir}/${pkg.output}`, import.meta.url)));
   if (missing.length) {
     throw new Error(`以下包缺少 dist 产物，请先执行 pnpm build：\n${missing.map(pkg => `  ${pkg.name}`).join('\n')}`);
   }

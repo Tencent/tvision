@@ -1,16 +1,16 @@
 {
   "name": "tvision-charts",
-  "version": "3.3.27",
+  "version": "3.3.28",
   "description": "tvision charts",
-  "main": "dist/cjs/index.js",
-  "module": "dist/esm/index.js",
-  "types": "dist/esm/index.d.ts",
+  "main": "dist2/cjs/index.js",
+  "module": "dist2/esm/index.js",
+  "types": "dist2/esm/index.d.ts",
   "sideEffects": [
-    "dist/*",
+    "dist2/*",
     "src/umd.ts"
   ],
   "files": [
-    "dist"
+    "dist2"
   ],
   "scripts": {
     "commit": "git cz",
@@ -22,8 +22,8 @@
     "build:js": "webpack --config ./webpack/webpack.prod.js",
     "build:types": "tsc --p tsconfig.json --declaration --emitDeclarationOnly",
     "build:export": "tsc -p tsconfig.export.json",
-    "clean": "rimraf ./dist",
-    "copy-files": "copyfiles -u 1 'src/**/*' -e 'src/**/*.ts' -e 'src/**/*.tsx' dist/esm",
+    "clean": "rimraf ./dist2",
+    "copy-files": "copyfiles -u 1 'src/**/*' -e 'src/**/*.ts' -e 'src/**/*.tsx' dist2/esm",
     "precommit": "lint-staged",
     "lint": "eslint -c .eslintrc.json src/**/*.[jt]s",
     "lint:fix": "eslint -c .eslintrc.json --fix src/**/*.[jt]s",

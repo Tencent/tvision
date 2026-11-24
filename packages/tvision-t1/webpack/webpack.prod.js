@@ -25,7 +25,7 @@ const esmConfig = merge(common, {
   output: {
     libraryTarget: 'module',
     filename: 'index.js',
-    path: path.resolve(__dirname, '../dist/esm'),
+    path: path.resolve(__dirname, '../dist2/esm'),
     clean: true,
   },
   optimization: {
@@ -51,7 +51,7 @@ const cjsConfig = merge(common, {
       export: 'default',
     },
     filename: 'index.js',
-    path: path.resolve(__dirname, '../dist/cjs'),
+    path: path.resolve(__dirname, '../dist2/cjs'),
     clean: true,
   },
   optimization: {
