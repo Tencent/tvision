@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import tdocPlugin from './plugin-tdoc/index.js'
+import siteComponentImages from './plugin-site-component-images.js'
 
 const publicPathMap = {
   production: '/'
@@ -49,6 +50,7 @@ export default ({ mode }) => {
       }
     },
     plugins: [
+      siteComponentImages(),
       vue({
         include: /(\.md|\.vue)$/,
         template: {
