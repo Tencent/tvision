@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
           cache: pnpm
-      - uses: preactjs/compressed-size-action@v2
+      - uses: preactjs/compressed-size-action@v3
         id: size
         with:
           install-script: pnpm install --frozen-lockfile
