@@ -52,6 +52,7 @@
     "jest-canvas-mock": "^2.4.0",
     "jest-environment-jsdom": "^29.4.2",
     "lint-staged": "^15.5.2",
+    "pkg-pr-new": "0.0.94",
     "rimraf": "^4.4.1",
     "rollup": "^3.19.1",
     "rollup-plugin-analyzer": "^4.0.0",
