@@ -1,18 +1,140 @@
 {
-  "extends": [
-    "eslint-config-tencent",
-    "eslint-config-tencent/ts"
+  "root": true,
+  "ignorePatterns": [
+    "node_modules/",
+    "demo/",
+    "dist/",
+    "webpack/",
+    "scripts/",
+    "tests/",
+    "site/**/snapshot*",
+    "site/**/dist",
+    "site/**/lib",
+    "site/**/node_modules",
+    "site/**/common",
+    "site/**/cypress",
+    "site/script/test/cypress",
+    "site/**/_site",
+    "site/**/temp*",
+    "site/**/tdesign",
+    "site/**/plugin-tdoc",
+    "site/**/public",
+    "site/**/spline"
   ],
-  "env": {
-    "browser": true,
-    "node": true,
-    "jest": true
-  },
-  "parserOptions": {
-    "ecmaVersion": 2019,
-    "sourceType": "module"
-  },
-  "rules": {
-    "@typescript-eslint/dot-notation": "off"
-  }
+  "overrides": [
+    {
+      "files": [
+        "**/*"
+      ],
+      "excludedFiles": [
+        "packages/*/src/**/*.{js,jsx,ts,tsx}",
+        "site/**/*"
+      ],
+      "extends": "eslint-config-tencent",
+      "env": {
+        "browser": true,
+        "node": true,
+        "jest": true
+      },
+      "parserOptions": {
+        "ecmaVersion": 2019,
+        "sourceType": "module"
+      }
+    },
+    {
+      "files": [
+        "**/*.{ts,tsx}"
+      ],
+      "excludedFiles": [
+        "packages/*/src/**/*.{js,jsx,ts,tsx}",
+        "site/**/*"
+      ],
+      "parser": "@typescript-eslint/parser",
+      "plugins": [
+        "@typescript-eslint"
+      ],
+      "rules": {
+        "@typescript-eslint/dot-notation": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/tvision-charts/**/*"
+      ],
+      "excludedFiles": [
+        "packages/*/src/**/*.{js,jsx,ts,tsx}"
+      ],
+      "rules": {
+        "@typescript-eslint/prefer-for-of": "off",
+        "@typescript-eslint/no-this-alias": "off",
+        "@typescript-eslint/member-ordering": "off",
+        "@typescript-eslint/consistent-type-assertions": "off",
+        "eqeqeq": "off",
+        "no-restricted-syntax": "off",
+        "no-case-declarations": "off",
+        "no-nested-ternary": "off",
+        "prefer-destructuring": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/*/src/**/*.{js,jsx,ts,tsx}"
+      ],
+      "parser": "@typescript-eslint/parser",
+      "plugins": [
+        "@typescript-eslint"
+      ],
+      "parserOptions": {
+        "ecmaVersion": 2021,
+        "sourceType": "module",
+        "ecmaFeatures": {
+          "jsx": true
+        }
+      },
+      "env": {
+        "browser": true,
+        "node": true,
+        "es2021": true
+      },
+      "rules": {
+        "no-debugger": "error",
+        "no-dupe-else-if": "error",
+        "no-unreachable": "error",
+        "valid-typeof": "error"
+      }
+    },
+    {
+      "files": [
+        "site/**/*"
+      ],
+      "env": {
+        "browser": true,
+        "es2021": true
+      },
+      "extends": [
+        "plugin:vue/essential",
+        "standard"
+      ],
+      "parserOptions": {
+        "ecmaVersion": "latest",
+        "parser": "@typescript-eslint/parser",
+        "sourceType": "module"
+      },
+      "globals": {
+        "aegis": "readonly",
+        "NProgress": "readonly"
+      },
+      "plugins": [
+        "vue",
+        "@typescript-eslint"
+      ],
+      "rules": {
+        "indent": [
+          "error",
+          2
+        ],
+        "vue/multi-word-component-names": 0
+      }
+    }
+  ]
 }

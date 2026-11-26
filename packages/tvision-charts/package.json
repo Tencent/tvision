@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "webpack serve --config ./webpack/webpack.dev.js",
     "build": "rimraf ./dist && webpack --config ./webpack/webpack.prod.js && tsc --p tsconfig.json --declaration --emitDeclarationOnly && tsc -p tsconfig.export.json",
-    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
   },
   "author": "",

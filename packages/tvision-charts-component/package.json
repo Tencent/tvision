@@ -12,7 +12,7 @@
     "dev": "webpack serve --config ./webpack/webpack.dev.js",
     "build": "rimraf ./dist/esm && tsc --build tsconfig.json && pnpm run copy-files",
     "copy-files": "copyfiles -u 1 \"src/**/*\" -e \"src/**/*.ts\" -e \"src/**/*.tsx\" dist/esm",
-    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix",
     "stylelint": "stylelint \"src/**/*.less\"",
     "stylelint:fix": "pnpm stylelint --fix"
