@@ -370,10 +370,10 @@ export default class RotateTextRender {
     const size = this.getSize();
     const textSize = this.textSize;
     // 假设绘制区域的左上角在坐标(0,0)
-    const virutalPos: PrimitivePoint = { x: 0, y: 0 };
+    const virtualPos: PrimitivePoint = { x: 0, y: 0 };
     // 增加padding
     const virtualRect = rectAddPaddings(
-      { x: virutalPos.x, y: virutalPos.y, width: textSize.width, height: textSize.height },
+      { x: virtualPos.x, y: virtualPos.y, width: textSize.width, height: textSize.height },
       this.paddings,
     );
     ctx.save();
@@ -383,8 +383,8 @@ export default class RotateTextRender {
 
     ctx.translate(-virtualRect.width / 2, -virtualRect.height / 2);
     const startPoint =  {
-      x: virutalPos.x + this.paddings.paddingLeft,
-      y: virutalPos.y + this.paddings.paddingTop,
+      x: virtualPos.x + this.paddings.paddingLeft,
+      y: virtualPos.y + this.paddings.paddingTop,
     };
     // TODO: 旋转的时候background有误
     if (this.backgroundColor && validateRect(virtualRect)) {
@@ -393,8 +393,8 @@ export default class RotateTextRender {
         // 矩形圆角
         roundRectPath(
           ctx,
-          virutalPos.x,
-          virutalPos.y,
+          virtualPos.x,
+          virtualPos.y,
           virtualRect.width,
           virtualRect.height,
           this.borderRadius,
@@ -403,8 +403,8 @@ export default class RotateTextRender {
         ctx.beginPath();
         // 矩形无圆角
         ctx.rect(
-          virutalPos.x,
-          virutalPos.y,
+          virtualPos.x,
+          virtualPos.y,
           virtualRect.width,
           virtualRect.height,
         );

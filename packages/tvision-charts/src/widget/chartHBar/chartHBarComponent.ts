@@ -15,13 +15,13 @@ export class ChartHBarComponent extends BasicConvertor implements Convertor {
   // 获取处理类型
   public getHandleType = () => ChartTypeEnum.HBar.valueOf();
   // 创建单个图元
-  public createChart = (optionManager, serieObj, eventHandler, otherParam) => {
+  public createChart = (optionManager, seriesOptions, eventHandler, otherParam) => {
     const series = optionManager.getFromOption('series');
     // 注册tooltip的监听
     TooltipControl.registerHandler('hbar', new TooltipHandler());
     ClickEventControl.registerHandler('hbar', new ClickHandler());
 
-    const serie = series[0];
+    const seriesItem = series[0];
     const extendsParam = otherParam || {};
     // 一个 hBar 图表只应对应「一个」ChartHBar 实例 —— 它一次性消费整个 series 数组
     // （下面 new ChartHBar(optionManager, series, ...) 传的是全量 series，
@@ -35,13 +35,13 @@ export class ChartHBarComponent extends BasicConvertor implements Convertor {
     // 这里只在第一条 series 上建实例，其余直接返回 undefined（factory 会跳过）。
     if (isNum(extendsParam.seriesIndex)
       ? extendsParam.seriesIndex > 0
-      : (serieObj && serie && serieObj !== serie)) {
+      : (seriesOptions && seriesItem && seriesOptions !== seriesItem)) {
       return;
     }
-    if (serie?.data?.length > 0) {
+    if (seriesItem?.data?.length > 0) {
       const chartHBar = new ChartHBar(optionManager, series, eventHandler);
       // 设置名字
-      chartHBar.setName(serie.name, true);
+      chartHBar.setName(seriesItem.name, true);
       // 设置颜色
       chartHBar.setColor(extendsParam.color);
       // 设置宽度

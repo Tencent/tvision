@@ -142,7 +142,7 @@ type FixUnknownParams<T> = T extends any
     : T
   : never;
 
-type CanvasContextExpection = {
+type CanvasContextExpectation = {
   [key in keyof CanvasRenderingContext2D as CanvasRenderingContext2D[key] extends Function
     ? key
     : never]?: CanvasRenderingContext2D[key] extends (...args: any) => any
@@ -157,7 +157,7 @@ type CanvasContextExpection = {
 };
 
 type MockContext = CanvasContextState & CanvasContextMethods;
-type ContextExpection = CanvasContextState & CanvasContextExpection;
+type ContextExpectation = CanvasContextState & CanvasContextExpectation;
 
 const getCanvasContext = (): MockContext => ({
   moveTo: jest.fn(),
@@ -185,7 +185,7 @@ const getCanvasContext = (): MockContext => ({
   lineDashOffset: 0,
 });
 
-const expectContext = (ctx: MockContext, expections: ContextExpection) => {
+const expectContext = (ctx: MockContext, expectations: ContextExpectation) => {
   const expectRs = Object.keys(ctx).reduce((s, k) => {
     if (typeof ctx[k] === "function") {
       const calls = (ctx[k] as jest.Mock).mock.calls;
@@ -200,21 +200,21 @@ const expectContext = (ctx: MockContext, expections: ContextExpection) => {
     return s;
   }, {});
 
-  if (!Object.keys(expections).length) {
+  if (!Object.keys(expectations).length) {
     console.dir(expectRs, { depth: null });
   }
 
-  Object.keys(expections).forEach((key) => {
+  Object.keys(expectations).forEach((key) => {
     if (typeof ctx[key] === "function") {
-      if (Array.isArray(expections[key])) {
-        expections[key].forEach((expectCase) => {
+      if (Array.isArray(expectations[key])) {
+        expectations[key].forEach((expectCase) => {
           expect(ctx[key]).toHaveBeenCalledWith(...expectCase);
         });
       } else {
-        expect(ctx[key]).toHaveBeenCalledTimes(expections[key]);
+        expect(ctx[key]).toHaveBeenCalledTimes(expectations[key]);
       }
     } else {
-      expect(ctx[key] === expections[key]);
+      expect(ctx[key] === expectations[key]);
     }
   });
 };
@@ -1789,13 +1789,13 @@ describe("#optimize", () => {
     const axisLength = 5;
     const startIndex = 0;
     const endIndex = 4;
-    const notOptimizate = false;
+    const skipOptimization = false;
     const result = optimize(
       valueArray,
       axisLength,
       startIndex,
       endIndex,
-      notOptimizate
+      skipOptimization
     );
     expect(result).toEqual([
       { x: 0, y: 1, index: 0 },
@@ -1811,13 +1811,13 @@ describe("#optimize", () => {
     const axisLength = 10;
     const startIndex = 0;
     const endIndex = 4;
-    const notOptimizate = true;
+    const skipOptimization = true;
     const result = optimize(
       valueArray,
       axisLength,
       startIndex,
       endIndex,
-      notOptimizate
+      skipOptimization
     );
     expect(result).toEqual([
       { x: 0, y: 1, index: 0 },

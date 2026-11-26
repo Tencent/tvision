@@ -17,7 +17,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { handleTooltip, network, event, parentDom, dispatchAction, chart } = params;
     const { point } = params;
     const canvasPosition = network.scrollView.getPositionFromCanvas(point);
@@ -28,7 +28,7 @@ export default class TooltipHandler {
     // hover 到不可选元素时需要清理上一次残留的 hover 态（对齐 v2 8d6317ac）
     let needClearHover = false;
     let customHoverSelected = false;
-    let seletedAttachment = false;
+    let selectedAttachment = false;
     // 命中节点时配置的自定义 cursor 样式，优先级高于默认的 pointer（对齐 v2 MR!399）
     let customNodeCursor: string | undefined;
     quicklyFindReverseInArray(pipelines, (pipeline) => {
@@ -43,9 +43,9 @@ export default class TooltipHandler {
         for (let i = 0; i < attachmentLength; i++) {
           const attachment = attachments[i];
           if (attachment.isSelected(canvasPosition)) {
-            seletedAttachment = true;
+            selectedAttachment = true;
             // 收集卫星信息用于 tooltip.formatter，group:'attachments' 用于用户区分（对齐 v2 MR!407）
-            datas.push({
+            dataItems.push({
               items: {
                 group: 'attachments',
                 id: pipeline.id,
@@ -69,7 +69,7 @@ export default class TooltipHandler {
           // 未实现 isSelectable 的元素视为可选（对齐 v2 8d6317ac）
           selectable = pipeline?.isSelectable?.() !== false;
           if (pipeline instanceof TopoLink) {
-            datas.push({
+            dataItems.push({
               items: {
                 id: pipeline.id,
                 name: pipeline.label,
@@ -89,7 +89,7 @@ export default class TooltipHandler {
               }
             }
           } else {
-            datas.push({
+            dataItems.push({
               items: {
                 id: pipeline.id,
                 name: pipeline.label,
@@ -125,7 +125,7 @@ export default class TooltipHandler {
       this.clearTopoHover(chart);
     }
 
-    if (customHoverSelected || (isSelected && selectable) || seletedAttachment) {
+    if (customHoverSelected || (isSelected && selectable) || selectedAttachment) {
       parentDom.style.cursor = 'pointer';
     } else {
       parentDom.style.cursor = 'default';
@@ -138,7 +138,7 @@ export default class TooltipHandler {
     }
 
 
-    if (!isSelected && !seletedAttachment && !customHoverSelected) {
+    if (!isSelected && !selectedAttachment && !customHoverSelected) {
       parentDom.style.cursor = 'move';
       // 如果没有选择，恢复高亮的状态
       // 条件用 isShowAnimation（hoverToggle.enable）而非 this.showAnimation：
@@ -158,7 +158,7 @@ export default class TooltipHandler {
 
     // 当地图包含数据的时候，才显示tooltip。设置默认值defaultValue，也是有数据的
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 

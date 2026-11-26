@@ -68,29 +68,29 @@ function numberStringToNumArray(str: string) {
 
 /**
  *
- * @param numSerie
+ * @param numberSequence
  * @param maxFloatLength 小数点后的数字长度
- * @returns 末尾加0，直到小数点后的数字长度为maxFloatLenght位置
+ * @returns 末尾加0，直到小数点后的数字长度为maxFloatLength位置
  */
-function normalNumberSerie(numSerie: NumberSerie, maxFloatLength = 0): NumberSerie {
-  const newSerie = numSerie.serie.concat();
-  let length = numSerie.floatLength;
+function normalizeNumberSequence(numberSequence: NumberSerie, maxFloatLength = 0): NumberSerie {
+  const digits = numberSequence.serie.concat();
+  let length = numberSequence.floatLength;
   while (length < maxFloatLength) {
-    newSerie.push(0);
+    digits.push(0);
     length = length + 1;
   }
-  while (newSerie.length <= length) {
-    newSerie.unshift(0);
+  while (digits.length <= length) {
+    digits.unshift(0);
   }
   return {
-    serie: newSerie,
+    serie: digits,
     floatLength: length,
-    isNegative: numSerie.isNegative,
+    isNegative: numberSequence.isNegative,
   };
 }
 
-function numberSerieIsNormal(numSerie: NumberSerie) {
-  if (numSerie.floatLength >= 0 && numSerie.floatLength < numSerie.serie.length) {
+function isNormalizedNumberSequence(numberSequence: NumberSerie) {
+  if (numberSequence.floatLength >= 0 && numberSequence.floatLength < numberSequence.serie.length) {
     return true;
   }
   return false;
@@ -118,7 +118,7 @@ export function splitFloatNumber(arg: {number: string; pow: number}): NumberSeri
   }
   newNumberStr = newNumberStr.replace('-', '').replace('+', '');
   const numberSerie = numberStringToNumArray(newNumberStr);
-  return normalNumberSerie({
+  return normalizeNumberSequence({
     serie: numberSerie,
     floatLength,
     isNegative: negative,
@@ -154,16 +154,16 @@ function numberQueueMinus(numberArr: number[], nowIndex: number, num: number) {
  */
 export function numberSerieMinus(arg1: NumberSerie, arg2: NumberSerie): NumberSerie {
   const maxFloatLength = Math.max(arg1.floatLength, arg2.floatLength);
-  const newArg1 = normalNumberSerie(arg1, maxFloatLength);
-  const newArg2 = normalNumberSerie(arg2, maxFloatLength);
+  const newArg1 = normalizeNumberSequence(arg1, maxFloatLength);
+  const newArg2 = normalizeNumberSequence(arg2, maxFloatLength);
   const result = newArg1.serie.concat();
-  const serie2 = newArg2.serie.concat();
-  while (serie2.length < result.length) {
-    serie2.unshift(0);
+  const secondDigits = newArg2.serie.concat();
+  while (secondDigits.length < result.length) {
+    secondDigits.unshift(0);
   }
 
   for (let i = 0; i < result.length; i++) {
-    const num = serie2[i];
+    const num = secondDigits[i];
     numberQueueMinus(result, i, num);
   }
   return {
@@ -174,18 +174,18 @@ export function numberSerieMinus(arg1: NumberSerie, arg2: NumberSerie): NumberSe
 
 export function numberSerieAdd(arg1: NumberSerie, arg2: NumberSerie): NumberSerie {
   const maxFloatLength = Math.max(arg1.floatLength, arg2.floatLength);
-  const newArg1 = normalNumberSerie(arg1, maxFloatLength);
-  const newArg2 = normalNumberSerie(arg2, maxFloatLength);
+  const newArg1 = normalizeNumberSequence(arg1, maxFloatLength);
+  const newArg2 = normalizeNumberSequence(arg2, maxFloatLength);
   const maxLength = Math.max(newArg1.serie.length, newArg2.serie.length);
   let prev = 0;
   const result = new Array(maxLength);
   result[0] = 0;
   let rCount = 0;
-  const serie1 = newArg1.serie;
-  const serie2 = newArg2.serie;
+  const firstDigits = newArg1.serie;
+  const secondDigits = newArg2.serie;
   for (let i = maxLength - 1; i >= 0; i --) {
-    const a1 = serie1[serie1.length - rCount - 1] || 0;
-    const a2 = serie2[serie2.length - rCount - 1] || 0;
+    const a1 = firstDigits[firstDigits.length - rCount - 1] || 0;
+    const a2 = secondDigits[secondDigits.length - rCount - 1] || 0;
     const sumRes = a1 + a2 + prev;
     let num = sumRes;
     while (num >= 10) {
@@ -208,18 +208,18 @@ export function numberSerieAdd(arg1: NumberSerie, arg2: NumberSerie): NumberSeri
   };
 }
 
-export function numberSerieToNum(serie: NumberSerie) {
-  const arr: any = serie.serie.concat();
-  if (serie.floatLength >= arr.length) {
+export function numberSerieToNum(numberSequence: NumberSerie) {
+  const arr: any = numberSequence.serie.concat();
+  if (numberSequence.floatLength >= arr.length) {
     arr.unshift(0);
   }
-  arr.splice(arr.length - serie.floatLength, 0, '.');
+  arr.splice(arr.length - numberSequence.floatLength, 0, '.');
   const numStr = arr.join('');
   return parseFloat(numStr);
 }
 
 /**
- * 忽略符号，返回numberseire的值，调用前，参数必须用normalNumberSerie处理过
+ * 忽略符号比较数值，比较前会将参数规范化
  * @param arg1
  * @param arg2
  * @returns
@@ -228,21 +228,21 @@ export function numberSerieCompareABS(argFirst: NumberSerie, argSecond: NumberSe
   const maxFloatLength = Math.max(argFirst.floatLength, argSecond.floatLength);
   let arg1 = argFirst;
   let arg2 = argSecond;
-  if (!numberSerieIsNormal(argFirst) || maxFloatLength > argFirst.floatLength) {
-    arg1 = normalNumberSerie(arg1, maxFloatLength);
+  if (!isNormalizedNumberSequence(argFirst) || maxFloatLength > argFirst.floatLength) {
+    arg1 = normalizeNumberSequence(arg1, maxFloatLength);
   }
-  if (!numberSerieIsNormal(argSecond) || maxFloatLength > argSecond.floatLength) {
-    arg2 = normalNumberSerie(arg2, maxFloatLength);
+  if (!isNormalizedNumberSequence(argSecond) || maxFloatLength > argSecond.floatLength) {
+    arg2 = normalizeNumberSequence(arg2, maxFloatLength);
   }
 
   let equalCount = 0;
-  const serie1 = arg1.serie;
-  const serie2 = arg2.serie;
-  const numberLen = Math.max(serie1.length, serie2.length);
+  const firstDigits = arg1.serie;
+  const secondDigits = arg2.serie;
+  const numberLen = Math.max(firstDigits.length, secondDigits.length);
   if (maxFloatLength >= 0) {
     for (let i = 0; i < numberLen; i++) {
-      const v1 = serie1[serie1.length - numberLen + i] || 0;
-      const v2 = serie2[serie2.length - numberLen + i] || 0;
+      const v1 = firstDigits[firstDigits.length - numberLen + i] || 0;
+      const v2 = secondDigits[secondDigits.length - numberLen + i] || 0;
       if (v1 == v2) {
         equalCount = equalCount + 1;
       } else if (v1 > v2) {

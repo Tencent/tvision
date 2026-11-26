@@ -103,10 +103,10 @@ export class ChartTreemap extends Pipeline implements ElementUI {
      * 获取hover的数据
      * @param x
      * @param y
-     * @param datas
+     * @param dataItems
      * @returns
    */
-    public getHover = (x, y, datas) => {
+    public getHover = (x, y, dataItems) => {
       const { x0, x1, y0, y1 } = this.getData();
       const data: any = { items: [] };
 
@@ -115,7 +115,7 @@ export class ChartTreemap extends Pipeline implements ElementUI {
 
 
         data.items.push(info);
-        datas.push(data);
+        dataItems.push(data);
         return true;
       }
 

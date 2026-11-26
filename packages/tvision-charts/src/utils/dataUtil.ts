@@ -1,14 +1,14 @@
 import { quicklyFindInArray, simpleFilter } from './commonUtil';
 
 export  function queryNotInData<T extends Object>(
-  someDatas: Array<T>,
-  datas: Array<T>,
+  otherData: Array<T>,
+  dataItems: Array<T>,
   equal?: (val1: T, val2: T) => boolean,
 ): Array<T> {
   const compare  = typeof equal === 'function' ? equal : (v1, v2) => v1 === v2;
 
-  const result = simpleFilter(someDatas, (ele) => {
-    const hasFind = quicklyFindInArray(datas, (item) => {
+  const result = simpleFilter(otherData, (ele) => {
+    const hasFind = quicklyFindInArray(dataItems, (item) => {
       if (compare(item, ele)) {
         return true;
       }
@@ -21,14 +21,14 @@ export  function queryNotInData<T extends Object>(
 }
 
 export function queryInData<T extends Object>(
-  someDatas: Array<T>,
-  datas: Array<T>,
+  otherData: Array<T>,
+  dataItems: Array<T>,
   equal: (val1: T, val2: T) => boolean,
 ): Array<T> {
   const compare  = typeof equal === 'function' ? equal : (v1, v2) => v1 === v2;
 
-  const result = simpleFilter(someDatas, (ele) => {
-    const hasFind = quicklyFindInArray(datas, (item) => {
+  const result = simpleFilter(otherData, (ele) => {
+    const hasFind = quicklyFindInArray(dataItems, (item) => {
       if (compare(item, ele)) {
         return true;
       }

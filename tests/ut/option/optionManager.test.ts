@@ -48,7 +48,7 @@ describe('OptionManager', () => {
     expect(optionManager.getTheme()).toEqual('default');
     optionManager.setTheme('dark');
     expect(optionManager.getTheme()).toEqual('dark');
-    optionManager.setTheme('unknow');
+    optionManager.setTheme('unknown-theme');
     expect(optionManager.getTheme()).toEqual('default');
     optionManager.setOption({}, 'dark');
     expect(optionManager.getTheme()).toEqual('dark');

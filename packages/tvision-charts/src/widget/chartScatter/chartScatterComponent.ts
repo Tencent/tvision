@@ -18,26 +18,26 @@ export class ChartScatterComponent extends BasicConvertor implements Convertor {
   /**
    * 创建单个 chart
    */
-  public createChart = (optionManager, serie, eventHandler, extendsParam: any = {}) => {
+  public createChart = (optionManager, seriesItem, eventHandler, extendsParam: any = {}) => {
     // 注册 tooltip 的监听
     TooltipControl.registerHandler(ChartTypeEnum.scatter.valueOf(), new TooltipHandler());
-    if (!(serie?.data?.length > 0)) {
+    if (!(seriesItem?.data?.length > 0)) {
       return;
     }
-    const chartScatter = new ChartScatter(optionManager, serie, eventHandler);
+    const chartScatter = new ChartScatter(optionManager, seriesItem, eventHandler);
     // 设置轴索引
-    chartScatter.setXAxisIndex(get(serie, 'xAxisIndex', 0));
-    chartScatter.setYAxisIndex(get(serie, 'yAxisIndex', 0));
+    chartScatter.setXAxisIndex(get(seriesItem, 'xAxisIndex', 0));
+    chartScatter.setYAxisIndex(get(seriesItem, 'yAxisIndex', 0));
     // 设置图元 label
-    chartScatter.setSerieLabel(get(serie, 'label'));
+    chartScatter.setSerieLabel(get(seriesItem, 'label'));
     // 设置名字
-    chartScatter.setName(serie.name, true);
+    chartScatter.setName(seriesItem.name, true);
     // 设置 zindex
-    chartScatter.setZIndex(serie.z, true);
+    chartScatter.setZIndex(seriesItem.z, true);
     // 设置颜色
-    chartScatter.setColor(get(serie, 'color') || get(serie, 'itemStyle.color') || extendsParam.color);
+    chartScatter.setColor(get(seriesItem, 'color') || get(seriesItem, 'itemStyle.color') || extendsParam.color);
     // 设置是否可见性
-    chartScatter.setVisible(getByPath(serie, ['visible'], true));
+    chartScatter.setVisible(getByPath(seriesItem, ['visible'], true));
     // 散点图首版无入场动画
     chartScatter.setAnimation(false);
     chartScatter.setChart(extendsParam.chart);

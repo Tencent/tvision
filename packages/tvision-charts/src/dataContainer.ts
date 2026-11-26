@@ -265,7 +265,7 @@ export default class DataContainer {
   //   this.dirtyMap = [];
   // }
 
-  public getAreaValueRange(xIndex: any = 0, yIndex: any = 0, serieDataStartIndex, serieDataEndIndex) {
+  public getAreaValueRange(xIndex: any = 0, yIndex: any = 0, seriesDataStartIndex, seriesDataEndIndex) {
     let max;
     let min;
     this.getPipelines().forEach((chartLine) => {
@@ -276,7 +276,7 @@ export default class DataContainer {
         && chartLine?.getYAxisIndex() == yIndex
         && chartLine?.getXAxisIndex() == xIndex
       ) {
-        const range = chartLine?.getAreaValueRange(serieDataStartIndex, serieDataEndIndex);
+        const range = chartLine?.getAreaValueRange(seriesDataStartIndex, seriesDataEndIndex);
         if (max === null) {
           max = range?.max;
         } else {
@@ -319,12 +319,12 @@ export default class DataContainer {
    * 通过YIndex获取区域图的值
    *
    * @param {*} [yIndex=0]
-   * @param {*} serieDataStartIndex
-   * @param {*} serieDataEndIndex
+   * @param {*} seriesDataStartIndex
+   * @param {*} seriesDataEndIndex
    * @returns
    * @memberof DataContainer
    */
-  public getAreaValueRangeByYIndex(yIndex: any = 0, serieDataStartIndex, serieDataEndIndex) {
+  public getAreaValueRangeByYIndex(yIndex: any = 0, seriesDataStartIndex, seriesDataEndIndex) {
     const rangeArray: ValueRange[] = [];
     this.getPipelines().forEach((chartLine) => {
       const seriesType = chartLine.getSeriesType();
@@ -337,7 +337,7 @@ export default class DataContainer {
         && chartLine.getYAxisIndex() == yIndex
         && chartLine.isVisible()
       ) {
-        const range = chartLine.getAreaValueRange(serieDataStartIndex, serieDataEndIndex);
+        const range = chartLine.getAreaValueRange(seriesDataStartIndex, seriesDataEndIndex);
         rangeArray.push(range);
       }
     });
@@ -345,7 +345,7 @@ export default class DataContainer {
     return { max: valueRange.max, min: valueRange.min, validate: isNum(valueRange.max) && isNum(valueRange.min) };
   }
 
-  public getAreaValueRangeByXIndex(xIndex: any = 0, serieDataStartIndex, serieDataEndIndex) {
+  public getAreaValueRangeByXIndex(xIndex: any = 0, seriesDataStartIndex, seriesDataEndIndex) {
     let max;
     let min;
     this.getPipelines().forEach((chartLine) => {
@@ -358,7 +358,7 @@ export default class DataContainer {
         && chartLine?.getXAxisIndex() == xIndex
         && chartLine.isVisible()
       ) {
-        const range = chartLine.getAreaValueRange(serieDataStartIndex, serieDataEndIndex);
+        const range = chartLine.getAreaValueRange(seriesDataStartIndex, seriesDataEndIndex);
         if (max == null) {
           max = range?.max;
         } else {

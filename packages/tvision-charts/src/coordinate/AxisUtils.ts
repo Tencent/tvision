@@ -44,7 +44,7 @@ export function isCategoryAxisConfig(axis): boolean {
   return !!get(axis, 'data');
 }
 
-const newPointByVeticalOrNo = (index, isVertical) => (isVertical ? { x: 0, y: index } : { x: index, y: 0 });
+const createAxisPoint = (index, isVertical) => (isVertical ? { x: 0, y: index } : { x: index, y: 0 });
 export const handleRenderPosition = (
   renderObject: { getSize: () => { width: number; height: number } },
   matrix: Matrix,
@@ -53,7 +53,7 @@ export const handleRenderPosition = (
 ): Rect => {
   const s = renderObject.getSize() || {};
   const r: Rect = { x: 0, y: 0, ...s } as Rect;
-  const p = newPointByVeticalOrNo(index, isVertical);
+  const p = createAxisPoint(index, isVertical);
   moveRectCenter(r, pointMultiplyMatrix(p, matrix));
   return r;
 };

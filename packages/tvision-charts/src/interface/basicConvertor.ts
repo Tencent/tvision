@@ -29,14 +29,14 @@ export default class BasicConvertor extends IdManager implements Convertor {
 export function transformWithCoordinate(chart: ChartCore, filterFun: (arr: Pipeline[]) => Pipeline[]) {
   const series = chart.optionManager.getFromOption('series') || [];
   const maps = {};
-  quicklyForEach(series, (serie) => {
+  quicklyForEach(series, (seriesItem) => {
     // 对series进行分组
-    const xAxisIndex = serie.xAxisIndex || 0;
-    const yAxisIndex = serie.yAxisIndex || 0;
+    const xAxisIndex = seriesItem.xAxisIndex || 0;
+    const yAxisIndex = seriesItem.yAxisIndex || 0;
     maps[xAxisIndex] = maps[xAxisIndex] || {};
     maps[xAxisIndex][yAxisIndex] = getByPath(maps, [xAxisIndex, yAxisIndex], []);
     const array = maps[xAxisIndex][yAxisIndex];
-    array.push(serie.data || []);
+    array.push(seriesItem.data || []);
   });
 
   const pipelinesList = filterFun(chart.dataContainer.getPipelines());
@@ -51,9 +51,9 @@ export function transformWithCoordinate(chart: ChartCore, filterFun: (arr: Pipel
     // const arrays = maps[xAxisIndex][yAxisIndex];
     // let max = 0;
     // //  fix me, max的获取方式要修改
-    // arrays.forEach((serie) => {
-    //   if (max < serie.length) {
-    //     max = serie.length;
+    // arrays.forEach((seriesItem) => {
+    //   if (max < seriesItem.length) {
+    //     max = seriesItem.length;
     //   }
     // });
     const coordinateInfo = chart.getCoordinateInfo(xAxisIndex, yAxisIndex);

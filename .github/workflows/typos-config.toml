@@ -1,13 +1,117 @@
 [default]
 check-filename = true
-extend-ignore-re = ['\bYau Tsim Mong\b']
 
 [default.extend-identifiers]
+# Proper names, sample labels, and commit hashes.
+0848ba26 = "0848ba26"
+a9b318ba = "a9b318ba"
 AppleHDA = "AppleHDA"
 C1_CompilerThre = "C1_CompilerThre"
 C2_CompilerThre = "C2_CompilerThre"
 DaaMeiling = "DaaMeiling"
-getAddionalDataByKey = "getAddionalDataByKey"
 HDAInterface = "HDAInterface"
+Perpetue = "Perpetue"
+ZoneMapIndexFiter = "ZoneMapIndexFiter"
+__MAX_OF_ZoneMapIndexFiter = "__MAX_OF_ZoneMapIndexFiter"
+__MIN_OF_ZoneMapIndexFiter = "__MIN_OF_ZoneMapIndexFiter"
+nodeBa = "nodeBa"
+nodeBa1 = "nodeBa1"
+
+# Published types and existing instance members.
+BarSerieLabel = "BarSerieLabel"
+LineSerieLabel = "LineSerieLabel"
+LiquidFillSerieData = "LiquidFillSerieData"
+LiquidFillSerieItemStyle = "LiquidFillSerieItemStyle"
+LiquidFillSerieLabel = "LiquidFillSerieLabel"
+LiquidFillSerieOutlineItemStyle = "LiquidFillSerieOutlineItemStyle"
+PieSerieItemStyle = "PieSerieItemStyle"
+PieSerieLabel = "PieSerieLabel"
+PieSerieLabelLine = "PieSerieLabelLine"
+RadarSerieAreaStyle = "RadarSerieAreaStyle"
+RadarSerieData = "RadarSerieData"
+RadarSerieLineStyle = "RadarSerieLineStyle"
+SerieLabel = "SerieLabel"
+SerieLike = "SerieLike"
+SerieOption = "SerieOption"
+SvgDesciption = "SvgDesciption"
+axises = "axises"
+calculatePointAxisLenght = "calculatePointAxisLenght"
+coordinateControll = "coordinateControll"
+defaultSerie = "defaultSerie"
+getDrawedCanvasContext = "getDrawedCanvasContext"
+getDrawedRect = "getDrawedRect"
+getHightPercent = "getHightPercent"
+getNodeDatas = "getNodeDatas"
+getSerieDefaults = "getSerieDefaults"
+getSerieLabel = "getSerieLabel"
+getSerieMaxDataLength = "getSerieMaxDataLength"
+hightValue = "hightValue"
+hightValueTextRender = "hightValueTextRender"
+importantIndexs = "importantIndexs"
+initTopLayerLocalELements = "initTopLayerLocalELements"
+needOptimizate = "needOptimizate"
+nodeDatas = "nodeDatas"
+opactity = "opactity"
+prevSerieValue = "prevSerieValue"
+seletedColor = "seletedColor"
+serieLabel = "serieLabel"
+serieName = "serieName"
 setBackgrounColor = "setBackgrounColor"
+setHightPercent = "setHightPercent"
+setNodeDatas = "setNodeDatas"
+setOffet = "setOffet"
 setPrority = "setPrority"
+setSerieDefaults = "setSerieDefaults"
+setSerieLabel = "setSerieLabel"
+setTagetNode = "setTagetNode"
+swimLaneGropMap = "swimLaneGropMap"
+waveDatas = "waveDatas"
+
+# Existing module symbols and names retained for historical references.
+COLOR_SERIE_1 = "COLOR_SERIE_1"
+COLOR_SERIE_2 = "COLOR_SERIE_2"
+COLOR_SERIE_3 = "COLOR_SERIE_3"
+COLOR_SERIE_4 = "COLOR_SERIE_4"
+COLOR_SERIE_5 = "COLOR_SERIE_5"
+COLOR_SERIE_6 = "COLOR_SERIE_6"
+COLOR_SERIE_7 = "COLOR_SERIE_7"
+COLOR_SERIE_8 = "COLOR_SERIE_8"
+COLOR_SERIE_QUEUE = "COLOR_SERIE_QUEUE"
+NumberSerie = "NumberSerie"
+SERIE_SHOW_TYPE = "SERIE_SHOW_TYPE"
+getAddionalDataByKey = "getAddionalDataByKey"
+numberSerie = "numberSerie"
+numberSerieAdd = "numberSerieAdd"
+numberSerieCompareABS = "numberSerieCompareABS"
+numberSerieMinus = "numberSerieMinus"
+numberSerieToNum = "numberSerieToNum"
+virtuaToNode = "virtuaToNode"
+
+[type.tooltip-contract]
+extend-glob = ["**/chart-core.ts", "**/tooltip.ts"]
+extend-ignore-re = ['\bpublic datas\b', '\bthis\.datas\b', '\bdatas: dataItems\b']
+
+[type.series-fields]
+extend-glob = ["**/chartLiquidFill.ts", "**/swimLaneGroup.ts", "**/numberSerie.ts"]
+extend-ignore-re = ['\bpublic serie;', '\.serie\b', '\bserie:']
+
+[type.topology-layout-fixture]
+extend-glob = ["**/topo-for-design.html"]
+extend-ignore-re = [
+  '"User_pre-logistics-sc-logistics-haa"',
+  '"User_test-logistics-sc-logistics-haa"',
+  '"prd-imapp-toc-order-service_prd-logistics-sc-logistics-haa"',
+  '"prd-imapp-toc-service_prd-logistics-sc-logistics-haa"',
+  '"prd-logistics-micro-service-logistic-portal_prd-logistics-sc-logistics-haa"',
+  '"prd-logistics-sc-logistics-haa"',
+  '"prd-logistics-sc-logistics-haa_0"',
+  '"prd-logistics-sc-logistics-haa_logistics-db"',
+  '"prd-logistics-sc-logistics-haa_prd-logistics-base"',
+  '"prd-logistics-sc-logistics-haa_prd-opu-inner-order-business"',
+  '"prd-logistics-sc-logistics-haa_prd-product-sc-merchant-common"',
+  '"prd-product-sc-merchant-backend_prd-logistics-sc-logistics-haa"',
+  '"pre-logistics-sc-logistics-haa"',
+  '"pre-logistics-sc-logistics-haa_0"',
+  '"test-logistics-sc-logistics-haa"',
+  '"test-logistics-sc-logistics-haa_0"',
+]

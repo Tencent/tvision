@@ -490,7 +490,7 @@ const drawGeometricMask = (shape: GeometricMaskShape, width: number, height: num
   } else if (shape.shape === 'triangleForward') {
     drawRegularPolygon(ctx, generatePoints({ x: cx, y: cy }, maxRadius, 0, 3));
   } else if (shape.shape === 'star') {
-    const outterPoints = generatePoints({ x: cx, y: cy }, maxRadius, -Math.PI / 2, 5);
+    const outerPoints = generatePoints({ x: cx, y: cy }, maxRadius, -Math.PI / 2, 5);
     const innerPoints = generatePoints(
       { x: cx, y: cy },
       maxRadius / (2 * Math.cos(Math.PI / 5)),
@@ -499,7 +499,7 @@ const drawGeometricMask = (shape: GeometricMaskShape, width: number, height: num
     );
     const points: any[] = [];
     for (let i = 0; i < 5; i++) {
-      points.push(outterPoints[i]);
+      points.push(outerPoints[i]);
       points.push(innerPoints[i]);
     }
     drawRegularPolygon(ctx, points);

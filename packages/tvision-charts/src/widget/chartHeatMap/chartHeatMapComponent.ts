@@ -22,13 +22,13 @@ export class ChartHeatMapComponent extends BasicConvertor implements Convertor {
   /**
    * 创建单个图元
    * @param optionManager
-   * @param serie
+   * @param seriesItem
    * @param eventHandler
    * @param extendsParam
    * @returns
    */
-  public createChart =(optionManager: OptionManager, serie, eventHandler, extendsParam) => {
-    const { name, type }  = serie;
+  public createChart =(optionManager: OptionManager, seriesItem, eventHandler, extendsParam) => {
+    const { name, type }  = seriesItem;
     const { seriesIndex, chart } = extendsParam;
     // 注册tooltip的监听
     TooltipControl.registerHandler('heatmap', new TooltipHandler());

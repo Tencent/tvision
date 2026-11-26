@@ -18,19 +18,19 @@ export class ChartLiquidFillComponent extends BasicConvertor implements Converto
    * 创建图表
    *
    * @param {OptionManager} optionManager
-   * @param {*} serie
+   * @param {*} seriesItem
    * @param {*} eventHandler
    * @param {*} extendParam
    * @returns
    * @memberof ChartLiquidFillComponent
    */
-  public createChart = (optionManager: OptionManager, serie, eventHandler) => {
+  public createChart = (optionManager: OptionManager, seriesItem, eventHandler) => {
     const array: any = [];
     optionManager.getOption();
-    const chart = new ChartLiquidFill(serie);
-    const radius = get(serie, 'radius', '30%');
-    const center = get(serie, 'center', ['50%', '50%']);
-    // let data = get(serie, 'data');
+    const chart = new ChartLiquidFill(seriesItem);
+    const radius = get(seriesItem, 'radius', '30%');
+    const center = get(seriesItem, 'center', ['50%', '50%']);
+    // let data = get(seriesItem, 'data');
 
     // 半径
     chart.setRadius(radius);
@@ -42,14 +42,14 @@ export class ChartLiquidFillComponent extends BasicConvertor implements Converto
     chart.setEventHandler(eventHandler);
 
     // 样式
-    chart.setItemStyle(get(serie, 'itemStyle'));
+    chart.setItemStyle(get(seriesItem, 'itemStyle'));
 
     // 波纹方向
-    chart.setWaveDirection(get(serie, 'direction'));
+    chart.setWaveDirection(get(seriesItem, 'direction'));
 
     // x/y坐标设置
-    const formatters = getLabelFormatters(serie);
-    const labelPosition = get(serie, 'label.normal.position', 'center');
+    const formatters = getLabelFormatters(seriesItem);
+    const labelPosition = get(seriesItem, 'label.normal.position', 'center');
     chart.setLabelPosition(labelPosition);
     chart.setFormatters(formatters);
 
@@ -68,10 +68,10 @@ export class ChartLiquidFillComponent extends BasicConvertor implements Converto
 /**
  * get label formatters
  *
- * @param {*} serie
+ * @param {*} seriesItem
  * @returns
  */
-function getLabelFormatters(serie) {
-  const formatter = get(serie, 'label.formatters');
+function getLabelFormatters(seriesItem) {
+  const formatter = get(seriesItem, 'label.formatters');
   return formatter;
 }

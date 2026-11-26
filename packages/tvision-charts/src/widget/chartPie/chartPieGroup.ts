@@ -795,10 +795,10 @@ export default class ChartPieGroup extends Pipeline implements ElementUI {
  * 获取hover的数据
  * @param x
  * @param y
- * @param datas
+ * @param dataItems
  * @returns
  */
-  public getHover = (x, y, datas) => {
+  public getHover = (x, y, dataItems) => {
     if (!this.enabled) {
       return null;
     }
@@ -843,7 +843,7 @@ export default class ChartPieGroup extends Pipeline implements ElementUI {
       }
     });
     if (data.items.length > 0) {
-      datas.push(data);
+      dataItems.push(data);
     }
     return this.hoverList.length > 0;
   };

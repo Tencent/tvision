@@ -57,7 +57,7 @@ export default class ClickHandler {
         if (pipeLine instanceof TopoNode) {
           const attachments = pipeLine.getAttachments();
           const attachmentLength = attachments.length;
-          let seletedAttachment = false;
+          let selectedAttachment = false;
           for (let i = 0; i < attachmentLength; i++) {
             const attachment = attachments[i];
             if (attachment.isSelected(canvasPosition)) {
@@ -75,11 +75,11 @@ export default class ClickHandler {
                   },
                 groupId: lineClickGroupId,
               });
-              seletedAttachment = true;
+              selectedAttachment = true;
               break;
             }
           }
-          if (seletedAttachment) {
+          if (selectedAttachment) {
             return;
           }
         }

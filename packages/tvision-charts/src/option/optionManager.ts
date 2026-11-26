@@ -249,11 +249,11 @@ export class OptionManager {
   }
 
   public getXAxis = function (index = 0) {
-    let xAxises = get(this.option, 'xAxis', []);
-    if (!(xAxises instanceof Array)) {
-      xAxises = [xAxises];
+    let xAxes = get(this.option, 'xAxis', []);
+    if (!(xAxes instanceof Array)) {
+      xAxes = [xAxes];
     }
-    return xAxises[index];
+    return xAxes[index];
   };
 
   // getYAxisValueMax() {
@@ -362,9 +362,9 @@ export class OptionManager {
     const xFirstMap: SeriesMap = {};
     // y轴索引排前面
     const yFirstMap: SeriesMap = {};
-    quicklyForEach(this.option.series, (serie) => {
-      const yIndex = serie.yAxisIndex || 0;
-      const xIndex = serie.xAxisIndex || 0;
+    quicklyForEach(this.option.series, (seriesItem) => {
+      const yIndex = seriesItem.yAxisIndex || 0;
+      const xIndex = seriesItem.xAxisIndex || 0;
       const xFirstPath = [xIndex, yIndex];
       const yFirstPath = [yIndex, xIndex];
       let xFirstList = getByPath(xFirstMap, xFirstPath);
@@ -372,13 +372,13 @@ export class OptionManager {
         xFirstList = [];
         setByPath(xFirstMap, xFirstPath, xFirstList);
       }
-      xFirstList.push(serie);
+      xFirstList.push(seriesItem);
       let yFirstList = getByPath(yFirstMap, yFirstPath);
       if (!(yFirstList instanceof Array)) {
         yFirstList = [];
         setByPath(yFirstMap, yFirstPath, yFirstList);
       }
-      yFirstList.push(serie);
+      yFirstList.push(seriesItem);
     });
     return { xFirstMap, yFirstMap };
   }
@@ -533,11 +533,11 @@ export class OptionManager {
       return this.option.yAxis.axisLabel.formatter;
     }
     let yAxis = get(this.option, 'yAxis');
-    let yAxises = yAxis || {};
+    let yAxes = yAxis || {};
     if (!(yAxis instanceof Array)) {
-      yAxises = [yAxis];
+      yAxes = [yAxis];
     }
-    yAxis = yAxises[yAxisIndex];
+    yAxis = yAxes[yAxisIndex];
     return get(yAxis, 'axisLabel.formatter');
   }
 
@@ -612,9 +612,9 @@ export class OptionManager {
     delete themeOption.chartSeries;
     delete themeOption.series;
     delete themeOption.customs;
-    const serieType = getByPath(seriesUser, '0.type');
-    // 多个serie.type，按第一个来设置custom option
-    const customs = defaultsManager.getCustomDefaults(serieType);
+    const seriesType = getByPath(seriesUser, '0.type');
+    // 多个系列.type，按第一个来设置custom option
+    const customs = defaultsManager.getCustomDefaults(seriesType);
     // 优先级（从上到下依次降低）：
     // 1. 主题定义的图表独有customs
     // 2. 预设的图表独有customs
@@ -624,7 +624,7 @@ export class OptionManager {
       baseOption,
       themeOption,
       customs,
-      serieType ? themeCustomsOption[serieType.toLowerCase()] : null,
+      seriesType ? themeCustomsOption[seriesType.toLowerCase()] : null,
     );
     const {
       xAxis: presetXAxis,
@@ -639,8 +639,8 @@ export class OptionManager {
     this.handleExtraOption(optionConfig, userOption);
     userOption = assignEx(optionConfig, userOption);
 
-    const yAxises: Array<any> = [];
-    let xAxises;
+    const yAxes: Array<any> = [];
+    let xAxes;
     if (yAxisUser) {
       if (!(yAxisUser instanceof Array)) {
         yAxisUser = [yAxisUser];
@@ -656,10 +656,10 @@ export class OptionManager {
           if (yAxisData != null) {
             yAxisCopy.data = yAxisData;
           }
-          yAxises.push(yAxisCopy);
+          yAxes.push(yAxisCopy);
         });
       }
-      userOption.yAxis = yAxises;
+      userOption.yAxis = yAxes;
     } else {
       delete userOption.yAxis;
     }
@@ -670,7 +670,7 @@ export class OptionManager {
       }
       if (xAxisUser instanceof Array) {
         xAxisUser.forEach((oldAxis) => {
-          xAxises = xAxises || [];
+          xAxes = xAxes || [];
           if (oldAxis) {
             const xAxis = clone(oldAxis, false);
             const xAxisData = xAxis.data;
@@ -681,11 +681,11 @@ export class OptionManager {
             if (xAxisData != null) {
               xAxisCopy.data = xAxisData;
             }
-            xAxises.push(xAxisCopy);
+            xAxes.push(xAxisCopy);
           }
         });
       }
-      userOption.xAxis = xAxises;
+      userOption.xAxis = xAxes;
     } else {
       delete userOption.xAxis;
     }
@@ -697,14 +697,14 @@ export class OptionManager {
     if (seriesUser) {
       const series = [];
       if (seriesUser instanceof Array) {
-        seriesUser.forEach((serie) => {
-          const serieClone = clone(serie);
-          if (!serieClone) {
+        seriesUser.forEach((seriesItem) => {
+          const seriesItemClone = clone(seriesItem);
+          if (!seriesItemClone) {
             return;
           }
-          const type = get(serieClone, 'type');
+          const type = get(seriesItemClone, 'type');
           const presetCopy = clone(presetSeries, true);
-          // NOTE: 合并当前类型默认serie配置
+          // NOTE: 合并当前类型默认系列配置
           // 优先级（从上到下依次降低）：
           // 1. 主题定义的图表独有series
           // 2. 预设的图表独有series配置
@@ -716,16 +716,16 @@ export class OptionManager {
             defaultsManager.getSerieDefaults(type),
             themeChartSeriesOption[type], // 传null或undefined会直接交换指针处理，污染源对象
           );
-          const serieData = serieClone.data;
-          if (serieClone.data) {
+          const seriesData = seriesItemClone.data;
+          if (seriesItemClone.data) {
             // 不对data属性进行深拷贝
-            delete serieClone.data;
+            delete seriesItemClone.data;
           }
-          const serieCopy = assignEx(step, serieClone);
-          if (serieData != null) {
-            serieCopy.data = serieData;
+          const seriesItemCopy = assignEx(step, seriesItemClone);
+          if (seriesData != null) {
+            seriesItemCopy.data = seriesData;
           }
-          series.push(serieCopy);
+          series.push(seriesItemCopy);
         });
         seriesUser = series;
       }
@@ -764,8 +764,8 @@ export class OptionManager {
   public getSerieMaxDataLength() {
     const series = this.getFromOption('series');
     let length = 0;
-    cloneArray(series).forEach((serie) => {
-      length = getMax(get(serie, 'data.length'), length);
+    cloneArray(series).forEach((seriesItem) => {
+      length = getMax(get(seriesItem, 'data.length'), length);
     });
     return length;
   }

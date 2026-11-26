@@ -2,7 +2,7 @@ import Point from '../../interface/point';
 import { TooltipData } from './tooltip';
 
 interface TooltipControlParams {
-  handleTooltip: (point: Point, datas: TooltipData[]) => void;
+  handleTooltip: (point: Point, dataItems: TooltipData[]) => void;
   [key: string]: any;
 }
 

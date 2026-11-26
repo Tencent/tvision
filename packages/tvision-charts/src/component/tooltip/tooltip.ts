@@ -51,7 +51,7 @@ export default class Tooltip {
     this.font = common.BIG_FONT;
   }
 
-  public show(x, y, datas: TooltipData[], offset, range, optionManager: OptionManager, extendParam = undefined) {
+  public show(x, y, dataItems: TooltipData[], offset, range, optionManager: OptionManager, extendParam = undefined) {
     safelyCall({ callback: () => {
       this.renderCustomClear?.();
     } });
@@ -65,8 +65,8 @@ export default class Tooltip {
       this.enterable = tooltipObject.enterable;
     }
     this.hide();
-    const data = this.getDataItem(datas);
-    if (this.enterable || !datas || !chartDom || !data?.items) {
+    const data = this.getDataItem(dataItems);
+    if (this.enterable || !dataItems || !chartDom || !data?.items) {
       return;
     }
 
@@ -82,14 +82,14 @@ export default class Tooltip {
     if (isFun(render)) {
       this.renderFromCustom({
         data,
-        datas,
+        dataItems,
         optionManager,
         tipContainer,
         render,
       });
     } else {
       cbParams = this.renderTipFromString({
-        datas,
+        dataItems,
         tipContainer,
         extendParam,
         tipConfig: tooltipObject,
@@ -108,7 +108,7 @@ export default class Tooltip {
 
   private renderFromCustom(param: {
     data: any;
-    datas: any[];
+    dataItems: any[];
     optionManager: OptionManager;
     tipContainer: HTMLElement;
     render: (p: any) => any;
@@ -127,7 +127,7 @@ export default class Tooltip {
     setDomVisible(tipContainer, true);
   }
 
-  private buildHtmlAndSortItems(tooltipObject: any, datas: TooltipData[], extendParam: any) {
+  private buildHtmlAndSortItems(tooltipObject: any, dataItems: TooltipData[], extendParam: any) {
     let html;
     this.sortType = tooltipObject.sortType || undefined;
     let cbParams; // formatter 和 position 回调函数返回的参数
@@ -144,9 +144,9 @@ export default class Tooltip {
         }
       });
     }
-    if (datas instanceof Array) {
-      for (let i = 0; i < datas.length && datas.length > 0; i++) {
-        const data = datas[i];
+    if (dataItems instanceof Array) {
+      for (let i = 0; i < dataItems.length && dataItems.length > 0; i++) {
+        const data = dataItems[i];
         if (!data) {
           continue;
         }
@@ -163,7 +163,7 @@ export default class Tooltip {
         }
       }
     } else if (extendParam && isFun(extendParam.formatter)) {
-      html = extendParam.formatter(datas);
+      html = extendParam.formatter(dataItems);
     }
     return { html, cbParams };
   }
@@ -242,37 +242,37 @@ export default class Tooltip {
 
   sortFunc(options) {
     this.sortType = this.sortType === 'descend' ? 'ascend' : 'descend';
-    const { x, y, datas, offset, range, optionManager } = options;
-    this.showEnterableTooltip(x, y, datas, offset, range, optionManager);
+    const { x, y, datas: dataItems, offset, range, optionManager } = options;
+    this.showEnterableTooltip(x, y, dataItems, offset, range, optionManager);
   }
   /**
    * 显示可以hover的tooltip
    * @param x
    * @param y
-   * @param datas
+   * @param pendingTooltipData
    * @param offset
    * @param range
    * @param optionManager
    * @param type
    * @returns
    */
-  public showEnterableTooltip(x, y, tempDatas, offset = 0, range, optionManager: OptionManager, type = '') {
+  public showEnterableTooltip(x, y, pendingTooltipData, offset = 0, range, optionManager: OptionManager, type = '') {
     const { tipContainer } = this.chart;
     this.x = x;
     this.y = y;
 
     if (this.isNotMapOrTopo(type)) {
       if (validateRect(this.coordinateRect) && isInRect(this.coordinateRect, x, y)) {
-        this.datas = tempDatas;
-      }  else if (this.getDataItem(tempDatas)?.items) {
-        this.datas = tempDatas;
+        this.datas = pendingTooltipData;
+      }  else if (this.getDataItem(pendingTooltipData)?.items) {
+        this.datas = pendingTooltipData;
       }
     } else {
-      this.datas = tempDatas;
+      this.datas = pendingTooltipData;
     }
 
-    const datas = this.datas;
-    const data = this.getDataItem(datas);
+    const dataItems = this.datas;
+    const data = this.getDataItem(dataItems);
     safelyCall({ callback: () => {
       this.renderCustomClear?.();
     } });
@@ -293,7 +293,7 @@ export default class Tooltip {
       this.renderFromCustom({
         optionManager,
         data,
-        datas,
+        dataItems,
         tipContainer,
         render,
       });
@@ -301,7 +301,7 @@ export default class Tooltip {
       this.renderEnterableTooltipFromString({
         x, y,
         offset, range,
-        datas,
+        dataItems,
         data,
         optionManager,
         type,
@@ -538,13 +538,13 @@ export default class Tooltip {
     }, 300);
   }
   private renderTipFromString(param: {
-    datas: any[];
+    dataItems: any[];
     tipConfig: any;
     extendParam: any;
     tipContainer: HTMLElement;
   }) {
-    const { extendParam, tipConfig: tooltipObject, datas, tipContainer } = param;
-    const { html, cbParams } = this.buildHtmlAndSortItems(tooltipObject, datas, extendParam);
+    const { extendParam, tipConfig: tooltipObject, dataItems, tipContainer } = param;
+    const { html, cbParams } = this.buildHtmlAndSortItems(tooltipObject, dataItems, extendParam);
     if (!html) {
       this.hide();
       return;
@@ -655,8 +655,8 @@ export default class Tooltip {
       isCustomRender,
     });
   }
-  private getDataItem(datas: any[]) {
-    return quicklyFindInArray(datas, (ele) => {
+  private getDataItem(dataItems: any[]) {
+    return quicklyFindInArray(dataItems, (ele) => {
       const items = ele?.items;
       if (items instanceof Array) {
         if (items.length > 0) {
@@ -676,7 +676,7 @@ export default class Tooltip {
 
   private renderEnterableTooltipFromString(param: {
     x: number; y: number;
-    datas: any[];
+    dataItems: any[];
     offset: number;
     range: any;
     data: any;
@@ -700,7 +700,7 @@ export default class Tooltip {
   }) {
     const {
       x, y,
-      datas, data,
+      dataItems, data,
       optionManager, type,
       tipContainer, offset,
       range,
@@ -745,7 +745,7 @@ export default class Tooltip {
       }
     } else {
       html = isFun(formatter) ? formatter(this.datas?.[0]?.items || {}) : this.getTooltipContent([...this.datas]);
-      if (datas.length === 0) {
+      if (dataItems.length === 0) {
         return;
       }
     }
@@ -767,7 +767,7 @@ export default class Tooltip {
     setDomVisible(tipContainer, true);
     const sortButton = document.getElementById('sortButton');
     if (sortButton) {
-      addEventListenerWrapper(sortButton, 'click', () => this.sortFunc({ x, y, datas, offset, range, optionManager }));
+      addEventListenerWrapper(sortButton, 'click', () => this.sortFunc({ x, y, datas: dataItems, offset, range, optionManager }));
     }
   }
 }

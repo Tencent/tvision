@@ -19,20 +19,20 @@ export default class TooltipHandler {
       pipelines
       && pipelines.length > 0
     ) {
-      // const datas = [];
+      // const dataItems = [];
       // console.log({ point, pipelines });
-      // const { leafs, datas } = this.findLeafNodes(pipelines, point);
-      // console.log({ datas, leafs });
+      // const { leaves, dataItems } = this.findLeafNodes(pipelines, point);
+      // console.log({ dataItems, leaves });
 
-      // if (handleTooltip && datas.length > 0) {
-      //   handleTooltip(point, datas);
+      // if (handleTooltip && dataItems.length > 0) {
+      //   handleTooltip(point, dataItems);
       // }
       // pipelines.forEach((pipeline) => {
       //   if (pipeline instanceof ChartTreemapGroup) {
-      //     const isHover = pipeline.getHover(point.x, point.y, datas);
+      //     const isHover = pipeline.getHover(point.x, point.y, dataItems);
       //     if (isHover) {
       //       if (handleTooltip) {
-      //         handleTooltip(point, datas);
+      //         handleTooltip(point, dataItems);
       //       }
       //     }
       //   }
@@ -43,7 +43,7 @@ export default class TooltipHandler {
 
   public handleNodesTooltip(pipelines, point, handleTooltip) {
     // const result: Array<any> = [];
-    const datas = [];
+    const dataItems = [];
 
     const traverse = (node: any) => {
       // console.log({ node });
@@ -51,11 +51,11 @@ export default class TooltipHandler {
         // 如果是分组节点，递归遍历子节点
         node.children.data.forEach(traverse);
       } else if (node instanceof ChartTreemap) {
-        const isHover = node.getHover(point.x, point.y, datas);
+        const isHover = node.getHover(point.x, point.y, dataItems);
 
         // 如果是叶子节点，检查是否符合条件
         if (isHover && handleTooltip) {
-          handleTooltip(point, datas);
+          handleTooltip(point, dataItems);
           // result.push(node);
         }
       }

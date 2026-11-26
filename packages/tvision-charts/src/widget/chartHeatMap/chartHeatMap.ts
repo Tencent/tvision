@@ -77,7 +77,7 @@ export default class ChartHeatMap extends Pipeline {
         const fontColor = TOOLTIP_TEXT_COLOR;
         const fontFamily = CHART_FONT_FAMILY;
 
-        // tooltip 中一行 serie 的数据
+        // tooltip 中一行 系列 的数据
         const buildTR = (
           label = '',
           value = '',
@@ -187,8 +187,8 @@ export default class ChartHeatMap extends Pipeline {
   public setSeries(series: Array<{ data: Array<any>, type: string }>) {
     this.series = series.filter(({ type }) => type === 'heatMap');
     const valueR: Array<ValueRange> = [];
-    quicklyForEach(this.series, (serie: { data: Array<any> }, index) => {
-      valueR[index] = getValueRangeFromArray(get(serie, 'data'));
+    quicklyForEach(this.series, (seriesItem: { data: Array<any> }, index) => {
+      valueR[index] = getValueRangeFromArray(get(seriesItem, 'data'));
     });
     this.setValueRange(getRangeFromRangArray(valueR));
   }
@@ -264,8 +264,8 @@ export default class ChartHeatMap extends Pipeline {
     const nTarget = { x: 0, y: 0, width: xUnit * count, height: yBuckets };
     const nMatrix = createWorldMatrix(target, nTarget, false);
 
-    quicklyForEach(this.series, (serie) => {
-      const data = get(serie, 'data');
+    quicklyForEach(this.series, (seriesItem) => {
+      const data = get(seriesItem, 'data');
       const end = this.endIndex + 1;
       for (let i = this.startIndex; i < end && i < data.length && axisData.length; i++) {
         const value = data[i];
@@ -329,7 +329,7 @@ export default class ChartHeatMap extends Pipeline {
         }
 
         // 获取label相关信息
-        setByPath(item, 'label', serie.label);
+        setByPath(item, 'label', seriesItem.label);
       }
     });
 

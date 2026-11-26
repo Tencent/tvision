@@ -6,11 +6,11 @@ export function getPipelineInstance(convertorMap: Record<string, Convertor>, opt
   const series = optionManager.getFromOption('series', []);
   const pipelines: any = [];
   let seriesIndex = 0;
-  series.forEach((serie, index) => {
-    if (!serie) {
+  series.forEach((seriesItem, index) => {
+    if (!seriesItem) {
       return;
     }
-    const { type: serieType } = serie;
+    const { type: seriesType } = seriesItem;
 
     const color = optionManager.getColorByIndex(seriesIndex);
     const commonParams = {
@@ -20,19 +20,19 @@ export function getPipelineInstance(convertorMap: Record<string, Convertor>, opt
       series,
     };
     // 这里可能是单个pipeline对象，也可能是一个pipeline的数组
-    const pipeline = convertorMap[serieType]?.createChart?.(optionManager, serie, eventHandler, commonParams);
+    const pipeline = convertorMap[seriesType]?.createChart?.(optionManager, seriesItem, eventHandler, commonParams);
     if (pipeline instanceof Array) {
       pipeline.forEach((element) => {
         if (element instanceof Pipeline && pipelines.indexOf(element) < 0) {
-          element.setSeriesType(serie.type);
-          element.setSeriesName(serie.name || ''); // what's the default serie name
+          element.setSeriesType(seriesItem.type);
+          element.setSeriesName(seriesItem.name || ''); // what's the default seriesItem name
           element.setSeriesIndex(index);
           pipelines.push(element);
         }
       });
     } else if (pipeline instanceof Pipeline && pipelines.indexOf(pipeline) < 0) {
-      pipeline.setSeriesType(serie.type);
-      pipeline.setSeriesName(serie.name || '');
+      pipeline.setSeriesType(seriesItem.type);
+      pipeline.setSeriesName(seriesItem.name || '');
       pipeline.setSeriesIndex(index);
       pipelines.push(pipeline);
     }

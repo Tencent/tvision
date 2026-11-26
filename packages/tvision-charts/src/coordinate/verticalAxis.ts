@@ -66,16 +66,16 @@ export default class VerticalAxis extends AbstractAxis {
           }
         }
         // 对齐方式
-        let verticalAligin = 'middle';
-        let horizontalAligin = 'right';
+        let verticalAlignment = 'middle';
+        let horizontalAlignment = 'right';
         if (inside) {
-          verticalAligin = 'top';
+          verticalAlignment = 'top';
         }
         if (directions.x > 0) {
-          horizontalAligin = 'left';
+          horizontalAlignment = 'left';
         }
         // directions.x * margin - labelRender._size.width
-        labelRender.setPosition(p.x + directions.x * margin, p.y, horizontalAligin, verticalAligin);
+        labelRender.setPosition(p.x + directions.x * margin, p.y, horizontalAlignment, verticalAlignment);
       }
       importantArray.forEach((index) => {
         const importantLabelRender = this.labelRenders[index];

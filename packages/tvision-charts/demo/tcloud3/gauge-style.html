@@ -85,7 +85,7 @@
         <b>对照组</b>：③ cloud（tCloud2）保持旧写法旧配色，且其背景色仍被 defaultSerie 遮蔽 ——
         证明本提交只影响 tcloud3 主题，tCloud2 的既有遮蔽问题是 master 历史现状（非本次引入）；<br />
         ④ default 主题验证 radius 新默认值是全局的（v2 改的也是全局 convertor 兜底）。<br />
-        1. <b>半径</b>：四张图 serie.radius 都应为 <code>['85%','100%']</code>（defaultSerie 全局生效）。<br />
+        1. <b>半径</b>：四张图 seriesItem.radius 都应为 <code>['85%','100%']</code>（defaultSerie 全局生效）。<br />
         2. <b>底环色</b>：① 应为 <code>#F0F1F5</code>、② 应为 <code>#262A38</code>、③④ 应为
         defaultSerie 的 token 色（未被主题覆盖）。<br />
         3. <b>刻度配色</b>：① 新色板（#246DE6 等）像素 &gt; 0 且旧色板（#006EFF 等）= 0；
@@ -185,17 +185,17 @@
             var chart = window.charts[item.key];
             var om = chart.optionManager;
             var s = om.getFromOption('series');
-            var serie = (Array.isArray(s) ? s : []).find(function (x) { return x.type === 'gauge'; });
+            var seriesItem = (Array.isArray(s) ? s : []).find(function (x) { return x.type === 'gauge'; });
             var g = chart.dataContainer.getPipelines().find(function (p) {
                 return p.constructor && p.constructor.type === 'gauge';
             });
             var el = document.getElementById(item.key);
             return {
                 theme: item.theme,
-                radius: JSON.stringify(serie?.radius),
-                background: serie?.background,
-                colors: (serie?.axisLine?.lineStyle?.color || []).join(' '),
-                widthGap: serie?.axisLine?.width + '/' + serie?.axisLine?.gapWidth,
+                radius: JSON.stringify(seriesItem?.radius),
+                background: seriesItem?.background,
+                colors: (seriesItem?.axisLine?.lineStyle?.color || []).join(' '),
+                widthGap: seriesItem?.axisLine?.width + '/' + seriesItem?.axisLine?.gapWidth,
                 gaugeRadius: g ? g.radiusInner + '~' + g.radiusOuter : '-',
                 bgPx: countColor(el, item.key === 'gaugeDark' ? '#262A38' : '#F0F1F5'),
                 newPalettePx: countColor(el, '#246DE6') + countColor(el, '#F06C6C')
@@ -211,8 +211,8 @@
 
         var COLUMNS = [
             ['用例', function (r) { return r.theme; }],
-            ['serie.radius', function (r) { return r.radius; }],
-            ['serie.background', function (r) { return String(r.background); }],
+            ['seriesItem.radius', function (r) { return r.radius; }],
+            ['seriesItem.background', function (r) { return String(r.background); }],
             ['axisLine.lineStyle.color', function (r) { return r.colors || '(未配置)'; }],
             ['width/gapWidth', function (r) { return String(r.widthGap); }],
             ['gauge 半径(内~外)', function (r) { return String(r.gaugeRadius); }],

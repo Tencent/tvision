@@ -10,7 +10,7 @@
         <button onclick="zoomLarge()">放大</button>
         <button onclick="zoomSmall()">缩小</button>
         <button onclick="saveLocation()">保存</button>
-        <button onclick="clickSeleced()">点击选中</button> 
+        <button onclick="selectNode()">点击选中</button>
     </div>
          
     <div id="test" style="height:1300px;width:1200px;position:absolute;padding:10px;margin: 100px"></div>
@@ -878,8 +878,8 @@
     }
 ]);
 
-        const elments = chart.network.getElements();
-        console.log('elments',elments);
+        const elements = chart.network.getElements();
+        console.log('elements',elements);
     };
    window.zoomLevel = 1;
     function zoomLarge() {;
@@ -896,7 +896,7 @@
          console.log('location', result)
     }
 
-    function clickSeleced(){
+    function selectNode(){
         window.chart.dispatchAction({
             type: 'select',
             id: "n2",

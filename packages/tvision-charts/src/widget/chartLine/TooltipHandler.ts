@@ -44,7 +44,7 @@ export default class TooltipHandler {
       ctx,
       parentDom,
     } = params;
-    const datas = [];
+    const dataItems = [];
     const rect = coordinateControl?.getCoordinateRegion?.();
     if (!isInRect(rect, point.x, point.y)) {
       clearTopCanvasRect();
@@ -75,7 +75,7 @@ export default class TooltipHandler {
       // coordinateControl.drawZoomRect(ctx);
     });
     this.markPointAnimation.run();
-    datas.push(data);
+    dataItems.push(data);
 
     // 判断当前鼠标坐标是否在曲线点上。instanceof ChartLine需优化。
     if (optionManager.getLineSelectedAnimation() && event) {
@@ -156,7 +156,7 @@ export default class TooltipHandler {
     // 与 tooltip 显示门禁解耦；'click' / 'none' 模式下仍可随鼠标 hoverBold。
 
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 

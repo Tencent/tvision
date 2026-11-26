@@ -38,7 +38,7 @@ toc: true
 
 当变化指标多且画布区域较小时，坐标轴斑马纹有助于强化轴标签和图形之间的对应关系，提高可读性。
 
-{{ horizontalWaterfallWithSplitedBackground }}
+{{ horizontalWaterfallWithSplitBackground }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-bar)

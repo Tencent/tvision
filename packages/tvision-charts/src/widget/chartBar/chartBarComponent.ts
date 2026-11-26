@@ -66,14 +66,14 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
     const series = chart.optionManager.getFromOption('series') || [];
     const { coordinate } = chart.coordinateControl;
     const maps = {};
-    series.forEach((serie) => {
+    series.forEach((seriesItem) => {
       // 对series进行分组
-      const xAxisIndex = serie.xAxisIndex || 0;
-      const yAxisIndex = serie.yAxisIndex || 0;
+      const xAxisIndex = seriesItem.xAxisIndex || 0;
+      const yAxisIndex = seriesItem.yAxisIndex || 0;
       maps[xAxisIndex] = maps[xAxisIndex] || {};
       maps[xAxisIndex][yAxisIndex] = maps[xAxisIndex][yAxisIndex] || [];
       const array = maps[xAxisIndex][yAxisIndex];
-      array.push(serie.data || []);
+      array.push(seriesItem.data || []);
     });
 
 
@@ -93,9 +93,9 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
       // const arrays = maps[xAxisIndex][yAxisIndex];
       // let max = 0;
       // //  fix me, max的获取方式要修改
-      // quicklyForEach(arrays, (serie) => {
-      //   if (max < serie.length) {
-      //     max = serie.length;
+      // quicklyForEach(arrays, (seriesItem) => {
+      //   if (max < seriesItem.length) {
+      //     max = seriesItem.length;
       //   }
       // });
       // const coordinate = chart.coordinateControl.getCoordinate();
@@ -215,12 +215,12 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
   /**
    * 创建图形
    * @param optionManager
-   * @param serie
+   * @param seriesItem
    * @param eventHandler
    * @param extendsParameter
    * @returns
    */
-  public createChart = (optionManager, serie, eventHandler, extendsParameter) => {
+  public createChart = (optionManager, seriesItem, eventHandler, extendsParameter) => {
     const extendsParam = extendsParameter || {};
     const { seriesIndex, series, color: indeColor, chart } = extendsParam;
     // 计算柱子的偏移
@@ -231,45 +231,45 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
     ClickEventControl.registerHandler('bar', new ClickHandler());
 
     const indexRange = optionManager.getIndexRange();
-    if (serie.data?.length > 0) {
-      const chartBar = new ChartBar(optionManager, serie, eventHandler);
+    if (seriesItem.data?.length > 0) {
+      const chartBar = new ChartBar(optionManager, seriesItem, eventHandler);
       // 获取x轴索引
-      const xAxisIndex = get(serie, 'xAxisIndex', 0);
+      const xAxisIndex = get(seriesItem, 'xAxisIndex', 0);
       // 获取y轴索引
-      const yAxisIndex = get(serie, 'yAxisIndex', 0);
+      const yAxisIndex = get(seriesItem, 'yAxisIndex', 0);
       // 获取文本配置
-      const serieLabel = get(serie, 'label', {});
-      const pluginOption = get(serie, 'plugin');
+      const seriesItemLabel = get(seriesItem, 'label', {});
+      const pluginOption = get(seriesItem, 'plugin');
       // 获取分组id
-      const stack = get(serie, 'stack');
-      const { data } = serie;
+      const stack = get(seriesItem, 'stack');
+      const { data } = seriesItem;
       let dataIndex = 0;
-      chartBar.setFocus(get(serie, 'emphasis.focus'));
+      chartBar.setFocus(get(seriesItem, 'emphasis.focus'));
       // 设置x轴索引
       chartBar.setXAxisIndex(xAxisIndex);
       // 设置y轴索引
       chartBar.setYAxisIndex(yAxisIndex);
       // 设置文本
-      chartBar.setSerieLabel(serieLabel);
+      chartBar.setSerieLabel(seriesItemLabel);
       // 设置索引范围
       chartBar.setIndexRange(indexRange.startIndex, indexRange.endIndex, true);
       // 设置name
-      chartBar.setName(serie.name, true);
-      chartBar.setZIndex(serie.z, true);
+      chartBar.setName(seriesItem.name, true);
+      chartBar.setZIndex(seriesItem.z, true);
       // 设置分组id
       chartBar.setStack(stack);
       // 获取最小高度
-      const barMinHeight = get(serie, 'barMinHeight', 2);
+      const barMinHeight = get(seriesItem, 'barMinHeight', 2);
       // 设置最小高度
       chartBar.setBarMinHeight(barMinHeight);
       // 设置百分比宽度
-      chartBar.setPercent(get(serie, 'barWidth'));
+      chartBar.setPercent(get(seriesItem, 'barWidth'));
       // 设置最大宽度
-      chartBar.setBarMaxWidth(get(serie, 'barMaxWidth'));
+      chartBar.setBarMaxWidth(get(seriesItem, 'barMaxWidth'));
       // 获取配置颜色
-      const customcColor = get(serie, 'itemStyle.color', null);
-      const color = get(serie, 'color', null);
-      const customcBorderColor = get(serie, 'itemStyle.barBorderColor', null);
+      const customcColor = get(seriesItem, 'itemStyle.color', null);
+      const color = get(seriesItem, 'color', null);
+      const customcBorderColor = get(seriesItem, 'itemStyle.barBorderColor', null);
       // 设置是否有动画
       // 动画默认关闭（对齐 v2 6d3c936d feat: 默认关闭动画效果）
       chartBar.setAnimation(optionManager.getFromOption('animation', false));
@@ -278,7 +278,7 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
       // 设置边框颜色
       chartBar.setBorderColor(customcBorderColor);
       // 阈值着色配置：分档数据 + 渐变模式都在 thresholds 内，配了即启用，不配走系列色
-      const thresholds = normalizeThresholds(get(serie, 'thresholds'));
+      const thresholds = normalizeThresholds(get(seriesItem, 'thresholds'));
       if (thresholds) {
         chartBar.setThresholds(thresholds);
       }
@@ -289,19 +289,19 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
       // 是这chart实例
       chartBar.setChart(chart);
       // 从配置获取可见性
-      const visible = getByPath(serie, ['visible'], true);
+      const visible = getByPath(seriesItem, ['visible'], true);
       // 设置是否可见
       chartBar.setVisible(visible);
       const plugin = buildBarPlugin(pluginOption);
       if (plugin) {
         chartBar.setPlugin(plugin);
       }
-      if (serie.showBackground) {
-        chartBar.setProperty('showBackground', serie.backgroundStyle);
+      if (seriesItem.showBackground) {
+        chartBar.setProperty('showBackground', seriesItem.backgroundStyle);
       }
       // 对水平柱状图的选中，做特殊处理
       const xAxisType = optionManager.getFromOption('xAxis.0.type');
-      if (serie.itemStyle && xAxisType === 'value') {
+      if (seriesItem.itemStyle && xAxisType === 'value') {
         chartBar.setProperty('isHWaterfall', true);
       }
 
@@ -317,11 +317,11 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
   };
   /**
  * 获取柱子间的偏移
- * @param serieCount
- * @param serieIndex
+ * @param seriesCount
+ * @param seriesIndex
  * @returns
  */
-  public getBarOffset(serieCount, serieIndex) {
+  public getBarOffset(seriesCount, seriesIndex) {
     const barOffsetsMap = {
       bar1: [0],
       bar2: [-12, 12],
@@ -329,8 +329,8 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
       bar4: [-36, -12, 12, 36],
       bar5: [-48, -24, 0, 24, 48],
     };
-    const barOffsets = barOffsetsMap[`bar${serieCount > 5 ? 5 : serieCount}`];
-    return barOffsets[serieIndex > 5 ? 5 : serieIndex];
+    const barOffsets = barOffsetsMap[`bar${seriesCount > 5 ? 5 : seriesCount}`];
+    return barOffsets[seriesIndex > 5 ? 5 : seriesIndex];
   }
 }
 

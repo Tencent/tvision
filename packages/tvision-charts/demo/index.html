@@ -1239,7 +1239,7 @@
         }
         ]
     };
-    const drawCardNode = (ctx, node, isSeleced, utils, color) => {
+    const drawCardNode = (ctx, node, isSelected, utils, color) => {
         let position = node.location;
         const { drawText, roundRectPath, font } = utils;
         ctx.save();
@@ -1279,7 +1279,7 @@
             ctx.closePath();
         }
         // 选中的效果
-        if (isSeleced) {
+        if (isSelected) {
             ctx.beginPath();
             ctx.strokeStyle = color;
             roundRectPath(ctx, position.x, position.y, 200, 130, 0, 3);
@@ -1326,8 +1326,8 @@
                     }
                 ],
                 // 用户自定义绘制拓扑节点
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#2d70f6');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#2d70f6');
                 }
 
             }, {
@@ -1349,8 +1349,8 @@
                         image: 'images/table.png',
                     }
                 ],
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#6fd598');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#6fd598');
                 }
             }, {
                 id: '3',
@@ -1370,8 +1370,8 @@
                         image: 'images/alarm.png',
                     }
                 ],
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#f6ca54');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#f6ca54');
                 }
             }, {
                 id: '4',
@@ -1392,8 +1392,8 @@
                         image: 'images/dashbord.png',
                     }
                 ],
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#f6ca54');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#f6ca54');
                 }
             }
             ],

@@ -59,7 +59,7 @@ import { CHART_AREA_OPACITY, COLOR_SEMANTIC_ERROR } from 'tvision-token';
 import { COLOR_SEMANTIC_ERROR as COLOR_SEMANTIC_ERROR_DARK } from 'tvision-token/esm/dark';
 import { buildLinearGradient } from '../../utils/linearGradientUtil';
 
-const PrevSerieValue = 'prevSerieValue';
+const PREVIOUS_SERIES_VALUE = 'prevSerieValue';
 
 /** 折线段与 visualMap 阈值线的交点（value 由调用方按阈值补写，供 hoverBold 定位 piece 边界）。 */
 type ThresholdIntersectionPoint = { x: number; y: number; value?: number };
@@ -79,7 +79,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
       },
     },
   };
-  // 显示的数值serie.data
+  // 显示的数值系列.data
   private valueArray;
   // 默认不光滑
   public smooth = false;
@@ -169,13 +169,13 @@ export default class ChartLine extends Pipeline implements ElementUI {
   public symbolOptions;
   // chart的引用
   public chart;
-  public constructor(optionManager, serie, eventHandler) {
+  public constructor(optionManager, seriesItem, eventHandler) {
     super();
     this.optionManager = optionManager;
-    this.valueArray = this.convertValueArray(serie.data);
-    this.markLine = serie.markLine;
-    this.lineStyle = serie.lineStyle;
-    this.itemStyle = serie.itemStyle; // 折线拐点样式设置
+    this.valueArray = this.convertValueArray(seriesItem.data);
+    this.markLine = seriesItem.markLine;
+    this.lineStyle = seriesItem.lineStyle;
+    this.itemStyle = seriesItem.itemStyle; // 折线拐点样式设置
     this.needCalculate = true;
     this.eventHandler = eventHandler;
     this.zIndex = 0;
@@ -694,7 +694,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
           // if(this._stack){
           const p = pointMultiplyMatrix({ x: cIndex, y: value - trueValue }, this.matrix);
           if (checkPoint(p)) {
-            pointInfo.setAdditionalDataByKey(PrevSerieValue, p);
+            pointInfo.setAdditionalDataByKey(PREVIOUS_SERIES_VALUE, p);
           }
           // }
           this.initAlarmThresholdPointColor(areaArray, hasThreshold, trueValue, pointInfo, i);
@@ -1873,7 +1873,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
   public drawBarByIndex(ctx: CanvasRenderingContext2D, index: number) {
     const pointInfo: PointInfo = getByPath(this.pointInfoList, [index]);
     if (pointInfo && checkPoint(pointInfo.point)) {
-      const p = pointInfo.getAdditionalDataByKey(PrevSerieValue);
+      const p = pointInfo.getAdditionalDataByKey(PREVIOUS_SERIES_VALUE);
       if (checkPoint(p)) {
         ctx.save();
         // 同步 lineOpacity，使 focus 淡化对柱型标记生效（两种 barWidth 分支都受此影响）
@@ -1887,11 +1887,11 @@ export default class ChartLine extends Pipeline implements ElementUI {
           }
           drawLine(ctx, { x: p.x, y: p.y }, pointInfo.point, color, this.barWidth);
         } else if (this.barWidth > 2) {
-          const rectPonts = getRectPointsByMoveLine([pointInfo.point, p], this.barWidth) as any;
-          if (rectPonts?.length > 0) {
+          const rectPoints = getRectPointsByMoveLine([pointInfo.point, p], this.barWidth) as any;
+          if (rectPoints?.length > 0) {
             ctx.save();
             ctx.beginPath();
-            buildPath(ctx, rectPonts, true);
+            buildPath(ctx, rectPoints, true);
             ctx.closePath();
             ctx.strokeStyle = this.color;
             ctx.fillStyle = this.color;
@@ -2314,23 +2314,23 @@ export default class ChartLine extends Pipeline implements ElementUI {
           // v2 原版此处直接用画布坐标再乘一次 matrix（会二次变换），这里按 master 语义修正
           const bottomOrigin = pointMultiplyMatrix(pointInfos[i].point, this.inverseMatrix);
           const xAsisPoint = pointMultiplyMatrix({ x: bottomOrigin.x, y: 0 }, this.matrix);
-          const prevSerieValue = pointInfos[i].additionalData?.prevSerieValue;
+          const previousSeriesPoint = pointInfos[i].additionalData?.prevSerieValue;
           if (!this.step) {
             points.push(pointInfos[i].point);
-            bottomPoints.push(prevSerieValue || xAsisPoint);
+            bottomPoints.push(previousSeriesPoint || xAsisPoint);
           } else {
             // 两个点的时候，不显示阶梯的样式
             if (i > 0 && pointInfos.length > 2) {
-              const beforePrevSerieValue = pointInfos[i - 1]?.additionalData?.prevSerieValue;
+              const earlierSeriesPoint = pointInfos[i - 1]?.additionalData?.prevSerieValue;
               points.push({ x: pointInfos[i].point.x, y: pointInfos[i - 1].point.y });
               bottomPoints.push(
-                prevSerieValue
-                  ? { x: prevSerieValue.x, y: beforePrevSerieValue ? beforePrevSerieValue.y : xAsisPoint.y }
+                previousSeriesPoint
+                  ? { x: previousSeriesPoint.x, y: earlierSeriesPoint ? earlierSeriesPoint.y : xAsisPoint.y }
                   : xAsisPoint,
               );
             }
             points.push(pointInfos[i].point);
-            bottomPoints.push(prevSerieValue || xAsisPoint);
+            bottomPoints.push(previousSeriesPoint || xAsisPoint);
           }
         }
         if (bottomPoints.length > 0) {

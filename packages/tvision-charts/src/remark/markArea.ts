@@ -60,10 +60,10 @@ export class GlobalMarkArea extends BasicRenderItem {
         return;
       }
       const yAxisIndex = item?.yAxisIndex || 0;
-      const xAixsIndex = item?.xAxisIndex || 0;
+      const xAxisIndex = item?.xAxisIndex || 0;
 
       // x轴
-      const xAxisVertex = coordinate.getHorizontalAxisByIndex(xAixsIndex);
+      const xAxisVertex = coordinate.getHorizontalAxisByIndex(xAxisIndex);
       // y轴
       const yAxisVertex = coordinate.getVerticalAxisByIndex(yAxisIndex);
       // x是否是value轴
@@ -75,7 +75,7 @@ export class GlobalMarkArea extends BasicRenderItem {
       // y轴data
       const yAxisData = getByPath(yAxisVertex?.getAxisParam?.(), ['data']);
 
-      const coordinateInfo = this.coordinateControll.getCoordinateInfo(xAixsIndex, yAxisIndex);
+      const coordinateInfo = this.coordinateControll.getCoordinateInfo(xAxisIndex, yAxisIndex);
       const pointArray: PrimitivePoint[] = [];
       let itemStyle = markArea.itemStyle || {};
       quicklyForEach(item?.data, (element: InnerItem) => {

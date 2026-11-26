@@ -25,16 +25,16 @@ fetch('/data/flame-1.json')
   .then((jsonData) => {
     if (jsonData) {
       const { data } = jsonData;
-      const handleSerie = (s, index = 0) => {
+      const handleSeriesItem = (s, index = 0) => {
         if (data[index]) {
           s.data = data[index];
         }
       };
       if (Array.isArray(options.value.series)) {
-        options.value.series.forEach(handleSerie);
+        options.value.series.forEach(handleSeriesItem);
         options.value.series = options.value.series.filter((s) => s.data);
       } else {
-        handleSerie(options.value.series);
+        handleSeriesItem(options.value.series);
       }
       dataLoaded.value = true;
     }

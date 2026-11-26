@@ -111,8 +111,8 @@ export default class ChartMap extends Pipeline implements ElementUI {
     return this.links;
   }
 
-  public setNodeDatas(datas) {
-    this.nodeDatas = datas;
+  public setNodeDatas(dataItems) {
+    this.nodeDatas = dataItems;
   }
 
   public getNodeDatas() {

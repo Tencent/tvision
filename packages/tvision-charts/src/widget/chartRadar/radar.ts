@@ -164,7 +164,7 @@ export class Radar {
         this.pointMatrixArray.push(pMatrix);
       }
 
-      const axises: any = [];
+      const axes: any = [];
       const radiusDelta = radius / this.splitCount;
       const nameGap = this.getFromRadarPram('nameGap', DEFAULT_NAME_GAP);
       const textPointRadius = radius + nameGap;
@@ -179,9 +179,9 @@ export class Radar {
       for (let i = 1; i < this.splitCount + 1; i++) {
         const line: any = [];
         for (let j = 0; j < indicatorLen; j++) {
-          if (!axises[j]) {
-            axises[j] = [];
-            axises[j].push(center);
+          if (!axes[j]) {
+            axes[j] = [];
+            axes[j].push(center);
             const item = indicator[j];
             const { formatter } = item;
             let props;
@@ -225,11 +225,11 @@ export class Radar {
           const p = { x: i * radiusDelta, y: 0 };
           const newP = pointMultiplyMatrix(p, matrix);
           line.push(newP);
-          axises[j].push(newP);
+          axes[j].push(newP);
         }
         this.splitLines.push(line);
       }
-      this.axises = axises;
+      this.axises = axes;
     }
   }
   /**

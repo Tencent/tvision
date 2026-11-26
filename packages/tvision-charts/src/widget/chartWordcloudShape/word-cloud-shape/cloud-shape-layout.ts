@@ -27,10 +27,10 @@ export default function (words: any, layoutConfig: LayoutConfigType, segmentatio
   // 处理布局失败的单词, 设置 visible 为 false
   // const failedWords = words.filter((word) => !word.hasPlaced)
   const failedWords: any[] = [];
-  const successedWords: any[] = [];
+  const successfulWords: any[] = [];
   for (let i = 0; i < words.length; i++) {
     if (words[i].hasPlaced) {
-      successedWords.push(words[i]);
+      successfulWords.push(words[i]);
     } else {
       failedWords.push(words[i]);
     }
@@ -48,7 +48,7 @@ export default function (words: any, layoutConfig: LayoutConfigType, segmentatio
 
   return {
     fillingWords,
-    successedWords,
+    successfulWords,
     failedWords,
   };
 }

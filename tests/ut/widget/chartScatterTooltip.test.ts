@@ -29,7 +29,7 @@ function callShowTooltip(pipelines, point, extra: any = {}) {
     point,
     coordinateControl,
     clearTopCanvasRect: () => undefined,
-    handleTooltip: (p, datas) => calls.push({ point: p, datas }),
+    handleTooltip: (p, dataItems) => calls.push({ point: p, dataItems }),
     ...extra,
   });
   return calls;
@@ -57,7 +57,7 @@ describe("ChartScatter tooltip", () => {
     const calls = callShowTooltip([scatter], { x: 10, y: 20 });
 
     expect(calls).toHaveLength(1);
-    const item = calls[0].datas[0].items[0];
+    const item = calls[0].dataItems[0].items[0];
     expect(item.name).toBe(10);
     expect(item.value).toBe(20);
     expect(item.data).toEqual([10, 20]);
@@ -79,7 +79,7 @@ describe("ChartScatter tooltip", () => {
     const calls = callShowTooltip([near, far], { x: 14, y: 14 });
 
     expect(calls).toHaveLength(1);
-    expect(calls[0].datas[0].items[0].seriesName).toBe("近");
+    expect(calls[0].dataItems[0].items[0].seriesName).toBe("近");
   });
 
   test("不可见的系列不参与命中", () => {
@@ -98,7 +98,7 @@ describe("ChartScatter tooltip", () => {
         getCoordinateRegion: () => ({ x: 100, y: 100, width: 50, height: 50 }),
       },
       clearTopCanvasRect: () => undefined,
-      handleTooltip: (p, datas) => calls.push({ p, datas }),
+      handleTooltip: (p, dataItems) => calls.push({ p, dataItems }),
     });
     expect(calls).toHaveLength(0);
   });
@@ -106,7 +106,7 @@ describe("ChartScatter tooltip", () => {
   test("dataIndex 指向用户传入的原始下标", () => {
     const scatter = buildScatter([null, [10, 20]], "样本");
     const calls = callShowTooltip([scatter], { x: 10, y: 20 });
-    expect(calls[0].datas[0].items[0].dataIndex).toBe(1);
+    expect(calls[0].dataItems[0].items[0].dataIndex).toBe(1);
   });
 });
 
@@ -125,7 +125,7 @@ describe("ChartScatter tooltip 与折线共存", () => {
     });
 
     expect(calls).toHaveLength(1);
-    expect(calls[0].datas[0].items[0].seriesName).toBe("折线");
+    expect(calls[0].dataItems[0].items[0].seriesName).toBe("折线");
   });
 
   test("命中散点时不回退，也不重复出数据", () => {
@@ -134,7 +134,7 @@ describe("ChartScatter tooltip 与折线共存", () => {
     const calls = callShowTooltip([scatter], { x: 10, y: 20 }, { handleLineHoverData });
 
     expect(calls).toHaveLength(1);
-    expect(calls[0].datas[0].items[0].seriesName).toBe("散点");
+    expect(calls[0].dataItems[0].items[0].seriesName).toBe("散点");
     expect(handleLineHoverData).not.toHaveBeenCalled();
   });
 
@@ -153,7 +153,7 @@ describe("ChartScatter tooltip 与折线共存", () => {
       handleLineHoverData: () => lineData(),
     });
 
-    const data = calls[0].datas[0];
+    const data = calls[0].dataItems[0];
     expect(data.title).toBe(4);
     expect(data.items[0].axisValueLabel).toBe(4);
     expect(data.items[0].name).toBe(4);

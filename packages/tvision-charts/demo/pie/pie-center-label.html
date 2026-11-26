@@ -155,14 +155,14 @@
                     ],
                 }],
             };
-            var serie = option.series[0];
+            var seriesItem = option.series[0];
             for (var k in (extra || {})) {
                 if (k === 'label') {
                     for (var lk in extra.label) {
-                        serie.label[lk] = extra.label[lk];
+                        seriesItem.label[lk] = extra.label[lk];
                     }
                 } else {
-                    serie[k] = extra[k];
+                    seriesItem[k] = extra[k];
                 }
             }
             return option;

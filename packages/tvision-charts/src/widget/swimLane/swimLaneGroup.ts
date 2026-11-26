@@ -6,7 +6,7 @@ import EventHandler from '../../event/EventHandler';
 
 // 主要作用：保存swimLane分组、绘制swimLane
 export default class swimLaneGroup extends Pipeline {
-  // serie配置
+  // 系列配置
   public serie;
   // label数组
   public labels;

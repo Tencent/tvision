@@ -65,7 +65,7 @@ export default class SwimLaneManager {
     this.tableRender.setPosition(x, y);
   }
   /**
-   * 在swimLaneGropMap的index位置上创建一个swimLaneGroup
+   * 在指定索引处创建泳道组
    * @param index
    */
   public rebuildSwimLaneGroup(index) {

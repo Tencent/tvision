@@ -14,15 +14,15 @@ import BasicConvertor from '../../interface/basicConvertor';
  */
 export class ChartFlameComponent extends BasicConvertor implements Convertor {
   public getHandleType = () => ChartTypeEnum.flame.valueOf();
-  public createChart =(optionManager, serie, eventHandler, extendsParam) => {
+  public createChart =(optionManager, seriesItem, eventHandler, extendsParam) => {
     // 注册tooltip的监听
     TooltipControl.registerHandler('flame', new TooltipHandler());
     ClickEventControl.registerHandler('flame', new ClickHandler());
 
     extendsParam = extendsParam || {};
-    if (serie.data) {
-      const { parentMap } = generateFlameId(serie?.data);
-      const chartFlame = new ChartFlame(optionManager, serie, eventHandler);
+    if (seriesItem.data) {
+      const { parentMap } = generateFlameId(seriesItem?.data);
+      const chartFlame = new ChartFlame(optionManager, seriesItem, eventHandler);
       // 设置宽度
       chartFlame.width = extendsParam.width;
       // 设置高度

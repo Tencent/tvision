@@ -525,10 +525,10 @@ export default class MultiRotateTextRender {
     // const size: Size = this.getSize();
     const textSize = this.textSize;
     // 假设绘制区域的左上角在坐标(0,0)
-    const virutalPos: PrimitivePoint = { x: 0, y: 0 };
+    const virtualPos: PrimitivePoint = { x: 0, y: 0 };
     // 增加padding
     const virtualRect = rectAddPaddings(
-      { x: virutalPos.x, y: virutalPos.y, width: textSize.width, height: textSize.height },
+      { x: virtualPos.x, y: virtualPos.y, width: textSize.width, height: textSize.height },
       this.paddings,
     );
     const size = this.getSize();
@@ -540,8 +540,8 @@ export default class MultiRotateTextRender {
 
     ctx.translate(-virtualRect.width / 2, -virtualRect.height / 2);
     const startPoint =  {
-      x: virutalPos.x + this.paddings.paddingLeft,
-      y: virutalPos.y + this.paddings.paddingTop,
+      x: virtualPos.x + this.paddings.paddingLeft,
+      y: virtualPos.y + this.paddings.paddingTop,
     };
     if (this.backgroundColor || this.borderColor) {
       ctx.save();
@@ -549,8 +549,8 @@ export default class MultiRotateTextRender {
         // 矩形圆角
         roundRectPath(
           ctx,
-          virutalPos.x,
-          virutalPos.y,
+          virtualPos.x,
+          virtualPos.y,
           virtualRect.width,
           virtualRect.height,
           this.borderRadius,
@@ -559,8 +559,8 @@ export default class MultiRotateTextRender {
         // 矩形无圆角
         ctx.beginPath();
         ctx.rect(
-          virutalPos.x,
-          virutalPos.y,
+          virtualPos.x,
+          virtualPos.y,
           virtualRect.width,
           virtualRect.height,
         );

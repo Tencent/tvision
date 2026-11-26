@@ -91,10 +91,10 @@
     const dump = (chart, id) => {
       const el = document.getElementById(id);
       try {
-        const xAxises = chart.coordinateControl.getHorizontalAxisArray();
-        const yAxises = chart.coordinateControl.getVerticalAxisArray();
-        const x = xAxises && xAxises[0];
-        const y = yAxises && yAxises[0];
+        const xAxes = chart.coordinateControl.getHorizontalAxisArray();
+        const yAxes = chart.coordinateControl.getVerticalAxisArray();
+        const x = xAxes && xAxes[0];
+        const y = yAxes && yAxes[0];
         const dumpAxis = (ax, name) => {
           if (!ax) return `${name}=n/a`;
           const renders = ax.tableRenders || ax.labelRenders || [];

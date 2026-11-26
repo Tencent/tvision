@@ -20,13 +20,13 @@ export default class TooltipHandler {
       pipelines
       && pipelines.length > 0
     ) {
-      const datas = [];
+      const dataItems = [];
       pipelines.forEach((pipeline) => {
         if (pipeline instanceof ChartPieGroup) {
-          const isHover = pipeline.getHover(point.x, point.y, datas);
+          const isHover = pipeline.getHover(point.x, point.y, dataItems);
           if (isHover) {
             if (handleTooltip) {
-              handleTooltip(point, datas);
+              handleTooltip(point, dataItems);
             }
           }
         }

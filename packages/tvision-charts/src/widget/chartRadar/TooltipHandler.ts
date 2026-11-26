@@ -36,14 +36,14 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip, radarManager, drawSymbols, optionManager } = params;
     const symbolPoints: Array<SymbolPoint> = [];
     const isDark = optionManager.isDarkTheme();
     const { arcConfig, textConfig } = this.baseSymbolPointConfig(isDark);
 
     // 获取到两个雷达图的数据
-    const mixPipelineDatas = [];
+    const mixedPipelineData = [];
     const indicators = pipelines[0]?.radarManager?.maps[0]?.radarPram?.indicator;
     indicators.forEach((item) => {
       const singleObj: { title: string; data: { label: string; value: number | string; }[]; } = {
@@ -51,12 +51,12 @@ export default class TooltipHandler {
         data: [],
       };
       singleObj.title = item.name;
-      mixPipelineDatas.push(singleObj);
+      mixedPipelineData.push(singleObj);
     });
-    // 遍历雷达获取多组数据 注入mixPipelineDatas中
+    // 遍历雷达获取多组数据 注入mixedPipelineData中
     pipelines.forEach((pipeline) => {
       const dataArray = pipeline.valueArray;
-      mixPipelineDatas.forEach((pipeData, pdIndex) => {
+      mixedPipelineData.forEach((pipeData, pdIndex) => {
         pipeData.data.push({
           label: pipeline.name,
           value: dataArray[pdIndex],
@@ -85,14 +85,14 @@ export default class TooltipHandler {
         for (let i = 0; i < pipelines.length; i++) {
           const color = pipelines[i].color;
           const dataItem: GraphTooltipFormatterParam = {
-            label: mixPipelineDatas[0].data[i].label,
+            label: mixedPipelineData[0].data[i].label,
             chartLineId: chartRadar.getId(),
             seriesIndex: chartRadar.getSeriesIndex(),
             seriesName: chartRadar.getSeriesName(),
             seriesType,
             dataIndex: chartRadar.getDataIndex(),
             name: chartRadar.getName(),
-            value: mixPipelineDatas[i].data[i].value,
+            value: mixedPipelineData[i].data[i].value,
             data: chartRadar.getData(),
             color,
             marker: getDefaultTooltipMarker({
@@ -106,11 +106,11 @@ export default class TooltipHandler {
           symbolPoints.push(...closeLine.map(o => ({ ...o, type: 'arc', arcConfig: { ...arcConfig, borderColor: chartRadar.color } })));
           data.items.forEach((item: any, index) => {
             // eslint-disable-next-line no-param-reassign
-            item.seriesName = mixPipelineDatas[pointInfo.index].title;
+            item.seriesName = mixedPipelineData[pointInfo.index].title;
             // eslint-disable-next-line no-param-reassign
-            item.value = mixPipelineDatas[pointInfo.index].data[index].value;
+            item.value = mixedPipelineData[pointInfo.index].data[index].value;
           });
-          datas.push(data);
+          dataItems.push(data);
         }
       } else {
         if (pointInfo) {
@@ -142,7 +142,7 @@ export default class TooltipHandler {
                 data.items.push(dataItem);
               }
             }
-            datas.push(data);
+            dataItems.push(data);
           }
         }
       }
@@ -162,7 +162,7 @@ export default class TooltipHandler {
       this.markPointAnimation.run();
     }
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 }

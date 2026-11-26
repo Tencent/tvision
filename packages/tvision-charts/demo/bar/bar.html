@@ -129,8 +129,8 @@
         });
 /////////////////////////////////
         let barOption2 = buildBarOption();
-        barOption2.series.forEach(function(serie){
-            serie.stack = 'a';
+        barOption2.series.forEach(function(seriesItem){
+            seriesItem.stack = 'a';
         });
         var chart2 = new TCharts('bar', document.getElementById('test2'));
         chart2.setOption(barOption2, 'default');
@@ -139,8 +139,8 @@
 //////////////////////////////
         let barOption3 = buildBarOption();
         swapProperty(barOption3, 'yAxis', 'xAxis')
-        barOption3.series.forEach(function(serie){
-            serie.stack = 'a';
+        barOption3.series.forEach(function(seriesItem){
+            seriesItem.stack = 'a';
         });
         var chart3 = new TCharts('bar', document.getElementById('test3'));
         chart3.setOption(barOption3, 'default');

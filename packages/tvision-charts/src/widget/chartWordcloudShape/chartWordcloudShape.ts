@@ -43,7 +43,7 @@ enum LayoutStatus {
 }
 
 export default class ChartWordcloudShape extends Pipeline implements ElementUI {
-  // 显示的数值serie.data
+  // 显示的数值系列.data
   public data;
   public optionManager: any;
   public eventHandler: EventHandler;
@@ -59,7 +59,7 @@ export default class ChartWordcloudShape extends Pipeline implements ElementUI {
   private layoutTask: IProgressiveTransformResult; // 计算布局的任务
   private status: LayoutStatus = LayoutStatus.uninit;
 
-  public constructor(optionManager, serie, eventHandler) {
+  public constructor(optionManager, seriesItem, eventHandler) {
     super();
     this.getConfig(optionManager);
     this.defaultTheme = getWordcloudDefaultTheme();
@@ -67,7 +67,7 @@ export default class ChartWordcloudShape extends Pipeline implements ElementUI {
     this.optionManager = optionManager;
     this.eventHandler = eventHandler;
     // 根据value进行排序
-    this.data = serie?.data?.sort((a, b) => +b.value - +a.value);
+    this.data = seriesItem?.data?.sort((a, b) => +b.value - +a.value);
     this.drawPercent = 1;
   }
   public draw(ctx) {

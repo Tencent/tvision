@@ -14,7 +14,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip, parentDom, isCancel, data } = params;
     let haveData = false;
     pipelines.forEach((pipeline, index) => {
@@ -37,7 +37,7 @@ export default class TooltipHandler {
             color,
           }),
         };
-        datas.push({ items: [dataItem] });
+        dataItems.push({ items: [dataItem] });
         if (!isSelected) {
           chartMap.setSelected(true);
         }
@@ -57,7 +57,7 @@ export default class TooltipHandler {
     // 当地图包含数据的时候，才显示tooltip。设置默认值defaultValue，也是有数据的
     if (handleTooltip) {
       if (haveData) {
-        handleTooltip(point, datas);
+        handleTooltip(point, dataItems);
       } else if (data) {
         // fix me
         handleTooltip(point, data);

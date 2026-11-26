@@ -1,12 +1,12 @@
 <template>
   <div class="color-suggestion">
-    <div class="suggestion-wraper suggestion-header">
+    <div class="suggestion-wrapper suggestion-header">
       <div class="icon"></div>
       <div class="question">我的图表配色的意义是？</div>
       <div class="suggestion"></div>
     </div>
     <div
-      class="suggestion-wraper"
+      class="suggestion-wrapper"
       v-for="item in suggestion"
       :key="item.title"
     >
@@ -43,7 +43,7 @@ export default {
 
 <style lang="less">
 .color-suggestion {
-  .suggestion-wraper {
+  .suggestion-wrapper {
     height: 46px;
     background: rgba(24, 24, 24, 0.05);
     font-family: 'PingFang SC';

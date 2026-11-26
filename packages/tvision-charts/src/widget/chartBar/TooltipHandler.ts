@@ -51,8 +51,8 @@ export default class TooltipHandler {
       return;
     }
     const data = handleLineHoverData(point.x, point.y, pipelines);
-    const datas = [];
-    datas.push(data);
+    const dataItems = [];
+    dataItems.push(data);
     const millisecond = 100;
     // 结束动画
     this.markPointAnimation?.done?.(true);
@@ -67,7 +67,7 @@ export default class TooltipHandler {
     });
     this.markPointAnimation.run();
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

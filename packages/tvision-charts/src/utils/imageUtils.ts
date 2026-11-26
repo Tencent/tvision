@@ -85,10 +85,10 @@ export class PicImageObj extends ImageObj {
         scale = widthScale;
       }
       // 在矩形内剧中对齐
-      const algin = { horizontal: 'middle', vertical: 'middle' };
+      const alignment = { horizontal: 'middle', vertical: 'middle' };
       size = { width: this.width / scale, height: this.height / scale };
       // 计算出绘制的左上角
-      pos = calculatePosition({ x, y, width, height }, size, algin, algin);
+      pos = calculatePosition({ x, y, width, height }, size, alignment, alignment);
     }
     ctx.save();
     ctx.beginPath();
@@ -177,8 +177,8 @@ export class SvgImageObj extends ImageObj {
       xScale = min / max;
       yScale = xScale;
       const size = { width: sourceRect.width * xScale, height: sourceRect.height * yScale };
-      const algin = { horizontal: 'middle', vertical: 'middle' };
-      const pos = calculatePosition(targetRect, size, algin, algin);
+      const alignment = { horizontal: 'middle', vertical: 'middle' };
+      const pos = calculatePosition(targetRect, size, alignment, alignment);
       const newTargetRect = { x: pos.x, y: pos.y, width: size.width, height: size.height };
       matrix = createWorldMatrix(sourceRect, newTargetRect, false);
     }

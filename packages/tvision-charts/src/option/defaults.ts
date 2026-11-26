@@ -11,9 +11,9 @@ import { BaseOption } from './base';
  */
 type ChartType = string;
 /**
- * 某个图表类型对应的serie默认配置
+ * 某个图表类型对应的系列默认配置
  */
-type SerieDefaults = SerieLike;
+type SeriesDefaults = SerieLike;
 /**
  * 某个图表类型关于公共组件对应的定制化默认配置
  */
@@ -23,7 +23,7 @@ type CustomDefaults = RecursivePartial<BaseOption>;
 interface RegisterableClass {
   /** 图表类型 */
   readonly type: string;
-  /** 默认serie配置 */
+  /** 默认系列配置 */
   readonly defaultSerie: any;
   /** 当前类型的定制化配置 */
   readonly customs: any;
@@ -33,9 +33,9 @@ interface RegisterableClass {
  * 默认配置管理
  */
 class DefaultsManager {
-  /** serie默认值管理 */
+  /** 系列默认值管理 */
   private series: {
-    [chartType: ChartType]: SerieDefaults;
+    [chartType: ChartType]: SeriesDefaults;
   } = {};
   /** 定制化option配置的默认值管理 */
   private customs: {
@@ -48,21 +48,21 @@ class DefaultsManager {
   } = {};
 
   register(ChartCtor: RegisterableClass) {
-    const { type, defaultSerie, customs } = ChartCtor;
+    const { type, defaultSerie: defaultSeriesItem, customs } = ChartCtor;
     if (!type) return;
-    this.setSerieDefaults(type, defaultSerie || {});
+    this.setSerieDefaults(type, defaultSeriesItem || {});
     this.setCustomDefaults(type, customs || {});
     // if (process.env.NODE_ENV === 'development') {
     //   console.log('[DefaultsManager]注册默认配置', ChartCtor.type);
     // }
   }
 
-  /** 设置图表类型对应的 serie 默认配置 */
-  setSerieDefaults(chartType: ChartType, serieDefaults: SerieDefaults) {
-    this.series[chartType.toLowerCase()] = serieDefaults;
+  /** 设置图表类型对应的 系列 默认配置 */
+  setSerieDefaults(chartType: ChartType, seriesDefaults: SeriesDefaults) {
+    this.series[chartType.toLowerCase()] = seriesDefaults;
   }
 
-  /** 获取图表类型对应的 serie 默认配置 */
+  /** 获取图表类型对应的 系列 默认配置 */
   getSerieDefaults(chartType: ChartType) {
     if (!chartType) return {};
     const type = chartType.toLowerCase();
