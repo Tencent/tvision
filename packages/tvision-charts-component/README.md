@@ -2,6 +2,10 @@
 
 > 当前为兼容版本，未来会逐步升级为 tvision-charts-react，此包会被废弃，请谨慎使用。
 
+## 产品架构图
+
+![TVision Charts 产品架构图](https://cdn.jsdelivr.net/npm/tvision-charts@latest/images/architect.svg)
+
 ## 文档 & 示例
 
 - [项目主页](https://github.com/Tencent/tvision)

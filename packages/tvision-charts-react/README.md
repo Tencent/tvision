@@ -1,12 +1,20 @@
 # TCharts 图表的 React 封装
+
+## 产品架构图
+
+![TVision Charts 产品架构图](https://cdn.jsdelivr.net/npm/tvision-charts@latest/images/architect.svg)
+
 ## 使用
+
 **安装依赖**
-```
+
+```bash
 npm install tvision-charts-react
 ```
 
 **使用**
-```
+
+```jsx
 import { Component } from 'react';
 import TvisionCharts from 'tvision-charts-react';
 

@@ -1,13 +1,20 @@
 # TCharts 图表的 Vue3 封装
 
+## 产品架构图
+
+![TVision Charts 产品架构图](https://cdn.jsdelivr.net/npm/tvision-charts@latest/images/architect.svg)
+
 ## 使用
+
 **安装依赖**
-```
+
+```bash
 npm install tvision-charts-vue-next
 ```
 
 **注册组件**
-```
+
+```js
 import { createApp } from 'vue';
 import TvisionCharts from 'tvision-charts-vue-next';
 import App from './app.vue';
@@ -17,7 +24,8 @@ app.use(TvisionCharts);
 ```
 
 **代码中使用**
-```
+
+```vue
 <script setup lang="ts">
 import { ref } from 'vue';
 

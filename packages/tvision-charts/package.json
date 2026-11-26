@@ -10,7 +10,8 @@
     "src/umd.ts"
   ],
   "files": [
-    "dist"
+    "dist",
+    "images/architect.svg"
   ],
   "scripts": {
     "dev": "webpack serve --config ./webpack/webpack.dev.js",
