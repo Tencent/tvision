@@ -1,4 +1,4 @@
-name: PREVIEW_BUILD
+name: preview-build
 
 on:
   pull_request:
