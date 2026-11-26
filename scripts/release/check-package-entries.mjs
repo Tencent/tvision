@@ -13,7 +13,7 @@ export const RELEASE_ORDER = [
 
 export function checkPackageEntries(packages, destination) {
   for (const pkg of packages) {
-    const cwd = fileURLToPath(new URL(`../${pkg.dir}`, import.meta.url));
+    const cwd = fileURLToPath(new URL(`../../${pkg.dir}`, import.meta.url));
     const packArgs = destination ? ['--pack-destination', destination] : ['--dry-run'];
     const [archive] = JSON.parse(execFileSync('npm', ['pack', '--json', ...packArgs], {
       cwd,
@@ -34,7 +34,7 @@ export function checkPackageEntries(packages, destination) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const packages = RELEASE_ORDER.map(({ file, ...pkg }) => ({
-    ...JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')),
+    ...JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')),
     ...pkg,
   }));
   const destination = mkdtempSync(join(tmpdir(), 'tvision-pack-'));

@@ -3,10 +3,10 @@
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "commit": "git cz",
-    "version:release": "node scripts/version-release.mjs",
-    "publish:release": "node scripts/publish-release.mjs",
+    "version:release": "node scripts/release/version-release.mjs",
+    "publish:release": "node scripts/release/publish-release.mjs",
     "lint:packages": "eslint --no-eslintrc -c .eslintrc.packages.json \"packages/*/src/**/*.{js,jsx,ts,tsx}\"",
-    "check:pack": "node scripts/check-package-entries.mjs",
+    "check:pack": "node scripts/release/check-package-entries.mjs",
     "test": "jest --config tests/ut/jest.config.ts",
     "build": "pnpm -r --filter \"./packages/*\" --workspace-concurrency=1 run build",
     "test:all": "pnpm test && pnpm -r --if-present run test",

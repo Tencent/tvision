@@ -144,7 +144,7 @@ docs: 更新快速开始
 
 ## 版本管理
 
-维护者可以在干净的工作分支上执行 `pnpm version:release <版本号>`，也可以传入 `patch`、`minor` 或 `major`。该命令同步四个图表包的版本及包间依赖，更新锁文件，并创建本地发布提交和 `v<版本号>` 标签。
+维护者先修改 `packages/tvision-t1/package.json` 的 `version`，再执行 `pnpm version:release`，同步其余三个包的版本及核心依赖范围。如果任一依赖包的版本高于核心包，命令会报错并保持所有清单原样。发布前请更新锁文件、提交变更，并为发布提交创建 `v<版本号>` 标签。
 
 选择版本号前应核对 npm 上各包的已发布版本。完成版本更新后，运行 `pnpm build` 并检查产物。逐包发布时，先确认 `tvision-charts` 的目标版本已可从目标 npm registry 查询，再依次发布 React、Vue 和通用组件包。
 

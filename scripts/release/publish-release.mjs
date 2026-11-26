@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 import { RELEASE_ORDER, checkPackageEntries } from './check-package-entries.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const isWindows = process.platform === 'win32';
 
 const options = parseArgs(process.argv.slice(2));
@@ -41,7 +41,7 @@ function registryArgs() {
 /** 读取并校验四个包的版本一致性 */
 function loadPackages() {
   const packages = RELEASE_ORDER.map(({ file, dir, core }) => {
-    const manifest = JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+    const manifest = JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
     return { ...manifest, dir, core };
   });
   const core = packages.find(pkg => pkg.core);
@@ -51,13 +51,13 @@ function loadPackages() {
   const mismatched = packages.filter(pkg => pkg.version !== version);
   if (mismatched.length) {
     const detail = mismatched.map(pkg => `  ${pkg.name}: ${pkg.version}`).join('\n');
-    throw new Error(`四个包版本不一致（核心包 ${core.name}@${version}）：\n${detail}\n请先执行 pnpm version:release <版本>。`);
+    throw new Error(`四个包版本不一致（核心包 ${core.name}@${version}）：\n${detail}\n请先执行 pnpm version:release。`);
   }
 
   const badRange = packages.filter(pkg => !pkg.core && pkg.dependencies?.[core.name] !== `^${version}`);
   if (badRange.length) {
     const detail = badRange.map(pkg => `  ${pkg.name}: ${pkg.dependencies?.[core.name] ?? '(未声明)'}`).join('\n');
-    throw new Error(`以下包对 ${core.name} 的依赖范围不是 ^${version}：\n${detail}\n请先执行 pnpm version:release <版本>。`);
+    throw new Error(`以下包对 ${core.name} 的依赖范围不是 ^${version}：\n${detail}\n请先执行 pnpm version:release。`);
   }
   return { packages, core, version };
 }
@@ -71,7 +71,7 @@ function preflight(packages, version) {
 
   const tagName = `v${version}`;
   if (!run('git', ['tag', '--list', tagName]).trim()) {
-    throw new Error(`未找到 Git 标签 ${tagName}，请先执行 pnpm version:release <版本>。`);
+    throw new Error(`未找到 Git 标签 ${tagName}，请先为当前发布提交创建该标签。`);
   }
 
   const published = packages.filter(pkg => isPublished(pkg.name, version));
@@ -119,7 +119,7 @@ async function publish() {
   for (const pkg of packages) {
     console.log(`\n[${pkg.name}] 发布中…`);
     run('npm', ['publish', '--tag', options.tag, '--access', 'public', '--no-git-checks', ...registryArgs()], {
-      cwd: fileURLToPath(new URL(`../${pkg.dir}`, import.meta.url)),
+      cwd: fileURLToPath(new URL(`../../${pkg.dir}`, import.meta.url)),
       capture: false,
     });
     console.log(`  ✓ ${pkg.name}@${version} 已提交发布`);
