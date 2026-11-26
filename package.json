@@ -7,8 +7,6 @@
     "publish:release": "node scripts/publish-release.mjs",
     "test": "jest --config tests/ut/jest.config.ts",
     "build": "pnpm -r --filter \"./packages/*\" --workspace-concurrency=1 run build",
-    "site:dev": "pnpm dev:site",
-    "site:build": "pnpm build:site",
     "test:all": "pnpm test && pnpm -r --if-present run test",
     "build:all": "pnpm build && pnpm --filter tdesign-site build",
     "check": "pnpm test:all && pnpm build:all",

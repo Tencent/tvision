@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 
@@ -11,6 +11,7 @@ const manifests = [
   'packages/tvision-t1-component/package.json',
 ];
 const lockfile = 'pnpm-lock.yaml';
+const lockfileUrl = new URL('../' + lockfile, import.meta.url);
 const releaseTypes = ['patch', 'minor', 'major'];
 
 function run(command, args, capture = false) {
@@ -28,7 +29,8 @@ function releaseVersion(args) {
     throw new Error('请在分支上执行版本更新。');
   }
 
-  const original = new Map([...manifests, lockfile].map(file => [file, readFileSync(new URL('../' + file, import.meta.url), 'utf8')]));
+  const original = new Map(manifests.map(file => [file, readFileSync(new URL('../' + file, import.meta.url), 'utf8')]));
+  const originalLockfile = existsSync(lockfileUrl) ? readFileSync(lockfileUrl) : undefined;
   const packages = manifests.map(file => JSON.parse(original.get(file)));
   const current = packages[0].version;
   const coreName = packages[0].name;
@@ -59,6 +61,8 @@ function releaseVersion(args) {
     for (const [file, content] of original) {
       writeFileSync(new URL('../' + file, import.meta.url), content);
     }
+    if (originalLockfile === undefined) rmSync(lockfileUrl, { force: true });
+    else writeFileSync(lockfileUrl, originalLockfile);
     throw error;
   }
   const message = `chore(release): publish ${tag}`;

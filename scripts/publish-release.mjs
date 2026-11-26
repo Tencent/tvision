@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 
@@ -74,9 +74,17 @@ function preflight(packages, version) {
   const dirty = run('git', ['status', '--porcelain']).trim();
   if (dirty) throw new Error('请先提交工作区改动，再执行发布。');
 
-  const missing = packages.filter(pkg => !existsSync(new URL(`../${pkg.dir}/dist`, import.meta.url)));
-  if (missing.length) {
-    throw new Error(`以下包缺少 dist 产物，请先执行 pnpm build：\n${missing.map(pkg => `  ${pkg.name}`).join('\n')}`);
+  for (const pkg of packages) {
+    const cwd = fileURLToPath(new URL(`../${pkg.dir}`, import.meta.url));
+    const [archive] = JSON.parse(run('npm', ['pack', '--dry-run', '--json'], { cwd }));
+    const files = new Set(archive.files.filter(file => file.size > 0).map(file => file.path));
+    const entries = [pkg.main, pkg.module, pkg.types].filter(Boolean);
+    if (pkg.core) entries.push('dist/umd/index.js', 'dist/types/export/options.d.ts');
+
+    const missing = entries.filter(entry => !files.has(entry.replace(/^\.\//, '')));
+    if (missing.length) {
+      throw new Error(`${pkg.name} 的 npm 包缺少入口：${missing.join(', ')}。请先执行 pnpm build。`);
+    }
   }
 
   const tagName = `v${version}`;
