@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'Tencent/tvision' && !github.event.repository.private && !startsWith(github.head_ref, 'release/')
+    if: github.repository == 'Tencent/tvision' && !startsWith(github.head_ref, 'release/')
     name: Publish npm package previews
     runs-on: ubuntu-latest
     steps:
