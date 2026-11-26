@@ -81,15 +81,7 @@ jobs:
               ? '<img width="300" alt="完成" src="https://user-images.githubusercontent.com/15634204/150816437-9f5bb788-cd67-4cbc-9897-b82d74e9aa65.png" />'
               : '<img width="300" alt="失败" src="https://user-images.githubusercontent.com/5378891/75333447-1e63a280-58c1-11ea-975d-235367fd1522.png" />';
             const target = deployed ? process.env.PREVIEW_URL : runUrl;
-            const body = [
-              `# TVision Component Site Preview [Open](${runUrl})`,
-              '',
-              '| Component | Preview |',
-              '| --------- | :--: |',
-              `| tvision | [${image}](${target}) |`,
-              '',
-              marker,
-            ].join('\n');
+            const body = `[${image}](${target})\n\n${marker}`;
             for await (const { data: comments } of github.paginate.iterator(github.rest.issues.listComments, issue)) {
               const existing = comments.find(comment =>
                 comment.user?.login === 'github-actions[bot]' && comment.body?.includes(marker));
