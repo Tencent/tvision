@@ -75,7 +75,7 @@ export default function WithSubTitle() {
             dataSource={dataSource}
             xAxis={xAxis}
             stat={{
-              title: { value: '(当前)ins-demo250(as-tke-np-q0bedejg1)' },
+              title: { value: '(当前)ins-demo250(as-kubernetes-np-q0bedejg1)' },
               label: { value: '4,649', size: 80, color: '#2DCB56' },
               textAlign: 'center',
               subTitle: (

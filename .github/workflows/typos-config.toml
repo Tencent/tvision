@@ -1,5 +1,13 @@
 [default]
 check-filename = true
+extend-ignore-re = [
+  # Complete labels and fixture values.
+  '\bYau Tsim Mong\b',
+  '''\b73: 'ba',''',
+  '''\bname: 'larget',''',
+  # Legacy filename.
+  '\Amomery-test\.html\z',
+]
 
 [default.extend-identifiers]
 # Proper names, sample labels, and commit hashes.
