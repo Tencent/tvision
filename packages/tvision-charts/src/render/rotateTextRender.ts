@@ -30,7 +30,7 @@ export default class RotateTextRender {
   public offset = null;
   // 相对position的竖直对齐方式
   public vertical;
-  // 相对positon的水平对齐方式
+  // 相对 position 的水平对齐方式
   public horizontal;
   // 旋转角度
   public angle = 0;

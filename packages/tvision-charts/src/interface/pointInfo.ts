@@ -59,7 +59,7 @@ export default class PointInfo {
     this.yValue = value;
   }
   /**
-   * 设置valu的值
+   * 设置 value 的值
    * @param value
    */
   public setValue(value) {

@@ -984,7 +984,7 @@ export class ChartCore {
     this.progressBar.setLeftBtnValue(0);
     this.progressBar.setRightBtnValue(1);
 
-    // 初始化coordianteController
+    // 初始化 coordinateController
     this.coordinateControl.initCoordinate(this.optionManager, this.dataContainer, this.progressBar);
     // 全局 markLine 配置变化时，需要重绘
     const oldMarkLineOption = this.optionManager.getFromOption('markLine');

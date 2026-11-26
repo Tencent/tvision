@@ -1,1 +1,13 @@
-default.check-filename = true
+[default]
+check-filename = true
+extend-ignore-re = ['\bYau Tsim Mong\b']
+
+[default.extend-identifiers]
+AppleHDA = "AppleHDA"
+C1_CompilerThre = "C1_CompilerThre"
+C2_CompilerThre = "C2_CompilerThre"
+DaaMeiling = "DaaMeiling"
+getAddionalDataByKey = "getAddionalDataByKey"
+HDAInterface = "HDAInterface"
+setBackgrounColor = "setBackgrounColor"
+setPrority = "setPrority"
