@@ -3,7 +3,6 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import tdocPlugin from './plugin-tdoc/index.js'
-import siteComponentImages from './plugin-site-component-images.js'
 
 const publicPathMap = {
   production: '/'
@@ -37,15 +36,6 @@ export default ({ mode }) => {
         input: {
           index: path.resolve(__dirname, 'index.html'),
           contributor: path.resolve(__dirname, 'contributor.html')
-        },
-        output: {
-          manualChunks (id) {
-            if (id.includes('/node_modules/@tdesign/site-components/')) return 'site-components'
-            if (id.includes('/node_modules/tdesign-icons-vue-next/')) return 'tdesign-icons'
-            if (id.includes('/node_modules/tdesign-vue-next/')) return 'tdesign-vue'
-            if (/\/node_modules\/(?:lodash-es|@popperjs\/core)\//.test(id)) return 'ui-utilities'
-            if (/\/node_modules\/(?:@vue\/|vue\/|vue-router\/)/.test(id)) return 'vue'
-          }
         }
       }
     },
@@ -59,7 +49,6 @@ export default ({ mode }) => {
       }
     },
     plugins: [
-      siteComponentImages(),
       vue({
         include: /(\.md|\.vue)$/,
         template: {
