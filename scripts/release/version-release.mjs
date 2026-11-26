@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import semver from 'semver';
-import { RELEASE_ORDER } from './check-package-entries.mjs';
+import { RELEASE_ORDER } from './packages.mjs';
 
 function syncVersions() {
   if (process.argv.length !== 2) {

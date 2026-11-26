@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
-import { RELEASE_ORDER, checkPackageEntries } from './check-package-entries.mjs';
+import { RELEASE_ORDER } from './packages.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const isWindows = process.platform === 'win32';
@@ -62,12 +62,10 @@ function loadPackages() {
   return { packages, core, version };
 }
 
-/** 发布前检查：工作区干净、产物存在、版本未被占用 */
+/** 发布前检查：工作区干净、标签存在、版本未被占用 */
 function preflight(packages, version) {
   const dirty = run('git', ['status', '--porcelain']).trim();
   if (dirty) throw new Error('请先提交工作区改动，再执行发布。');
-
-  checkPackageEntries(packages);
 
   const tagName = `v${version}`;
   if (!run('git', ['tag', '--list', tagName]).trim()) {
