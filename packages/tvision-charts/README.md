@@ -30,11 +30,17 @@ npm install tvision-charts
 
 `tvision-charts` 通过 JSON 配置实现数据可视化，可以单独使用。
 
+先在页面中添加一个有宽高的图表容器，例如 `<div id="chart" style="width: 100%; height: 320px"></div>`。
+
 ```js
 import Chart from 'tvision-charts';
 
 const chart = new Chart('line', document.getElementById('chart'));
-chart.setOption(option);
+chart.setOption({
+  xAxis: { type: 'category', data: ['周一', '周二', '周三'] },
+  yAxis: { type: 'value' },
+  series: [{ type: 'line', data: [120, 200, 150] }],
+});
 ```
 
 ## 本地开发
