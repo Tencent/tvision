@@ -37,6 +37,13 @@ export default ({ mode }) => {
         input: {
           index: path.resolve(__dirname, 'index.html'),
           contributor: path.resolve(__dirname, 'contributor.html')
+        },
+        output: {
+          manualChunks (id) {
+            if (id.includes('/node_modules/@tdesign/site-components/')) return 'site-components'
+            if (id.includes('/node_modules/tdesign-vue-next/')) return 'tdesign-vue'
+            if (/\/node_modules\/(?:@vue\/|vue\/|vue-router\/)/.test(id)) return 'vue'
+          }
         }
       }
     },
