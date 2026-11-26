@@ -1,8 +1,8 @@
-name: PREVIEW_PUBLISH
+name: preview-publish
 
 on:
   workflow_run:
-    workflows: [PREVIEW_BUILD]
+    workflows: [preview-build]
     types: [completed]
 
 permissions:
