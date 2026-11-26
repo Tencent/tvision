@@ -3,8 +3,7 @@
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "commit": "git cz",
-    "version:release": "node scripts/release/version-release.mjs",
-    "publish:release": "node scripts/release/publish-release.mjs",
+    "version:async": "node scripts/release/version-release.mjs",
     "test": "jest --config tests/ut/jest.config.ts",
     "build": "pnpm -r --filter \"./packages/*\" --workspace-concurrency=1 run build",
     "check": "pnpm test && pnpm build:site",

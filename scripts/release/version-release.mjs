@@ -4,7 +4,7 @@ import { RELEASE_ORDER } from './packages.mjs';
 
 function syncVersions() {
   if (process.argv.length !== 2) {
-    throw new Error('用法：先更新 tvision-t1/package.json 的 version，再运行 pnpm version:release。');
+    throw new Error('用法：先更新 tvision-t1/package.json 的 version，再运行 pnpm version:async。');
   }
 
   const packages = RELEASE_ORDER.map(({ file, core }) => {

@@ -16,7 +16,7 @@ function parseArgs(args) {
     if (arg === '--dry-run') result.dryRun = true;
     else if (arg === '--tag') result.tag = args[i += 1];
     else if (arg === '--registry') result.registry = args[i += 1];
-    else throw new Error(`未知参数：${arg}\n用法：pnpm publish:release [--dry-run] [--tag <dist-tag>] [--registry <url>]`);
+    else throw new Error(`未知参数：${arg}\n用法：node scripts/release/publish-release.mjs [--dry-run] [--tag <dist-tag>] [--registry <url>]`);
   }
   return result;
 }
@@ -51,13 +51,13 @@ function loadPackages() {
   const mismatched = packages.filter(pkg => pkg.version !== version);
   if (mismatched.length) {
     const detail = mismatched.map(pkg => `  ${pkg.name}: ${pkg.version}`).join('\n');
-    throw new Error(`四个包版本不一致（核心包 ${core.name}@${version}）：\n${detail}\n请先执行 pnpm version:release。`);
+    throw new Error(`四个包版本不一致（核心包 ${core.name}@${version}）：\n${detail}\n请先执行 pnpm version:async。`);
   }
 
   const badRange = packages.filter(pkg => !pkg.core && pkg.dependencies?.[core.name] !== `^${version}`);
   if (badRange.length) {
     const detail = badRange.map(pkg => `  ${pkg.name}: ${pkg.dependencies?.[core.name] ?? '(未声明)'}`).join('\n');
-    throw new Error(`以下包对 ${core.name} 的依赖范围不是 ^${version}：\n${detail}\n请先执行 pnpm version:release。`);
+    throw new Error(`以下包对 ${core.name} 的依赖范围不是 ^${version}：\n${detail}\n请先执行 pnpm version:async。`);
   }
   return { packages, core, version };
 }
