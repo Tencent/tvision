@@ -41,7 +41,9 @@ export default ({ mode }) => {
         output: {
           manualChunks (id) {
             if (id.includes('/node_modules/@tdesign/site-components/')) return 'site-components'
+            if (id.includes('/node_modules/tdesign-icons-vue-next/')) return 'tdesign-icons'
             if (id.includes('/node_modules/tdesign-vue-next/')) return 'tdesign-vue'
+            if (/\/node_modules\/(?:lodash-es|@popperjs\/core)\//.test(id)) return 'ui-utilities'
             if (/\/node_modules\/(?:@vue\/|vue\/|vue-router\/)/.test(id)) return 'vue'
           }
         }
