@@ -112,7 +112,7 @@ function getBuildConfig(framework) {
     onwarn: onWarn,
     output: {
       format: 'esm',
-      dir: 'dist2/esm',
+      dir: 'dist/esm',
       preserveModules: isInternal,
       sourcemap: !isProd,
     },
@@ -129,7 +129,7 @@ function getBuildConfig(framework) {
     onwarn: onWarn,
     output: {
       format: 'cjs',
-      dir: 'dist2/cjs',
+      dir: 'dist/cjs',
       preserveModules: isInternal,
       sourcemap: !isProd,
     },
@@ -149,7 +149,7 @@ function getBuildConfig(framework) {
       globals: {
         [framework]: framework.replace(/^[a-z]/, $0 => $0.toUpperCase()),
       },
-      file: `dist2/${pkgName}.js`,
+      file: `dist/${pkgName}.js`,
       sourcemap: !isProd,
     },
   };
@@ -170,7 +170,7 @@ function getBuildConfig(framework) {
       globals: {
         [framework]: framework.replace(/^[a-z]/, $0 => $0.toUpperCase()),
       },
-      file: `dist2/${pkgName}.min.js`,
+      file: `dist/${pkgName}.min.js`,
       sourcemap: !isProd,
     },
   };

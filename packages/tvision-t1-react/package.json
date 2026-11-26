@@ -2,18 +2,18 @@
   "name": "tvision-charts-react",
   "version": "3.3.28",
   "description": "",
-  "main": "dist2/cjs/index.js",
-  "module": "dist2/esm/index.js",
-  "types": "dist2/types/index.d.ts",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
   "files": [
-    "dist2"
+    "dist"
   ],
   "scripts": {
     "dev": "vite",
-    "clean": "rimraf ./dist2",
+    "clean": "rimraf ./dist",
     "typecheck": "tsc -p ./tsconfig.build.json --noEmit",
     "build": "pnpm run typecheck && pnpm run clean && pnpm run build:js && pnpm run build:types",
-    "build:js": "NODE_ENV=production rollup -c scripts/rollup.config.js",
+    "build:js": "rollup -c scripts/rollup.config.js --environment NODE_ENV:production",
     "build:types": "tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
     "build:demo": "vite build --outDir demo-dist",
     "preview:demo": "vite preview --outDir demo-dist"
