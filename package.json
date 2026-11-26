@@ -9,7 +9,7 @@
     "check": "pnpm test && pnpm build:site",
     "dev:site": "pnpm build && pnpm --filter tdesign-site dev",
     "build:site": "pnpm build && pnpm --filter tdesign-site build",
-    "lint": "eslint --no-eslintrc -c .eslintrc.packages.json \"packages/*/src/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"packages/*/src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix",
     "stylelint": "pnpm --filter tvision-charts-component --filter tdesign-site run stylelint",
     "stylelint:fix": "pnpm --filter tvision-charts-component --filter tdesign-site run stylelint:fix",

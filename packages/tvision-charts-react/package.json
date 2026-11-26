@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "pnpm run typecheck && rimraf ./dist && rollup -c scripts/rollup.config.js --environment NODE_ENV:production && tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
     "typecheck": "tsc -p ./tsconfig.build.json --noEmit",
-    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
   },
   "sideEffects": false,

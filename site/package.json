@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "pnpm run copy:examples && vite",
     "build": "pnpm run copy:examples && vite build",
-    "lint": "eslint --ext .vue,.js,.ts,.tsx ./src",
+    "lint": "eslint --resolve-plugins-relative-to . --ext .vue,.js,.ts,.tsx ./src",
     "lint:fix": "pnpm run lint --fix",
     "copy:examples": "node script/copy-example-images.js",
     "stylelint": "stylelint \"src/**/*.less\"",
@@ -53,7 +53,7 @@
   },
   "lint-staged": {
     "*.{js,ts,vue,tsx}": [
-      "eslint --fix"
+      "eslint --resolve-plugins-relative-to . --fix"
     ]
   },
   "author": "Tencent TVISION OTEAM",
