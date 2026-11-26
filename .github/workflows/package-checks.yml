@@ -1,4 +1,4 @@
-name: Package checks
+name: CI
 
 on: pull_request
 
@@ -7,6 +7,7 @@ permissions:
 
 jobs:
   lint:
+    name: ESLint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,6 +19,7 @@ jobs:
       - run: pnpm lint:packages
 
   unit-tests:
+    name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +31,7 @@ jobs:
       - run: pnpm test --runInBand
 
   core:
+    name: Build and pack (tvision-charts)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +50,7 @@ jobs:
 
   dependent-packages:
     needs: core
-    name: Build and pack ${{ matrix.package }}
+    name: Build and pack (${{ matrix.package }})
     strategy:
       fail-fast: false
       matrix:
