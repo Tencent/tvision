@@ -2,10 +2,6 @@
 
 基于 Canvas 自研的高性能大数据可视化图表核心库，别名 **TCharts**。
 
-## 产品架构图
-
-![TVision Charts 产品架构图](./images/architect.svg)
-
 ## 特性
 
 ### 功能丰富

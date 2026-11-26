@@ -1,9 +1,5 @@
 # TCharts 图表的 React 封装
 
-## 产品架构图
-
-![TVision Charts 产品架构图](../tvision-charts/images/architect.svg)
-
 ## 使用
 
 **安装依赖**
