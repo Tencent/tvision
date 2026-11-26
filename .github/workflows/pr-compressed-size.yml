@@ -25,20 +25,23 @@ jobs:
           - tvision-charts-react
           - tvision-charts-vue-next
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '22'
-          cache: pnpm
-      - uses: preactjs/compressed-size-action@v2
+          node-version-file: .node-version
+          cache: true
+          install: false
+
+      - uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2.10.0
         id: size
         with:
-          install-script: pnpm install --frozen-lockfile
+          install-script: pnpm ci
           build-script: build
           pattern: 'packages/${{ matrix.package }}/dist/**/*.{js,cjs,mjs,css,less}'
           comment-key: ${{ matrix.package }}
           omit-unchanged: true
+
       - name: Add size report to job summary
         env:
           SIZE_REPORT: ${{ steps.size.outputs.comment-body }}

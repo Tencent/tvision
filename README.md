@@ -76,7 +76,7 @@ chart.setOption({
 
 ```bash
 # 安装依赖
-pnpm install --frozen-lockfile
+pnpm install
 
 # 构建图表包
 pnpm build
