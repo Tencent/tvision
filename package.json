@@ -1,6 +1,6 @@
 {
   "private": true,
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "commit": "git cz",
     "version:async": "node scripts/release/version-release.mjs",
@@ -14,16 +14,6 @@
     "stylelint": "pnpm --filter tvision-charts-component --filter tdesign-site run stylelint",
     "stylelint:fix": "pnpm --filter tvision-charts-component --filter tdesign-site run stylelint:fix",
     "prepare": "husky"
-  },
-  "license": "MIT",
-  "author": "Tencent TVISION OTEAM",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Tencent/tvision.git"
-  },
-  "homepage": "https://github.com/Tencent/tvision#readme",
-  "bugs": {
-    "url": "https://github.com/Tencent/tvision/issues"
   },
   "devDependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",
@@ -68,7 +58,6 @@
     "typescript": "^5.4.5",
     "vite": "^4.1.0"
   },
-  "name": "tvision-t1",
   "lint-staged": {
     "*.{js,jsx,ts,tsx,css,scss}": [
       "eslint"

@@ -8,3 +8,10 @@ allowBuilds:
   core-js-pure: true
   ejs: true
   esbuild: true
+
+# 沿用 .npmrc 时代的依赖布局(pnpm 12 不再读取项目 .npmrc,配置迁移至本文件):
+# 优先使用本地 workspace,使用兼容现有构建脚本的依赖布局。
+# (legacy-peer-deps 已被 pnpm 12 移除,不再设置)
+linkWorkspacePackages: true
+preferWorkspacePackages: true
+nodeLinker: hoisted

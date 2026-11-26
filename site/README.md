@@ -1,9 +1,9 @@
 ## TVision 站点
 
-在仓库根目录使用 Node.js 18 和 pnpm：
+在仓库根目录使用 Node.js 22 和 pnpm：
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install
 pnpm dev:site
 ```
 

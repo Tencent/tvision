@@ -23,7 +23,7 @@ TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点�
 从项目实际使用的仓库克隆代码，进入仓库根目录后安装依赖：
 
 ```bash
-pnpm install --frozen-lockfile
+pnpm install
 ```
 
 如果从旧的 npm 安装环境迁移且遇到依赖布局问题，请先清理旧的 `node_modules`，再重新安装。不要随意修改锁文件；确需调整依赖时，请同步提交 `pnpm-lock.yaml`。
