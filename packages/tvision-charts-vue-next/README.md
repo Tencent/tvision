@@ -2,7 +2,19 @@
 
 ## 产品架构图
 
-![TVision Charts 产品架构图](https://cdn.jsdelivr.net/npm/tvision-charts@latest/images/architect.svg)
+```text
+原生 JavaScript / TypeScript · React 组件 · Vue 3 组件
+    ↓
+组件／接口层  统一图表对象、声明式配置、图表 API
+    ↓
+原子组件层    数据展示组件、坐标轴、图例、Tooltip
+    ↓
+渲染层        Canvas 分层渲染、局部重绘、Flex 布局
+    ↓
+功能组件层    事件、动画、辅助线
+    ↓
+基础能力层    文本处理、工具类、接口与对象定义、图自动布局
+```
 
 ## 使用
 
