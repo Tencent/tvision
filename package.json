@@ -13,7 +13,9 @@
     "build:site": "pnpm build:site:deps && pnpm --filter tdesign-site build",
     "build:site:deps": "pnpm --filter tvision-charts build && pnpm --filter tvision-charts-vue-next build && pnpm --filter tvision-charts-react build",
     "lint": "eslint --no-eslintrc -c .eslintrc.packages.json \"packages/*/src/**/*.{js,jsx,ts,tsx}\"",
-    "lint:fix": "pnpm lint --fix"
+    "lint:fix": "pnpm lint --fix",
+    "stylelint": "pnpm --filter tvision-charts-component --filter tdesign-site run stylelint",
+    "stylelint:fix": "pnpm --filter tvision-charts-component --filter tdesign-site run stylelint:fix"
   },
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
