@@ -54,7 +54,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.preview.outputs.number != ''
         with:
-          node-version: '22'
+          node-version: '18'
       - name: Deploy to Surge
         if: steps.preview.outputs.number != ''
         env:
