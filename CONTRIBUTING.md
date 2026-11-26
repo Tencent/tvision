@@ -77,7 +77,7 @@ pnpm dev:site
 pnpm test
 
 # 构建所有图表包与站点
-pnpm build:all
+pnpm build:site
 
 # 一次运行测试和全部构建
 pnpm check
