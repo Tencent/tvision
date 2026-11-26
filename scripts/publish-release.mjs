@@ -2,17 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
+import { RELEASE_ORDER, checkPackageEntries } from './check-package-entries.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const isWindows = process.platform === 'win32';
-
-// 发布顺序：原生核心包优先，其余包依赖其已可从 registry 获取后再发布
-const RELEASE_ORDER = [
-  { file: 'packages/tvision-t1/package.json', dir: 'packages/tvision-t1', core: true },
-  { file: 'packages/tvision-t1-react/package.json', dir: 'packages/tvision-t1-react' },
-  { file: 'packages/tvision-t1-vue-next/package.json', dir: 'packages/tvision-t1-vue-next' },
-  { file: 'packages/tvision-t1-component/package.json', dir: 'packages/tvision-t1-component' },
-];
 
 const options = parseArgs(process.argv.slice(2));
 
@@ -74,18 +67,7 @@ function preflight(packages, version) {
   const dirty = run('git', ['status', '--porcelain']).trim();
   if (dirty) throw new Error('请先提交工作区改动，再执行发布。');
 
-  for (const pkg of packages) {
-    const cwd = fileURLToPath(new URL(`../${pkg.dir}`, import.meta.url));
-    const [archive] = JSON.parse(run('npm', ['pack', '--dry-run', '--json'], { cwd }));
-    const files = new Set(archive.files.filter(file => file.size > 0).map(file => file.path));
-    const entries = [pkg.main, pkg.module, pkg.types].filter(Boolean);
-    if (pkg.core) entries.push('dist/umd/index.js', 'dist/types/export/options.d.ts');
-
-    const missing = entries.filter(entry => !files.has(entry.replace(/^\.\//, '')));
-    if (missing.length) {
-      throw new Error(`${pkg.name} 的 npm 包缺少入口：${missing.join(', ')}。请先执行 pnpm build。`);
-    }
-  }
+  checkPackageEntries(packages);
 
   const tagName = `v${version}`;
   if (!run('git', ['tag', '--list', tagName]).trim()) {
