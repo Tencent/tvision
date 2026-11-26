@@ -75,7 +75,7 @@ React 与 Vue 封装的 `build:demo` 将独立示例构建到各自的 `demo-dis
 
 ```bash
 # 运行所有已配置的测试
-pnpm test:all
+pnpm test
 
 # 构建所有图表包与站点
 pnpm build:all
@@ -90,7 +90,7 @@ pnpm dev:site
 pnpm build:site
 ```
 
-当前 `test:all` 包含根目录核心单元测试，并会运行工作区中已配置的包级 `test` 脚本；尚未添加包级测试的包不会因此获得测试覆盖。
+`pnpm test` 运行根目录配置的核心单元测试。
 
 修改图表、示例或交互时，请检查受影响的页面；修改构建或包入口时，还应检查对应包的构建产物。站点图表示例根据所选框架，分别使用本地构建的原生图表核心、Vue 封装或 React 封装进行预览。
 
