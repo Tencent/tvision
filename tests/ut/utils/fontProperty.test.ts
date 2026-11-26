@@ -1,7 +1,7 @@
 import {
   FontProperty,
   buildFontProperty,
-} from "../../../packages/tvision-t1/src/utils/FontProperty";
+} from "../../../packages/tvision-charts/src/utils/FontProperty";
 
 describe("FontProperty 测试", () => {
   test("测试 takeFontSize", () => {

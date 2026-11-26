@@ -16,7 +16,7 @@ title: 如何贡献
 
 请使用 Node.js 18.12.0 及以上版本与 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
 
-TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点。多数情况下，参与贡献只需要关注 `packages/tvision-t1` 与 `site` 的相关代码。
+TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点。多数情况下，参与贡献只需要关注 `packages/tvision-charts` 与 `site` 的相关代码。
 
 ### 1. 安装依赖
 
@@ -54,10 +54,10 @@ pnpm dev:site
 ```text
 .
 ├── packages
-│   ├── tvision-t1              // tvision-charts 图表核心
-│   ├── tvision-t1-react        // React 封装
-│   ├── tvision-t1-vue-next     // Vue 封装
-│   └── tvision-t1-component    // 图表组件相关代码
+│   ├── tvision-charts          // tvision-charts 图表核心
+│   ├── tvision-charts-react    // React 封装
+│   ├── tvision-charts-vue-next // Vue 封装
+│   └── tvision-charts-component// 图表组件相关代码
 ├── site                        // 站点、文档与图表示例
 │   ├── src/pages/tchart        // 图表示例页面与设计文档
 │   ├── tvision-document        // 文档内容（Markdown）
@@ -143,7 +143,7 @@ docs: 更新快速开始
 
 ## 版本管理
 
-维护者先修改 `packages/tvision-t1/package.json` 的 `version`，再执行 `pnpm version:async`，同步其余三个包的版本及核心依赖范围。如果任一依赖包的版本高于核心包，命令会报错并保持所有清单原样。发布前请更新锁文件、提交变更，并为发布提交创建 `v<版本号>` 标签。
+维护者先修改 `packages/tvision-charts/package.json` 的 `version`，再执行 `pnpm version:async`，同步其余三个包的版本及核心依赖范围。如果任一依赖包的版本高于核心包，命令会报错并保持所有清单原样。发布前请更新锁文件、提交变更，并为发布提交创建 `v<版本号>` 标签。
 
 选择版本号前应核对 npm 上各包的已发布版本。完成版本更新后，运行 `pnpm build` 并检查产物。逐包发布时，先确认 `tvision-charts` 的目标版本已可从目标 npm registry 查询，再依次发布 React、Vue 和通用组件包。
 

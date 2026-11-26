@@ -1,4 +1,4 @@
-import TooltipControl from "../../../../packages/tvision-t1/src/component/tooltip/TooltipControl";
+import TooltipControl from "../../../../packages/tvision-charts/src/component/tooltip/TooltipControl";
 
 describe("TooltipControl", () => {
   class TooltipHandler {

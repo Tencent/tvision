@@ -12,7 +12,7 @@ import {
   getVectorMod,
   getPerpendicularVector,
   getPerpendicularLine,
-} from "../../../packages/tvision-t1/src/utils/vectorUtil";
+} from "../../../packages/tvision-charts/src/utils/vectorUtil";
 
 describe("vectorUtil - test", () => {
   test("distance", () => {

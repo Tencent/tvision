@@ -12,8 +12,8 @@
  * 不依赖 canvas 渲染，可在 jsdom 下纯逻辑跑通。
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import NetworkManager from '../../../packages/tvision-t1/src/widget/chartTopo/NetworkManager';
-import TopoNode from '../../../packages/tvision-t1/src/widget/chartTopo/TopoNode';
+import NetworkManager from '../../../packages/tvision-charts/src/widget/chartTopo/NetworkManager';
+import TopoNode from '../../../packages/tvision-charts/src/widget/chartTopo/TopoNode';
 
 // 用真实原型创建节点实例（避免触发重构造函数；满足 instanceof TopoNode 检查）
 function makeNode(id: string): any {

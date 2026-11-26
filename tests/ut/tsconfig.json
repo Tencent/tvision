@@ -1,5 +1,5 @@
 {
-  "extends": "../../packages/tvision-t1/tsconfig.json",
+  "extends": "../../packages/tvision-charts/tsconfig.json",
   "compilerOptions": {
     "paths": {
       "src/*": ["./src/*"],

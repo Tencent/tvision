@@ -4,8 +4,8 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { createApp, h, nextTick, reactive } from 'vue';
 import { Chart } from 'tvision-charts';
-import ReactChart from '../../../packages/tvision-t1-react/src/component';
-import VueChart from '../../../packages/tvision-t1-vue-next/src/component';
+import ReactChart from '../../../packages/tvision-charts-react/src/component';
+import VueChart from '../../../packages/tvision-charts-vue-next/src/component';
 
 const MockChart = Chart as jest.MockedClass<typeof Chart>;
 

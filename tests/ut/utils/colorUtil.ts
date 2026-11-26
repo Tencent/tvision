@@ -1,8 +1,8 @@
 /**
- * packages/tvision-t1/src/utils 工具类单测
+ * packages/tvision-charts/src/utils 工具类单测
  */
 
-import { convertHexToRgb } from "../../../packages/tvision-t1/src/utils/colorUtil";
+import { convertHexToRgb } from "../../../packages/tvision-charts/src/utils/colorUtil";
 
 describe("colorUtil 测试", () => {
   test("测试 HEX 转 RGB", () => {

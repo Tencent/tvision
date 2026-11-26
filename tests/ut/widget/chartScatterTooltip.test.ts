@@ -1,6 +1,6 @@
-import ChartScatter from "../../../packages/tvision-t1/src/widget/chartScatter/chartScatter";
-import TooltipHandler from "../../../packages/tvision-t1/src/widget/chartScatter/TooltipHandler";
-import { Matrix } from "../../../packages/tvision-t1/src/utils/matrixUtil";
+import ChartScatter from "../../../packages/tvision-charts/src/widget/chartScatter/chartScatter";
+import TooltipHandler from "../../../packages/tvision-charts/src/widget/chartScatter/TooltipHandler";
+import { Matrix } from "../../../packages/tvision-charts/src/utils/matrixUtil";
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 

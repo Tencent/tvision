@@ -1,5 +1,5 @@
-import PointInfo from "../../../packages/tvision-t1/src/interface/pointInfo";
-import { Matrix } from "../../../packages/tvision-t1/src/utils/matrixUtil";
+import PointInfo from "../../../packages/tvision-charts/src/interface/pointInfo";
+import { Matrix } from "../../../packages/tvision-charts/src/utils/matrixUtil";
 import {
   drawLine,
   drawLines,
@@ -65,12 +65,12 @@ import {
   clipDrawRect,
   pointRound,
   getWrapTextInfo,
-} from "../../../packages/tvision-t1/src/utils/drawUtil";
+} from "../../../packages/tvision-charts/src/utils/drawUtil";
 import {
   Direction,
   HorizontalAlign,
   VerticalAlign,
-} from "../../../packages/tvision-t1/src/utils/constant";
+} from "../../../packages/tvision-charts/src/utils/constant";
 
 // #region 工具函数
 type Overloads<T extends (...args: any[]) => any> = T extends {

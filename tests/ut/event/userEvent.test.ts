@@ -1,4 +1,4 @@
-import UserEvent from "../../../packages/tvision-t1/src/event/userEvent";
+import UserEvent from "../../../packages/tvision-charts/src/event/userEvent";
 
 const clickGroupId = "clickGroupId";
 const instanceId = "instanceId";

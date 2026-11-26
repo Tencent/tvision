@@ -1,7 +1,7 @@
 import EventHandler, {
   getEventPosition,
   PROPERTY_CHANGE,
-} from "../../../packages/tvision-t1/src/event/EventHandler";
+} from "../../../packages/tvision-charts/src/event/EventHandler";
 
 describe("EventHandler", () => {
   test("click", () => {

@@ -3,9 +3,9 @@ import {
   identityProjection,
   MERCATOR_MAX_LATITUDE,
   projectRange,
-} from '../../../packages/tvision-t1/src/utils/mercatorProjection';
+} from '../../../packages/tvision-charts/src/utils/mercatorProjection';
 
-/** 取自 packages/tvision-t1/demo/data/china_map_geojson.202007211628.json 的真实经纬度范围 */
+/** 取自 packages/tvision-charts/demo/data/china_map_geojson.202007211628.json 的真实经纬度范围 */
 const CHINA_RANGE = {
   longitude: { min: 73.502355, max: 135.09567 },
   latitude: { min: 18.143589, max: 53.563269 },

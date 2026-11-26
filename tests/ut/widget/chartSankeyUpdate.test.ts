@@ -1,8 +1,8 @@
 jest.mock('d3-hierarchy', () => ({}));
 
 import 'jest-canvas-mock';
-import Chart from '../../../packages/tvision-t1/src/chart';
-import { SankeyLink } from '../../../packages/tvision-t1/src/widget/chartSankey/SankeyLink';
+import Chart from '../../../packages/tvision-charts/src/chart';
+import { SankeyLink } from '../../../packages/tvision-charts/src/widget/chartSankey/SankeyLink';
 
 describe('桑基图数据更新', () => {
   it('使用新的链路数据重新绘制，同时支持重复更新和切换主题', () => {

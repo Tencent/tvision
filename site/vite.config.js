@@ -21,7 +21,7 @@ export default ({ mode }) => {
       extensions: ['.js', '.ts', '.mjs', '.vue'],
       alias: [
         // Use the local core without changing published package manifests.
-        { find: /^tvision-charts$/, replacement: path.resolve(__dirname, '../packages/tvision-t1/dist/esm/index.js') },
+        { find: /^tvision-charts$/, replacement: path.resolve(__dirname, '../packages/tvision-charts/dist/esm/index.js') },
         { find: '@', replacement: path.resolve(__dirname, './src') },
         { find: '@docs', replacement: path.resolve(__dirname, './src/docs') },
         { find: '@consts', replacement: path.resolve(__dirname, './src/consts') },

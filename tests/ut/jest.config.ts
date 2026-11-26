@@ -32,12 +32,12 @@ export default {
   },
 
   // 单测覆盖目标
-  collectCoverageFrom: ["packages/tvision-t1/src/**/*.ts"],
+  collectCoverageFrom: ["packages/tvision-charts/src/**/*.ts"],
 
   // tvision-token 的 esm 产物不经 transform，jest 无法解析其 export 语法。
   // 该包同时提供了内容一致的 cjs 产物，测试环境下改走 cjs。
   moduleNameMapper: {
-    "^tvision-charts$": "<rootDir>/packages/tvision-t1/src/index.ts",
+    "^tvision-charts$": "<rootDir>/packages/tvision-charts/src/index.ts",
     "^tvision-token/esm/(.*)$": "tvision-token/cjs/$1",
   },
 

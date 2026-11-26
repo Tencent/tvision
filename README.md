@@ -6,7 +6,7 @@ TVision Charts 面向大数据场景设计，提供折线图、柱状图/瀑布�
 
 ## 产品架构图
 
-![](./packages/tvision-t1/images/architect.svg)
+![](./packages/tvision-charts/images/architect.svg)
 
 ## 特性
 
@@ -59,10 +59,10 @@ chart.setOption({
 
 | 目录 | 说明 |
 | --- | --- |
-| `packages/tvision-t1` | `tvision-charts` 图表核心 |
-| `packages/tvision-t1-react` | React 封装 |
-| `packages/tvision-t1-vue-next` | Vue 封装 |
-| `packages/tvision-t1-component` | 图表组件 |
+| `packages/tvision-charts` | `tvision-charts` 图表核心 |
+| `packages/tvision-charts-react` | React 封装 |
+| `packages/tvision-charts-vue-next` | Vue 封装 |
+| `packages/tvision-charts-component` | 图表组件 |
 | `site` | 站点、文档与图表示例 |
 | `tests/ut` | 单元测试 |
 

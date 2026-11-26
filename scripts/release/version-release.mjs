@@ -2,15 +2,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import semver from 'semver';
 
 const manifests = [
-  'packages/tvision-t1/package.json',
-  'packages/tvision-t1-react/package.json',
-  'packages/tvision-t1-vue-next/package.json',
-  'packages/tvision-t1-component/package.json',
+  'packages/tvision-charts/package.json',
+  'packages/tvision-charts-react/package.json',
+  'packages/tvision-charts-vue-next/package.json',
+  'packages/tvision-charts-component/package.json',
 ];
 
 function syncVersions() {
   if (process.argv.length !== 2) {
-    throw new Error('用法：先更新 tvision-t1/package.json 的 version，再运行 pnpm version:async。');
+    throw new Error('用法：先更新 tvision-charts/package.json 的 version，再运行 pnpm version:async。');
   }
 
   const [source, ...dependents] = manifests.map(file => {
