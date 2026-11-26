@@ -1,0 +1,3 @@
+{
+  "extends": "../packages/tvision-t1-component/.stylelintrc.json"
+}

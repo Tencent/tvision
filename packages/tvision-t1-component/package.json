@@ -1,6 +1,6 @@
 {
   "name": "tvision-charts-component",
-  "version": "3.3.27",
+  "version": "3.3.28",
   "description": "当前为兼容版本，未来会逐步升级为 tvision-react，此包会被废弃，请谨慎使用。",
   "main": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
@@ -10,16 +10,12 @@
   },
   "scripts": {
     "dev": "webpack serve --config ./webpack/webpack.dev.js",
-    "build": "pnpm run build:esm",
-    "build:umd": "webpack --config ./webpack/webpack.prod.js",
-    "build:esm": "rm -rf ./dist/esm && tsc --build tsconfig.json && pnpm run copy-files",
-    "copy-files": "copyfiles -u 1 'src/**/*' -e 'src/**/*.ts' -e 'src/**/*.tsx' dist/esm",
-    "precommit": "lint-staged",
-    "lint": "eslint -c .eslintrc.json src/**/*.{tsx,ts,jsx}",
-    "lint:fix": "eslint -c .eslintrc.json --fix src/**/*.{tsx,ts,jsx}",
-    "stylelint": "stylelint 'src/**/*.less'",
-    "stylelint:fix": "stylelint --fix 'src/**/*.less'",
-    "serve": "pnpm run dev"
+    "build": "rimraf ./dist/esm && tsc --build tsconfig.json && pnpm run copy-files",
+    "copy-files": "copyfiles -u 1 \"src/**/*\" -e \"src/**/*.ts\" -e \"src/**/*.tsx\" dist/esm",
+    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:fix": "pnpm lint --fix",
+    "stylelint": "stylelint \"src/**/*.less\"",
+    "stylelint:fix": "pnpm stylelint --fix"
   },
   "files": [
     "dist",
@@ -70,12 +66,10 @@
     "lodash-es": "^4.17.21",
     "shallowequal": "^1.1.0",
     "tslib": "^2.3.0",
-    "tvision-charts": "^3.3.27"
+    "tvision-charts": "^3.3.28"
   },
   "lint-staged": {
-    "src/**/*.{less}": [
-      "pnpm run stylelint"
-    ]
+    "src/**/*.less": "stylelint"
   },
   "config": {
     "commitizen": {

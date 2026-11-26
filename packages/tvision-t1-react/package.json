@@ -1,6 +1,6 @@
 {
   "name": "tvision-charts-react",
-  "version": "3.3.27",
+  "version": "3.3.28",
   "description": "",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -10,13 +10,10 @@
   ],
   "scripts": {
     "dev": "vite",
-    "clean": "rimraf ./dist",
+    "build": "pnpm run typecheck && rimraf ./dist && rollup -c scripts/rollup.config.js --environment NODE_ENV:production && tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
     "typecheck": "tsc -p ./tsconfig.build.json --noEmit",
-    "build": "pnpm run typecheck && pnpm run clean && pnpm run build:js && pnpm run build:types",
-    "build:js": "rollup -c scripts/rollup.config.js",
-    "build:types": "tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
-    "build:demo": "vite build --outDir demo-dist",
-    "preview:demo": "vite preview --outDir demo-dist"
+    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:fix": "pnpm lint --fix"
   },
   "sideEffects": false,
   "keywords": [],
@@ -28,7 +25,7 @@
     "ml-matrix": "6.10.4",
     "proj4": "2.8.1",
     "tvision-token": "1.0.4",
-    "tvision-charts": "^3.3.27"
+    "tvision-charts": "^3.3.28"
   },
   "peerDependencies": {
     "react": ">=16.3.2",

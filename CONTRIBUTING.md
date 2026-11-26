@@ -48,7 +48,6 @@ pnpm dev:site
 
 ### 4. 单独构建或预览示例
 
-React 与 Vue 封装的 `build:demo` 将独立示例构建到各自的 `demo-dist`，可用 `preview:demo` 预览。发布库包时运行 `build`，产物位于 `dist`。
 
 ## 目录结构
 
@@ -75,10 +74,10 @@ React 与 Vue 封装的 `build:demo` 将独立示例构建到各自的 `demo-dis
 
 ```bash
 # 运行所有已配置的测试
-pnpm test:all
+pnpm test
 
 # 构建所有图表包与站点
-pnpm build:all
+pnpm build:site
 
 # 一次运行测试和全部构建
 pnpm check
@@ -90,7 +89,7 @@ pnpm dev:site
 pnpm build:site
 ```
 
-当前 `test:all` 包含根目录核心单元测试，并会运行工作区中已配置的包级 `test` 脚本；尚未添加包级测试的包不会因此获得测试覆盖。
+`pnpm test` 运行根目录配置的核心单元测试。
 
 修改图表、示例或交互时，请检查受影响的页面；修改构建或包入口时，还应检查对应包的构建产物。站点图表示例根据所选框架，分别使用本地构建的原生图表核心、Vue 封装或 React 封装进行预览。
 
@@ -144,7 +143,7 @@ docs: 更新快速开始
 
 ## 版本管理
 
-维护者可以在干净的工作分支上执行 `pnpm version:release <版本号>`，也可以传入 `patch`、`minor` 或 `major`。该命令同步四个图表包的版本及包间依赖，更新锁文件，并创建本地发布提交和 `v<版本号>` 标签。
+维护者先修改 `packages/tvision-t1/package.json` 的 `version`，再执行 `pnpm version:async`，同步其余三个包的版本及核心依赖范围。如果任一依赖包的版本高于核心包，命令会报错并保持所有清单原样。发布前请更新锁文件、提交变更，并为发布提交创建 `v<版本号>` 标签。
 
 选择版本号前应核对 npm 上各包的已发布版本。完成版本更新后，运行 `pnpm build` 并检查产物。逐包发布时，先确认 `tvision-charts` 的目标版本已可从目标 npm registry 查询，再依次发布 React、Vue 和通用组件包。
 
