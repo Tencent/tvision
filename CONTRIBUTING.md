@@ -48,7 +48,6 @@ pnpm dev:site
 
 ### 4. 单独构建或预览示例
 
-React 与 Vue 封装的 `build:demo` 将独立示例构建到各自的 `demo-dist`，可用 `preview:demo` 预览。发布库包时运行 `build`，产物位于 `dist`。
 
 ## 目录结构
 

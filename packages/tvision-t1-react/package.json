@@ -10,13 +10,10 @@
   ],
   "scripts": {
     "dev": "vite",
-    "clean": "rimraf ./dist",
+    "build": "pnpm run typecheck && rimraf ./dist && rollup -c scripts/rollup.config.js --environment NODE_ENV:production && tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
     "typecheck": "tsc -p ./tsconfig.build.json --noEmit",
-    "build": "pnpm run typecheck && pnpm run clean && pnpm run build:js && pnpm run build:types",
-    "build:js": "rollup -c scripts/rollup.config.js --environment NODE_ENV:production",
-    "build:types": "tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
-    "build:demo": "vite build --outDir demo-dist",
-    "preview:demo": "vite preview --outDir demo-dist"
+    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:fix": "pnpm lint --fix"
   },
   "sideEffects": false,
   "keywords": [],

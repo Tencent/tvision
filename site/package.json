@@ -4,7 +4,6 @@
   "scripts": {
     "dev": "pnpm run copy:examples && vite",
     "build": "pnpm run copy:examples && vite build",
-    "preview": "vite preview",
     "lint": "eslint --ext .vue,.js,.ts,.tsx ./src",
     "lint:fix": "pnpm run lint --fix",
     "copy:examples": "node script/copy-example-images.js"

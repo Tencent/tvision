@@ -13,21 +13,10 @@
     "dist"
   ],
   "scripts": {
-    "commit": "git cz",
     "dev": "webpack serve --config ./webpack/webpack.dev.js",
-    "build:dev": "webpack --config ./webpack/webpack.dev.js",
-    "watch": "webpack --watch --config ./webpack/webpack.dev.js",
-    "serve": "pnpm run dev",
-    "build": "pnpm run clean && pnpm run build:js && pnpm run build:types && pnpm run build:export",
-    "build:js": "webpack --config ./webpack/webpack.prod.js",
-    "build:types": "tsc --p tsconfig.json --declaration --emitDeclarationOnly",
-    "build:export": "tsc -p tsconfig.export.json",
-    "clean": "rimraf ./dist",
-    "precommit": "lint-staged",
-    "lint": "eslint -c .eslintrc.json src/**/*.[jt]s",
-    "lint:fix": "eslint -c .eslintrc.json --fix src/**/*.[jt]s",
-    "stylelint": "stylelint 'src/**/*.less'",
-    "stylelint:fix": "stylelint --fix 'src/**/*.less'"
+    "build": "rimraf ./dist && webpack --config ./webpack/webpack.prod.js && tsc --p tsconfig.json --declaration --emitDeclarationOnly && tsc -p tsconfig.export.json",
+    "lint": "eslint --no-eslintrc -c ../../.eslintrc.packages.json \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:fix": "pnpm lint --fix"
   },
   "author": "",
   "license": "MIT",
@@ -75,11 +64,6 @@
     "proj4": "^2.8.1",
     "tslib": "^2.3.0",
     "tvision-token": "^1.0.4"
-  },
-  "lint-staged": {
-    "src/**/*.less": [
-      "pnpm run stylelint"
-    ]
   },
   "config": {
     "commitizen": {
