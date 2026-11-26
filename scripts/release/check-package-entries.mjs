@@ -40,7 +40,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [name, ...extra] = process.argv.slice(2);
   const selected = name ? packages.filter(pkg => pkg.name === name) : packages;
   if (!selected.length || extra.length) {
-    throw new Error('用法：pnpm check:pack [包名]，包名必须是四个发布包之一。');
+    throw new Error('用法：node scripts/release/check-package-entries.mjs [包名]，包名必须是四个发布包之一。');
   }
   const destination = mkdtempSync(join(tmpdir(), 'tvision-pack-'));
   try {
