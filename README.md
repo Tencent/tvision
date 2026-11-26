@@ -22,6 +22,8 @@ npm install tvision-charts
 
 ## 快速开始
 
+先在页面中添加一个有宽高的图表容器，例如 `<div id="chart" style="width: 100%; height: 320px"></div>`。
+
 ```js
 import Chart from 'tvision-charts';
 
@@ -51,7 +53,11 @@ chart.setOption({
 <script src="./dist/umd/index.js"></script>
 <script>
   const chart = new TCharts('line', document.getElementById('chart'));
-  chart.setOption(option);
+  chart.setOption({
+    xAxis: { type: 'category', data: ['周一', '周二', '周三'] },
+    yAxis: { type: 'value' },
+    series: [{ type: 'line', data: [120, 200, 150] }],
+  });
 </script>
 ```
 

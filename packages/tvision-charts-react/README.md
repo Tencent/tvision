@@ -1,13 +1,17 @@
 # TCharts 图表的 React 封装
+
 ## 使用
+
 **安装依赖**
-```
+
+```bash
 npm install tvision-charts-react
 ```
 
 **使用**
-```
-import { Component } from 'react';
+
+```jsx
+import React, { Component } from 'react';
 import TvisionCharts from 'tvision-charts-react';
 
 class App extends Component {
@@ -36,7 +40,7 @@ class App extends Component {
           width: 800,
           height: 500,
         }}>
-          <TvisionTcharts
+          <TvisionCharts
             chartType={this.state.chartType}
             options={this.state.options}
             onChartReady={() => console.log('ready')}
