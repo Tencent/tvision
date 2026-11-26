@@ -16,8 +16,8 @@
   },
   "files": ["vue-shim.d.ts"],
   "paths": {                           
-    "tvision-charts": ["packages/tvision-t1"],   
-    "tvision-charts/*": ["packages/tvision-t1/src/*"]
+    "tvision-charts": ["packages/tvision-charts"],
+    "tvision-charts/*": ["packages/tvision-charts/src/*"]
   },
   "include": [
     "src",

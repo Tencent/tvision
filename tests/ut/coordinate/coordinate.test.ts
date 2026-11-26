@@ -1,8 +1,8 @@
-import { Coordinate } from "../../../packages/tvision-t1/src/coordinate/coordinate";
-import HorizontalValueAxis from "../../../packages/tvision-t1/src/coordinate/horizontalValueAxis";
-import VerticalValueAxis from "../../../packages/tvision-t1/src/coordinate/verticalValueAxis";
-import HorizontalCategoryAxis from "../../../packages/tvision-t1/src/coordinate/horizontalCategoryAxis";
-import { pointMultiplyMatrix } from "../../../packages/tvision-t1/src/utils/matrixUtil";
+import { Coordinate } from "../../../packages/tvision-charts/src/coordinate/coordinate";
+import HorizontalValueAxis from "../../../packages/tvision-charts/src/coordinate/horizontalValueAxis";
+import VerticalValueAxis from "../../../packages/tvision-charts/src/coordinate/verticalValueAxis";
+import HorizontalCategoryAxis from "../../../packages/tvision-charts/src/coordinate/horizontalCategoryAxis";
+import { pointMultiplyMatrix } from "../../../packages/tvision-charts/src/utils/matrixUtil";
 
 /** 绘图区：左下角 (50, 250)，宽 200，高 200，即 x∈[50,250]、y∈[50,250] */
 const ORIGIN = { x: 50, y: 250 };

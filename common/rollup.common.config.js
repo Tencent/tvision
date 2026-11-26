@@ -80,7 +80,7 @@ function getPlugins(framework, options = {}) {
     // vue 和 react 的封装库，直接使用 tvision-charts 的源码进行构建，不依赖主包
     alias({
       entries: {
-        'tvision-charts': path.resolve(__dirname, '../packages/tvision-t1/src'),
+        'tvision-charts': path.resolve(__dirname, '../packages/tvision-charts/src'),
       },
     }),
     options.analyze && visualizer({

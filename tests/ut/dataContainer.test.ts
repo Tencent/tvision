@@ -1,4 +1,4 @@
-import DataContainer from "../../packages/tvision-t1/src/dataContainer";
+import DataContainer from "../../packages/tvision-charts/src/dataContainer";
 
 /** 实现了 getXValueRange 的散点系列替身 */
 function scatterLike(xIndex: number, range: any, visible = true) {

@@ -1,4 +1,4 @@
-import { OptionManager } from '../../../packages/tvision-t1/src/option/optionManager';
+import { OptionManager } from '../../../packages/tvision-charts/src/option/optionManager';
 
 jest.mock('tvision-token/esm/dark', () => {
   return {

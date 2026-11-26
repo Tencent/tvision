@@ -1,4 +1,4 @@
-import Animation from "../../../packages/tvision-t1/src/animation/animation";
+import Animation from "../../../packages/tvision-charts/src/animation/animation";
 const millisecond = 100;
 
 describe("EventHandler", () => {

@@ -1,9 +1,9 @@
 /**
- * packages/tvision-t1/src/render 单测
+ * packages/tvision-charts/src/render 单测
  */
 
-import { FLOAT } from "../../../packages/tvision-t1/src/utils/constant";
-import BasicRenderItem from "../../../packages/tvision-t1/src/render/BasicRenderItem";
+import { FLOAT } from "../../../packages/tvision-charts/src/utils/constant";
+import BasicRenderItem from "../../../packages/tvision-charts/src/render/BasicRenderItem";
 
 describe("BasicRenderItem 测试", () => {
   test("测试 parent 和 children 的操作", () => {

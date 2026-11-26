@@ -1,6 +1,6 @@
 import Tooltip, {
   createTooltipContainer,
-} from "../../../../packages/tvision-t1/src/component/tooltip/tooltip";
+} from "../../../../packages/tvision-charts/src/component/tooltip/tooltip";
 
 const items = [
   {

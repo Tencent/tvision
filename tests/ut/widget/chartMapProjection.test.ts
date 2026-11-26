@@ -1,13 +1,13 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import ChartMapManager from '../../../packages/tvision-t1/src/widget/chartMap/chartMapManage';
-import UserEvent from '../../../packages/tvision-t1/src/event/userEvent';
-import { geoMercator } from '../../../packages/tvision-t1/src/utils/mercatorProjection';
-import { pointMultiplyMatrix } from '../../../packages/tvision-t1/src/utils/matrixUtil';
+import ChartMapManager from '../../../packages/tvision-charts/src/widget/chartMap/chartMapManage';
+import UserEvent from '../../../packages/tvision-charts/src/event/userEvent';
+import { geoMercator } from '../../../packages/tvision-charts/src/utils/mercatorProjection';
+import { pointMultiplyMatrix } from '../../../packages/tvision-charts/src/utils/matrixUtil';
 
 const { TCharts } = UserEvent;
 
-const DATA_DIR = resolve(__dirname, '../../../packages/tvision-t1/demo/data');
+const DATA_DIR = resolve(__dirname, '../../../packages/tvision-charts/demo/data');
 
 function registerMap(key: string, file: string) {
   TCharts.registerMap(key, JSON.parse(readFileSync(resolve(DATA_DIR, file), 'utf8')));

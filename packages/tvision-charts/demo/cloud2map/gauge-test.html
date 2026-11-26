@@ -1,7 +1,7 @@
 <!--
  * @Date: 2022-07-20 10:15:06
- * @LastEditTime: 2022-07-27 15:49:46
- * @FilePath: \tvision-t1\packages\tvision-t1\demo\gauge-test.html
+ * @LastEditTime: 2022-07-28 10:11:43
+ * @FilePath: \tvision-t1\packages\tvision-charts\demo\gauge-test.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
 <!DOCTYPE html>
@@ -12,11 +12,11 @@
 </head>
 
 <body>
-  <div id="test20" style="height:600px;width:600px;float:left;padding:10px;background-color: #202020;"></div>
-  <div id="test21" style="height:400px;width:400px;float:left;padding:10px; "></div>
-  <div id="test22" style="height:400px;width:400px;float:left;padding:10px;background-color: #202020;"></div>
-  <div id="test23" style="height:100px;width:100px;float:left;padding:10px;background-color: #202020;"></div>
-  <div id="test24" style="height:50px;width:50px;float:left;padding:10px;background-color: #202020;"></div>
+  <!-- <div id="test20" style="height:600px;width:600px;float:left;padding:10px;background-color: black;"></div> -->
+  <div id="test21" style="height:400px;width:400px;float:left;padding:10px;background-color: black;"></div>
+  <div id="test22" style="height:400px;width:400px;float:left;padding:10px"></div>
+  <!-- <div id="test23" style="height:100px;width:100px;float:left;padding:10px"></div>
+  <div id="test24" style="height:50px;width:50px;float:left;padding:10px"></div> -->
 </body>
 <script src="../../dist/umd/index.js"></script>
 <script>
@@ -32,9 +32,8 @@
         min: 1000, // 起始值，默认为0
         max: 3000, // 最大值，即仪表盘最右侧代表的值大小
         thresholds: [1200,2000,2500],
-        background: '#262A38',
         data: [
-          { value: 1100, name: '跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖跳跳糖' } // 数据项，目前仅支持一个数据点
+          { value: 1100, name: '' } // 数据项，目前仅支持一个数据点
         ],
         // axisLine: {
         //   show: true,
@@ -74,15 +73,15 @@
 
   window.onload = function () {
     var chart = new TCharts('gauge', document.getElementById('test21'));
-    chart.setOption(gaugeOption,'cloud3');
+    chart.setOption(gaugeOption,'cloud.dark');
     var chart1 = new TCharts('gauge', document.getElementById('test22'));
-    chart1.setOption(gaugeOption,'cloud3');
+    chart1.setOption(gaugeOption,'cloud');
     var chart2 = new TCharts('gauge', document.getElementById('test23'));
-    chart2.setOption(gaugeOption, 'cloud3');
+    chart2.setOption(gaugeOption);
     var chart3 = new TCharts('gauge', document.getElementById('test24'));
-    chart3.setOption(gaugeOption, 'cloud3');
+    chart3.setOption(gaugeOption);
     var chart4 = new TCharts('gauge', document.getElementById('test20'));
-    chart4.setOption(gaugeOption, 'cloud3.dark');
+    chart4.setOption(gaugeOption);
   };
 </script>
 

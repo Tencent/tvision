@@ -2,8 +2,8 @@ import ChartScatter, {
   DEFAULT_SYMBOL_SIZE,
   parseScatterData,
   parseScatterItem,
-} from "../../../packages/tvision-t1/src/widget/chartScatter/chartScatter";
-import { Matrix } from "../../../packages/tvision-t1/src/utils/matrixUtil";
+} from "../../../packages/tvision-charts/src/widget/chartScatter/chartScatter";
+import { Matrix } from "../../../packages/tvision-charts/src/utils/matrixUtil";
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2022-07-20 10:15:06
  * @LastEditTime: 2022-07-27 15:49:46
- * @FilePath: \tvision-t1\packages\tvision-t1\demo\gauge-test.html
+ * @FilePath: \tvision-t1\packages\tvision-charts\demo\gauge-test.html
  * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
 -->
 <!DOCTYPE html>
@@ -12,13 +12,13 @@
 </head>
 
 <body>
-  <div id="test20" style="height:600px;width:600px;float:left;padding:10px;"></div>
-  <div id="test21" style="height:400px;width:400px;float:left;padding:10px;"></div>
+  <div id="test20" style="height:600px;width:600px;float:left;padding:10px;background-color: black;"></div>
+  <div id="test21" style="height:400px;width:400px;float:left;padding:10px;background-color: black;"></div>
   <div id="test22" style="height:400px;width:400px;float:left;padding:10px"></div>
   <div id="test23" style="height:100px;width:100px;float:left;padding:10px"></div>
   <div id="test24" style="height:50px;width:50px;float:left;padding:10px"></div>
 </body>
-<script src="../../dist/umd/index.js"></script>
+<script src="../dist/umd/index.js"></script>
 <script>
   var gaugeOption = {
     // 仪表盘不需要图例，直接将 legend 的 show 置为 false
@@ -73,15 +73,15 @@
 
   window.onload = function () {
     var chart = new TCharts('gauge', document.getElementById('test21'));
-    chart.setOption(gaugeOption,'cloud3.dark');
+    chart.setOption(gaugeOption,'cloud.dark');
     var chart1 = new TCharts('gauge', document.getElementById('test22'));
-    chart1.setOption(gaugeOption,'cloud3.dark');
+    chart1.setOption(gaugeOption,'cloud');
     var chart2 = new TCharts('gauge', document.getElementById('test23'));
-    chart2.setOption(gaugeOption, 'cloud3.dark');
+    chart2.setOption(gaugeOption);
     var chart3 = new TCharts('gauge', document.getElementById('test24'));
-    chart3.setOption(gaugeOption, 'cloud3.dark');
+    chart3.setOption(gaugeOption);
     var chart4 = new TCharts('gauge', document.getElementById('test20'));
-    chart4.setOption(gaugeOption, 'cloud3.dark');
+    chart4.setOption(gaugeOption);
   };
 </script>
 
