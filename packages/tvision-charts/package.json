@@ -1,6 +1,11 @@
 {
   "name": "tvision-charts",
   "version": "3.3.28",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts"
+  },
   "description": "tvision charts",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",

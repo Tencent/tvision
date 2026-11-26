@@ -1,6 +1,11 @@
 {
   "name": "tvision-charts-react",
   "version": "3.3.28",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts-react"
+  },
   "description": "",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",

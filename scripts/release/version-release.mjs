@@ -9,8 +9,10 @@ const manifests = [
 ];
 
 function syncVersions() {
-  if (process.argv.length !== 2) {
-    throw new Error('用法：先更新 tvision-charts/package.json 的 version，再运行 pnpm version:async。');
+  const args = process.argv.slice(2);
+  const check = args.length === 1 && args[0] === '--check';
+  if (args.length && !check) {
+    throw new Error('用法：pnpm version:async [--check]');
   }
 
   const [source, ...dependents] = manifests.map(file => {
@@ -35,6 +37,9 @@ function syncVersions() {
   for (const { url, manifest } of dependents) {
     if (manifest.version === core.version && manifest.dependencies?.[core.name] === range) continue;
 
+    if (check) {
+      throw new Error(`${manifest.name} 的版本应为 ${core.version}，对 ${core.name} 的依赖应为 ${range}。请运行 pnpm version:async。`);
+    }
     manifest.version = core.version;
     manifest.dependencies = { ...manifest.dependencies, [core.name]: range };
     writeFileSync(url, JSON.stringify(manifest, null, 2) + '\n');

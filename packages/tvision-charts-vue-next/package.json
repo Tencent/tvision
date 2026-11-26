@@ -1,6 +1,11 @@
 {
   "name": "tvision-charts-vue-next",
   "version": "3.3.28",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts-vue-next"
+  },
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",

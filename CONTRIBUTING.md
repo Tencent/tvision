@@ -141,11 +141,24 @@ docs: 更新快速开始
 
 涉及用户可见的行为变化时，请在提交说明中清楚描述，方便维护者整理更新日志。
 
+需要写入发布日志时，在 PR 描述中添加以下内容。使用具体的 npm 包名划分条目，或用 `all` 将同一条目应用到四个包。维护者批准 PR 或评论 `/changelog` 后，发布机器人会暂存日志。
+
+```markdown
+### 📝 更新日志
+
+#### tvision-charts
+
+- fix(line): 修复折线图显示
+```
+
 ## 版本管理
 
-维护者先修改 `packages/tvision-charts/package.json` 的 `version`，再执行 `pnpm version:async`，同步其余三个包的版本及核心依赖范围。如果任一依赖包的版本高于核心包，命令会报错并保持所有清单原样。发布前请更新锁文件、提交变更，并为发布提交创建 `v<版本号>` 标签。
+1. 核对四个 npm 包已发布的版本，从 `develop` 创建 `release/<版本号>` 分支。
+2. 修改 `packages/tvision-charts/package.json` 的 `version`，执行 `pnpm version:async` 同步其余三个包及其核心依赖范围，再执行 `pnpm install --lockfile-only` 更新锁文件。
+3. 提交四个包的版本变更和锁文件，向 `develop` 创建 release PR。稳定版发布前，检查机器人生成的日志评论并删除首行提示，机器人会将确认后的日志写入各包的 `CHANGELOG.md`。
+4. 合并 release PR 后，`auto-release` 构建四个包并通过 npm OIDC 按依赖顺序发布。稳定版有已确认日志的包会创建 `<包名>@<版本号>` GitHub Release 和标签。预发布版本使用版本号中的预发布标识作为 npm dist-tag。部分包已发布时可重跑该 workflow，Action 会跳过 registry 已存在的版本。
 
-选择版本号前应核对 npm 上各包的已发布版本。完成版本更新后，运行 `pnpm build` 并检查产物。逐包发布时，先确认 `tvision-charts` 的目标版本已可从目标 npm registry 查询，再依次发布 React、Vue 和通用组件包。
+首次使用前，在四个 npm 包的 Trusted publishing 设置中分别授权 GitHub 仓库 `Tencent/tvision` 的 `auto-release.yml`。仓库的 `TDESIGN_BOT_TOKEN` 需要能够读取 PR、提交发布日志和创建 GitHub Release。`TRANSLATE_API_KEY` 可用于生成英文日志。
 
 ## 开发规范
 

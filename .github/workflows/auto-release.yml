@@ -1,0 +1,40 @@
+name: auto-release
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: |
+      github.repository == 'Tencent/tvision' &&
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: release-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm version:async --check
+      - run: pnpm build
+      - uses: TDesignOteam/tdesign-changelog-action@3b9e92481f0a5466c1bb395935ce62e18ca85629 # next
+        with:
+          token: ${{ secrets.TDESIGN_BOT_TOKEN }}
+          mode: monorepo
+          packages: tvision-charts,tvision-charts-react,tvision-charts-vue-next,tvision-charts-component
