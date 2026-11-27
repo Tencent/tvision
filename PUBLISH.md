@@ -49,7 +49,7 @@ PR 模板的 `### 📝 更新日志` 区块按包分段，每条日志一行，�
 
 规则：
 
-- 包名区分大小写，需与 `package.json` 中的 `name` 完全一致；使用 `all` 可应用到全部包。
+- 包名区分大小写，需与 `package.json` 中的 `name` 完全一致。
 - `type` 支持小写的 `feat`、`fix`、`docs`/`doc`、`perf`/`refactor`、`breaking`/`break`，其他类型归入 Others。
 - `message` 从用户视角描述变化，发布时 scope 会转为 PascalCase 组件名。
 
@@ -72,7 +72,7 @@ sync-packages: tvision-charts:tvision-charts-vue-next,tvision-charts-react,tvisi
 
 同步规则：
 
-- 目标包已有的完全相同条目不会重复追加，`all` 与同步叠加不会产生重复日志。
+- 目标包已有的完全相同条目不会重复追加。
 - 只做单层同步、不传递：配置 `a:b` 与 `b:c` 时，`a` 的日志不会进入 `c`。
 - 通过 `/changelog` 或 review 确认时，以最新 PR 描述为准；通过编辑评论确认时，以修改后的评论内容为准，同步内容随之更新。
 
