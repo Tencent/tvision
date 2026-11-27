@@ -1,0 +1,45 @@
+name: pr-compressed-size
+
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: compressed-size-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  package-size:
+    name: Package size (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - tvision-charts
+          - tvision-charts-component
+          - tvision-charts-react
+          - tvision-charts-vue-next
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - uses: preactjs/compressed-size-action@v2
+        id: size
+        with:
+          install-script: pnpm install --frozen-lockfile
+          build-script: build
+          pattern: 'packages/${{ matrix.package }}/dist/**/*.{js,cjs,mjs,css,less}'
+          comment-key: ${{ matrix.package }}
+          omit-unchanged: true
+      - name: Add size report to job summary
+        env:
+          SIZE_REPORT: ${{ steps.size.outputs.comment-body }}
+        run: printf '%s\n' "$SIZE_REPORT" >> "$GITHUB_STEP_SUMMARY"

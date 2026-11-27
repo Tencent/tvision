@@ -1,23 +1,30 @@
 # TCharts 图表的 Vue3 封装
 
 ## 使用
+
 **安装依赖**
-```
+
+```bash
 npm install tvision-charts-vue-next
 ```
 
 **注册组件**
-```
+
+在入口 HTML 中添加 `<div id="app"></div>`。
+
+```js
 import { createApp } from 'vue';
 import TvisionCharts from 'tvision-charts-vue-next';
 import App from './app.vue';
 
 const app = createApp(App);
 app.use(TvisionCharts);
+app.mount('#app');
 ```
 
 **代码中使用**
-```
+
+```vue
 <script setup lang="ts">
 import { ref } from 'vue';
 
@@ -63,7 +70,7 @@ const options = ref({
   ],
 })
 const theme = ref();
-const chartType = ref('line');
+const chartType = ref('bar');
 const updated = (...args: any[]) => {
   console.log('updated', ...args);
 }
