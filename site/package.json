@@ -1,6 +1,5 @@
 {
   "name": "tdesign-site",
-  "version": "1.0.0",
   "scripts": {
     "dev": "pnpm run copy:examples && vite",
     "build": "pnpm run copy:examples && vite build",
