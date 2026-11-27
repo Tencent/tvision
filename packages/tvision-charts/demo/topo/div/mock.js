@@ -1285,15 +1285,15 @@ window.mockdata = {
                                                           "value": "0"
                                                       },
                                                       {
-                                                          "name": "ZoneMapIndexFiter",
+                                                          "name": "ZoneMapIndexFilter",
                                                           "value": "21.798us",
                                                           "children": [
                                                               {
-                                                                  "name": "__MAX_OF_ZoneMapIndexFiter",
+                                                                  "name": "__MAX_OF_ZoneMapIndexFilter",
                                                                   "value": "70.624us"
                                                               },
                                                               {
-                                                                  "name": "__MIN_OF_ZoneMapIndexFiter",
+                                                                  "name": "__MIN_OF_ZoneMapIndexFilter",
                                                                   "value": "6.732us"
                                                               }
                                                           ]
@@ -2597,15 +2597,15 @@ window.mockdata = {
                                                           "value": "0"
                                                       },
                                                       {
-                                                          "name": "ZoneMapIndexFiter",
+                                                          "name": "ZoneMapIndexFilter",
                                                           "value": "30.526us",
                                                           "children": [
                                                               {
-                                                                  "name": "__MAX_OF_ZoneMapIndexFiter",
+                                                                  "name": "__MAX_OF_ZoneMapIndexFilter",
                                                                   "value": "62.066us"
                                                               },
                                                               {
-                                                                  "name": "__MIN_OF_ZoneMapIndexFiter",
+                                                                  "name": "__MIN_OF_ZoneMapIndexFilter",
                                                                   "value": "18.405us"
                                                               }
                                                           ]
@@ -6453,15 +6453,15 @@ window.mockdata = {
                                                           "value": "0"
                                                       },
                                                       {
-                                                          "name": "ZoneMapIndexFiter",
+                                                          "name": "ZoneMapIndexFilter",
                                                           "value": "1.699us",
                                                           "children": [
                                                               {
-                                                                  "name": "__MAX_OF_ZoneMapIndexFiter",
+                                                                  "name": "__MAX_OF_ZoneMapIndexFilter",
                                                                   "value": "2.384us"
                                                               },
                                                               {
-                                                                  "name": "__MIN_OF_ZoneMapIndexFiter",
+                                                                  "name": "__MIN_OF_ZoneMapIndexFilter",
                                                                   "value": "1.022us"
                                                               }
                                                           ]
