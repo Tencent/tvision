@@ -7,7 +7,7 @@
           <p>这里提供 TVision 相关的设计资源和设计工具的下载，更多设计资源正在整理和完善中。</p>
           <p>
             你可以将反馈建议发送至 tvision@tencent.com 或提交
-            <a href="https://txc.qq.com/products/490755" target="_blank">意见反馈</a>
+            <a href="https://github.com/Tencent/tvision/issues" target="_blank" rel="noopener noreferrer">意见反馈</a>
           </p>
         </div>
 
@@ -16,18 +16,16 @@
     </div>
 
     <div class="tdesign-source-content">
-      <template v-if="previewUrl[tab]">
+      <template v-if="tab === 'web'">
         <div class="tdesign-source-content-box">
           <h2 class="tdesign-source-content__title">资源预览</h2>
         </div>
-        <div class="tdesign-source-content__iframe-wrap">
-          <iframe
-            class="tdesign-source-content__iframe"
-            :src="previewUrl[tab]"
-            width="100%"
-            height="100%"
-            allowfullscreen
-          ></iframe>
+        <div class="tdesign-source-content__gallery-wrap">
+          <FigmaGallery
+            :manifest-url="chartGalleryManifestUrl"
+            default-page="Styles 全局样式"
+            :figma-url="figmaWebUrl"
+          />
         </div>
       </template>
 
@@ -52,10 +50,7 @@
                   <t-icon name="browse" size="16px" />
                   {{ item.watch }}
                 </span>
-                <span class="source-detail-time">
-                  <t-icon name="history" size="16px" />
-                  {{ item.lastUpdated }}
-                </span>
+                <span class="source-detail-description">{{ item.description }}</span>
                 <t-icon
                   class="source-detail-action"
                   name="download"
@@ -102,12 +97,16 @@ import pixsoIcon from './assets/source/pixso-logo.svg'
 import mdIcon from './assets/source/md-logo.svg'
 import mastergoIcon from './assets/source/mastergo-logo.svg'
 
-import { webSourceList, mobileSourceList, threeDSourceList, webChartSourceList } from '@/consts'
+import FigmaGallery from '@/components/figma-gallery.vue'
+import { CDN_BASE, figmaWebUrl, webSourceList, mobileSourceList, threeDSourceList, webChartSourceList } from '@/consts'
 import { webDesignContributor, mobileDesignContributor, webChartDesignContributor } from '@/contributor'
 
 export default {
+  components: { FigmaGallery },
   data () {
     return {
+      chartGalleryManifestUrl: `${CDN_BASE}/design-source/figma/charts/manifest.json`,
+      figmaWebUrl,
       webSourceList,
       mobileSourceList,
       threeDSourceList,
@@ -125,13 +124,6 @@ export default {
         pixso: pixsoIcon,
         md: mdIcon,
         mastergo: mastergoIcon
-      },
-      previewUrl: {
-        web: 'https://codesign.qq.com/s/kv8398d7m59nKeg?active-screen=6ym7ZRGAEOYjAYE&menu_aside=null&minimap=close',
-        // mobile: 'https://codesign.qq.com/s/YDgGjYv28y9wEVQ?active-screen=GD5OjERAdXO93eA&menu_aside=null&minimap=close',
-        // 'web-chart': 'https://codesign.qq.com/s/kv8398d7m59nKeg?active-screen=6ym7ZRGAEOYjAYE&menu_aside=null&minimap=close'
-        mobile: '',
-        '3d': ''
       }
     }
   },
@@ -214,12 +206,6 @@ export default {
     --source-page-padding: 24px;
   }
 
-  @media screen and (max-width: 1344px) {
-    --iframe-height: calc((100vw - 48px * 2) * (632 / 1344));
-    --iframe-border: none;
-    --iframe-border-radius: 0;
-  }
-
   .tdesign-source-header {
     box-shadow: var(--header-box-shadow);
 
@@ -242,7 +228,6 @@ export default {
       max-width: 1440px;
       margin: 0 auto;
       box-sizing: border-box;
-      margin-top: 72px;
     }
 
     &__title {
@@ -250,24 +235,10 @@ export default {
       color: var(--text-primary);
     }
 
-    &__iframe {
-      border-radius: var(--iframe-border-radius, 6px);
-      padding: 0;
-      border: 0;
-      height: var(--iframe-height, 576px);
-      min-height: 376px;
-      max-height: 576px;
-      display: block;
-      margin-top: -56px;
-
-      &-wrap {
-        border-radius: var(--iframe-border-radius, 6px);
-        overflow: hidden;
-        margin: 24px auto 0px;
-        max-width: 1344px;
-        border: var(--iframe-border, 1px solid var(--component-border));
-        box-sizing: border-box;
-      }
+    &__gallery-wrap {
+      margin: 24px auto 48px;
+      max-width: 1344px;
+      box-sizing: border-box;
     }
 
     &__list {
@@ -324,8 +295,9 @@ export default {
           border-radius: 9px;
           flex-direction: column;
           justify-content: flex-end;
-          padding: 16px;
-          height: 128px;
+          padding: 48px 16px 16px;
+          min-height: 128px;
+          height: 100%;
           box-sizing: border-box;
           background: var(--td-bg-color-resource);
         }
@@ -440,11 +412,14 @@ export default {
         gap: 16px;
         color: var(--text-placeholder);
 
-        &-watch,
-        &-time {
+        &-watch {
           display: inline-flex;
           align-items: center;
           gap: 4px;
+        }
+
+        &-description {
+          padding-right: 24px;
         }
 
         &-action {
