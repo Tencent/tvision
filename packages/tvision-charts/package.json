@@ -1,5 +1,7 @@
 {
   "name": "tvision-charts",
+  "license": "MIT",
+  "author": "Tencent TVISION OTEAM",
   "version": "3.4.0-alpha.0",
   "description": "tvision charts",
   "main": "dist/cjs/index.js",
@@ -19,8 +21,6 @@
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
   },
-  "author": "",
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Tencent/tvision.git",

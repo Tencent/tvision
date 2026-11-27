@@ -1,6 +1,8 @@
 {
-  "name": "tdesign-site",
-  "version": "1.0.0",
+  "name": "tvision-site",
+  "private": true,
+  "license": "MIT",
+  "author": "Tencent TVISION OTEAM",
   "scripts": {
     "dev": "pnpm run copy:examples && vite",
     "build": "pnpm run copy:examples && vite build",
@@ -55,8 +57,5 @@
     "*.{js,ts,vue,tsx}": [
       "eslint --resolve-plugins-relative-to . --fix"
     ]
-  },
-  "author": "Tencent TVISION OTEAM",
-  "license": "MIT",
-  "private": true
+  }
 }

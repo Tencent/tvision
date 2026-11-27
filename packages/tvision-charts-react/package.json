@@ -1,5 +1,7 @@
 {
   "name": "tvision-charts-react",
+  "license": "MIT",
+  "author": "Tencent TVISION OTEAM",
   "version": "3.4.0-alpha.0",
   "description": "",
   "main": "dist/cjs/index.js",
@@ -18,8 +20,6 @@
   },
   "sideEffects": false,
   "keywords": [],
-  "author": "",
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Tencent/tvision.git",

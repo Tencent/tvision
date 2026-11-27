@@ -99,7 +99,7 @@ PR 已合并才发现漏了日志时，用 `/changelog` 指令，机器人会从
 
 ### 1. 确定版本号
 
-对照 npm 上四个包的已发布版本，按语义化版本决定目标版本。所有包版本保持一致，由核心包 `tvision-charts` 对齐。
+对照 npm 上四个包的已发布版本，按语义化版本决定目标版本。所有包版本以根目录 `package.json` 的 `version` 为准。
 
 ### 2. 从 develop 切出 release 分支
 
@@ -111,24 +111,30 @@ git checkout -b release/3.3.29
 
 ### 3. 升级版本并同步依赖范围
 
-先修改 `packages/tvision-charts/package.json` 的 `version`，再运行：
+先修改根目录 `package.json` 的 `version`，再运行：
 
 ```bash
 pnpm version:async
 ```
 
-该脚本会把其余三个包的 `version` 对齐到核心包，并把它们对 `tvision-charts` 的依赖范围改为 `^<新版本>`。如果某个依赖包的版本高于核心包，脚本会报错且不改动任何清单。
+命令会验证所有版本的 SemVer 格式，并在目标版本低于现有子包版本时报错。确认预览中的 `包名@目标版本` 后，输入 `y` 同步。也可运行 `pnpm version:async -y` 跳过交互确认。
 
-### 4. 更新锁文件并本地验证
+同步范围为 `packages/**/package.json`。脚本保留 `workspace:` 依赖声明，将现有的普通 `tvision-charts` 依赖范围同步为 `^<新版本>`。同步后运行 `pnpm version:check`，它会先检查所有子包是否与根版本完全一致，再验证版本格式。
+
+PR 变更根清单或 `packages/**/package.json` 时，GitHub Actions 会独立运行 `Check package versions`，校验提交中的根版本和所有子包版本。
+
+### 4. 检查锁文件并本地验证
+
+如果依赖声明有变更，先运行 `pnpm install` 更新锁文件。仅同步包版本且依赖声明保持不变时，可以直接使用现有锁文件。
 
 ```bash
-pnpm install        # 更新 pnpm-lock.yaml
+pnpm install --frozen-lockfile
 pnpm check          # 测试 + 构建站点（含各包构建）
 ```
 
 ### 5. 提交并创建 release PR
 
-提交版本与锁文件变更，从本仓库（不要用 fork 分支）向 develop 发起 PR，分支名以 `release/` 开头。确保各包 `package.json` 在 PR 中是 modified 状态。
+提交版本变更及本次产生的锁文件变更，从本仓库（不要用 fork 分支）向 develop 发起 PR，分支名以 `release/` 开头。确保各包 `package.json` 在 PR 中是 modified 状态。
 
 ### 6. 确认发布日志
 
