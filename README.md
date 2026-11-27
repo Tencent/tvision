@@ -63,14 +63,14 @@ chart.setOption({
 
 ## 仓库结构
 
-| 目录 | 说明 |
-| --- | --- |
-| `packages/tvision-charts` | `tvision-charts` 图表核心 |
-| `packages/tvision-charts-react` | React 封装 |
-| `packages/tvision-charts-vue-next` | Vue 封装 |
-| `packages/tvision-charts-component` | 图表组件 |
-| `site` | 站点、文档与图表示例 |
-| `tests/ut` | 单元测试 |
+| 目录 | 说明 | npm 包 |
+| --- | --- | --- |
+| `packages/tvision-charts` | `tvision-charts` 图表核心 | [![npm](https://img.shields.io/npm/v/tvision-charts.svg?style=flat)](https://www.npmjs.com/package/tvision-charts) |
+| `packages/tvision-charts-react` | React 封装 | [![npm](https://img.shields.io/npm/v/tvision-charts-react.svg?style=flat)](https://www.npmjs.com/package/tvision-charts-react) |
+| `packages/tvision-charts-vue-next` | Vue 封装 | [![npm](https://img.shields.io/npm/v/tvision-charts-vue-next.svg?style=flat)](https://www.npmjs.com/package/tvision-charts-vue-next) |
+| `packages/tvision-charts-component` | 图表组件 | [![npm](https://img.shields.io/npm/v/tvision-charts-component.svg?style=flat)](https://www.npmjs.com/package/tvision-charts-component) |
+| `site` | 站点、文档与图表示例 | - |
+| `tests/ut` | 单元测试 | - |
 
 ## 本地开发
 
