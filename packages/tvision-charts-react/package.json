@@ -25,7 +25,7 @@
     "ml-matrix": "6.10.4",
     "proj4": "2.8.1",
     "tvision-token": "1.0.4",
-    "tvision-charts": "^3.3.28"
+    "tvision-charts": "workspace:^"
   },
   "peerDependencies": {
     "react": ">=16.3.2",
