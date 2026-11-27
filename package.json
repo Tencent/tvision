@@ -1,9 +1,11 @@
 {
   "private": true,
+  "version": "3.4.0-alpha.0",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "commit": "git cz",
     "version:async": "node scripts/release/version-release.mjs",
+    "version:check": "node scripts/release/version-check.mjs",
     "test": "jest --config tests/ut/jest.config.ts",
     "build": "pnpm -r --filter \"./packages/*\" --workspace-concurrency=1 run build",
     "check": "pnpm test && pnpm build:site",

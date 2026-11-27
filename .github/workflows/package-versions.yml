@@ -1,0 +1,26 @@
+name: Package versions
+
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'packages/**/package.json'
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    name: Check package versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      # The PR merge commit's first parent is the base branch.
+      - run: pnpm version:check --ci HEAD^1
