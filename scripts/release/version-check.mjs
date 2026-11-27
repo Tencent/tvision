@@ -1,3 +1,14 @@
+/**
+ * 用法
+ * - 本地在修改根目录 package.json 后运行 pnpm version:check。
+ * - GitHub Actions 运行 pnpm version:check --ci HEAD^1，以 PR 合并提交的第一父提交为基准。
+ *
+ * 注意事项
+ * - 根清单有变更时才校验。变更的子包版本必须与根版本一致。
+ * - 本地在 release/ 分支校验通过后会同步子包清单，结果写入工作区，需自行暂存并提交。
+ * - CI 仅读取已提交的清单，根据 GITHUB_HEAD_REF 识别 release PR，并检查其所有子包版本。
+ */
+
 import {
   git,
   gitPaths,

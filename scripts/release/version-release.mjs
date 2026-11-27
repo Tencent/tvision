@@ -1,3 +1,14 @@
+/**
+ * 用法
+ * - 先修改根目录 package.json 的 version，再运行 pnpm version:async。
+ * - 本地版本校验脚本也会调用导出的 syncVersions()。
+ *
+ * 注意事项
+ * - 根版本必须符合 SemVer。同步范围为 Git 跟踪或未被忽略的 packages 子包清单。
+ * - 保留 workspace: 依赖声明，将现有的普通 tvision-charts 依赖范围更新为 ^<根版本>。
+ * - 同步结果写入工作区，需自行暂存并提交。若依赖声明有变更，同时更新锁文件。
+ */
+
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
