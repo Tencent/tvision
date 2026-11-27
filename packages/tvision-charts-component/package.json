@@ -19,10 +19,16 @@
   },
   "files": [
     "dist",
-    "!dist/**/*.tsbuildinfo"
+    "!dist/**/*.tsbuildinfo",
+    "CHANGELOG.md"
   ],
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts-component"
+  },
   "devDependencies": {
     "eslint-config-tencent": "^1.2.0",
     "@types/react": "^17.0.0",

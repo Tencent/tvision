@@ -6,7 +6,8 @@
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "dev": "vite",
@@ -19,6 +20,11 @@
   "keywords": [],
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts-react"
+  },
   "dependencies": {
     "@babel/runtime": "7.21.0",
     "@antv/layout": "0.3.25",

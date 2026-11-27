@@ -10,7 +10,8 @@
     "src/umd.ts"
   ],
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "dev": "webpack serve --config ./webpack/webpack.dev.js",
@@ -20,6 +21,11 @@
   },
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts"
+  },
   "devDependencies": {
     "@babel/core": "^7.17.2",
     "@babel/plugin-transform-runtime": "^7.17.0",

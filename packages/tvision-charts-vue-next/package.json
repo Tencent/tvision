@@ -5,7 +5,8 @@
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "dev": "vite",
@@ -15,6 +16,11 @@
     "lint:fix": "pnpm lint --fix"
   },
   "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts-vue-next"
+  },
   "dependencies": {
     "@babel/runtime": "7.21.0",
     "@antv/layout": "0.3.25",
