@@ -114,14 +114,14 @@ git checkout -b release/3.3.29
 先修改根目录 `package.json` 的 `version`，再运行：
 
 ```bash
-pnpm version:check
+pnpm version:async
 ```
 
-该命令检查相对于 `HEAD` 的本地清单变更。根清单和子包清单都有变更时，变更的子包版本必须与根版本一致。在 `release/**` 分支上，根清单有变更且校验通过后，命令会同步其余子包。同步结果写入工作区，可在提交前查看。
+命令会验证所有版本的 SemVer 格式，并在目标版本低于现有子包版本时报错。确认预览中的 `包名@目标版本` 后，输入 `y` 同步。也可运行 `pnpm version:async -y` 跳过交互确认。
 
-也可以运行 `pnpm version:async` 手动同步 `packages/**/package.json` 的版本。两种同步方式都会保留 `workspace:` 依赖声明，并将现有的普通 `tvision-charts` 依赖范围同步为 `^<新版本>`。
+同步范围为 `packages/**/package.json`。脚本保留 `workspace:` 依赖声明，将现有的普通 `tvision-charts` 依赖范围同步为 `^<新版本>`。同步后运行 `pnpm version:check`，它会先检查所有子包是否与根版本完全一致，再验证版本格式。
 
-PR 变更根清单或 `packages/**/package.json` 时，GitHub Actions 会独立运行 `Check package versions`。release PR 有根清单变更时，CI 会检查所有子包是否已同步。
+PR 变更根清单或 `packages/**/package.json` 时，GitHub Actions 会独立运行 `Check package versions`，校验提交中的根版本和所有子包版本。
 
 ### 4. 检查锁文件并本地验证
 

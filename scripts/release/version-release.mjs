@@ -1,78 +1,82 @@
 /**
  * 用法
- * - 先修改根目录 package.json 的 version，再运行 pnpm version:async。
- * - 本地版本校验脚本也会调用导出的 syncVersions()。
+ * - 修改根目录 package.json 的 version，再运行 pnpm version:async。
+ * - 核对预览的包名和目标版本，输入 y 确认同步。传入 -y 可跳过交互确认。
  *
  * 注意事项
- * - 根版本必须符合 SemVer。同步范围为 Git 跟踪或未被忽略的 packages 子包清单。
+ * - 同步前验证根版本及所有子包版本的 SemVer，并检查目标版本是否会降级。
  * - 保留 workspace: 依赖声明，将现有的普通 tvision-charts 依赖范围更新为 ^<根版本>。
  * - 同步结果写入工作区，需自行暂存并提交。若依赖声明有变更，同时更新锁文件。
  */
 
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createInterface } from 'node:readline';
+import { pathToFileURL } from 'node:url';
 import semver from 'semver';
+import { readVersionManifests, validateVersions, writeVersionManifests } from './version-manifests.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-export const rootManifest = 'package.json';
-export const packageManifests = ':(glob)packages/**/package.json';
-const coreManifest = 'packages/tvision-charts/package.json';
-
-export function git(...args) {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' });
-}
-
-export function gitPaths(...args) {
-  return git(...args).split('\0').filter(Boolean);
-}
-
-export function readManifest(file, ref) {
-  const content = ref ? git('show', `${ref}:${file}`) : readFileSync(resolve(root, file), 'utf8');
-  return JSON.parse(content);
-}
-
-export function readRootVersion(ref) {
-  const { version } = readManifest(rootManifest, ref);
-  if (!semver.valid(version)) {
-    throw new Error(`根目录 package.json 的 version 无效：${version}`);
+async function confirmSync() {
+  const input = createInterface({ input: process.stdin });
+  process.stdout.write('确认同步？ [y/N] ');
+  try {
+    for await (const answer of input) {
+      return answer.trim().toLowerCase() === 'y';
+    }
+    return false;
+  } finally {
+    input.close();
   }
-  return version;
 }
 
-export function syncVersions() {
-  const version = readRootVersion();
-  const files = new Set(gitPaths('ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', packageManifests));
-  const manifests = [...files]
-    .filter(file => existsSync(resolve(root, file)))
-    .map(file => ({ file, json: readManifest(file) }));
-  const coreName = manifests.find(({ file }) => file === coreManifest)?.json.name;
-  const updates = [];
+export async function syncVersions({ assumeYes = false } = {}) {
+  const { rootManifest, packages } = readVersionManifests();
+  const manifests = [rootManifest, ...packages];
+  validateVersions(manifests);
 
-  for (const manifest of manifests) {
+  const version = rootManifest.json.version;
+  const downgrades = packages.filter(({ json }) => semver.gt(json.version, version));
+  if (downgrades.length) {
+    const details = downgrades.map(({ json }) => `${json.name}@${json.version}`).join('\n');
+    throw new Error(`根版本 ${version} 低于以下子包的当前版本：\n${details}`);
+  }
+
+  const coreName = packages.find(({ file }) => file === 'packages/tvision-charts/package.json')?.json.name;
+  const updates = [];
+  for (const manifest of packages) {
     const { json } = manifest;
     const currentRange = coreName && json.dependencies?.[coreName];
+    const range = `^${version}`;
     const updateRange = typeof currentRange === 'string'
-      && !currentRange.startsWith('workspace:') && currentRange !== `^${version}`;
+      && !currentRange.startsWith('workspace:') && currentRange !== range;
     if (json.version === version && !updateRange) continue;
 
-    json.version = version;
-    if (updateRange) json.dependencies[coreName] = `^${version}`;
-    updates.push(manifest);
+    const updated = { ...json, version };
+    if (updateRange) updated.dependencies = { ...json.dependencies, [coreName]: range };
+    updates.push({ ...manifest, json: updated });
   }
 
-  for (const { file, json } of updates) {
-    writeFileSync(resolve(root, file), JSON.stringify(json, null, 2) + '\n');
+  console.log('预期版本');
+  for (const { json } of packages) {
+    console.log(`${json.name}@${version}`);
   }
+  if (!updates.length) {
+    console.log('所有子包已同步。');
+    return;
+  }
+  if (!assumeYes && !(await confirmSync())) {
+    console.log('已取消同步。');
+    return;
+  }
+  writeVersionManifests(manifests, updates);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    if (process.argv.length !== 2) {
-      throw new Error('用法：pnpm version:async');
+    const args = process.argv.slice(2);
+    const assumeYes = args.length === 1 && args[0] === '-y';
+    if (args.length && !assumeYes) {
+      throw new Error('用法：pnpm version:async [-y]');
     }
-    syncVersions();
+    await syncVersions({ assumeYes });
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
