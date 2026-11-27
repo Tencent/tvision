@@ -102,24 +102,3 @@ extend-ignore-re = ['\bpublic datas\b', '\bthis\.datas\b', '\bdatas: dataItems\b
 [type.series-fields]
 extend-glob = ["**/chartLiquidFill.ts", "**/swimLaneGroup.ts", "**/numberSerie.ts"]
 extend-ignore-re = ['\bpublic serie;', '\.serie\b', '\bserie:']
-
-[type.topology-layout-fixture]
-extend-glob = ["**/topo-for-design.html"]
-extend-ignore-re = [
-  '"User_pre-logistics-sc-logistics-haa"',
-  '"User_test-logistics-sc-logistics-haa"',
-  '"prd-imapp-toc-order-service_prd-logistics-sc-logistics-haa"',
-  '"prd-imapp-toc-service_prd-logistics-sc-logistics-haa"',
-  '"prd-logistics-micro-service-logistic-portal_prd-logistics-sc-logistics-haa"',
-  '"prd-logistics-sc-logistics-haa"',
-  '"prd-logistics-sc-logistics-haa_0"',
-  '"prd-logistics-sc-logistics-haa_logistics-db"',
-  '"prd-logistics-sc-logistics-haa_prd-logistics-base"',
-  '"prd-logistics-sc-logistics-haa_prd-opu-inner-order-business"',
-  '"prd-logistics-sc-logistics-haa_prd-product-sc-merchant-common"',
-  '"prd-product-sc-merchant-backend_prd-logistics-sc-logistics-haa"',
-  '"pre-logistics-sc-logistics-haa"',
-  '"pre-logistics-sc-logistics-haa_0"',
-  '"test-logistics-sc-logistics-haa"',
-  '"test-logistics-sc-logistics-haa_0"',
-]
