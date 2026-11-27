@@ -7,7 +7,7 @@
           <p>这里提供 TVision 相关的设计资源和设计工具的下载，更多设计资源正在整理和完善中。</p>
           <p>
             你可以将反馈建议发送至 tvision@tencent.com 或提交
-            <a href="https://txc.qq.com/products/490755" target="_blank">意见反馈</a>
+            <a href="https://github.com/Tencent/tvision/issues" target="_blank" rel="noopener noreferrer">意见反馈</a>
           </p>
         </div>
 

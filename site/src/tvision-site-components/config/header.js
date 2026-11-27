@@ -8,8 +8,14 @@ import tchartIcon from '../images/tchart.png?url'
 
 const headerList = [
   {
-    name: '设计',
+    name: '设计语言',
     path: '/design',
+    type: 'main',
+    target: '_self'
+  },
+  {
+    name: '设计资源',
+    path: '/source',
     type: 'main',
     target: '_self'
   },
@@ -22,12 +28,6 @@ const headerList = [
   {
     name: 'API 文档',
     path: '/tchart/docs/option/title',
-    type: 'main',
-    target: '_self'
-  },
-  {
-    name: '设计资源',
-    path: '/source',
     type: 'main',
     target: '_self'
   },
