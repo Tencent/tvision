@@ -47,7 +47,7 @@ const routes = [
     path: '/source',
     name: 'source',
     meta: {
-      documentTitle: '资源 - TVision'
+      documentTitle: '设计资源 - TVision'
     },
     component: () => import('@/pages/design/source.vue')
   },

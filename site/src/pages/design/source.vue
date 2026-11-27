@@ -16,14 +16,18 @@
     </div>
 
     <div class="tdesign-source-content">
-      <div v-if="tab === 'web'" class="tdesign-source-content-box">
-        <h2 class="tdesign-source-content__title">资源预览</h2>
-        <FigmaGallery
-          :manifest-url="chartGalleryManifestUrl"
-          default-page="Styles 全局样式"
-          :figma-url="figmaWebUrl"
-        />
-      </div>
+      <template v-if="tab === 'web'">
+        <div class="tdesign-source-content-box">
+          <h2 class="tdesign-source-content__title">资源预览</h2>
+        </div>
+        <div class="tdesign-source-content__gallery-wrap">
+          <FigmaGallery
+            :manifest-url="chartGalleryManifestUrl"
+            default-page="Styles 全局样式"
+            :figma-url="figmaWebUrl"
+          />
+        </div>
+      </template>
 
       <div class="tdesign-source-content-box">
         <ul class="tdesign-source-content__list">
@@ -224,12 +228,17 @@ export default {
       max-width: 1440px;
       margin: 0 auto;
       box-sizing: border-box;
-      margin-top: 72px;
     }
 
     &__title {
       margin-top: 72px;
       color: var(--text-primary);
+    }
+
+    &__gallery-wrap {
+      margin: 24px auto 48px;
+      max-width: 1344px;
+      box-sizing: border-box;
     }
 
     &__list {
