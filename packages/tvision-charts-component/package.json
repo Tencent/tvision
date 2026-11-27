@@ -19,10 +19,16 @@
   },
   "files": [
     "dist",
-    "!dist/**/*.tsbuildinfo"
+    "!dist/**/*.tsbuildinfo",
+    "CHANGELOG.md"
   ],
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tencent/tvision.git",
+    "directory": "packages/tvision-charts-component"
+  },
   "devDependencies": {
     "eslint-config-tencent": "^1.2.0",
     "@types/react": "^17.0.0",
@@ -66,7 +72,7 @@
     "lodash-es": "^4.17.21",
     "shallowequal": "^1.1.0",
     "tslib": "^2.3.0",
-    "tvision-charts": "^3.3.28"
+    "tvision-charts": "workspace:^"
   },
   "lint-staged": {
     "src/**/*.less": "stylelint"

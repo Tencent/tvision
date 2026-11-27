@@ -39,7 +39,7 @@ export default (prefix) => {
               desc: 'Changelog',
               spline: 'intro.png'
             },
-            component: () => import('@tvision/tchart/changelog.md')
+            component: () => import('../../../../packages/tvision-charts/CHANGELOG.md')
           }
         ]
       },
