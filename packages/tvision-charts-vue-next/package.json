@@ -1,6 +1,6 @@
 {
   "name": "tvision-charts-vue-next",
-  "version": "3.3.28",
+  "version": "3.4.0",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",

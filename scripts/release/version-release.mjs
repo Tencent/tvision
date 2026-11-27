@@ -31,9 +31,10 @@ function syncVersions() {
     }
   }
 
-  const range = `^${core.version}`;
   for (const { url, manifest } of dependents) {
-    if (manifest.version === core.version && manifest.dependencies?.[core.name] === range) continue;
+    const currentRange = manifest.dependencies?.[core.name];
+    const range = currentRange?.startsWith('workspace:') ? currentRange : `^${core.version}`;
+    if (manifest.version === core.version && currentRange === range) continue;
 
     manifest.version = core.version;
     manifest.dependencies = { ...manifest.dependencies, [core.name]: range };

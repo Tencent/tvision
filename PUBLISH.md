@@ -117,18 +117,20 @@ git checkout -b release/3.3.29
 pnpm version:async
 ```
 
-该脚本会把其余三个包的 `version` 对齐到核心包，并把它们对 `tvision-charts` 的依赖范围改为 `^<新版本>`。如果某个依赖包的版本高于核心包，脚本会报错且不改动任何清单。
+该脚本会把其余三个包的 `version` 对齐到核心包，保留 `workspace:` 依赖声明，并将普通依赖范围同步为 `^<新版本>`。如果某个依赖包的版本高于核心包，脚本会报错且不改动任何清单。
 
-### 4. 更新锁文件并本地验证
+### 4. 检查锁文件并本地验证
+
+如果依赖声明有变更，先运行 `pnpm install` 更新锁文件。仅同步包版本且依赖声明保持不变时，可以直接使用现有锁文件。
 
 ```bash
-pnpm install        # 更新 pnpm-lock.yaml
+pnpm install --frozen-lockfile
 pnpm check          # 测试 + 构建站点（含各包构建）
 ```
 
 ### 5. 提交并创建 release PR
 
-提交版本与锁文件变更，从本仓库（不要用 fork 分支）向 develop 发起 PR，分支名以 `release/` 开头。确保各包 `package.json` 在 PR 中是 modified 状态。
+提交版本变更及本次产生的锁文件变更，从本仓库（不要用 fork 分支）向 develop 发起 PR，分支名以 `release/` 开头。确保各包 `package.json` 在 PR 中是 modified 状态。
 
 ### 6. 确认发布日志
 

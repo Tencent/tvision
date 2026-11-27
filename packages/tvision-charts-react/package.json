@@ -1,6 +1,6 @@
 {
   "name": "tvision-charts-react",
-  "version": "3.3.28",
+  "version": "3.4.0",
   "description": "",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
