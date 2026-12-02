@@ -1,2 +1,5 @@
-export { default as basicHeatMap } from './_raw/basicHeatMap.option.js';
-export { default as customHeatMap } from './_raw/customHeatMap.option.js';
+import { createOptions as createBasicHeatMap } from '@/demos/heatmap/basic-heat-map/options'
+import { createOptions as createCustomHeatMap } from '@/demos/heatmap/custom-heat-map/options'
+
+export const basicHeatMap = createBasicHeatMap()
+export const customHeatMap = createCustomHeatMap()

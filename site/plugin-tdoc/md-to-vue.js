@@ -23,19 +23,8 @@ function generateComponentSfc (options, mdSegment) {
     demoCodesDefsStr,
     demoInstallStr,
     demoCodeInstallStr,
-    demoCodeDynamicImportStr
+    demoCodeEntries
   } = options
-
-  // 自己实现一个import.meta.glob的对象
-  const demoCodeDynamicImports = processDemoCodeImportMeta(demoCodeDynamicImportStr)
-
-  // if (mdSegment.isDesign) {
-  //   return `
-  //     <template>
-  //       <div name="DESIGN">${mdSegment.docMd}</div>
-  //     </template>
-  //   `
-  // }
 
   const sfc = `
     <template>
@@ -74,10 +63,14 @@ function generateComponentSfc (options, mdSegment) {
       ${demoDefsStr}
       ${demoCodesDefsStr}
       import Prismjs from 'prismjs';
-      import DeferRender from '../../../../components/defer-render.vue'
+      import { computed } from 'vue';
+      import { activeChartFramework } from '@/components/framework-preview/framework-preview';
+      import { normalizeFramework } from '@/utils/chart-framework';
+      import { inlineDemoOptions } from '@/utils/demo-source';
+      import DeferRender from '@/components/defer-render.vue'
 
-      const demoCodeImportMeta = ${demoCodeDynamicImports}
-      const nativeDemoCodes = { ${demoCodeInstallStr} }
+      const demoSources = { ${demoCodeEntries} };
+      const demoCodeKeys = Object.keys(demoSources);
 
       export default {
 
@@ -88,16 +81,25 @@ function generateComponentSfc (options, mdSegment) {
 
         inject: ['themeData'],
 
+        provide() {
+          return { [activeChartFramework]: computed(() => this.renderedFramework) };
+        },
+
         data() {
           return {
+            renderedFramework: null,
+            frameworkRequest: 0,
             ${[
-    demoCodeInstallStr,
+    ...demoCodeInstallStr.split(',').filter(Boolean).map(name => `${name}: ''`),
     `theme: { ${demoInstallStr.split(',').map(name => `${name}: 'light'`)} }`
   ].filter(_ => _).join(',')}
           };
         },
 
         computed: {
+          selectedFramework() {
+            return this.tab === 'demo' ? normalizeFramework(this.$route.query.framework) : null;
+          },
           lastUpdated() {
             if (this.tab === 'design') return ${mdSegment.designDocLastUpdated};
             return ${mdSegment.lastUpdated};
@@ -129,25 +131,38 @@ function generateComponentSfc (options, mdSegment) {
           onThemeChange (key, { detail }) {
             this.theme[key] = detail.value
           },
-          changeDemoCode () {
-              const framework = this.$route.query.framework ?? 'native';
-              if (!['native', 'vue', 'react'].includes(framework)) return;
-  
-              [${demoCodeInstallStr.split(',').map(str => `'${str}'`).join(',')}].forEach(key => {
-                const codePromise = framework === 'native'
-                  ? Promise.resolve(nativeDemoCodes[key])
-                  : demoCodeImportMeta[key][framework]().then(({ default: code }) => code);
-                codePromise.then((code) => {
-                  this[key] = code;
-                  this.$refs[key].code = code;
-                });
-              });
+          async changeDemoCode () {
+            const request = ++this.frameworkRequest;
+            const framework = this.selectedFramework;
+            if (!framework || framework === this.renderedFramework) return;
+
+            try {
+              const codes = await Promise.all(demoCodeKeys.map(async key => {
+                const demo = demoSources[key];
+                const [{ default: source }] = await Promise.all([
+                  demo[framework](),
+                  demo.preview.preloadFramework(framework)
+                ]);
+                return inlineDemoOptions(source, demo.options);
+              }));
+              if (request !== this.frameworkRequest) return;
+              demoCodeKeys.forEach((key, index) => { this[key] = codes[index]; });
+              this.renderedFramework = framework;
+            } catch (error) {
+              if (request === this.frameworkRequest) {
+                console.error('Could not load chart examples', error);
+                this.$message.error('示例加载失败，请刷新后重试');
+              }
             }
+          }
         },
+
         watch: {
-            '$route.query.framework': function() {
-              this.changeDemoCode()
-            }
+          selectedFramework: 'changeDemoCode'
+        },
+
+        beforeUnmount() {
+          this.frameworkRequest++;
         },
 
         mounted() {
@@ -353,46 +368,4 @@ async function customRender ({ source, file, md }) {
   }
 
   return mdSegment
-}
-
-/**
- * 将不同示例的不同框架引入路径，转换成类似 import.meta.glob 的效果。
- * @example
- * 传入的结构：
- * ```js
- * {
- *    example1: {
- *      native: './xx/a.js',
- *      react: './xx/a.jsx',
- *      vue: './xx/a.next.vue',
- *    }
- * }
- * ```
- * 转为：
- * ```js
- * {
- *    example1: {
- *      native: () => import('./xx/a.js'),
- *      react: () => import('./xx/a.jsx'),
- *      vue: () => import('./xx/a.next.vue'),
- *    }
- * }
- * ```
- * @param {string} demoCodeDynamicImportStr 各框架示例代码动态引入路径
- * @returns {string} 返回的是一个经过简单 stringify 的字符串，直接放入 vue 文件
- */
-function processDemoCodeImportMeta (demoCodeDynamicImportStr) {
-  const demoCodeDynamicImports = JSON.parse(demoCodeDynamicImportStr)
-  Object.values(demoCodeDynamicImports).forEach(exampleImports => {
-    Object.keys(exampleImports).forEach(framework => {
-      if (framework === 'native') {
-        delete exampleImports[framework]
-      } else {
-        exampleImports[framework] = `() => import('${exampleImports[framework]}')`
-      }
-    })
-  })
-  const ret = JSON.stringify(demoCodeDynamicImports)
-    .replace(/"(\(\)\s*=>\s*import\([\s\S]*?\))"/g, '$1')
-  return ret
 }

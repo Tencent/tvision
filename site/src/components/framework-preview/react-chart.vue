@@ -5,7 +5,7 @@
 <script>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import React from 'react'
-import ReactDOM from 'react-dom'
+import { createRoot } from 'react-dom/client'
 import ReactChart from 'tvision-charts-react'
 
 export default {
@@ -20,26 +20,26 @@ export default {
   },
   setup (props) {
     const container = ref()
-    let disposed = false
+    let root
     const render = () => {
-      if (container.value && !disposed) {
-        ReactDOM.render(React.createElement(ReactChart, {
-          chartType: props.chartType,
-          options: { ...props.options },
-          theme: props.theme,
-          onChartReady: props.onChartReady,
-          onChartUpdated: props.onChartUpdated,
-          onChartDestroyed: props.onChartDestroyed
-        }), container.value)
-      }
+      root?.render(React.createElement(ReactChart, {
+        chartType: props.chartType,
+        options: { ...props.options },
+        theme: props.theme,
+        onChartReady: props.onChartReady,
+        onChartUpdated: props.onChartUpdated,
+        onChartDestroyed: props.onChartDestroyed
+      }))
     }
     onMounted(async () => {
       await nextTick()
+      if (!container.value) return
+      root = createRoot(container.value)
       render()
     })
     onBeforeUnmount(() => {
-      disposed = true
-      if (container.value) ReactDOM.unmountComponentAtNode(container.value)
+      root?.unmount()
+      root = undefined
     })
     watch(() => [props.chartType, props.options, props.theme], render, { deep: true })
     return { container }

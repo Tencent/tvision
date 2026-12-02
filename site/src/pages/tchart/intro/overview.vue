@@ -29,7 +29,7 @@
             :key="index"
           >
             <a class="overview-container__demo"
-              :href="`/tchart/chart/${item.type}?framework=native#${name}`"
+              :href="`/tchart/${item.type}#${name}`"
             >
               <div class="overview-container__image">
                 <img :src="`/examples/${item.type}/images/${name}.png`" alt="" />

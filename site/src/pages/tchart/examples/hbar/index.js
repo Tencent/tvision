@@ -1,2 +1,5 @@
-export { default as basicHbar } from './_raw/basicHbar.option.js';
-export { default as multiHbar } from './_raw/multiHbar.option.js';
+import { createOptions as createBasicHbar } from '@/demos/hbar/basic-hbar/options'
+import { createOptions as createMultiHbar } from '@/demos/hbar/multi-hbar/options'
+
+export const basicHbar = createBasicHbar()
+export const multiHbar = createMultiHbar()

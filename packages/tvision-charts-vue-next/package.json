@@ -32,6 +32,7 @@
     "tvision-charts": "workspace:*"
   },
   "devDependencies": {
+    "typescript": "^5.9.3",
     "vue": "^3.2.45",
     "vue-tsc": "^2.2.0"
   },

@@ -14,29 +14,26 @@
   },
   "dependencies": {
     "@tdesign/site-components": "0.20.5",
-    "chroma-js": "^2.4.2",
-    "hybrids": "^8.2.23",
-    "markdown-it": "^12.3.2",
-    "markdown-it-link-attributes": "^4.0.0",
-    "react": "16.14.0",
-    "react-dom": "16.14.0",
+    "hybrids": "^9.2.2",
+    "prismjs": "^1.30.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tdesign-icons-vue-next": "0.4.12",
     "tdesign-vue-next": "1.20.11",
     "tvision-charts": "workspace:*",
     "tvision-charts-react": "workspace:*",
     "tvision-charts-vue-next": "workspace:*",
     "tvision-color": "^1.6.0",
-    "vue": "^3.5.0",
-    "vue-router": "^4.5.1"
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.0"
   },
   "devDependencies": {
-    "@types/markdown-it": "^12.2.3",
     "@typescript-eslint/eslint-plugin": "^5.6.0",
     "@typescript-eslint/parser": "^5.6.0",
-    "@vitejs/plugin-vue": "~4.3.0",
-    "@vitejs/plugin-vue-jsx": "^3.1.0",
-    "autoprefixer": "^10.4.0",
-    "cssnano": "^6.1.2",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue-jsx": "^5.1.6",
+    "autoprefixer": "^10.7.1",
+    "cssnano": "^9.9.0",
     "eslint": "^7.32.0",
     "eslint-config-standard": "^16.0.3",
     "eslint-plugin-import": "^2.25.3",
@@ -44,18 +41,21 @@
     "eslint-plugin-promise": "^5.2.0",
     "eslint-plugin-vue": "^8.2.0",
     "gray-matter": "^4.0.3",
-    "less": "^4.1.2",
-    "postcss": "^8.4.5",
-    "typescript": "^4.5.2",
-    "vite": "^4.1.0",
-    "vite-plugin-tdoc": "^2.0.0",
-    "stylelint": "^14.1.0",
-    "stylelint-config-standard": "^24.0.0",
-    "postcss-less": "^5.0.0"
+    "less": "^4.9.1",
+    "postcss": "^8.5.34",
+    "postcss-less": "^8.1.0",
+    "stylelint": "^18.1.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-tdoc": "^2.0.4"
   },
   "lint-staged": {
     "*.{js,ts,vue,tsx}": [
       "eslint --resolve-plugins-relative-to . --fix"
     ]
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   }
 }

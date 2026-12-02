@@ -10,28 +10,28 @@ toc: true
 
 中间区域为实心的玫瑰图，用于对比不同分类的数值大小。
 
-{{ basicRose }}
+{{ basic-rose }}
 
 
 ### 有分隔线的基础玫瑰图
 
 与基础玫瑰图用法一致，仅为视觉样式不同。
 
-{{ roseWithGap }}
+{{ rose-with-gap }}
 
 
 ### 环形玫瑰图
 
 中间区域为空心的玫瑰图，用于对比不同分类的数值大小。
 
-{{ ringShapeRose }}
+{{ ring-shape-rose }}
 
 
 ### 有分隔线的环形玫瑰图
 
 与环形玫瑰图用法一致，仅为视觉样式不同。
 
-{{ ringShapeRoseWithGap }}
+{{ ring-shape-rose-with-gap }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-rose)

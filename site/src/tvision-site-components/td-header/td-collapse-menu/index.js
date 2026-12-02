@@ -58,18 +58,9 @@ function renderLinks({headerList, baseComponentTools, baseComponentsLinks, platf
 
 export default define({
   tag: 'tvision-collapse-menu',
-  headerList: {
-    get: (_host, lastValue) => lastValue || [],
-    set: (_host, value) => value,
-  },
-  baseComponentsLinks: {
-    get: (_host, lastValue) => lastValue || [],
-    set: (_host, value) => value,
-  },
-  baseComponentTools: {
-    get: (_host, lastValue) => lastValue || [],
-    set: (_host, value) => value,
-  },
+  headerList: { value: [] },
+  baseComponentsLinks: { value: [] },
+  baseComponentTools: { value: [] },
   platform: 'web',
   framework: 'vue',
   disabledTheme: false,

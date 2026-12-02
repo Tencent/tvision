@@ -74,10 +74,7 @@ function renderHomeLogo() {
 
 export default define({
   tag: 'tvision-logo',
-  menuList: {
-    get: (host, lastValue) => lastValue || [],
-    set: (host, value) => value,
-  },
+  menuList: { value: [] },
   menuConfig: {
     value: false,
     connect: (host) => {
@@ -94,7 +91,7 @@ export default define({
           });
         });
         Object.assign(host, { menuList });
-      });
+      }).catch(error => console.error('Could not load the TVision logo menu', error));
     },
   },
   render: ({ menuList }) => html`

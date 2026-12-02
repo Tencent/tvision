@@ -212,3 +212,16 @@
   }
   
 }
+.chart-preview-enter-active {
+  transition: opacity 160ms ease-out;
+}
+
+.chart-preview-enter-from {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-preview-enter-active {
+    transition: none;
+  }
+}

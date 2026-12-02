@@ -10,41 +10,41 @@ toc: true
 
 基础面积图用于表现一组数据随时间变化的趋势。
 
-{{ basicArea }}
+{{ basic-area }}
 
 
 ### 平滑面积图
 
 平滑面积图是基础面积图的一种变形，用平滑的曲线代替折线，与基础面积图适用场景基本一致。但由于平滑曲线会弱化波动，可能造成数据失真，所以平滑面积图不适用于强调波动的数据，更适合显示整体趋势。
 
-{{ smoothedArea }}
+{{ smoothed-area }}
 
 
 ### 分组面积图
 
 分组面积图适用于对比多个随时间变化的变量。
 
-{{ groupArea }}
+{{ group-area }}
 
 
 ### 堆叠面积图
 
 堆积面积图适用于观察多个数据系列随时间变化的趋势，既能看到各数据系列的走势，又能看到整体的规模。
 
-{{ stackedArea }}
+{{ stacked-area }}
 
 
 ### 带渐变色的面积图
 
 
-{{ gradientStackedArea }}
+{{ gradient-stacked-area }}
 
 
 ### 带渐变色的阶梯面积图
 
 与阶梯折线图用法基本一致，适用于表现数据的突变。
 
-{{ gradientStepArea }}
+{{ gradient-step-area }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-line)

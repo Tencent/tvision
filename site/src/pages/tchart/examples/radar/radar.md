@@ -10,21 +10,21 @@ toc: true
 
 连线间的区域不填充的雷达图，称为线形雷达图，用于对一个事物的多个维度进行比较和评价，或展示多组数据在不同维度之间的对比差异。
 
-{{ basicRadar }}
+{{ basic-radar }}
 
 
 ### 面积雷达图
 
 连线间的区域填充颜色形成面积的雷达图，称为面积雷达图。面积雷达图相比线形雷达图更易比较多个雷达链的面积区域。
 
-{{ areaRadar }}
+{{ area-radar }}
 
 
 ### 圆形坐标雷达图
 
 圆形极坐标常用于少于4个纬度的雷达图，避免极坐标尖锐的形状。
 
-{{ circleShapeRadar }}
+{{ circle-shape-radar }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-radar)

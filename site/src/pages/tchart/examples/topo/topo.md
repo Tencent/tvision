@@ -11,31 +11,31 @@ tdDocTabs:
 ### 调用链拓扑图
 
 
-{{ callChainTopo }}
+{{ call-chain-topo }}
 
 
 ### 不显示图标的拓扑图
 
 
-{{ iconlessTopo }}
+{{ iconless-topo }}
 
 
 ### 支持子网和分组的拓扑图
 
 
-{{ subnetTopo }}
+{{ subnet-topo }}
 
 
 ### 折线/总线型链路的拓扑图
 
 
-{{ visioTopo }}
+{{ visio-topo }}
 
 
 ### 鸟瞰图
 
 
-{{ aerialViewTopo }}
+{{ aerial-view-topo }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/api#network)

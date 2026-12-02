@@ -1,3 +1,15 @@
 {
-  "extends": "../packages/tvision-charts-component/.stylelintrc.json"
+  "extends": "stylelint-config-standard",
+  "overrides": [
+    {
+      "files": ["**/*.less"],
+      "customSyntax": "postcss-less",
+      "rules": {
+        "no-empty-source": null,
+        "alpha-value-notation": null,
+        "color-function-notation": null,
+        "font-family-no-missing-generic-family-keyword": null
+      }
+    }
+  ]
 }

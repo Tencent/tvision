@@ -251,8 +251,7 @@ export default define({
   framework: "site",
   disabledTheme: true,
   notice: {
-    get: (_host, lastValue) => lastValue || {},
-    set: (_host, value) => value,
+    value: {},
     connect: (host, key) => {
       if (!import.meta.env.VITE_SITE_NOTICE_URL) return;
       fetch(import.meta.env.VITE_SITE_NOTICE_URL)
@@ -264,8 +263,7 @@ export default define({
     },
   },
   collapseMenu: {
-    get: (_host, lastValue) => lastValue || false,
-    set: (_host, value) => value,
+    value: false,
     connect: (host, key) => {
       function handleResize() {
         const isMobileResponse = window.innerWidth < 960;

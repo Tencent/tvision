@@ -1,15 +1,31 @@
-export { default as basicLine } from './_raw/basicLine.option.js';
-export { default as smoothedLine } from './_raw/smoothedLine.option.js';
-export { default as groupLine } from './_raw/groupLine.option.js';
-export { default as stepLine } from './_raw/stepLine.option.js';
-export { default as doubleYAxes } from './_raw/doubleYAxes.option.js';
-export { default as lineWithDatazoom } from './_raw/lineWithDatazoom.option.js';
-export { default as lineWithMarkLine } from './_raw/lineWithMarkLine.option.js';
-export { default as lineWithHorizontalAuxiliaryLine } from './_raw/lineWithHorizontalAuxiliaryLine.option.js';
-export { default as lineWithVerticalAuxiliaryLine } from './_raw/lineWithVerticalAuxiliaryLine.option.js';
-export { default as lineWithHorizontalMarkArea } from './_raw/lineWithHorizontalMarkArea.option.js';
-export { default as lineWithVerticalMarkArea } from './_raw/lineWithVerticalMarkArea.option.js';
-export { default as thresholdLine } from './_raw/thresholdLine.option.js';
-export { default as largeScaleLine } from './_raw/largeScaleLine.option.js';
-export { default as dashedLine } from './_raw/dashedLine.option.js';
-export { default as customColorLine } from './_raw/customColorLine.option.js';
+import { createOptions as createBasicLine } from '@/demos/line/basic-line/options'
+import { createOptions as createSmoothedLine } from '@/demos/line/smoothed-line/options'
+import { createOptions as createGroupLine } from '@/demos/line/group-line/options'
+import { createOptions as createStepLine } from '@/demos/line/step-line/options'
+import { createOptions as createDoubleYAxes } from '@/demos/line/double-yaxes/options'
+import { createOptions as createLineWithDatazoom } from '@/demos/line/line-with-datazoom/options'
+import { createOptions as createLineWithMarkLine } from '@/demos/line/line-with-mark-line/options'
+import { createOptions as createLineWithHorizontalAuxiliaryLine } from '@/demos/line/line-with-horizontal-auxiliary-line/options'
+import { createOptions as createLineWithVerticalAuxiliaryLine } from '@/demos/line/line-with-vertical-auxiliary-line/options'
+import { createOptions as createLineWithHorizontalMarkArea } from '@/demos/line/line-with-horizontal-mark-area/options'
+import { createOptions as createLineWithVerticalMarkArea } from '@/demos/line/line-with-vertical-mark-area/options'
+import { createOptions as createThresholdLine } from '@/demos/line/threshold-line/options'
+import { createOptions as createLargeScaleLine } from '@/demos/line/large-scale-line/options'
+import { createOptions as createDashedLine } from '@/demos/line/dashed-line/options'
+import { createOptions as createCustomColorLine } from '@/demos/line/custom-color-line/options'
+
+export const basicLine = createBasicLine()
+export const smoothedLine = createSmoothedLine()
+export const groupLine = createGroupLine()
+export const stepLine = createStepLine()
+export const doubleYAxes = createDoubleYAxes()
+export const lineWithDatazoom = createLineWithDatazoom()
+export const lineWithMarkLine = createLineWithMarkLine()
+export const lineWithHorizontalAuxiliaryLine = createLineWithHorizontalAuxiliaryLine()
+export const lineWithVerticalAuxiliaryLine = createLineWithVerticalAuxiliaryLine()
+export const lineWithHorizontalMarkArea = createLineWithHorizontalMarkArea()
+export const lineWithVerticalMarkArea = createLineWithVerticalMarkArea()
+export const thresholdLine = createThresholdLine()
+export const largeScaleLine = createLargeScaleLine()
+export const dashedLine = createDashedLine()
+export const customColorLine = createCustomColorLine()

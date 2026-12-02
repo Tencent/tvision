@@ -1,10 +1,28 @@
-import { computed, defineAsyncComponent, defineComponent, h } from 'vue'
+import { defineComponent, h, inject, shallowRef, Transition, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import { normalizeFramework } from '@/utils/chart-framework'
 
-const previews = {
-  native: defineAsyncComponent(() => import('./native-chart.vue')),
-  vue: defineAsyncComponent(() => import('tvision-charts-vue-next')),
-  react: defineAsyncComponent(() => import('./react-chart.vue'))
+const loaders = {
+  native: () => import('./native-chart.vue'),
+  vue: () => import('tvision-charts-vue-next'),
+  react: () => import('./react-chart.vue')
+}
+const pending = new Map()
+const previews = new Map()
+
+export const activeChartFramework = Symbol('activeChartFramework')
+
+export function loadChartPreview (framework) {
+  if (!pending.has(framework)) {
+    const load = loaders[framework]().then(({ default: component }) => {
+      previews.set(framework, component)
+    }).catch(error => {
+      pending.delete(framework)
+      throw error
+    })
+    pending.set(framework, load)
+  }
+  return pending.get(framework)
 }
 
 export default defineComponent({
@@ -12,12 +30,27 @@ export default defineComponent({
   inheritAttrs: false,
   setup (_, { attrs }) {
     const route = useRoute()
-    const framework = computed(() => {
-      const value = route.query.framework
-      return route.path.startsWith('/tchart/chart/') && (value === 'native' || value === 'react' || value === 'vue')
-        ? value
-        : route.path.startsWith('/tchart/chart/') ? 'native' : 'vue'
+    const providedFramework = inject(activeChartFramework, null)
+    const framework = providedFramework || shallowRef(null)
+
+    if (!providedFramework) {
+      watchEffect((onCleanup) => {
+        const target = route.meta.chartFramework ? normalizeFramework(route.query.framework) : 'vue'
+        let current = true
+        onCleanup(() => { current = false })
+        loadChartPreview(target).then(() => {
+          if (current) framework.value = target
+        }).catch(error => {
+          if (current) console.error('Could not load chart preview', error)
+        })
+      })
+    }
+
+    return () => h(Transition, { name: 'chart-preview' }, {
+      default: () => {
+        const preview = previews.get(framework.value)
+        return preview && h(preview, { ...attrs, key: framework.value, 'data-preview-framework': framework.value })
+      }
     })
-    return () => h(previews[framework.value], { ...attrs, key: framework.value })
   }
 })

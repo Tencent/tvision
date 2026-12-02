@@ -10,14 +10,14 @@ toc: true
 
 基础柱状图和基础折线图的组合图表，共用一个X轴展示两个维度的数据。
 
-{{ basicLineColumn }}
+{{ basic-line-column }}
 
 
 ### 分组折线柱状图
 
 分组柱状图和基础折线图的组合图表，共用一个X轴展示多个维度的数据。
 
-{{ groupLineColumn }}
+{{ group-line-column }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-line)

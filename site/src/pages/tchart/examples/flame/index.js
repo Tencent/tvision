@@ -1,6 +1,13 @@
-export { default as warmTonedFlame } from './_raw/warmTonedFlame.option.js';
-export { default as coldTonedFlame } from './_raw/coldTonedFlame.option.js';
-export { default as customHeightFlame } from './_raw/customHeightFlame.option.js';
-export { default as customFillColorFlame } from './_raw/customFillColorFlame.option.js';
-export { default as gradientBackgroundFlame } from './_raw/gradientBackgroundFlame.option.js';
-export { default as largeScaleFlame } from './_raw/largeScaleFlame.option.js';
+import { createOptions as createWarmTonedFlame } from '@/demos/flame/warm-toned-flame/options'
+import { createOptions as createColdTonedFlame } from '@/demos/flame/cold-toned-flame/options'
+import { createOptions as createCustomHeightFlame } from '@/demos/flame/custom-height-flame/options'
+import { createOptions as createCustomFillColorFlame } from '@/demos/flame/custom-fill-color-flame/options'
+import { createOptions as createGradientBackgroundFlame } from '@/demos/flame/gradient-background-flame/options'
+import { createOptions as createLargeScaleFlame } from '@/demos/flame/large-scale-flame/options'
+
+export const warmTonedFlame = createWarmTonedFlame()
+export const coldTonedFlame = createColdTonedFlame()
+export const customHeightFlame = createCustomHeightFlame()
+export const customFillColorFlame = createCustomFillColorFlame()
+export const gradientBackgroundFlame = createGradientBackgroundFlame()
+export const largeScaleFlame = createLargeScaleFlame()

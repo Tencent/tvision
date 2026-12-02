@@ -3,7 +3,7 @@
     <tvision-header slot="header" framework="site" />
     <td-doc-aside ref="tdDocAside" title="桌面图表库">
       <div class="TDesign-doc-aside__extra-example" slot="extra">
-        <t-radio-group size="medium" :value="currentFramework" :onChange="onFrameworkChange">
+        <t-radio-group size="medium" :value="currentFramework" @change="onFrameworkChange">
           <t-radio-button value="native">原生</t-radio-button>
           <t-radio-button value="vue">Vue</t-radio-button>
           <t-radio-button value="react">React</t-radio-button>
@@ -20,14 +20,9 @@ import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 import pageLoadMixin from '../../mixins/page-load.js'
 import ThemeGenerator from '../../../components/theme-generator'
+import { normalizeFramework } from '@/utils/chart-framework'
 
 const { docs: tchartExamples } = JSON.parse(JSON.stringify(getExampleRoutes(TCHART_ROUTE_PREFIX)).replace(/component:.+/g, ''))
-
-const frameworkText = {
-  native: '原生',
-  vue: 'Vue',
-  react: 'React'
-}
 
 export default {
   mixins: [pageLoadMixin],
@@ -55,14 +50,13 @@ export default {
 
   computed: {
     currentFramework () {
-      return this.$route.query.framework ?? 'native'
+      return normalizeFramework(this.$route.query.framework)
     },
     asideList () {
-      if (this.$route.path.includes('/tchart/chart')) return tchartExamples
       return tchartExamples
     },
     showThemeGenerator () {
-      return /tchart\/chart/.test(this.$route.path) && !/overview$/.test(this.$route.path)
+      return this.$route.meta.chartFramework
     }
   },
 
@@ -98,18 +92,17 @@ export default {
       if (dark) this.themeData.dark = dark
       if (current) this.themeData.current = current
     },
-    onFrameworkChange (value, { e }) {
-      // 停止冒泡，防止被 aside 节点捕获
-      e.stopPropagation()
-      this.$router.push(
-        {
-          query: {
-            ...this.$route.query,
-            framework: value === 'native' ? undefined : value
-          }
-        }
-      )
-      this.$message.success(`你已切换到 “${frameworkText[value]}” 使用文档`)
+    onFrameworkChange (value, { e } = {}) {
+      e?.stopPropagation()
+      if (value === this.currentFramework) return
+      this.$router.push({
+        path: this.$route.path,
+        query: {
+          ...this.$route.query,
+          framework: value === 'native' ? undefined : value
+        },
+        hash: this.$route.hash
+      })
     }
   }
 }

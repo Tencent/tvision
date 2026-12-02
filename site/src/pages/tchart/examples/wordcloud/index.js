@@ -1,4 +1,9 @@
-export { default as basicWordcloud } from './_raw/basicWordcloud.option.js';
-export { default as singleColorWordcloud } from './_raw/singleColorWordcloud.option.js';
-export { default as centralLayoutWordcloud } from './_raw/centralLayoutWordcloud.option.js';
-export { default as customColorWordcloud } from './_raw/customColorWordcloud.option.js';
+import { createOptions as createBasicWordcloud } from '@/demos/wordcloud/basic-wordcloud/options'
+import { createOptions as createSingleColorWordcloud } from '@/demos/wordcloud/single-color-wordcloud/options'
+import { createOptions as createCentralLayoutWordcloud } from '@/demos/wordcloud/central-layout-wordcloud/options'
+import { createOptions as createCustomColorWordcloud } from '@/demos/wordcloud/custom-color-wordcloud/options'
+
+export const basicWordcloud = createBasicWordcloud()
+export const singleColorWordcloud = createSingleColorWordcloud()
+export const centralLayoutWordcloud = createCentralLayoutWordcloud()
+export const customColorWordcloud = createCustomColorWordcloud()

@@ -61,7 +61,7 @@ export default (prefix) => {
           {
             name: 'Line',
             title: '折线图',
-            path: _('chart/line'),
+            path: _('line'),
             meta: {
               documentTitle: '折线图 - TVision',
               spline: 'chart-demo.png'
@@ -71,7 +71,7 @@ export default (prefix) => {
           {
             name: 'Area',
             title: '面积图',
-            path: _('chart/area'),
+            path: _('area'),
             meta: {
               documentTitle: '面积图 - TVision',
               spline: 'chart-demo.png'
@@ -81,7 +81,7 @@ export default (prefix) => {
           {
             name: 'Column',
             title: '柱状图',
-            path: _('chart/column'),
+            path: _('column'),
             meta: {
               documentTitle: '柱状图 - TVision',
               spline: 'chart-demo.png'
@@ -91,7 +91,7 @@ export default (prefix) => {
           {
             name: 'Bar',
             title: '条形图',
-            path: _('chart/bar'),
+            path: _('bar'),
             meta: {
               documentTitle: '条形图 - TVision',
               spline: 'chart-demo.png'
@@ -101,7 +101,7 @@ export default (prefix) => {
           {
             name: 'Line Column',
             title: '折线柱状图',
-            path: '/tchart/chart/line-column',
+            path: _('line-column'),
             meta: {
               documentTitle: '折线柱状图 - TVision',
               spline: 'chart-demo.png'
@@ -111,7 +111,7 @@ export default (prefix) => {
           {
             name: 'Pie',
             title: '饼图',
-            path: _('chart/pie'),
+            path: _('pie'),
             meta: {
               documentTitle: '饼图 - TVision',
               spline: 'chart-demo.png'
@@ -121,7 +121,7 @@ export default (prefix) => {
           {
             name: 'Ring',
             title: '环图',
-            path: _('chart/ring'),
+            path: _('ring'),
             meta: {
               documentTitle: '环图 - TVision',
               spline: 'chart-demo.png'
@@ -131,7 +131,7 @@ export default (prefix) => {
           {
             name: 'Rose',
             title: '玫瑰图',
-            path: _('chart/rose'),
+            path: _('rose'),
             meta: {
               documentTitle: '玫瑰图 - TVision',
               spline: 'chart-demo.png'
@@ -141,7 +141,7 @@ export default (prefix) => {
           {
             name: 'radar',
             title: '雷达图',
-            path: _('chart/radar'),
+            path: _('radar'),
             meta: {
               documentTitle: '雷达图 - TVision',
               spline: 'chart-demo.png'
@@ -151,7 +151,7 @@ export default (prefix) => {
           {
             name: 'liquid-fill',
             title: '水波图',
-            path: '/tchart/chart/liquid-fill',
+            path: _('liquid-fill'),
             meta: {
               documentTitle: '水波图 - TVision',
               spline: 'chart-demo.png'
@@ -161,7 +161,7 @@ export default (prefix) => {
           {
             name: 'gauge',
             title: '仪表盘',
-            path: _('chart/gauge'),
+            path: _('gauge'),
             meta: {
               documentTitle: '仪表盘 - TVision',
               spline: 'chart-demo.png'
@@ -171,7 +171,7 @@ export default (prefix) => {
           {
             name: 'funnel',
             title: '漏斗图',
-            path: _('chart/funnel'),
+            path: _('funnel'),
             meta: {
               documentTitle: '漏斗图 - TVision',
               spline: 'chart-demo.png'
@@ -181,7 +181,7 @@ export default (prefix) => {
           {
             name: 'waterfall',
             title: '瀑布图',
-            path: _('chart/waterfall'),
+            path: _('waterfall'),
             meta: {
               documentTitle: '瀑布图 - TVision',
               spline: 'chart-demo.png'
@@ -191,7 +191,7 @@ export default (prefix) => {
           {
             name: 'wordcloud',
             title: '词云',
-            path: _('chart/wordcloud'),
+            path: _('wordcloud'),
             meta: {
               documentTitle: '词云 - TVision',
               spline: 'chart-demo.png'
@@ -201,7 +201,7 @@ export default (prefix) => {
           {
             name: 'sankey',
             title: '桑基图',
-            path: _('chart/sankey'),
+            path: _('sankey'),
             meta: {
               documentTitle: '桑基图 - TVision',
               spline: 'chart-demo.png'
@@ -211,7 +211,7 @@ export default (prefix) => {
           {
             name: 'hbar',
             title: '磁盘分区图',
-            path: _('chart/hbar'),
+            path: _('hbar'),
             meta: {
               documentTitle: '磁盘分区图 - TVision',
               spline: 'chart-demo.png'
@@ -221,7 +221,7 @@ export default (prefix) => {
           {
             name: 'heatmap',
             title: '热力图',
-            path: _('chart/heatmap'),
+            path: _('heatmap'),
             meta: {
               documentTitle: '热力图 - TVision',
               spline: 'chart-demo.png'
@@ -231,7 +231,7 @@ export default (prefix) => {
           {
             name: 'flame',
             title: '火焰图',
-            path: _('chart/flame'),
+            path: _('flame'),
             meta: {
               documentTitle: '火焰图 - TVision',
               spline: 'chart-demo.png'
@@ -241,14 +241,17 @@ export default (prefix) => {
           {
             name: 'topo',
             title: '拓扑图',
-            path: _('chart/topo'),
+            path: _('topo'),
             meta: {
               documentTitle: '拓扑图 - TVision',
               spline: 'chart-demo.png'
             },
             component: () => import('@tchart-demo/topo/topo.md')
           }
-        ]
+        ].map(item => item.name === 'Overview' ? item : {
+          ...item,
+          meta: { ...item.meta, chartFramework: true }
+        })
       }
     ]
   }

@@ -1,5 +1,6 @@
 import getDocsRoutes from './docs'
 import getExampleRoutes from './example'
+import getDemoRoutes from './demos'
 
 function processRoutes (docs) {
   let docsRoutes = []
@@ -44,12 +45,20 @@ export const TCHART_ROUTE_PREFIX = '/tchart'
 const docsRoutes = getDocsRoutes(TCHART_ROUTE_PREFIX)
 const exampleRoutes = getExampleRoutes(TCHART_ROUTE_PREFIX)
 
+const chartRoutes = processRoutes(exampleRoutes.docs)
+
+const oldChartRoutes = chartRoutes.filter(route => route.meta.chartFramework).map(route => ({
+  path: `${TCHART_ROUTE_PREFIX}/chart/${route.path.split('/').pop()}`,
+  redirect: ({ query, hash }) => ({ path: route.path, query, hash })
+}))
+
 export default {
   name: 'Tcharts',
   path: TCHART_ROUTE_PREFIX,
   redirect: '/tchart/chart',
   component: () => import('@/pages/tchart/index.vue'),
   children: [
+    ...getDemoRoutes(),
     {
       path: '/tchart/docs',
       redirect: findFirstPath(docsRoutes.option),
@@ -66,7 +75,7 @@ export default {
         documentTitle: '示例 - TVision'
       },
       component: () => import('@/pages/tchart/examples/index.vue'),
-      children: processRoutes(exampleRoutes.docs)
+      children: [...chartRoutes, ...oldChartRoutes]
     },
   ]
 }

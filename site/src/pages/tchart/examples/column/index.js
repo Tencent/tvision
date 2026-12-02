@@ -1,7 +1,15 @@
-export { default as basicColumn } from './_raw/basicColumn.option.js';
-export { default as groupColumn } from './_raw/groupColumn.option.js';
-export { default as stackedColumn } from './_raw/stackedColumn.option.js';
-export { default as percentageStackedColumn } from './_raw/percentageStackedColumn.option.js';
-export { default as columnWithNegative } from './_raw/columnWithNegative.option.js';
-export { default as fixedWidthColumn } from './_raw/fixedWidthColumn.option.js';
-export { default as customColorColumn } from './_raw/customColorColumn.option.js';
+import { createOptions as createBasicColumn } from '@/demos/column/basic-column/options'
+import { createOptions as createGroupColumn } from '@/demos/column/group-column/options'
+import { createOptions as createStackedColumn } from '@/demos/column/stacked-column/options'
+import { createOptions as createPercentageStackedColumn } from '@/demos/column/percentage-stacked-column/options'
+import { createOptions as createColumnWithNegative } from '@/demos/column/column-with-negative/options'
+import { createOptions as createFixedWidthColumn } from '@/demos/column/fixed-width-column/options'
+import { createOptions as createCustomColorColumn } from '@/demos/column/custom-color-column/options'
+
+export const basicColumn = createBasicColumn()
+export const groupColumn = createGroupColumn()
+export const stackedColumn = createStackedColumn()
+export const percentageStackedColumn = createPercentageStackedColumn()
+export const columnWithNegative = createColumnWithNegative()
+export const fixedWidthColumn = createFixedWidthColumn()
+export const customColorColumn = createCustomColorColumn()

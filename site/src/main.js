@@ -33,14 +33,23 @@ app.component('TvisionCharts', FrameworkChartPreview);
   Popup, RadioButton, RadioGroup, Row, Slider, Switch, Tooltip,
 ].forEach(component => app.use(component));
 app.config.globalProperties.$message = MessagePlugin;
-const router = createRouter({ history: createWebHistory(), routes });
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition;
+    if (!to.hash || (to.path === from.path && to.hash === from.hash)) return false;
+
+    const anchor = document.getElementById(to.hash.slice(1));
+    return anchor ? { el: anchor, top: 88 } : false;
+  },
+});
 app.use(router);
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
   if (to.name !== from.name) {
     window.NProgress && NProgress.start?.();
   }
-  next();
 });
 
 router.afterEach(() => {

@@ -6,7 +6,7 @@
 </template>
 
 <script>
-import { addMeta } from './utils/meta';
+import { addMeta } from './utils/meta'
 export default {
   computed: {
     headerStyle () {
@@ -28,14 +28,6 @@ export default {
     }
   },
 
-  mounted () {
-    window.addEventListener('load', this.handleHashScroll)
-  },
-
-  beforeUnmount () {
-    window.removeEventListener('load', this.handleHashScroll)
-  },
-
   watch: {
     $route: {
       immediate: true,
@@ -48,22 +40,6 @@ export default {
           }
         }
       }
-    }
-  },
-
-  methods: {
-    handleHashScroll () {
-      const { $route } = this
-      const hash = decodeURIComponent($route.hash)
-      requestAnimationFrame(() => {
-        const id = hash.slice(1)
-        const anchorEl = document.getElementById(id)
-        if (!anchorEl) return
-
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: anchorEl.offsetTop - 88 })
-        })
-      })
     }
   }
 }
