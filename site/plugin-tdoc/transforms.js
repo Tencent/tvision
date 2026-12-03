@@ -32,15 +32,12 @@ export default {
       md,
       file,
       source,
-      demoDefsStr: entries.map(([name, base]) => `import ${name} from '${base}/preview.vue';`).join('\n'),
-      demoCodesDefsStr: entries.map(([name, base]) => `import ${name}Native from '${base}/native.js?raw';\nimport ${name}Options from '${base}/options.ts?raw';`).join('\n'),
+      demoDefsStr: entries.map(([name, base]) => `import ${name} from '${base}/vue.vue';`).join('\n'),
       demoInstallStr: entries.map(([name]) => name).join(','),
-      demoCodeInstallStr: entries.map(([name]) => `${name}Code`).join(','),
       demoCodeEntries: entries.map(([name, base]) => `
-        ${name}Code: {
-          preview: ${name},
-          options: ${name}Options,
-          native: () => Promise.resolve({ default: ${name}Native }),
+        ${name}: {
+          options: () => import('${base}/options.ts?raw'),
+          native: () => import('${base}/native.js?raw'),
           react: () => import('${base}/react.jsx?raw'),
           vue: () => import('${base}/vue.vue?raw')
         }`).join(',')

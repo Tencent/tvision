@@ -14,18 +14,10 @@ const DEFAULT_TABS = [
 export default async function mdToVue (options) {
   const mdSegment = await customRender(options)
   if (mdSegment.isComponent) return generateComponentSfc(options, mdSegment)
-  return genenrateDocSfc(options, mdSegment)
+  return generateDocSfc(options, mdSegment)
 }
 
 function generateComponentSfc (options, mdSegment) {
-  const {
-    demoDefsStr,
-    demoCodesDefsStr,
-    demoInstallStr,
-    demoCodeInstallStr,
-    demoCodeEntries
-  } = options
-
   const sfc = `
     <template>
       <td-doc-content ref="tdDocContent" page-status="hidden">
@@ -60,46 +52,11 @@ function generateComponentSfc (options, mdSegment) {
     </template>
 
     <script>
-      ${demoDefsStr}
-      ${demoCodesDefsStr}
-      import Prismjs from 'prismjs';
-      import { computed } from 'vue';
-      import { activeChartFramework } from '@/components/framework-preview/framework-preview';
-      import { normalizeFramework } from '@/utils/chart-framework';
-      import { inlineDemoOptions } from '@/utils/demo-source';
-      import DeferRender from '@/components/defer-render.vue'
-
-      const demoSources = { ${demoCodeEntries} };
-      const demoCodeKeys = Object.keys(demoSources);
+      ${demoScript(options)}
 
       export default {
-
-        components: {
-          DeferRender,
-          ${demoInstallStr}
-        },
-
-        inject: ['themeData'],
-
-        provide() {
-          return { [activeChartFramework]: computed(() => this.renderedFramework) };
-        },
-
-        data() {
-          return {
-            renderedFramework: null,
-            frameworkRequest: 0,
-            ${[
-    ...demoCodeInstallStr.split(',').filter(Boolean).map(name => `${name}: ''`),
-    `theme: { ${demoInstallStr.split(',').map(name => `${name}: 'light'`)} }`
-  ].filter(_ => _).join(',')}
-          };
-        },
-
+        ${demoBindings(options)}
         computed: {
-          selectedFramework() {
-            return this.tab === 'demo' ? normalizeFramework(this.$route.query.framework) : null;
-          },
           lastUpdated() {
             if (this.tab === 'design') return ${mdSegment.designDocLastUpdated};
             return ${mdSegment.lastUpdated};
@@ -128,41 +85,6 @@ function generateComponentSfc (options, mdSegment) {
               this.$refs.tdDocHeader.spline = meta.spline
             }
           },
-          onThemeChange (key, { detail }) {
-            this.theme[key] = detail.value
-          },
-          async changeDemoCode () {
-            const request = ++this.frameworkRequest;
-            const framework = this.selectedFramework;
-            if (!framework || framework === this.renderedFramework) return;
-
-            try {
-              const codes = await Promise.all(demoCodeKeys.map(async key => {
-                const demo = demoSources[key];
-                const [{ default: source }] = await Promise.all([
-                  demo[framework](),
-                  demo.preview.preloadFramework(framework)
-                ]);
-                return inlineDemoOptions(source, demo.options);
-              }));
-              if (request !== this.frameworkRequest) return;
-              demoCodeKeys.forEach((key, index) => { this[key] = codes[index]; });
-              this.renderedFramework = framework;
-            } catch (error) {
-              if (request === this.frameworkRequest) {
-                console.error('Could not load chart examples', error);
-                this.$message.error('示例加载失败，请刷新后重试');
-              }
-            }
-          }
-        },
-
-        watch: {
-          selectedFramework: 'changeDemoCode'
-        },
-
-        beforeUnmount() {
-          this.frameworkRequest++;
         },
 
         mounted() {
@@ -182,8 +104,6 @@ function generateComponentSfc (options, mdSegment) {
           this.pageInit();
           Prismjs.highlightAll();
 
-          this.changeDemoCode()
-    
           this.$emit('loaded', () => {
             tdDocContent.pageStatus = 'show';
           });
@@ -194,14 +114,7 @@ function generateComponentSfc (options, mdSegment) {
   return sfc
 }
 
-function genenrateDocSfc (options, mdSegment) {
-  const {
-    demoDefsStr,
-    demoCodesDefsStr,
-    demoInstallStr,
-    demoCodeInstallStr
-  } = options
-
+function generateDocSfc (options, mdSegment) {
   const sfc = `
     <template>
       <td-doc-content ref="tdDocContent" page-status="hidden">
@@ -226,22 +139,10 @@ function genenrateDocSfc (options, mdSegment) {
     </template>
 
     <script>
-      ${demoDefsStr}
-      ${demoCodesDefsStr}
-      import Prismjs from 'prismjs';
+      ${demoScript(options)}
 
       export default {
-
-        components: {
-          ${demoInstallStr}
-        },
-
-        data() {
-          return {
-            ${demoCodeInstallStr}
-          };
-        },
-
+        ${demoBindings(options)}
         computed: {
           lastUpdated() {
             if (this.tab === 'design') return ${mdSegment.designDocLastUpdated};
@@ -297,6 +198,25 @@ function genenrateDocSfc (options, mdSegment) {
     </script>
     `
   return sfc
+}
+
+function demoScript ({ demoDefsStr, demoCodeEntries }) {
+  return `
+    ${demoDefsStr}
+    import ChartDocDemo from '@/components/chart-doc-demo.vue';
+    import Prismjs from 'prismjs';
+
+    const demoSources = { ${demoCodeEntries} };
+  `
+}
+
+function demoBindings ({ demoInstallStr }) {
+  return `
+    components: { ChartDocDemo, ${demoInstallStr} },
+    setup() {
+      return { demoSources };
+    },
+  `
 }
 
 // 解析 markdown 内容

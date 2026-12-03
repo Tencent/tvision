@@ -1,7 +1,6 @@
-import { defineComponent, h, inject, onBeforeUnmount, onMounted, ref, shallowRef, Transition, watch, watchEffect } from 'vue'
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, Transition, watch, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { normalizeFramework } from '@/utils/chart-framework'
-import { activeChartFramework } from './framework-preview'
 
 function mountComponent (mount) {
   return defineComponent({
@@ -36,7 +35,7 @@ export function createDemoEntryPreview (entries) {
   const pending = new Map()
   const loaded = new Map()
 
-  function preloadFramework (framework) {
+  function loadFramework (framework) {
     if (!pending.has(framework)) {
       pending.set(framework, loadComponent(framework, entries[framework]).then(component => {
         loaded.set(framework, component)
@@ -50,16 +49,15 @@ export function createDemoEntryPreview (entries) {
     return pending.get(framework)
   }
 
-  return Object.assign(defineComponent({
+  return defineComponent({
     name: 'DemoEntryPreview',
     props: { theme: { type: String, default: 'tvision' } },
     setup (props) {
       const route = useRoute()
-      const providedFramework = inject(activeChartFramework, null)
       const active = shallowRef(null)
 
       watchEffect(onCleanup => {
-        const framework = providedFramework ? providedFramework.value : normalizeFramework(route.query.framework)
+        const framework = normalizeFramework(route.query.framework)
         if (!framework || active.value?.framework === framework) return
 
         if (loaded.has(framework)) {
@@ -69,7 +67,7 @@ export function createDemoEntryPreview (entries) {
 
         let current = true
         onCleanup(() => { current = false })
-        preloadFramework(framework).then(component => {
+        loadFramework(framework).then(component => {
           if (current) active.value = { framework, component }
         }).catch(error => {
           if (current) console.error('Could not load demo entry', error)
@@ -89,5 +87,5 @@ export function createDemoEntryPreview (entries) {
         ])
       ])
     }
-  }), { preloadFramework })
+  })
 }

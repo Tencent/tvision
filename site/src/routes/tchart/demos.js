@@ -11,7 +11,7 @@ export default function getDemoRoutes () {
       name: path,
       component: () => import('@/pages/tchart/demos/index.vue'),
       props: { demo: defineAsyncComponent(load) },
-      meta: { chartFramework: true, documentTitle: `${slug} - TVision` }
+      meta: { documentTitle: `${slug} - TVision` }
     }
   })
 }

@@ -47,7 +47,7 @@ const exampleRoutes = getExampleRoutes(TCHART_ROUTE_PREFIX)
 
 const chartRoutes = processRoutes(exampleRoutes.docs)
 
-const oldChartRoutes = chartRoutes.filter(route => route.meta.chartFramework).map(route => ({
+const oldChartRoutes = chartRoutes.filter(route => route.meta.chartExample).map(route => ({
   path: `${TCHART_ROUTE_PREFIX}/chart/${route.path.split('/').pop()}`,
   redirect: ({ query, hash }) => ({ path: route.path, query, hash })
 }))
@@ -76,6 +76,6 @@ export default {
       },
       component: () => import('@/pages/tchart/examples/index.vue'),
       children: [...chartRoutes, ...oldChartRoutes]
-    },
+    }
   ]
 }

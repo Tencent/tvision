@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { createApp } from 'vue';
+import { createApp, defineAsyncComponent } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import {
   Button, Col, ColorPicker, Divider, Drawer, Form, FormItem, Icon, InputNumber,
@@ -15,7 +15,6 @@ import 'tdesign-vue-next/es/style/index.css';
 // import site webcomponents
 import '@tdesign/site-components/lib/site.es.js';
 import TVisionFooter from './tvision-site-components/footer';
-import FrameworkChartPreview from './components/framework-preview/framework-preview';
 import './tvision-site-components/td-logo';
 import './tvision-site-components/td-header';
 import './tvision-site-components/td-header/td-collapse-menu';
@@ -26,8 +25,7 @@ import './style/style.css'; // override some td style
 
 const app = createApp(App);
 app.component('tvision-footer', TVisionFooter);
-// Load the selected framework only when a chart is rendered.
-app.component('TvisionCharts', FrameworkChartPreview);
+app.component('TvisionCharts', defineAsyncComponent(() => import('tvision-charts-vue-next')));
 [
   Button, Col, ColorPicker, Divider, Drawer, Form, FormItem, Icon, InputNumber,
   Popup, RadioButton, RadioGroup, Row, Slider, Switch, Tooltip,

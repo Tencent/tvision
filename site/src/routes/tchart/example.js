@@ -248,10 +248,12 @@ export default (prefix) => {
             },
             component: () => import('@tchart-demo/topo/topo.md')
           }
-        ].map(item => item.name === 'Overview' ? item : {
-          ...item,
-          meta: { ...item.meta, chartFramework: true }
-        })
+        ].map(item => item.name === 'Overview'
+          ? item
+          : {
+            ...item,
+            meta: { ...item.meta, chartExample: true }
+          })
       }
     ]
   }

@@ -1,15 +1,7 @@
 <template>
   <td-doc-layout>
     <tvision-header slot="header" framework="site" />
-    <td-doc-aside ref="tdDocAside" title="桌面图表库">
-      <div class="TDesign-doc-aside__extra-example" slot="extra">
-        <t-radio-group size="medium" :value="currentFramework" @change="onFrameworkChange">
-          <t-radio-button value="native">原生</t-radio-button>
-          <t-radio-button value="vue">Vue</t-radio-button>
-          <t-radio-button value="react">React</t-radio-button>
-        </t-radio-group>
-      </div>
-    </td-doc-aside>
+    <td-doc-aside ref="tdDocAside" title="桌面图表库" />
     <router-view :style="contentStyle" @loaded="contentLoaded" />
     <theme-generator v-if="showThemeGenerator" />
   </td-doc-layout>
@@ -20,7 +12,6 @@ import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 import pageLoadMixin from '../../mixins/page-load.js'
 import ThemeGenerator from '../../../components/theme-generator'
-import { normalizeFramework } from '@/utils/chart-framework'
 
 const { docs: tchartExamples } = JSON.parse(JSON.stringify(getExampleRoutes(TCHART_ROUTE_PREFIX)).replace(/component:.+/g, ''))
 
@@ -49,14 +40,11 @@ export default {
   },
 
   computed: {
-    currentFramework () {
-      return normalizeFramework(this.$route.query.framework)
-    },
     asideList () {
       return tchartExamples
     },
     showThemeGenerator () {
-      return this.$route.meta.chartFramework
+      return this.$route.meta.chartExample
     }
   },
 
@@ -73,12 +61,7 @@ export default {
       }
 
       this.loaded = false
-      this.$router.push({
-        path: detail,
-        query: {
-          framework: this.currentFramework === 'native' ? undefined : this.currentFramework
-        }
-      })
+      this.$router.push({ path: detail })
       window.scrollTo(0, 0)
     }
   },
@@ -91,38 +74,7 @@ export default {
       if (light) this.themeData.light = light
       if (dark) this.themeData.dark = dark
       if (current) this.themeData.current = current
-    },
-    onFrameworkChange (value, { e } = {}) {
-      e?.stopPropagation()
-      if (value === this.currentFramework) return
-      this.$router.push({
-        path: this.$route.path,
-        query: {
-          ...this.$route.query,
-          framework: value === 'native' ? undefined : value
-        },
-        hash: this.$route.hash
-      })
     }
   }
 }
 </script>
-
-<style lang="less">
-.TDesign-doc-aside__extra-example {
-  margin-bottom: 16px;
-
-  .t-radio-group {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow: hidden;
-
-    .t-radio-button {
-      flex: 1;
-      padding-left: 0;
-      padding-right: 0;
-      justify-content: center;
-    }
-  }
-}
-</style>
