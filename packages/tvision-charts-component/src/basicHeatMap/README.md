@@ -8,11 +8,11 @@
 
 ### 基础热力图
 
-[Example: 基础热力图](./_example/Basic.jsx)
+[Example: 基础热力图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHeatMap/Basic.jsx)
 
 ### 定制桶的数量和圆角
 
-[Example: 定制桶的数量和圆角](./_example/CustomRoundHeatMap.jsx)
+[Example: 定制桶的数量和圆角](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHeatMap/CustomRoundHeatMap.jsx)
 
 ## 组件属性
 

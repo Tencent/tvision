@@ -8,11 +8,11 @@
 
 ### 基础漏斗图
 
-[Example: 基础漏斗图](./_example/Basic.jsx)
+[Example: 基础漏斗图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicFunnel/Basic.jsx)
 
 ### 带间隙漏斗图
 
-[Example: 带间隙漏斗图](./_example/SpaceFunnel.jsx)
+[Example: 带间隙漏斗图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicFunnel/SpaceFunnel.jsx)
 
 ## 组件属性
 

@@ -8,23 +8,23 @@
 
 ### 香港地图
 
-[Example: 香港地图](./_example/Basic.jsx)
+[Example: 香港地图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/Basic.jsx)
 
 ### 中国地图-南海诸岛
 
-[Example: 中国地图-南海诸岛](./_example/ChinaMapEx.jsx)
+[Example: 中国地图-南海诸岛](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/ChinaMapEx.jsx)
 
 ### 中国地图-带Node和link
 
-[Example: 中国地图-带Node和link](./_example/ChinaMapNodeLink.jsx)
+[Example: 中国地图-带Node和link](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/ChinaMapNodeLink.jsx)
 
 ### 中国地图
 
-[Example: 中国地图](./_example/ChinaMap.jsx)
+[Example: 中国地图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/ChinaMap.jsx)
 
 ### 世界地图
 
-[Example: 世界地图](./_example/WorldMap.jsx)
+[Example: 世界地图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/WorldMap.jsx)
 
 ## 组件属性
 

@@ -16,7 +16,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "dev": "webpack serve --config ./webpack/webpack.dev.js",
+    "dev": "pnpm -w dev:site --open /legacy/core/demo/index.html",
     "build": "rimraf ./dist && webpack --config ./webpack/webpack.prod.js && tsc --p tsconfig.json --declaration --emitDeclarationOnly && tsc -p tsconfig.export.json",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
@@ -57,7 +57,6 @@
     "uglifyjs-webpack-plugin": "^2.2.0",
     "webpack": "^5.64.4",
     "webpack-cli": "^4.9.1",
-    "webpack-dev-server": "^4.6.0",
     "webpack-merge": "^5.8.0"
   },
   "dependencies": {

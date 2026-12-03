@@ -58,6 +58,11 @@ export default {
   redirect: '/tchart/chart',
   component: () => import('@/pages/tchart/index.vue'),
   children: [
+    {
+      path: 'demos/legacy',
+      component: () => import('@/pages/tchart/demos/legacy.vue'),
+      meta: { documentTitle: '历史示例 - TVision' }
+    },
     ...getDemoRoutes(),
     {
       path: '/tchart/docs',

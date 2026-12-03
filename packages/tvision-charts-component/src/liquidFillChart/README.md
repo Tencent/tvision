@@ -8,11 +8,11 @@
 
 ### 基础水球图
 
-[Example: 基础水球图](./_example/Basic.jsx)
+[Example: 基础水球图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/liquidFillChart/Basic.jsx)
 
 ### 阈值水球图
 
-[Example: 阈值水球图](./_example/Basicx.jsx)
+[Example: 阈值水球图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/liquidFillChart/Basicx.jsx)
 
 ## 组件属性
 

@@ -8,5 +8,5 @@
 
 ### 桑基图
 
-[Example: 桑基图](./_example/Basic.jsx)
+[Example: 桑基图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicSankey/Basic.jsx)
 

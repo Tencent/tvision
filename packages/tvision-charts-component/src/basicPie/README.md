@@ -8,27 +8,27 @@
 
 ### 基础饼图
 
-[Example: 基础饼图](./_example/Basic.jsx)
+[Example: 基础饼图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/Basic.jsx)
 
 ### 带间隔饼图
 
-[Example: 带间隔饼图](./_example/SpacePic.jsx)
+[Example: 带间隔饼图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/SpacePic.jsx)
 
 ### 甜甜圈图
 
-[Example: 甜甜圈图](./_example/DonutPic.jsx)
+[Example: 甜甜圈图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/DonutPic.jsx)
 
 ### 带间隔甜甜圈图
 
-[Example: 带间隔甜甜圈图](./_example/SpaceDonutPic.jsx)
+[Example: 带间隔甜甜圈图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/SpaceDonutPic.jsx)
 
 ### 带标签饼图
 
-[Example: 带标签饼图](./_example/LabelPic.jsx)
+[Example: 带标签饼图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/LabelPic.jsx)
 
 ### 通用玫瑰图
 
-[Example: 通用玫瑰图](./_example/RosePic.jsx)
+[Example: 通用玫瑰图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/RosePic.jsx)
 
 ## 组件属性
 

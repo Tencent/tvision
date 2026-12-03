@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:0px;">
+        <button onclick="zoomLarge()">放大</button>
+        <button onclick="zoomSmall()">缩小</button>
+        <button onclick="deleteNode()">删除</button>
+    </div>
+
+    <div id="test" style="height:200px;width: 300px;position:absolute;padding:0px;margin: 0px;background-color: #363636;"></div>
+</body>
+<script src="/legacy/core/dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var chart = new TCharts('topo', document.getElementById('test'));
+        chart.setOption({
+            //如果需要定制节点label的最大长度，在props中增加node配置
+            hideScroll: true,
+        }, 'dark');
+        window.chart = chart;
+        const nodesGroup1 = [];
+        const nodesGroupStart ={x: 200, y:200}
+        let count = 0;
+        nodesGroup1.push({ group: 'groups', data: { id: 'g1', name:'AZ1',collapsed:false }, position: { x: 200, y: 100 }, style:{width:60, height:60, image:'subnet', border: 1, lineDash:[2, 2], paddings:{
+            paddingTop: 10,
+            paddingBottom: 10,
+            paddingLeft: 10,
+            paddingRight: 10,  
+         },
+         labelPosition:'top',
+        } });
+        for(let i=0; i< 14 * 7; i++) {
+           if(i % 14 ===0){
+            nodesGroupStart.y =  nodesGroupStart.y + 10;
+            nodesGroupStart.x = 200;
+            count++;
+           }else{
+            const offset = (count%2 === 0)?6:0;
+            let color = "#37425E";
+            if( i< 18){
+                color = '#FF9A3D';
+            } else if(i < 40){
+                color = '#DBBA37';
+            }
+            nodesGroup1.push({
+                group: 'nodes', data: {id: `node${i}`, name: '',parentId: 'g1', grabbable: false},
+                position: { x: nodesGroupStart.x + offset + (i % 14) * 12 , y: nodesGroupStart.y }, style: { shape: 'polygon', width: 10, height: 10, color, border: 2, imageStyle: 'auto', background: {} }
+            })
+           }
+        }
+        chart.network.add(nodesGroup1);
+    };
+    window.zoomLevel = 1;
+    function zoomLarge() {
+        ;
+        // window.zoomLevel = window.zoomLevel * 2;
+        window.chart.network.zoom(2)
+    }
+
+    function zoomSmall() {
+        ;
+        // window.zoomLevel = window.zoomLevel/2;
+        window.chart.network.zoom(0.5)
+    }
+    function deleteNode() {
+        window.chart.network.remove('n0')
+    }
+</script>
+
+</html>

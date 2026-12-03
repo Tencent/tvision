@@ -8,19 +8,19 @@
 
 ### 基础数字图
 
-[Example: 基础数字图](./_example/Basic.jsx)
+[Example: 基础数字图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/Basic.jsx)
 
 ### 隐藏趋势线
 
-[Example: 隐藏趋势线](./_example/LineStat.jsx)
+[Example: 隐藏趋势线](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/LineStat.jsx)
 
 ### 带阈值数字图
 
-[Example: 带阈值数字图](./_example/ThresholdStat.jsx)
+[Example: 带阈值数字图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/ThresholdStat.jsx)
 
 ### 带副标题（subTitle）
 
-[Example: 带副标题](./_example/WithSubTitle.jsx)
+[Example: 带副标题](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/WithSubTitle.jsx)
 
 ## 副标题（subTitle）说明
 

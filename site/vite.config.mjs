@@ -3,9 +3,10 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, transformWithEsbuild } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
+import legacyDemos from './plugin-legacy-demos.mjs'
 import tdocPlugin from './plugin-tdoc/index.js'
 
-const reactDemo = /\/src\/demos\/.*\/react\.jsx$/
+const reactDemo = /\/src\/(?:demos\/.*\/react\.jsx|legacy\/.*\.[jt]sx)$/
 
 const siteDir = fileURLToPath(new URL('.', import.meta.url))
 
@@ -24,7 +25,7 @@ export default ({ mode }) => {
     },
     resolve: {
       dedupe: ['vue', 'react', 'react-dom'],
-      extensions: ['.js', '.ts', '.mjs', '.vue'],
+      extensions: ['.js', '.ts', '.mjs', '.vue', '.jsx', '.tsx'],
       alias: [
         // Use the local core without changing published package manifests.
         { find: /^tvision-charts$/, replacement: path.resolve(siteDir, '../packages/tvision-charts/dist/esm/index.js') },
@@ -41,7 +42,10 @@ export default ({ mode }) => {
       rollupOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),
-          contributor: path.resolve(siteDir, 'contributor.html')
+          contributor: path.resolve(siteDir, 'contributor.html'),
+          legacyReact: path.resolve(siteDir, 'legacy/react/index.html'),
+          legacyVue: path.resolve(siteDir, 'legacy/vue/index.html'),
+          legacyComponent: path.resolve(siteDir, 'legacy/component/index.html')
         }
       }
     },
@@ -68,10 +72,11 @@ export default ({ mode }) => {
         enforce: 'pre',
         transform (source, id) {
           if (!reactDemo.test(id)) return
-          return transformWithEsbuild(source, id, { loader: 'jsx', jsx: 'transform' })
+          return transformWithEsbuild(source, id, { loader: id.endsWith('.tsx') ? 'tsx' : 'jsx', jsx: 'transform' })
         }
       },
       vueJsx({ exclude: reactDemo }),
+      legacyDemos(),
       tdocPlugin()
     ],
   })

@@ -2,6 +2,6 @@
 
 ## 开发
 
-先在仓库根目录运行 `pnpm --filter tvision-charts build`，生成封装包构建所需的核心包和类型声明。
+在当前目录运行 `pnpm dev`，由站点构建工作区依赖并打开包示例。
 
-在当前目录运行 `pnpm dev` 启动示例开发服务，运行 `pnpm build` 构建 npm 库。
+单独构建 npm 库时，先在仓库根目录运行 `pnpm --filter tvision-charts build`，再在当前目录运行 `pnpm build`。
