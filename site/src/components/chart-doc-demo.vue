@@ -3,25 +3,12 @@
     <DeferRender
       :auto="true"
       class="chart-doc-demo__preview"
-      :class="{ 'chart-doc-demo__preview--dark': darkPreview }"
       data-preview-framework="vue"
     >
       <slot :theme="chartTheme" />
     </DeferRender>
 
     <div class="chart-doc-demo__actions" role="group" aria-label="示例操作">
-      <t-tooltip :content="themeLabel" placement="top">
-        <button
-          type="button"
-          class="chart-doc-demo__action"
-          aria-label="深色预览"
-          :aria-pressed="darkPreview"
-          @click="darkPreview = !darkPreview"
-        >
-          <SunnyIcon v-if="darkPreview" aria-hidden="true" />
-          <MoonIcon v-else aria-hidden="true" />
-        </button>
-      </t-tooltip>
       <t-tooltip content="在新窗口打开" placement="top">
         <a
           class="chart-doc-demo__action"
@@ -91,7 +78,7 @@
 <script setup>
 /* global defineProps */
 import { computed, inject, ref, useId, watch } from 'vue'
-import { CodeIcon, CopyIcon, JumpIcon, MoonIcon, SunnyIcon } from 'tdesign-icons-vue-next'
+import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRouter } from 'vue-router'
 import Prism from 'prismjs'
@@ -106,24 +93,23 @@ const props = defineProps({
 })
 
 const frameworks = [
-  { value: 'vue', label: 'Vue 3', language: 'markup' },
   { value: 'native', label: '原生 JS', language: 'javascript' },
+  { value: 'vue', label: 'Vue 3', language: 'markup' },
   { value: 'react', label: 'React', language: 'jsx' }
 ]
 
 const router = useRouter()
+const siteTheme = inject('siteTheme')
 const themeData = inject('themeData', { light: 'tvision', dark: 'tvision.dark' })
 const codeId = useId()
 const framework = ref('vue')
-const darkPreview = ref(false)
 const showCode = ref(false)
 const source = ref(null)
 const sourceError = ref(false)
 const sources = new Map()
 
-const themeLabel = computed(() => darkPreview.value ? '切换浅色预览' : '切换深色预览')
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
-const chartTheme = computed(() => themeData[darkPreview.value ? 'dark' : 'light'])
+const chartTheme = computed(() => themeData[siteTheme.value])
 const standaloneUrl = computed(() => router.resolve({
   name: 'chart-demo',
   params: { category: props.category, slug: props.slug },
@@ -208,10 +194,6 @@ async function copyCode () {
   padding: 16px;
 }
 
-.chart-doc-demo__preview--dark {
-  background: #242424;
-}
-
 .chart-doc-demo__actions {
   display: flex;
   justify-content: flex-end;
@@ -236,7 +218,7 @@ async function copyCode () {
   cursor: pointer;
 }
 
-.chart-doc-demo__action:is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+.chart-doc-demo__action:is(:hover, :focus-visible, [aria-expanded="true"]) {
   background: var(--td-bg-color-container-hover);
   color: var(--td-text-color-primary);
 }

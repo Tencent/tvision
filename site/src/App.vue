@@ -1,13 +1,27 @@
 <template>
   <td-doc-layout direction="column">
-    <tvision-header framework="site" :style="headerStyle" />
+    <tvision-header framework="site" :disabledTheme.prop="false" :style="headerStyle" />
     <router-view />
   </td-doc-layout>
 </template>
 
 <script>
+import { onBeforeUnmount, provide, ref } from 'vue'
+import { watchHtmlMode } from './tvision-site-components/utils'
 import { addMeta } from './utils/meta'
 export default {
+  setup () {
+    const saved = localStorage.getItem('--tdesign-theme')
+    const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    const siteTheme = ref(saved === 'light' || saved === 'dark' ? saved : preferred)
+    document.documentElement.setAttribute('theme-mode', siteTheme.value)
+    const observer = watchHtmlMode(theme => {
+      siteTheme.value = theme === 'dark' ? 'dark' : 'light'
+    })
+    provide('siteTheme', siteTheme)
+    onBeforeUnmount(() => observer.disconnect())
+  },
+
   computed: {
     headerStyle () {
       const { name } = this.$route

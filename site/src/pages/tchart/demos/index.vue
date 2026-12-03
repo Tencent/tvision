@@ -1,6 +1,6 @@
 <template>
   <main class="standalone-chart-demo">
-    <component :is="demo" v-if="demo" theme="tvision" />
+    <component :is="demo" v-if="demo" :theme="chartTheme" />
     <template v-else-if="categoryDemos && !slug">
       <h1>{{ category }} 示例</h1>
       <ul>
@@ -22,7 +22,7 @@
 
 <script setup>
 /* global defineProps */
-import { computed, watch } from 'vue'
+import { computed, inject, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import categories from '@/demos/registry'
 import { normalizeFramework } from '@/utils/chart-framework'
@@ -33,6 +33,8 @@ const props = defineProps({
 })
 
 const route = useRoute()
+const siteTheme = inject('siteTheme')
+const chartTheme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
 const categoryDemos = computed(() => categories.get(props.category))
 const demo = computed(() => categoryDemos.value?.get(props.slug))
 const framework = computed(() => route.query.framework ? normalizeFramework(route.query.framework) : undefined)

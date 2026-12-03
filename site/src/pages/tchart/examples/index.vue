@@ -1,6 +1,6 @@
 <template>
   <td-doc-layout>
-    <tvision-header slot="header" framework="site" />
+    <tvision-header slot="header" framework="site" :disabledTheme.prop="false" />
     <td-doc-aside ref="tdDocAside" title="桌面图表库" />
     <router-view :style="contentStyle" @loaded="contentLoaded" />
     <theme-generator v-if="showThemeGenerator" />

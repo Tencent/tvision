@@ -82,7 +82,7 @@ export default {
   &__placeholder {
     width: 100%;
     height: 100%;
-    background-color: #f3f3f3;
+    background-color: var(--td-bg-color-secondarycontainer, #f3f3f3);
   }
 }
 </style>

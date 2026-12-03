@@ -1,6 +1,6 @@
 <template>
   <td-doc-layout>
-    <tvision-header slot="header" framework="site" />
+    <tvision-header slot="header" framework="site" :disabledTheme.prop="false" />
     <td-doc-aside ref="tdDocAside" title="桌面图表库">
       <div slot="extra">
         <div class="TDesign-doc-aside__block">

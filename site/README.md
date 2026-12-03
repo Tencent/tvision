@@ -28,7 +28,7 @@ pnpm build:site
 
 新增目录后可在 `/tchart/demos/<分类>` 查看该分类下的独立示例，并通过 `/tchart/demos/<分类>/<名称>` 直达单个示例。例如 `/tchart/demos/line/dynamic-options?framework=react`。独立页从示例目录自动收集入口。
 
-在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，就会按 Markdown 的顺序出现在官网图表页。只用于独立调试的示例无需加入 Markdown。官网图表页如 `/tchart/line`，每个示例的代码标签默认选择 Vue 3。「复制代码」和「在新窗口打开」均使用当前标签所选的框架。
+在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，就会按 Markdown 的顺序出现在官网图表页。只用于独立调试的示例无需加入 Markdown。官网图表页如 `/tchart/line`，代码标签依次为原生 JS、Vue 3、React，默认选择 Vue 3。图表预览和代码区跟随网站主题。「复制代码」和「在新窗口打开」均使用当前标签所选的框架。
 
 快速开始页 `/tchart/intro/quick-start` 有独立的框架导航。安装指南链接可使用 `?framework=vue` 或 `?framework=react` 直达。图表页固定用 Vue 3 预览，独立 Demo 页通过 `?framework=` 选择运行框架。
 
