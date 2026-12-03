@@ -50,7 +50,8 @@
           :tabindex="framework === tab.value ? 0 : -1"
           :aria-selected="framework === tab.value"
           :aria-controls="codeId + '-panel-' + tab.value"
-          @click="framework = tab.value"
+          :aria-busy="!sourceError && requestedFramework === tab.value && requestedFramework !== framework"
+          @click="requestedFramework = tab.value"
           @keydown="navigateTabs($event, index)"
         >
           {{ tab.label }}
@@ -103,6 +104,7 @@ const siteTheme = inject('siteTheme')
 const themeData = inject('themeData', { light: 'tvision', dark: 'tvision.dark' })
 const codeId = useId()
 const framework = ref('vue')
+const requestedFramework = ref(framework.value)
 const showCode = ref(false)
 const source = ref(null)
 const sourceError = ref(false)
@@ -131,7 +133,7 @@ function navigateTabs (event, index) {
 
   if (nextIndex === undefined) return
   event.preventDefault()
-  framework.value = frameworks[nextIndex].value
+  requestedFramework.value = frameworks[nextIndex].value
   event.currentTarget.parentElement.children[nextIndex].focus()
 }
 
@@ -148,18 +150,26 @@ function getCode (framework) {
   return sources.get(framework)
 }
 
-watch([showCode, framework], async ([expanded, selected], _, onCleanup) => {
-  if (!expanded) return
+watch([showCode, requestedFramework], async ([expanded, selected], _, onCleanup) => {
+  if (!expanded || (source.value !== null && selected === framework.value)) return
 
   let current = true
   onCleanup(() => { current = false })
-  source.value = null
   sourceError.value = false
   try {
     const code = await getCode(selected)
-    if (current) source.value = code
+    if (!current) return
+
+    framework.value = selected
+    source.value = code
   } catch {
-    if (current) sourceError.value = true
+    if (!current) return
+    if (source.value === null) {
+      sourceError.value = true
+    } else {
+      requestedFramework.value = framework.value
+      MessagePlugin.error('代码加载失败，请重试')
+    }
   }
 })
 
