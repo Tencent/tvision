@@ -81,7 +81,8 @@ import DeferRender from './defer-render.vue'
 import { inlineDemoOptions } from '@/utils/demo-source'
 
 const props = defineProps({
-  demoRoute: { type: String, required: true },
+  category: { type: String, required: true },
+  slug: { type: String, required: true },
   sources: { type: Object, required: true }
 })
 
@@ -103,7 +104,8 @@ const sources = new Map()
 
 const chartTheme = computed(() => themeData[darkPreview.value ? 'dark' : 'light'])
 const standaloneUrl = computed(() => router.resolve({
-  name: props.demoRoute,
+  name: 'chart-demo',
+  params: { category: props.category, slug: props.slug },
   query: { framework: framework.value }
 }).href)
 const highlightedCode = computed(() => {

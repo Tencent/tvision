@@ -1,6 +1,6 @@
 import getDocsRoutes from './docs'
 import getExampleRoutes from './example'
-import getDemoRoutes from './demos'
+import chartDemoRoute from './demos'
 
 function processRoutes (docs) {
   let docsRoutes = []
@@ -63,7 +63,7 @@ export default {
       component: () => import('@/pages/tchart/demos/legacy.vue'),
       meta: { documentTitle: '历史示例 - TVision' }
     },
-    ...getDemoRoutes(),
+    chartDemoRoute,
     {
       path: '/tchart/docs',
       redirect: findFirstPath(docsRoutes.option),

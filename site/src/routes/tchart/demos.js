@@ -1,17 +1,7 @@
-import { defineAsyncComponent } from 'vue'
-
-const demos = import.meta.glob('@/demos/*/*/preview.vue')
-
-export default function getDemoRoutes () {
-  return Object.entries(demos).map(([file, load]) => {
-    const [, category, slug] = file.match(/\/([^/]+)\/([^/]+)\/preview\.vue$/)
-    const path = `demos/${category}/${slug}`
-    return {
-      path,
-      name: path,
-      component: () => import('@/pages/tchart/demos/index.vue'),
-      props: { demo: defineAsyncComponent(load) },
-      meta: { documentTitle: `${slug} - TVision` }
-    }
-  })
+export default {
+  name: 'chart-demo',
+  path: 'demos/:category/:slug?',
+  component: () => import('@/pages/tchart/demos/index.vue'),
+  props: true,
+  meta: { documentTitle: '图表示例 - TVision' }
 }
