@@ -9,29 +9,47 @@
       <slot :theme="chartTheme" />
     </DeferRender>
 
-    <div class="chart-doc-demo__actions">
-      <t-button size="small" variant="text" :aria-pressed="darkPreview" @click="darkPreview = !darkPreview">
-        深色预览
-      </t-button>
-      <t-button
-        size="small"
-        variant="text"
-        :href="standaloneUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        在新窗口打开
-      </t-button>
-      <t-button size="small" variant="text" @click="copyCode">复制代码</t-button>
-      <t-button
-        size="small"
-        variant="text"
-        :aria-expanded="showCode"
-        :aria-controls="codeId"
-        @click="showCode = !showCode"
-      >
-        {{ showCode ? '收起代码' : '查看代码' }}
-      </t-button>
+    <div class="chart-doc-demo__actions" role="group" aria-label="示例操作">
+      <t-tooltip :content="themeLabel" placement="top">
+        <button
+          type="button"
+          class="chart-doc-demo__action"
+          aria-label="深色预览"
+          :aria-pressed="darkPreview"
+          @click="darkPreview = !darkPreview"
+        >
+          <SunnyIcon v-if="darkPreview" aria-hidden="true" />
+          <MoonIcon v-else aria-hidden="true" />
+        </button>
+      </t-tooltip>
+      <t-tooltip content="在新窗口打开" placement="top">
+        <a
+          class="chart-doc-demo__action"
+          aria-label="在新窗口打开"
+          :href="standaloneUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <JumpIcon aria-hidden="true" />
+        </a>
+      </t-tooltip>
+      <t-tooltip content="复制代码" placement="top">
+        <button type="button" class="chart-doc-demo__action" aria-label="复制代码" @click="copyCode">
+          <CopyIcon aria-hidden="true" />
+        </button>
+      </t-tooltip>
+      <t-tooltip :content="codeLabel" placement="top">
+        <button
+          type="button"
+          class="chart-doc-demo__action"
+          :aria-label="codeLabel"
+          :aria-expanded="showCode"
+          :aria-controls="codeId"
+          @click="showCode = !showCode"
+        >
+          <CodeIcon aria-hidden="true" />
+        </button>
+      </t-tooltip>
     </div>
 
     <div v-show="showCode" :id="codeId" class="chart-doc-demo__code">
@@ -73,6 +91,7 @@
 <script setup>
 /* global defineProps */
 import { computed, inject, ref, useId, watch } from 'vue'
+import { CodeIcon, CopyIcon, JumpIcon, MoonIcon, SunnyIcon } from 'tdesign-icons-vue-next'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRouter } from 'vue-router'
 import Prism from 'prismjs'
@@ -102,6 +121,8 @@ const source = ref(null)
 const sourceError = ref(false)
 const sources = new Map()
 
+const themeLabel = computed(() => darkPreview.value ? '切换浅色预览' : '切换深色预览')
+const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => themeData[darkPreview.value ? 'dark' : 'light'])
 const standaloneUrl = computed(() => router.resolve({
   name: 'chart-demo',
@@ -193,11 +214,38 @@ async function copyCode () {
 
 .chart-doc-demo__actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px;
-  padding: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
   border-top: 1px solid var(--td-component-border);
+}
+
+.chart-doc-demo__action {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--td-radius-medium);
+  background: transparent;
+  color: var(--td-text-color-secondary);
+  font-size: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chart-doc-demo__action:is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--td-bg-color-container-hover);
+  color: var(--td-text-color-primary);
+}
+
+.chart-doc-demo__action:focus-visible,
+.chart-doc-demo__tabs button:focus-visible,
+.chart-doc-demo__code [role="tabpanel"]:focus-visible {
+  outline: 2px solid var(--td-brand-color);
+  outline-offset: -2px;
 }
 
 .chart-doc-demo__code {
@@ -205,37 +253,48 @@ async function copyCode () {
 }
 
 .chart-doc-demo__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 10rem));
+  justify-content: center;
+  padding: 0 8px;
   border-bottom: 1px solid var(--td-component-border);
 }
 
 .chart-doc-demo__tabs button {
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 8px 4px 6px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--td-text-color-secondary);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
 
+.chart-doc-demo__tabs button:hover {
+  color: var(--td-text-color-primary);
+}
+
 .chart-doc-demo__tabs button[aria-selected="true"] {
-  border-color: var(--td-brand-color);
+  border-bottom-color: var(--td-brand-color);
   color: var(--td-brand-color);
 }
 
-.chart-doc-demo__tabs button:focus-visible {
-  outline-offset: -3px;
+.chart-doc-demo__code [role="tabpanel"] {
+  background: var(--td-bg-color-secondarycontainer);
 }
 
 .chart-doc-demo__code :is(pre, p) {
   margin: 0;
-  padding: 16px;
+  padding: clamp(12px, 3vw, 28px);
+  background: transparent;
 }
 
 .chart-doc-demo__code pre {
+  max-height: 35rem;
+  border: 0;
+  border-radius: 0;
   overflow: auto;
 }
 </style>
