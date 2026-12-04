@@ -1,3 +1,4 @@
+import legacyDemoRoutes from 'virtual:legacy-demo-routes'
 import getDocsRoutes from './docs'
 import getExampleRoutes from './example'
 import demoRoutes from './demos'
@@ -59,11 +60,7 @@ export default {
   redirect: '/tchart/chart',
   component: () => import('@/pages/tchart/index.vue'),
   children: [
-    {
-      path: 'demos/legacy',
-      component: () => import('@/pages/tchart/demos/legacy.vue'),
-      meta: { documentTitle: '历史示例 - TVision' }
-    },
+    ...legacyDemoRoutes,
     ...demoRoutes,
     {
       path: '/tchart/docs',

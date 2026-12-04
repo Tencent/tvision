@@ -37,9 +37,13 @@ pnpm build:site
 
 ## 历史示例
 
-访问 `/tchart/demos/legacy` 可以按名称查找从各包迁入的示例。历史示例独立于官网图表页。
+本地开发时访问 `/tchart/demos/legacy`，可按名称查找从各包迁入的示例。默认生产构建只发布官网和现代 Demo。需要同时发布历史索引、独立 HTML 及其资源时，使用：
 
-- `site/public/legacy/native/demo/` 保存核心包 HTML 和相对路径资源。Vite 在开发和生产构建中提供本地构建的 UMD 文件。
+```sh
+SITE_INCLUDE_LEGACY=1 pnpm build:site
+```
+
+- `site/public/legacy/native/demo/` 保存核心包 HTML 和相对路径资源。Vite 在开发和显式开启历史示例的构建中提供本地构建的 UMD 文件。
 - `site/legacy/` 保存 React、Vue 和通用组件的独立 HTML 入口。对应源码在 `site/src/legacy/`。React 和 Vue 的 UMD 验证页位于 `site/public/legacy/`。
 - 通用组件的单个示例可通过 `/legacy/component/index.html?example=basicLine/Basic` 访问。原 Markdown 片段也可在历史示例页打开。
 - 各包的 `pnpm dev` 转发到站点，并打开该包对应的入口。

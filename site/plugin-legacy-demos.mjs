@@ -1,4 +1,5 @@
 import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -7,15 +8,7 @@ const fromSite = relative => fileURLToPath(new URL(relative, import.meta.url))
 const fromReactPackage = createRequire(new URL('../packages/tvision-charts-react/package.json', import.meta.url))
 const fromSitePackage = createRequire(import.meta.url)
 const archiveModule = 'virtual:legacy-demos'
-
-const assets = {
-  '/legacy/native/dist/umd/index.js': fromSite('../packages/tvision-charts/dist/umd/index.js'),
-  '/legacy/react/dist/tvision-charts-react.min.js': fromSite('../packages/tvision-charts-react/dist/tvision-charts-react.min.js'),
-  '/legacy/react/dist/react.production.min.js': fromReactPackage.resolve('react/umd/react.production.min.js'),
-  '/legacy/react/dist/react-dom.production.min.js': fromReactPackage.resolve('react-dom/umd/react-dom.production.min.js'),
-  '/legacy/vue/dist/tvision-charts-vue-next.min.js': fromSite('../packages/tvision-charts-vue-next/dist/tvision-charts-vue-next.min.js'),
-  '/legacy/vue/dist/vue.global.prod.js': fromSitePackage.resolve('vue/dist/vue.global.prod.js')
-}
+const routesModule = 'virtual:legacy-demo-routes'
 
 const mapDir = 'public/legacy/native/demo/data/'
 const sharedMaps = [
@@ -33,15 +26,36 @@ function scan (relative, extension, urlPrefix) {
     .map(file => ({ file, href: urlPrefix + file.split(path.sep).map(encodeURIComponent).join('/') }))
 }
 
-export default function legacyDemos () {
+export default function legacyDemos (includeLegacy) {
+  const assets = includeLegacy ? {
+    '/legacy/native/dist/umd/index.js': fromSite('../packages/tvision-charts/dist/umd/index.js'),
+    '/legacy/react/dist/tvision-charts-react.min.js': fromSite('../packages/tvision-charts-react/dist/tvision-charts-react.min.js'),
+    '/legacy/react/dist/react.production.min.js': fromReactPackage.resolve('react/umd/react.production.min.js'),
+    '/legacy/react/dist/react-dom.production.min.js': fromReactPackage.resolve('react-dom/umd/react-dom.production.min.js'),
+    '/legacy/vue/dist/tvision-charts-vue-next.min.js': fromSite('../packages/tvision-charts-vue-next/dist/tvision-charts-vue-next.min.js'),
+    '/legacy/vue/dist/vue.global.prod.js': fromSitePackage.resolve('vue/dist/vue.global.prod.js')
+  } : {}
+  let publicDir
   return {
     name: 'tvision-legacy-demos',
     resolveId (id) {
+      if (id === routesModule) return '\0' + id
+      if (!includeLegacy) return
       if (id === archiveModule) return '\0' + id
       const map = id.replace(/^legacy-demo-data:/, '')
       if (map !== id && sharedMaps.includes(map)) return '\0legacy-demo-data:' + map + '.js'
     },
     load (id) {
+      if (id === '\0' + routesModule) {
+        return includeLegacy
+          ? `export default [{
+              path: 'demos/legacy',
+              component: () => import('/src/pages/tchart/demos/legacy.vue'),
+              meta: { documentTitle: '历史示例 - TVision' }
+            }];`
+          : 'export default [];'
+      }
+      if (!includeLegacy) return
       if (id.startsWith('\0legacy-demo-data:')) {
         return 'export default ' + readFileSync(fromSite(mapDir + id.slice('\0legacy-demo-data:'.length, -3)), 'utf8')
       }
@@ -52,6 +66,9 @@ export default function legacyDemos () {
         .map(({ file, href }) => ({ file: file.slice(0, -4), href: href.slice(0, -4) }))
       return `export const component = ${JSON.stringify(component)}; export const html = ${JSON.stringify(html)}; export const snippets = ${JSON.stringify(snippets)};`
     },
+    configResolved (config) {
+      publicDir = config.publicDir
+    },
     configureServer (server) {
       server.middlewares.use((req, res, next) => {
         const pathname = req.url?.split('?')[0]
@@ -61,9 +78,19 @@ export default function legacyDemos () {
       })
     },
     generateBundle () {
+      if (!includeLegacy) return
       for (const [url, file] of Object.entries(assets)) {
         this.emitFile({ type: 'asset', fileName: url.slice(1), source: readFileSync(file) })
       }
+    },
+    async writeBundle ({ dir }) {
+      if (includeLegacy || !publicDir) return
+      const legacyDir = path.join(publicDir, 'legacy')
+      // Vite copies the whole public directory by default.
+      await cp(publicDir, dir, {
+        recursive: true,
+        filter: source => source !== legacyDir
+      })
     }
   }
 }

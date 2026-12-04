@@ -15,7 +15,9 @@ const publicPathMap = {
 }
 
 // https://vitejs.dev/config/
-export default ({ mode }) => {
+export default ({ command, mode }) => {
+  const includeLegacy = command === 'serve' || process.env.SITE_INCLUDE_LEGACY === '1'
+
   return defineConfig({
     base: publicPathMap[mode],
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.mov'],
@@ -39,13 +41,16 @@ export default ({ mode }) => {
     },
     build: {
       outDir: '_site',
+      copyPublicDir: includeLegacy,
       rollupOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),
           contributor: path.resolve(siteDir, 'contributor.html'),
-          legacyReact: path.resolve(siteDir, 'legacy/react/index.html'),
-          legacyVue: path.resolve(siteDir, 'legacy/vue/index.html'),
-          legacyComponent: path.resolve(siteDir, 'legacy/component/index.html')
+          ...(includeLegacy && {
+            legacyReact: path.resolve(siteDir, 'legacy/react/index.html'),
+            legacyVue: path.resolve(siteDir, 'legacy/vue/index.html'),
+            legacyComponent: path.resolve(siteDir, 'legacy/component/index.html')
+          })
         }
       }
     },
@@ -76,7 +81,7 @@ export default ({ mode }) => {
         }
       },
       vueJsx({ exclude: reactDemo }),
-      legacyDemos(),
+      legacyDemos(includeLegacy),
       tdocPlugin()
     ],
   })
