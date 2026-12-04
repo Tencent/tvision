@@ -17,7 +17,7 @@
               role="tab"
               :aria-selected="tab === 'config'"
               :tabindex="tab === 'config' ? 0 : -1"
-              aria-controls="editor-config-panel"
+              aria-controls="chart-editor-panel"
               @click="tab = 'config'"
               @keydown.left.right.prevent="switchTab('source')"
             >
@@ -29,7 +29,7 @@
               role="tab"
               :aria-selected="tab === 'source'"
               :tabindex="tab === 'source' ? 0 : -1"
-              aria-controls="editor-source-panel"
+              aria-controls="chart-editor-panel"
               @click="tab = 'source'"
               @keydown.left.right.prevent="switchTab('config')"
             >
@@ -39,31 +39,21 @@
           <div v-if="tab === 'config'" class="chart-editor__actions">
             <t-tooltip content="复制配置" placement="top">
               <button type="button" class="chart-editor__copy" aria-label="复制配置" @click="copyOptions">
-                <CopyIcon aria-hidden="true" />
+                <FileCopyIcon aria-hidden="true" />
               </button>
             </t-tooltip>
-            <t-button size="small" @click="applyOptions">立即运行</t-button>
+            <t-button class="chart-editor__run" size="small" @click="applyOptions">立即运行</t-button>
           </div>
         </div>
 
         <section
-          v-show="tab === 'config'"
-          id="editor-config-panel"
+          id="chart-editor-panel"
           class="chart-editor__panel"
           role="tabpanel"
-          aria-labelledby="editor-config-tab"
+          :aria-labelledby="tab === 'config' ? 'editor-config-tab' : 'editor-source-tab'"
         >
-          <textarea v-model="draft" aria-label="图表配置" spellcheck="false" />
-          <p v-if="editError" role="alert">{{ editError }}</p>
-        </section>
-        <section
-          v-show="tab === 'source'"
-          id="editor-source-panel"
-          class="chart-editor__panel"
-          role="tabpanel"
-          aria-labelledby="editor-source-tab"
-        >
-          <textarea :value="source" aria-label="完整示例代码" readonly spellcheck="false" />
+          <CodeEditor v-model="draft" :source="source" :tab="tab" :dark="siteTheme === 'dark'" />
+          <p v-if="tab === 'config' && editError" role="alert">{{ editError }}</p>
         </section>
       </div>
     </div>
@@ -72,8 +62,8 @@
 
 <script setup>
 /* global defineProps */
-import { computed, inject, nextTick, ref, shallowRef, watch } from 'vue'
-import { CopyIcon } from 'tdesign-icons-vue-next'
+import { computed, defineAsyncComponent, inject, nextTick, ref, shallowRef, watch } from 'vue'
+import { FileCopyIcon } from 'tdesign-icons-vue-next'
 import { useRoute } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { normalizeFramework } from '@/utils/chart-framework'
@@ -85,6 +75,8 @@ const props = defineProps({
   category: { type: String, required: true },
   slug: { type: String, required: true }
 })
+
+const CodeEditor = defineAsyncComponent(() => import('./code-editor.vue'))
 
 const optionEntries = import.meta.glob('@/demos/*/*/options.ts', { import: 'createOptions' })
 const demoSources = import.meta.glob('@/demos/*/*/{native.js,vue.vue,react.jsx,options.ts}', {
@@ -238,10 +230,11 @@ async function copyOptions () {
 }
 
 .chart-editor__toolbar {
+  box-sizing: border-box;
   min-height: 50px;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 0 10px;
+  padding: 0 10px 0 0;
   border-bottom: 1px solid var(--td-component-border);
 }
 
@@ -266,9 +259,10 @@ async function copyOptions () {
 
 .chart-editor__copy {
   display: inline-grid;
-  min-height: 30px;
+  width: 32px;
+  min-height: 32px;
   place-items: center;
-  margin-right: 8px;
+  margin-right: clamp(8px, 2.25vw, 32px);
   border-radius: 3px;
   font-size: 16px;
 }
@@ -284,17 +278,10 @@ async function copyOptions () {
   flex-direction: column;
 }
 
-.chart-editor__panel textarea {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 0;
-  flex: 1;
-  padding: 12px 16px;
-  border: 0;
-  background: var(--td-bg-color-container);
-  color: var(--td-text-color-primary);
-  font-family: ui-monospace, monospace;
-  resize: none;
+.chart-editor__run {
+  min-width: 73px;
+  height: 30px;
+  font-weight: 600;
 }
 
 .chart-editor__panel p {
@@ -309,8 +296,8 @@ async function copyOptions () {
     height: auto;
   }
 
-  .chart-editor__panel textarea {
-    min-height: 300px;
+  .chart-editor__panel {
+    min-height: 320px;
   }
 }
 </style>

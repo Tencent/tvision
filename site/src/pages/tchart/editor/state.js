@@ -80,8 +80,15 @@ export function parseEditorOptions (text, functions) {
 export function formatEditorDraft (text, functions) {
   const isIdentifier = /^[$_a-z][$_a-z\d]*$/i
   const format = (value, level, key) => {
-    if (typeof value === 'string' && (functions.has(value) || (key === 'formatter' && typeof simpleFormatter(value) === 'function'))) {
-      return value
+    if (typeof value === 'string') {
+      if (functions.has(value)) return value
+      if (key === 'formatter' && typeof simpleFormatter(value) === 'function') {
+        return value.replace(/\\u([\da-f]{4})/gi, (match, code) =>
+          parseInt(code, 16) > 127 ? decodeLiteral(match) : match
+        )
+      }
+      const literal = JSON.stringify(value).slice(1, -1).replace(/\\"/g, '"')
+      return "'" + literal.replace(/'/g, "\\'") + "'"
     }
     if (value === null || typeof value !== 'object') return JSON.stringify(value)
 
