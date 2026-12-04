@@ -4,48 +4,41 @@
       <RouterLink
         v-for="{ value, label } in frameworks"
         :key="value"
-        :to="{ query: { ...$route.query, framework: value === 'native' ? undefined : value }, hash: $route.hash }"
+        :to="{ name: 'quick-start-' + value, hash: $route.hash }"
         custom
         v-slot="{ href, navigate }"
       >
         <a :href="href" :aria-current="framework === value ? 'page' : undefined" @click="navigate">{{ label }}</a>
       </RouterLink>
     </nav>
-    <component :is="framework + 'QuickStart'" @loaded="contentLoaded" />
+    <component :is="currentGuide" @loaded="contentLoaded" />
   </div>
 </template>
 
 <script>
-import nativeQuickStart from '@tvision/tchart/quick-start.md'
-import reactQuickStart from '@tvision/tchart/quick-start.react.md'
-import vueQuickStart from '@tvision/tchart/quick-start.vue3.md'
+import nativeQuickStart from '@tvision/tchart/quick-start/native.md'
+import reactQuickStart from '@tvision/tchart/quick-start/react.md'
+import vueQuickStart from '@tvision/tchart/quick-start/vue3.md'
 import pageLoadMixin from '../../mixins/page-load.js'
-import { normalizeFramework } from '@/utils/chart-framework'
-
-const frameworks = [
-  { value: 'native', label: '原生 JS' },
-  { value: 'vue', label: 'Vue 3' },
-  { value: 'react', label: 'React' }
-]
+import { quickStartFrameworks } from '@/routes/tchart/quick-start'
 
 export default {
   mixins: [pageLoadMixin],
 
-  components: {
-    // eslint-disable-next-line vue/no-unused-components
-    nativeQuickStart,
-    // eslint-disable-next-line vue/no-unused-components
-    reactQuickStart,
-    // eslint-disable-next-line vue/no-unused-components
-    vueQuickStart
+  props: {
+    framework: { type: String, required: true }
   },
 
   computed: {
     frameworks () {
-      return frameworks
+      return quickStartFrameworks
     },
-    framework () {
-      return normalizeFramework(this.$route.query.framework)
+    currentGuide () {
+      return {
+        native: nativeQuickStart,
+        vue3: vueQuickStart,
+        react: reactQuickStart
+      }[this.framework]
     }
   },
 

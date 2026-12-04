@@ -30,7 +30,7 @@ pnpm build:site
 
 在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，就会按 Markdown 的顺序出现在官网图表页。只用于独立调试的示例无需加入 Markdown。官网图表页如 `/tchart/line`，代码标签依次为原生 JS、Vue 3、React，默认选择 Vue 3。图表预览和代码区跟随网站主题。「复制代码」和「在新窗口打开」均使用当前标签所选的框架。
 
-快速开始页 `/tchart/intro/quick-start` 有独立的框架导航。安装指南链接可使用 `?framework=vue` 或 `?framework=react` 直达。图表页固定用 Vue 3 预览，独立 Demo 页通过 `?framework=` 选择运行框架。
+快速开始的三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。图表页固定用 Vue 3 预览，独立 Demo 页通过 `?framework=` 选择运行框架。
 
 静态托管需要将深层 URL 回退到 `index.html`。Surge 预览使用构建流程生成的 `200.html`。
 
@@ -38,7 +38,7 @@ pnpm build:site
 
 访问 `/tchart/demos/legacy` 可以按名称查找从各包迁入的示例。历史示例独立于官网图表页。
 
-- `site/public/legacy/core/demo/` 保存核心包 HTML 和相对路径资源。Vite 在开发和生产构建中提供本地构建的 UMD 文件。
+- `site/public/legacy/native/demo/` 保存核心包 HTML 和相对路径资源。Vite 在开发和生产构建中提供本地构建的 UMD 文件。
 - `site/legacy/` 保存 React、Vue 和通用组件的独立 HTML 入口。对应源码在 `site/src/legacy/`。React 和 Vue 的 UMD 验证页位于 `site/public/legacy/`。
 - 通用组件的单个示例可通过 `/legacy/component/index.html?example=basicLine/Basic` 访问。原 Markdown 片段也可在历史示例页打开。
 - 各包的 `pnpm dev` 转发到站点，并打开该包对应的入口。

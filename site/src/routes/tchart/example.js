@@ -1,3 +1,5 @@
+import { QUICK_START_PATH, redirectQuickStart } from './quick-start'
+
 export default (prefix) => {
   const _ = path => prefix ? `${prefix}/${path}` : path
 
@@ -20,14 +22,8 @@ export default (prefix) => {
           {
             name: 'Quick Start',
             title: '快速开始',
-            path: '/tchart/intro/quick-start',
-            meta: {
-              documentTitle: '快速开始 - TVision',
-              title: '快速开始',
-              desc: 'TVision 桌面图表库，基于原生 js 开发，同时也提供几种主流前端框架的封装库。',
-              spline: 'intro.png'
-            },
-            component: () => import('@/pages/tchart/intro/quick-start.vue')
+            path: QUICK_START_PATH,
+            redirect: redirectQuickStart
           },
           {
             name: 'Changelog',

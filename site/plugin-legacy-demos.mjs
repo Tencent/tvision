@@ -9,7 +9,7 @@ const fromSitePackage = createRequire(import.meta.url)
 const archiveModule = 'virtual:legacy-demos'
 
 const assets = {
-  '/legacy/core/dist/umd/index.js': fromSite('../packages/tvision-charts/dist/umd/index.js'),
+  '/legacy/native/dist/umd/index.js': fromSite('../packages/tvision-charts/dist/umd/index.js'),
   '/legacy/react/dist/tvision-charts-react.min.js': fromSite('../packages/tvision-charts-react/dist/tvision-charts-react.min.js'),
   '/legacy/react/dist/react.production.min.js': fromReactPackage.resolve('react/umd/react.production.min.js'),
   '/legacy/react/dist/react-dom.production.min.js': fromReactPackage.resolve('react-dom/umd/react-dom.production.min.js'),
@@ -17,7 +17,7 @@ const assets = {
   '/legacy/vue/dist/vue.global.prod.js': fromSitePackage.resolve('vue/dist/vue.global.prod.js')
 }
 
-const mapDir = 'public/legacy/core/demo/data/'
+const mapDir = 'public/legacy/native/demo/data/'
 const sharedMaps = [
   'china_map_geojson.202007211628.json',
   'hk_map_geojson_from_echarts.json',
@@ -46,7 +46,7 @@ export default function legacyDemos () {
         return 'export default ' + readFileSync(fromSite(mapDir + id.slice('\0legacy-demo-data:'.length, -3)), 'utf8')
       }
       if (id !== '\0' + archiveModule) return
-      const html = scan('public/legacy/core/demo', '.html', '/legacy/core/demo/')
+      const html = scan('public/legacy/native/demo', '.html', '/legacy/native/demo/')
       const snippets = scan('public/legacy/component/snippets', '.md', '/legacy/component/snippets/')
       const component = scan('src/legacy/component/examples', '.jsx', '/legacy/component/index.html?example=')
         .map(({ file, href }) => ({ file: file.slice(0, -4), href: href.slice(0, -4) }))

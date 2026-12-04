@@ -20,5 +20,5 @@
 
 - tchart (简介部分)
   - 简介 `intro.md`
-  - 快速开始 `quick-start.md`
+  - 快速开始 `quick-start/`（`native.md`、`vue3.md`、`react.md`）
   - 常见问题 `faq.md`

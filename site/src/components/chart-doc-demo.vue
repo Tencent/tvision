@@ -94,7 +94,7 @@ const props = defineProps({
 })
 
 const frameworks = [
-  { value: 'native', label: '原生 JS', language: 'javascript' },
+  { value: 'native', label: '原生', language: 'javascript' },
   { value: 'vue', label: 'Vue 3', language: 'markup' },
   { value: 'react', label: 'React', language: 'jsx' }
 ]

@@ -1,7 +1,7 @@
 <template>
   <td-doc-layout>
     <tvision-header slot="header" framework="site" :disabledTheme.prop="false" />
-    <td-doc-aside ref="tdDocAside" title="桌面图表库" />
+    <td-doc-aside ref="tdDocAside" title="桌面图表库" :routerList.prop="asideList" />
     <router-view :style="contentStyle" @loaded="contentLoaded" />
     <theme-generator v-if="showThemeGenerator" />
   </td-doc-layout>
@@ -10,6 +10,7 @@
 <script>
 import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
+import { QUICK_START_PATH } from '@/routes/tchart/quick-start'
 import pageLoadMixin from '../../mixins/page-load.js'
 import ThemeGenerator from '../../../components/theme-generator'
 
@@ -41,7 +42,13 @@ export default {
 
   computed: {
     asideList () {
-      return tchartExamples
+      if (!this.$route.meta.quickStart) return tchartExamples
+      return tchartExamples.map(group => ({
+        ...group,
+        children: group.children.map(item =>
+          item.path === QUICK_START_PATH ? { ...item, path: this.$route.path } : item
+        )
+      }))
     },
     showThemeGenerator () {
       return this.$route.meta.chartExample
@@ -49,7 +56,6 @@ export default {
   },
 
   mounted () {
-    this.$refs.tdDocAside.routerList = this.asideList
     this.$refs.tdDocAside.onchange = ({ detail }) => {
       if (!detail || this.$route.path === detail) return
 

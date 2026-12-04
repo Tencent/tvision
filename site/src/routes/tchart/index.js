@@ -1,6 +1,7 @@
 import getDocsRoutes from './docs'
 import getExampleRoutes from './example'
 import chartDemoRoute from './demos'
+import { quickStartRoutes } from './quick-start'
 
 function processRoutes (docs) {
   let docsRoutes = []
@@ -80,7 +81,7 @@ export default {
         documentTitle: '示例 - TVision'
       },
       component: () => import('@/pages/tchart/examples/index.vue'),
-      children: [...chartRoutes, ...oldChartRoutes]
+      children: [...chartRoutes, ...quickStartRoutes, ...oldChartRoutes]
     }
   ]
 }

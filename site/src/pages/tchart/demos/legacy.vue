@@ -33,7 +33,7 @@ const entries = [
       { file: '兼容组件合集', href: '/legacy/component/index.html' }
     ]
   },
-  { name: '核心包 HTML', entries: html },
+  { name: '原生 HTML', entries: html },
   { name: '兼容组件示例', entries: component },
   { name: '兼容组件 Markdown 片段', entries: snippets }
 ]
