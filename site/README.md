@@ -31,7 +31,7 @@ pnpm dev:site
 
 ## 历史示例
 
-本地开发时访问 `/tchart/demos/legacy`，可按名称查找从各包迁入的示例。生产构建和 PR 预览默认排除历史归档。需要同时打包历史索引、独立 HTML 及其资源时，可为任一构建命令设置 `SITE_INCLUDE_LEGACY=1`，例如：
+开发服务启动时会在终端打印历史示例入口。默认访问 `http://127.0.0.1:10000/tchart/demos/legacy`，可按名称查找从各包迁入的示例。生产构建和 PR 预览默认排除历史归档。需要同时打包历史索引、独立 HTML 及其资源时，可为任一构建命令设置 `SITE_INCLUDE_LEGACY=1`，例如：
 
 ```sh
 SITE_INCLUDE_LEGACY=1 pnpm build:site

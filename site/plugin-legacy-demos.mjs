@@ -9,6 +9,7 @@ const fromReactPackage = createRequire(new URL('../packages/tvision-charts-react
 const fromSitePackage = createRequire(import.meta.url)
 const archiveModule = 'virtual:legacy-demos'
 const routesModule = 'virtual:legacy-demo-routes'
+const legacyPath = 'demos/legacy'
 
 const mapDir = 'public/legacy/native/demo/data/'
 const sharedMaps = [
@@ -49,7 +50,7 @@ export default function legacyDemos (includeLegacy) {
       if (id === '\0' + routesModule) {
         return includeLegacy
           ? `export default [{
-              path: 'demos/legacy',
+              path: '${legacyPath}',
               component: () => import('/src/pages/tchart/demos/legacy.vue'),
               meta: { documentTitle: '历史示例 - TVision' }
             }];`
@@ -70,6 +71,20 @@ export default function legacyDemos (includeLegacy) {
       publicDir = config.publicDir
     },
     configureServer (server) {
+      const { httpServer, config } = server
+      httpServer?.once('listening', () => {
+        const address = httpServer.address()
+        if (!address || typeof address === 'string') return
+
+        let host = address.address
+        if (host === '0.0.0.0') host = '127.0.0.1'
+        else if (host === '::') host = '::1'
+        if (host.includes(':')) host = '[' + host + ']'
+
+        const protocol = config.server.https ? 'https' : 'http'
+        config.logger.info(`  ➜  历史示例: ${protocol}://${host}:${address.port}${config.base}tchart/${legacyPath}`)
+      })
+
       server.middlewares.use((req, res, next) => {
         const pathname = req.url?.split('?')[0]
         if (!Object.hasOwn(assets, pathname) || !existsSync(assets[pathname])) return next()
