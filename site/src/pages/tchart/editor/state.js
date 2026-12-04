@@ -102,7 +102,7 @@ export function formatEditorDraft (text, functions) {
     const [open, close] = isArray ? ['[', ']'] : ['{', '}']
     return values.length ? open + '\n' + indent + values.join(',\n' + indent) + '\n' + '  '.repeat(level) + close : open + close
   }
-  return 'options = ' + format(JSON.parse(text), 0)
+  return format(JSON.parse(text), 0)
 }
 
 export function parseEditorDraft (draft, functions) {

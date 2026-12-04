@@ -204,7 +204,7 @@ function applyOptions () {
 
 async function copyActiveTab () {
   const isConfig = tab.value === 'config'
-  const text = isConfig ? draft.value.replace(/^options\s*=\s*/, '') : source.value
+  const text = isConfig ? draft.value.replace(/^\s*options\s*=\s*/, '') : source.value
   try {
     await navigator.clipboard.writeText(text)
     MessagePlugin.success(isConfig ? '配置已复制' : '完整代码已复制')
