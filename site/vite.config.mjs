@@ -13,9 +13,14 @@ const siteDir = fileURLToPath(new URL('.', import.meta.url))
 
 // https://vitejs.dev/config/
 export default ({ command }) => {
+  const siteMode = process.env.SITE_MODE ?? 'production'
+  if (siteMode !== 'preview' && siteMode !== 'production') {
+    throw new Error('SITE_MODE must be "preview" or "production".')
+  }
+
   const isDevServer = command === 'serve'
   const includeLegacy = isDevServer || process.env.SITE_INCLUDE_LEGACY === '1'
-  const includeUnlisted = isDevServer || process.env.SITE_INCLUDE_UNLISTED === '1'
+  const includeUnlisted = isDevServer || siteMode === 'preview'
 
   return defineConfig({
     base: '/',

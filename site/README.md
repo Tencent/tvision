@@ -9,7 +9,14 @@ pnpm dev:site
 
 开发和构建站点都会先调用仓库的 `pnpm build`，按 workspace 依赖顺序生成图表包产物。站点和 Demo 源码支持 Vite 热更新。修改图表包源码后，在另一个终端运行 `pnpm build` 并刷新页面。
 
-PR 预览与正式站点共用 `pnpm build:site`、同一份 Vite 配置和默认生产模式，输出到 `site/_site/`。正式站点只打包官网 Markdown 引用的现代 Demo。PR 预览设置 `SITE_INCLUDE_UNLISTED=1`，额外纳入只用于独立调试的现代 Demo。预览图统一存放在 `site/public/examples/<分类>/images/`，开发和构建直接使用这份资源。
+预览和正式站点通过 `SITE_MODE` 选择站点内容，共用 `pnpm build:site`、同一份 Vite 配置和默认生产模式。两种构建都输出到 `site/_site/`。
+
+| 构建 | 命令 | 现代示例范围 |
+| --- | --- | --- |
+| PR 预览 | `SITE_MODE=preview pnpm build:site` | 官网示例和独立调试示例 |
+| 正式站点 | `SITE_MODE=production pnpm build:site` | 官网 Markdown 引用的示例 |
+
+`pnpm build:site` 默认使用 `production`。预览图统一存放在 `site/public/examples/<分类>/images/`，开发和构建直接使用这份资源。
 
 ## 图表示例
 

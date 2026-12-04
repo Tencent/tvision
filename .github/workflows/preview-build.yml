@@ -27,7 +27,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:site
         env:
-          SITE_INCLUDE_UNLISTED: "1"
+          SITE_MODE: preview
       - name: Add Surge fallback and preview metadata
         run: |
           cp site/_site/index.html site/_site/200.html
