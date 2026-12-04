@@ -93,6 +93,7 @@ export default [
   {
     type: 'line',
     title: '折线图',
+    darkImages: ['基础折线图'],
     images: [
       '基础折线图',
       '平滑折线图',
