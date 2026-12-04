@@ -202,6 +202,7 @@ function generateDocSfc (options, mdSegment) {
 
 function demoScript ({ demoDefsStr, demoCodeEntries }) {
   return `
+    import { defineAsyncComponent } from 'vue';
     ${demoDefsStr}
     import ChartDocDemo from '@/components/chart-doc-demo.vue';
     import Prismjs from 'prismjs';

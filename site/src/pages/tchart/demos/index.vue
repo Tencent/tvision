@@ -1,6 +1,8 @@
 <template>
   <main class="standalone-chart-demo">
-    <component :is="demo" v-if="demo" :theme="chartTheme" />
+    <DemoViewport v-if="demo">
+      <component :is="demo" :theme="chartTheme" />
+    </DemoViewport>
     <template v-else-if="categoryDemos && !slug">
       <h1>{{ category }} 示例</h1>
       <ul>
@@ -25,6 +27,7 @@
 import { computed, inject, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import categories from '@/demos/registry'
+import DemoViewport from '@/components/demo-viewport.vue'
 import { normalizeFramework } from '@/utils/chart-framework'
 
 const props = defineProps({

@@ -30,6 +30,8 @@ pnpm build:site
 
 在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，就会按 Markdown 的顺序出现在官网图表页。只用于独立调试的示例无需加入 Markdown。官网图表页如 `/tchart/line`，代码标签依次为原生 JS、Vue 3、React，默认选择 Vue 3。图表预览和代码区跟随网站主题。「复制代码」和「在新窗口打开」均使用当前标签所选的框架。
 
+图表卡片和独立页支持按预设宽度预览。卡片的配置编辑器可调整 JSON 并分享配置链接。已有 `/tchart/editor/<分类>/<名称>?framework=...&options=...&demoCode=...` 链接可以继续打开。
+
 快速开始的三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。图表页固定用 Vue 3 预览，独立 Demo 页通过 `?framework=` 选择运行框架。
 
 静态托管需要将深层 URL 回退到 `index.html`。Surge 预览使用构建流程生成的 `200.html`。

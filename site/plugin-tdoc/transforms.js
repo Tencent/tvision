@@ -32,7 +32,7 @@ export default {
       md,
       file,
       source,
-      demoDefsStr: entries.map(([name, base]) => `import ${name} from '${base}/vue.vue';`).join('\n'),
+      demoDefsStr: entries.map(([name, base]) => `const ${name} = defineAsyncComponent(() => import('${base}/vue.vue'));`).join('\n'),
       demoInstallStr: entries.map(([name]) => name).join(','),
       demoCodeEntries: entries.map(([name, base]) => `
         ${name}: {

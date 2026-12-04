@@ -1,43 +1,54 @@
 <template>
   <div class="chart-doc-demo">
-    <DeferRender
-      :auto="true"
-      class="chart-doc-demo__preview"
-      data-preview-framework="vue"
-    >
-      <slot :theme="chartTheme" />
-    </DeferRender>
+    <DemoViewport>
+      <DeferRender class="chart-doc-demo__preview" data-preview-framework="vue">
+        <slot :theme="chartTheme" />
+      </DeferRender>
 
-    <div class="chart-doc-demo__actions" role="group" aria-label="示例操作">
-      <t-tooltip content="在新窗口打开" placement="top">
-        <a
-          class="chart-doc-demo__action"
-          aria-label="在新窗口打开"
-          :href="standaloneUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <JumpIcon aria-hidden="true" />
-        </a>
-      </t-tooltip>
-      <t-tooltip content="复制代码" placement="top">
-        <button type="button" class="chart-doc-demo__action" aria-label="复制代码" @click="copyCode">
-          <CopyIcon aria-hidden="true" />
-        </button>
-      </t-tooltip>
-      <t-tooltip :content="codeLabel" placement="top">
-        <button
-          type="button"
-          class="chart-doc-demo__action"
-          :aria-label="codeLabel"
-          :aria-expanded="showCode"
-          :aria-controls="codeId"
-          @click="showCode = !showCode"
-        >
-          <CodeIcon aria-hidden="true" />
-        </button>
-      </t-tooltip>
-    </div>
+      <template #actions>
+        <div class="chart-doc-demo__actions" role="group" aria-label="示例操作">
+          <t-tooltip content="打开配置编辑器" placement="top">
+            <a
+              class="chart-doc-demo__action"
+              aria-label="打开配置编辑器"
+              :href="editorUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <EditIcon aria-hidden="true" />
+            </a>
+          </t-tooltip>
+          <t-tooltip content="在新窗口打开" placement="top">
+            <a
+              class="chart-doc-demo__action"
+              aria-label="在新窗口打开"
+              :href="standaloneUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <JumpIcon aria-hidden="true" />
+            </a>
+          </t-tooltip>
+          <t-tooltip content="复制代码" placement="top">
+            <button type="button" class="chart-doc-demo__action" aria-label="复制代码" @click="copyCode">
+              <CopyIcon aria-hidden="true" />
+            </button>
+          </t-tooltip>
+          <t-tooltip :content="codeLabel" placement="top">
+            <button
+              type="button"
+              class="chart-doc-demo__action"
+              :aria-label="codeLabel"
+              :aria-expanded="showCode"
+              :aria-controls="codeId"
+              @click="showCode = !showCode"
+            >
+              <CodeIcon aria-hidden="true" />
+            </button>
+          </t-tooltip>
+        </div>
+      </template>
+    </DemoViewport>
 
     <div v-show="showCode" :id="codeId" class="chart-doc-demo__code">
       <div class="chart-doc-demo__tabs" role="tablist" aria-label="示例代码框架">
@@ -79,12 +90,13 @@
 <script setup>
 /* global defineProps */
 import { computed, inject, ref, useId, watch } from 'vue'
-import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
+import { CodeIcon, CopyIcon, EditIcon, JumpIcon } from 'tdesign-icons-vue-next'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRouter } from 'vue-router'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import DeferRender from './defer-render.vue'
+import DemoViewport from './demo-viewport.vue'
 import { inlineDemoOptions } from '@/utils/demo-source'
 
 const props = defineProps({
@@ -112,11 +124,15 @@ const sources = new Map()
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => themeData[siteTheme.value])
-const standaloneUrl = computed(() => router.resolve({
-  name: 'chart-demo',
-  params: { category: props.category, slug: props.slug },
-  query: { framework: framework.value }
-}).href)
+function resolveDemoUrl (name) {
+  return router.resolve({
+    name,
+    params: { category: props.category, slug: props.slug },
+    query: { framework: framework.value }
+  }).href
+}
+const standaloneUrl = computed(() => resolveDemoUrl('chart-demo'))
+const editorUrl = computed(() => resolveDemoUrl('chart-editor'))
 const highlightedCode = computed(() => {
   const { language } = frameworks.find(tab => tab.value === framework.value)
   return Prism.highlight(source.value || '', Prism.languages[language], language)
@@ -200,7 +216,7 @@ async function copyCode () {
 
 .chart-doc-demo__preview {
   box-sizing: border-box;
-  min-height: 350px;
+  min-height: calc(350px + 32px);
   padding: 16px;
 }
 
@@ -209,8 +225,6 @@ async function copyCode () {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--td-component-border);
 }
 
 .chart-doc-demo__action {

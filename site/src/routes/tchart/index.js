@@ -66,6 +66,13 @@ export default {
     },
     chartDemoRoute,
     {
+      name: 'chart-editor',
+      path: 'editor/:category/:slug',
+      component: () => import('@/pages/tchart/editor/index.vue'),
+      props: true,
+      meta: { documentTitle: '图表配置 - TVision' }
+    },
+    {
       path: '/tchart/docs',
       redirect: findFirstPath(docsRoutes.option),
       meta: {
