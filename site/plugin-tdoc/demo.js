@@ -10,7 +10,6 @@ export default function renderDemo (md, container) {
       const name = `Demo${slug.replace(/-/g, '')}`
       return `
         <chart-doc-demo
-          id="demo-${category}-${slug}"
           class="tdesign-demo-wrapper tdesign-demo-item--${category}-${slug} tdesign-demo-item--${category}"
           :demo="demoSources.${name}"
         >

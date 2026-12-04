@@ -240,8 +240,7 @@ export default (prefix) => {
             path: _('topo'),
             meta: {
               documentTitle: '拓扑图 - TVision',
-              spline: 'chart-demo.png',
-              overview: false
+              spline: 'chart-demo.png'
             },
             component: () => import('@tchart-demo/topo/topo.md')
           }

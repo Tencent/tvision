@@ -19,12 +19,8 @@ export function expandDemoReferences (source, file, demosDir) {
 }
 
 export function readDemoReferences (source) {
-  const demos = []
-  let title
-  const headingsAndDemos = /^(?:#{1,6}[ \t]+(.+)|:::[ \t]+demo[ \t]+([a-z0-9-]+)[ \t]+([a-z0-9-]+)[ \t]*)$/gm
-  for (const [, heading, slug, category] of source.matchAll(headingsAndDemos)) {
-    if (heading) title = heading.trim()
-    else demos.push({ slug, category, title: title || slug })
-  }
-  return demos
+  return Array.from(
+    source.matchAll(/^:::[ \t]+demo[ \t]+([a-z0-9-]+)[ \t]+([a-z0-9-]+)[ \t]*$/gm),
+    ([, slug, category]) => ({ slug, category })
+  )
 }

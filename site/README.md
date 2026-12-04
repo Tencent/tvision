@@ -18,7 +18,6 @@ pnpm dev:site
 - `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。
 - `native.js`、`vue.vue` 和 `react.jsx` 是三个框架的运行入口。原生入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。源码面板读取这些入口文件，并内联同目录的 `options.ts`。
 - 示例目录供官网卡片、示例索引和编辑器共用。生产构建根据官网 Markdown 引用生成目录，预览和本地开发按示例目录自动发现。
-- 图表概览使用官网示例的 Vue 3 入口和站点主题，只挂载视口内的预览。卡片标题来自对应 Markdown，点击卡片进入示例正文。拓扑图可从单独的图表页访问。
 
 在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找当前构建中该分类的示例。开发和分享单个示例统一使用 `/tchart/editor/<分类>/<名称>?framework=native|vue|react`，例如 `/tchart/editor/line/basic-line?framework=react`。省略框架时使用原生 JS。
 

@@ -13,10 +13,7 @@
 
 <script>
 export default {
-  props: {
-    auto: { default: undefined },
-    unmountOnExit: Boolean
-  },
+  props: ['auto'],
 
   data () {
     return {
@@ -34,7 +31,6 @@ export default {
     if (box) {
       this.intersectionObserver = new IntersectionObserver((entries) => {
         if (entries[0].intersectionRatio <= 0) {
-          if (this.unmountOnExit) this.visible = false
           return
         }
         this.show()
@@ -64,7 +60,7 @@ export default {
       // setTimeout(() => {
       this.visible = true
       // }, 4000)
-      if (!this.unmountOnExit) this.clearObserver()
+      this.clearObserver()
 
       this.$emit('show', true)
     },
