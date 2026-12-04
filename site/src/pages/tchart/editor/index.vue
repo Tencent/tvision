@@ -36,13 +36,26 @@
               完整代码
             </button>
           </div>
-          <div v-if="tab === 'config'" class="chart-editor__actions">
-            <t-tooltip content="复制配置" placement="top">
-              <button type="button" class="chart-editor__copy" aria-label="复制配置" @click="copyOptions">
+          <div class="chart-editor__actions">
+            <t-tooltip :content="copyLabel" placement="top">
+              <button
+                type="button"
+                class="chart-editor__copy"
+                :aria-label="copyLabel"
+                :disabled="tab === 'source' && !source"
+                @click="copyActiveTab"
+              >
                 <FileCopyIcon aria-hidden="true" />
               </button>
             </t-tooltip>
-            <t-button class="chart-editor__run" size="small" @click="applyOptions">立即运行</t-button>
+            <t-button
+              class="chart-editor__run"
+              size="small"
+              :title="tab === 'source' ? '运行「编辑配置」中的配置' : undefined"
+              @click="applyOptions"
+            >
+              立即运行
+            </t-button>
           </div>
         </div>
 
@@ -52,8 +65,14 @@
           role="tabpanel"
           :aria-labelledby="tab === 'config' ? 'editor-config-tab' : 'editor-source-tab'"
         >
-          <CodeEditor v-model="draft" :source="source" :tab="tab" :dark="siteTheme === 'dark'" />
-          <p v-if="tab === 'config' && editError" role="alert">{{ editError }}</p>
+          <CodeEditor
+            v-model="draft"
+            :source="source"
+            :tab="tab"
+            :dark="siteTheme === 'dark'"
+            @update:source="source = $event"
+          />
+          <p v-if="editError" role="alert">{{ editError }}</p>
         </section>
       </div>
     </div>
@@ -113,6 +132,7 @@ const source = ref('')
 const draft = ref('')
 const options = shallowRef()
 const tab = ref('config')
+const copyLabel = computed(() => tab.value === 'config' ? '复制配置' : '复制完整代码')
 const tabs = ref()
 let localFunctions = new Map()
 
@@ -161,7 +181,7 @@ watch(() => route.fullPath, async (_, __, onCleanup) => {
       const [entry, config] = await Promise.all([loadEntry(), loadOptions()])
       text = inlineDemoOptions(entry, config)
     }
-    if (current) source.value = text
+    if (current && !source.value) source.value = text
   } catch {
     if (current) MessagePlugin.warning('示例源码读取失败')
   }
@@ -182,12 +202,14 @@ function applyOptions () {
   }
 }
 
-async function copyOptions () {
+async function copyActiveTab () {
+  const isConfig = tab.value === 'config'
+  const text = isConfig ? draft.value.replace(/^options\s*=\s*/, '') : source.value
   try {
-    await navigator.clipboard.writeText(draft.value.replace(/^options\s*=\s*/, ''))
-    MessagePlugin.success('配置已复制')
+    await navigator.clipboard.writeText(text)
+    MessagePlugin.success(isConfig ? '配置已复制' : '完整代码已复制')
   } catch {
-    MessagePlugin.error('复制配置失败')
+    MessagePlugin.error('复制失败，请重试')
   }
 }
 </script>
@@ -267,7 +289,12 @@ async function copyOptions () {
   font-size: 16px;
 }
 
-.chart-editor__copy:hover {
+.chart-editor__copy:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chart-editor__copy:enabled:hover {
   background: var(--td-bg-color-container-hover);
 }
 

@@ -15,13 +15,13 @@ const props = defineProps({
   tab: { type: String, required: true },
   dark: Boolean
 })
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'update:source'])
 
 const host = ref()
 let codeEditor
 let configModel
 let sourceModel
-let subscription
+const subscriptions = []
 
 globalThis.MonacoEnvironment = {
   getWorker (_, label) {
@@ -46,7 +46,10 @@ onMounted(() => {
     automaticLayout: true,
     theme: props.dark ? 'vs-dark' : 'vs'
   })
-  subscription = configModel.onDidChangeContent(() => emit('update:modelValue', configModel.getValue()))
+  subscriptions.push(
+    configModel.onDidChangeContent(() => emit('update:modelValue', configModel.getValue())),
+    sourceModel.onDidChangeContent(() => emit('update:source', sourceModel.getValue()))
+  )
 })
 
 watch(() => props.modelValue, value => updateText(configModel, value))
@@ -58,7 +61,7 @@ watch(() => props.tab, tab => {
 watch(() => props.dark, dark => editor.setTheme(dark ? 'vs-dark' : 'vs'))
 
 onBeforeUnmount(() => {
-  subscription?.dispose()
+  subscriptions.forEach(subscription => subscription.dispose())
   codeEditor?.dispose()
   configModel?.dispose()
   sourceModel?.dispose()
