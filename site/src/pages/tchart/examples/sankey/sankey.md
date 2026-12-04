@@ -9,7 +9,7 @@ toc: true
 ### 基础桑基图
 
 
-{{ basicSankey }}
+{{ basic-sankey }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-sankey)

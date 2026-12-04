@@ -20,12 +20,7 @@
     "tvision-charts/*": ["packages/tvision-charts/src/*"]
   },
   "include": [
-    "src",
-    "vite.config.ts",
-    "examples/**/*.ts",
-    "examples/**/*.d.ts",
-    "examples/**/*.tsx",
-    "examples/**/*.vue"
+    "src"
   ],
   "exclude": [
     "node_modules",

@@ -1,5 +1,11 @@
-export { default as basicFunnel } from './_raw/basicFunnel.option.js';
-export { default as funnelWithGap } from './_raw/funnelWithGap.option.js';
-export { default as flatFunnel } from './_raw/flatFunnel.option.js';
-export { default as flatFunnelWithGap } from './_raw/flatFunnelWithGap.option.js';
-export { default as conversionFunnel } from './_raw/conversionFunnel.option.js';
+import { createOptions as createBasicFunnel } from '@/demos/funnel/basic-funnel/options'
+import { createOptions as createFunnelWithGap } from '@/demos/funnel/funnel-with-gap/options'
+import { createOptions as createFlatFunnel } from '@/demos/funnel/flat-funnel/options'
+import { createOptions as createFlatFunnelWithGap } from '@/demos/funnel/flat-funnel-with-gap/options'
+import { createOptions as createConversionFunnel } from '@/demos/funnel/conversion-funnel/options'
+
+export const basicFunnel = createBasicFunnel()
+export const funnelWithGap = createFunnelWithGap()
+export const flatFunnel = createFlatFunnel()
+export const flatFunnelWithGap = createFlatFunnelWithGap()
+export const conversionFunnel = createConversionFunnel()

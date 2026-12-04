@@ -145,7 +145,7 @@ export default {
               title: '实用的图表指南',
               smallTitle: '汇聚腾讯业务团队的设计经验提炼为指南，<br />帮助使用者正确应用图表组件。',
               btns: [
-                { text: '图表用法', link: '/tchart/chart/line?tab=design' }
+                { text: '图表用法', link: '/tchart/line?tab=design' }
               ],
               bgImage: guide,
               maskId: 'mask-05'

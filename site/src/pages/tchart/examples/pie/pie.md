@@ -10,21 +10,21 @@ toc: true
 
 最常见的饼图类型，适用于表现部分分类在总体中的所占比例，或对比不同类别的占比差异。
 
-{{ basicPie }}
+{{ basic-pie }}
 
 
 ### 有分隔线的饼图
 
 与基础饼图用法一致，仅为视觉样式不同。
 
-{{ pieWithGap }}
+{{ pie-with-gap }}
 
 
 ### 数据密集场景饼图
 
 用于类别极多、单个类别数据极小的饼图。通过合并小数据项并在tooltip中进行展示，增强饼图的可读性。
 
-{{ largeScalePie }}
+{{ large-scale-pie }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-pie)

@@ -1,75 +1,44 @@
-import { html, define } from 'hybrids';
-import style from './style.less?inline';
-import portalStyle from './portal.less?inline';
-import bulletpointIcon  from '@/tvision-site-components/images/bulletpoint.svg?raw';
-import githubIcon from '@/tvision-site-components/images/github.svg?raw';
-import { gitPath, handleLinkClick, resolveComponentLink } from '../index';
+import { html, define } from 'hybrids'
+import style from './style.less?inline'
+import portalStyle from './portal.less?inline'
+import bulletpointIcon from '@/tvision-site-components/images/bulletpoint.svg?raw'
+import githubIcon from '@/tvision-site-components/images/github.svg?raw'
+import { gitPath, resolveComponentLink } from '../index'
 
-function renderLinks({headerList, baseComponentTools, baseComponentsLinks, platform, framework}) {
+function renderLinks ({ headerList, platform, framework }) {
   const gitLink = html`
     <a class="link" href="${gitPath(platform, framework)}" id="${platform}" target="_blank">
       <span class="github-icon" innerHTML="${githubIcon}"></span>
       <span>GitHub</span>
     </a>
-  `;
-  const isActive = (path) => location.pathname.includes(path);
+  `
+  const isActive = (path) => location.pathname.includes(path)
 
-  let baseLinks = [html`<div class="divider"></div>`];
-
-  const renderNavs = headerList.map((item) => {
-    if (item.type === 'base') {
-      baseLinks.push(html`<div class="title">图表组件</div>`);
-      const webLinks = baseComponentsLinks.links.flatMap((item) => item.links.map((link) => html`
-        <a class="link ${!item.status ? 'disabled' : ''}"
-          href="${resolveComponentLink(item, link)}"
+  return headerList.flatMap((item) => {
+    if (item.type === 'dropdown') {
+      const links = item.groups.flatMap((group) => group.links.map((link) => html`
+        <a class="link ${!group.status ? 'disabled' : ''}"
+          href="${resolveComponentLink(group, link)}"
           target="${link.target || '_self'}"
         >
-          <img class="icon" src="${item.icon}" />
-          ${item.name} · ${link.name}
+          <img class="icon" src="${group.icon}" />
+          ${group.name} · ${link.name}
         </a>
-      `));
-      baseLinks.push(...webLinks);
-      return html``;
+      `))
+      return [
+        html`<div class="divider"></div><div class="title">${item.name}</div>`,
+        ...links,
+        html`<div class="divider"></div>`
+      ]
     }
 
-    if (item.type === 'tool') {
-
-      
-      const webLinks = baseComponentTools.links.map((item) => html`
-        <a
-          class="link ${isActive(item.path) ? 'active' : ''} ${!item.status ? 'disabled' : ''}"
-          onclick=${(host, e) => handleLinkClick(host, e, item)}
-        >
-          <img class="icon" src="${item.icon}" />
-          ${item.name}
-        </a>
-      `);
-      // baseLinks.push(html`<div class="title">Web 桌面端组件</div>`);
-      baseLinks.push(...webLinks);
-      return html``;
-    }
-
-    return html`<a class="link ${isActive(item.path) ? 'active' : ''}" href="${item.path}">${item.name}</a>`;
-  }).concat(gitLink);
-
-  if (baseLinks.length > 1) renderNavs.splice(1, 0, ...baseLinks);
-  return renderNavs;
+    return html`<a class="link ${isActive(item.path) ? 'active' : ''}" href="${item.path}">${item.name}</a>`
+  }).concat(gitLink)
 }
 
 export default define({
   tag: 'tvision-collapse-menu',
-  headerList: {
-    get: (_host, lastValue) => lastValue || [],
-    set: (_host, value) => value,
-  },
-  baseComponentsLinks: {
-    get: (_host, lastValue) => lastValue || [],
-    set: (_host, value) => value,
-  },
-  baseComponentTools: {
-    get: (_host, lastValue) => lastValue || [],
-    set: (_host, value) => value,
-  },
+  headerList: { value: [] },
   platform: 'web',
   framework: 'vue',
   disabledTheme: false,
@@ -83,5 +52,5 @@ export default define({
         </div>
       </td-doc-popup>
     </div>
-  `.css`${style}`,
-});
+  `.css`${style}`
+})

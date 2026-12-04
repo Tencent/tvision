@@ -10,14 +10,14 @@ toc: true
 
 适用于比较只有一个分区的多个磁盘。
 
-{{ basicHbar }}
+{{ basic-hbar }}
 
 
 ### 多个磁盘分区图
 
 适用于比较包含多个分区的多个磁盘。
 
-{{ multiHbar }}
+{{ multi-hbar }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-hbar)

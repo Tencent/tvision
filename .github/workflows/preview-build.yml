@@ -22,10 +22,12 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:site
+        env:
+          SITE_MODE: preview
       - name: Add Surge fallback and preview metadata
         run: |
           cp site/_site/index.html site/_site/200.html

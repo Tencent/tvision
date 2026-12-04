@@ -10,28 +10,28 @@ toc: true
 
 基础条形图适用于比较只有一个分类变量的一组数据。
 
-{{ basicBar }}
+{{ basic-bar }}
 
 
 ### 分组条形图
 
 分组条形图常用于比较包含相同类别的多个分组的数据。
 
-{{ groupBar }}
+{{ group-bar }}
 
 
 ### 堆叠条形图
 
 堆叠条形图适用于比较不同类别间的数据总量，并显示每个类别内部的各部分数据占比。
 
-{{ stackedBar }}
+{{ stacked-bar }}
 
 
 ### 百分比堆叠条形图
 
 百分比堆叠条形图是一种特殊的堆叠柱状图，将堆叠条形图大类别下各细分类别的占比进行归一化，适用于观察每个类别内部的各部分的占比关系，及其变化趋势。
 
-{{ percentageStackedBar }}
+{{ percentage-stacked-bar }}
 
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-bar)

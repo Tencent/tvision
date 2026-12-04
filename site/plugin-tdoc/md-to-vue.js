@@ -13,30 +13,36 @@ const DEFAULT_TABS = [
 
 export default async function mdToVue (options) {
   const mdSegment = await customRender(options)
+  if (mdSegment.contentOnly) return generateContentSfc(options, mdSegment)
   if (mdSegment.isComponent) return generateComponentSfc(options, mdSegment)
-  return genenrateDocSfc(options, mdSegment)
+  return generateDocSfc(options, mdSegment)
+}
+
+function generateContentSfc (options, { docMd, lastUpdated }) {
+  const anchors = Array.from(docMd.matchAll(/<h[1-6]\b[^>]*\bid="([^"]+)"/g), match => match[1])
+  return `
+    <template>
+      <div>
+        <div name="DOC">${docMd}</div>
+        <div style="margin-top: 48px;">
+          <td-doc-history :time="${lastUpdated}"></td-doc-history>
+        </div>
+      </div>
+    </template>
+    <script>
+      ${demoScript(options)}
+      export const anchors = ${JSON.stringify(anchors)};
+      export default {
+        ${demoBindings(options)}
+        mounted() {
+          Prismjs.highlightAllUnder(this.$el);
+        }
+      };
+    </script>
+  `
 }
 
 function generateComponentSfc (options, mdSegment) {
-  const {
-    demoDefsStr,
-    demoCodesDefsStr,
-    demoInstallStr,
-    demoCodeInstallStr,
-    demoCodeDynamicImportStr
-  } = options
-
-  // 自己实现一个import.meta.glob的对象
-  const demoCodeDynamicImports = processDemoCodeImportMeta(demoCodeDynamicImportStr)
-
-  // if (mdSegment.isDesign) {
-  //   return `
-  //     <template>
-  //       <div name="DESIGN">${mdSegment.docMd}</div>
-  //     </template>
-  //   `
-  // }
-
   const sfc = `
     <template>
       <td-doc-content ref="tdDocContent" page-status="hidden">
@@ -71,32 +77,10 @@ function generateComponentSfc (options, mdSegment) {
     </template>
 
     <script>
-      ${demoDefsStr}
-      ${demoCodesDefsStr}
-      import Prismjs from 'prismjs';
-      import DeferRender from '../../../../components/defer-render.vue'
-
-      const demoCodeImportMeta = ${demoCodeDynamicImports}
-      const nativeDemoCodes = { ${demoCodeInstallStr} }
+      ${demoScript(options)}
 
       export default {
-
-        components: {
-          DeferRender,
-          ${demoInstallStr}
-        },
-
-        inject: ['themeData'],
-
-        data() {
-          return {
-            ${[
-    demoCodeInstallStr,
-    `theme: { ${demoInstallStr.split(',').map(name => `${name}: 'light'`)} }`
-  ].filter(_ => _).join(',')}
-          };
-        },
-
+        ${demoBindings(options)}
         computed: {
           lastUpdated() {
             if (this.tab === 'design') return ${mdSegment.designDocLastUpdated};
@@ -126,28 +110,6 @@ function generateComponentSfc (options, mdSegment) {
               this.$refs.tdDocHeader.spline = meta.spline
             }
           },
-          onThemeChange (key, { detail }) {
-            this.theme[key] = detail.value
-          },
-          changeDemoCode () {
-              const framework = this.$route.query.framework ?? 'native';
-              if (!['native', 'vue', 'react'].includes(framework)) return;
-  
-              [${demoCodeInstallStr.split(',').map(str => `'${str}'`).join(',')}].forEach(key => {
-                const codePromise = framework === 'native'
-                  ? Promise.resolve(nativeDemoCodes[key])
-                  : demoCodeImportMeta[key][framework]().then(({ default: code }) => code);
-                codePromise.then((code) => {
-                  this[key] = code;
-                  this.$refs[key].code = code;
-                });
-              });
-            }
-        },
-        watch: {
-            '$route.query.framework': function() {
-              this.changeDemoCode()
-            }
         },
 
         mounted() {
@@ -167,8 +129,6 @@ function generateComponentSfc (options, mdSegment) {
           this.pageInit();
           Prismjs.highlightAll();
 
-          this.changeDemoCode()
-    
           this.$emit('loaded', () => {
             tdDocContent.pageStatus = 'show';
           });
@@ -179,14 +139,7 @@ function generateComponentSfc (options, mdSegment) {
   return sfc
 }
 
-function genenrateDocSfc (options, mdSegment) {
-  const {
-    demoDefsStr,
-    demoCodesDefsStr,
-    demoInstallStr,
-    demoCodeInstallStr
-  } = options
-
+function generateDocSfc (options, mdSegment) {
   const sfc = `
     <template>
       <td-doc-content ref="tdDocContent" page-status="hidden">
@@ -211,22 +164,10 @@ function genenrateDocSfc (options, mdSegment) {
     </template>
 
     <script>
-      ${demoDefsStr}
-      ${demoCodesDefsStr}
-      import Prismjs from 'prismjs';
+      ${demoScript(options)}
 
       export default {
-
-        components: {
-          ${demoInstallStr}
-        },
-
-        data() {
-          return {
-            ${demoCodeInstallStr}
-          };
-        },
-
+        ${demoBindings(options)}
         computed: {
           lastUpdated() {
             if (this.tab === 'design') return ${mdSegment.designDocLastUpdated};
@@ -282,6 +223,29 @@ function genenrateDocSfc (options, mdSegment) {
     </script>
     `
   return sfc
+}
+
+function demoScript ({ demoDefsStr, demoCodeEntries }) {
+  if (!demoDefsStr) return "import Prismjs from 'prismjs';"
+  return `
+    import { defineAsyncComponent } from 'vue';
+    import { getDemo } from '@/demos/registry';
+    ${demoDefsStr}
+    import ChartDocDemo from '@/components/chart-doc-demo.vue';
+    import Prismjs from 'prismjs';
+
+    const demoSources = { ${demoCodeEntries} };
+  `
+}
+
+function demoBindings ({ demoInstallStr }) {
+  if (!demoInstallStr) return ''
+  return `
+    components: { ChartDocDemo, ${demoInstallStr} },
+    setup() {
+      return { demoSources };
+    },
+  `
 }
 
 // 解析 markdown 内容
@@ -353,46 +317,4 @@ async function customRender ({ source, file, md }) {
   }
 
   return mdSegment
-}
-
-/**
- * 将不同示例的不同框架引入路径，转换成类似 import.meta.glob 的效果。
- * @example
- * 传入的结构：
- * ```js
- * {
- *    example1: {
- *      native: './xx/a.js',
- *      react: './xx/a.jsx',
- *      vue: './xx/a.next.vue',
- *    }
- * }
- * ```
- * 转为：
- * ```js
- * {
- *    example1: {
- *      native: () => import('./xx/a.js'),
- *      react: () => import('./xx/a.jsx'),
- *      vue: () => import('./xx/a.next.vue'),
- *    }
- * }
- * ```
- * @param {string} demoCodeDynamicImportStr 各框架示例代码动态引入路径
- * @returns {string} 返回的是一个经过简单 stringify 的字符串，直接放入 vue 文件
- */
-function processDemoCodeImportMeta (demoCodeDynamicImportStr) {
-  const demoCodeDynamicImports = JSON.parse(demoCodeDynamicImportStr)
-  Object.values(demoCodeDynamicImports).forEach(exampleImports => {
-    Object.keys(exampleImports).forEach(framework => {
-      if (framework === 'native') {
-        delete exampleImports[framework]
-      } else {
-        exampleImports[framework] = `() => import('${exampleImports[framework]}')`
-      }
-    })
-  })
-  const ret = JSON.stringify(demoCodeDynamicImports)
-    .replace(/"(\(\)\s*=>\s*import\([\s\S]*?\))"/g, '$1')
-  return ret
 }

@@ -8,11 +8,11 @@
 
 ### 单个磁盘分区图
 
-[Example: 单个磁盘分区图](./_example/SingleDiskPart.jsx)
+[Example: 单个磁盘分区图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/diskPart/SingleDiskPart.jsx)
 
 ### 多个磁盘分区图
 
-[Example: 多个磁盘分区图](./_example/MultipleDiskPart.jsx)
+[Example: 多个磁盘分区图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/diskPart/MultipleDiskPart.jsx)
 
 ## 组件属性
 

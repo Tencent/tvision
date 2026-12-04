@@ -1,13 +1,27 @@
 <template>
   <td-doc-layout direction="column">
-    <tvision-header framework="site" :style="headerStyle" />
+    <tvision-header framework="site" :disabledTheme.prop="false" :style="headerStyle" />
     <router-view />
   </td-doc-layout>
 </template>
 
 <script>
-import { addMeta } from './utils/meta';
+import { onBeforeUnmount, provide, ref } from 'vue'
+import { watchHtmlMode } from './tvision-site-components/utils'
+import { addMeta } from './utils/meta'
 export default {
+  setup () {
+    const saved = localStorage.getItem('--tdesign-theme')
+    const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    const siteTheme = ref(saved === 'light' || saved === 'dark' ? saved : preferred)
+    document.documentElement.setAttribute('theme-mode', siteTheme.value)
+    const observer = watchHtmlMode(theme => {
+      siteTheme.value = theme === 'dark' ? 'dark' : 'light'
+    })
+    provide('siteTheme', siteTheme)
+    onBeforeUnmount(() => observer.disconnect())
+  },
+
   computed: {
     headerStyle () {
       const { name } = this.$route
@@ -28,14 +42,6 @@ export default {
     }
   },
 
-  mounted () {
-    window.addEventListener('load', this.handleHashScroll)
-  },
-
-  beforeUnmount () {
-    window.removeEventListener('load', this.handleHashScroll)
-  },
-
   watch: {
     $route: {
       immediate: true,
@@ -48,22 +54,6 @@ export default {
           }
         }
       }
-    }
-  },
-
-  methods: {
-    handleHashScroll () {
-      const { $route } = this
-      const hash = decodeURIComponent($route.hash)
-      requestAnimationFrame(() => {
-        const id = hash.slice(1)
-        const anchorEl = document.getElementById(id)
-        if (!anchorEl) return
-
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: anchorEl.offsetTop - 88 })
-        })
-      })
     }
   }
 }

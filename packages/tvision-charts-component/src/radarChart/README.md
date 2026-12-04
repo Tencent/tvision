@@ -7,11 +7,11 @@
 对于最简单的使用只需要配置少量参数即可
 
 ### 基础雷达图
-[Example: 基础雷达图](./_example/CommonRadarChart.jsx)
+[Example: 基础雷达图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/radarChart/CommonRadarChart.jsx)
 
 ### 带背景雷达图
 
-[Example: 带背景雷达图](./_example/FilledRadarChart.jsx)
+[Example: 带背景雷达图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/radarChart/FilledRadarChart.jsx)
 
 ## 组件属性
 

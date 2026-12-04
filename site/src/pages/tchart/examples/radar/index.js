@@ -1,3 +1,7 @@
-export { default as basicRadar } from './_raw/basicRadar.option.js';
-export { default as areaRadar } from './_raw/areaRadar.option.js';
-export { default as circleShapeRadar } from './_raw/circleShapeRadar.option.js';
+import { createOptions as createBasicRadar } from '@/demos/radar/basic-radar/options'
+import { createOptions as createAreaRadar } from '@/demos/radar/area-radar/options'
+import { createOptions as createCircleShapeRadar } from '@/demos/radar/circle-shape-radar/options'
+
+export const basicRadar = createBasicRadar()
+export const areaRadar = createAreaRadar()
+export const circleShapeRadar = createCircleShapeRadar()

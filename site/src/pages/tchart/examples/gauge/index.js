@@ -1,3 +1,7 @@
-export { default as basicGauge } from './_raw/basicGauge.option.js';
-export { default as thresholdGauge } from './_raw/thresholdGauge.option.js';
-export { default as thresholdGaugeWithScale } from './_raw/thresholdGaugeWithScale.option.js';
+import { createOptions as createBasicGauge } from '@/demos/gauge/basic-gauge/options'
+import { createOptions as createThresholdGauge } from '@/demos/gauge/threshold-gauge/options'
+import { createOptions as createThresholdGaugeWithScale } from '@/demos/gauge/threshold-gauge-with-scale/options'
+
+export const basicGauge = createBasicGauge()
+export const thresholdGauge = createThresholdGauge()
+export const thresholdGaugeWithScale = createThresholdGaugeWithScale()

@@ -10,12 +10,12 @@ toc: true
 
 对于最简单的使用只需要配置少量参数即可
 
-{{ basicHeatMap }}
+{{ basic-heat-map }}
 
 
 ### 定制桶的数量和圆角
 
 定制桶的数量和圆角
 
-{{ customHeatMap }}
+{{ custom-heat-map }}
 

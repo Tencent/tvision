@@ -8,6 +8,7 @@
     "scripts/",
     "tests/",
     "site/**/snapshot*",
+    "site/legacy/",
     "site/**/dist",
     "site/**/lib",
     "site/**/node_modules",

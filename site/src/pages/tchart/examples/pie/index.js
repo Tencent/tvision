@@ -1,3 +1,7 @@
-export { default as basicPie } from './_raw/basicPie.option.js';
-export { default as pieWithGap } from './_raw/pieWithGap.option.js';
-export { default as largeScalePie } from './_raw/largeScalePie.option.js';
+import { createOptions as createBasicPie } from '@/demos/pie/basic-pie/options'
+import { createOptions as createPieWithGap } from '@/demos/pie/pie-with-gap/options'
+import { createOptions as createLargeScalePie } from '@/demos/pie/large-scale-pie/options'
+
+export const basicPie = createBasicPie()
+export const pieWithGap = createPieWithGap()
+export const largeScalePie = createLargeScalePie()

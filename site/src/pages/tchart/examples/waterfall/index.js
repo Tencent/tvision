@@ -1,5 +1,11 @@
-export { default as verticalWaterfall } from './_raw/verticalWaterfall.option.js';
-export { default as colorfulVerticalWaterfall } from './_raw/colorfulVerticalWaterfall.option.js';
-export { default as horizontalWaterfall } from './_raw/horizontalWaterfall.option.js';
-export { default as colorfulHorizontalWaterfall } from './_raw/colorfulHorizontalWaterfall.option.js';
-export { default as horizontalWaterfallWithSplitedBackground } from './_raw/horizontalWaterfallWithSplitedBackground.option.js';
+import { createOptions as createVerticalWaterfall } from '@/demos/waterfall/vertical-waterfall/options'
+import { createOptions as createColorfulVerticalWaterfall } from '@/demos/waterfall/colorful-vertical-waterfall/options'
+import { createOptions as createHorizontalWaterfall } from '@/demos/waterfall/horizontal-waterfall/options'
+import { createOptions as createColorfulHorizontalWaterfall } from '@/demos/waterfall/colorful-horizontal-waterfall/options'
+import { createOptions as createHorizontalWaterfallWithSplitedBackground } from '@/demos/waterfall/horizontal-waterfall-with-splited-background/options'
+
+export const verticalWaterfall = createVerticalWaterfall()
+export const colorfulVerticalWaterfall = createColorfulVerticalWaterfall()
+export const horizontalWaterfall = createHorizontalWaterfall()
+export const colorfulHorizontalWaterfall = createColorfulHorizontalWaterfall()
+export const horizontalWaterfallWithSplitedBackground = createHorizontalWaterfallWithSplitedBackground()

@@ -11,7 +11,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "dev": "webpack serve --config ./webpack/webpack.dev.js",
+    "dev": "pnpm -w dev:site --open /legacy/component/index.html",
     "build": "rimraf ./dist/esm && tsc --build tsconfig.json && pnpm run copy-files",
     "copy-files": "copyfiles -u 1 \"src/**/*\" -e \"src/**/*.ts\" -e \"src/**/*.tsx\" dist/esm",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
@@ -64,7 +64,6 @@
     "uglifyjs-webpack-plugin": "^2.2.0",
     "webpack": "^5.64.4",
     "webpack-cli": "^4.9.1",
-    "webpack-dev-server": "^4.6.0",
     "webpack-merge": "^5.8.0"
   },
   "dependencies": {

@@ -8,15 +8,15 @@
 
 ### 基础仪表盘
 
-[Example: 基础仪表盘](./_example/Basic.jsx)
+[Example: 基础仪表盘](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicGauge/Basic.jsx)
 
 ### 带阈值仪表盘
 
-[Example: 带阈值仪表盘](./_example/ThresholdGauge.jsx)
+[Example: 带阈值仪表盘](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicGauge/ThresholdGauge.jsx)
 
 ### 带刻度仪表盘
 
-[Example: 带刻度仪表盘](./_example/ScaleGauge.jsx)
+[Example: 带刻度仪表盘](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicGauge/ScaleGauge.jsx)
 
 ## 组件属性
 

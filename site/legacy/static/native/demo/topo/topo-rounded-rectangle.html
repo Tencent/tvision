@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:0px;">
+        <button onclick="zoomLarge()">放大</button>
+        <button onclick="zoomSmall()">缩小</button>
+        <button onclick="deleteNode()">删除</button>
+    </div>
+
+    <div id="test" style="height:500px;width: 1300px;position:absolute;padding:0px;margin: 0px"></div>
+</body>
+<script src="/legacy/native/dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+
+        var chart = new TCharts('topo', document.getElementById('test'));
+        chart.setOption({
+            //如果需要定制节点label的最大长度，在props中增加node配置
+            node: {
+                labelPosition: 'center',
+            },
+        }, 'default');
+        window.chart = chart;
+        chart.network.registerImages([
+            {
+                id: 'application',
+                path: 'M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+                color: '#8a8a8a',
+                width: 24,
+                height: 24.
+            },
+        ]);
+        chart.network.add([
+            {
+                group: 'nodes', data: {
+                    id: 'n0', name: '这里是攻击名称',
+                    nameSuffix: '(8)'
+                },
+                
+                position: { x: 400, y: 300 }, style: { shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {} }
+            },
+            {
+                group: 'nodes', data: {
+                    id: 'n10', name: '这里是攻击名称',
+                    nameSuffix: {
+                        text: '200',
+                        backgroundColor: 'red',
+                        borderColor: 'green',
+                        textStyle: {
+                            color: 'white',
+                        }
+                    }
+                }, position: { x: 400, y: 400 }, style: { shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {} }
+            },
+            {
+                group: 'nodes', data: {
+                    id: 'n20', name: '这里是攻击名称',
+                    nameSuffix: {
+                        text: '测试',
+                        backgroundColor: 'blue ',
+                        textStyle: {
+                            color: 'white',
+                        }
+                    }
+                }, position: { x: 400, y: 500 }, style: { shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {} }
+            },
+            {
+                group: 'nodes', data: {
+                    id: 'n30', name: '这里是攻击名称',
+                    nameSuffix: {
+                        text: '测试',
+                        backgroundColor: 'blue ',
+                        textStyle: {
+                            color: 'white',
+                        }
+                    }
+                }, position: { x: 400, y: 600 },
+                style: {
+                    shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {}
+                },
+            },
+            {
+                group: 'nodes', data: {
+                    id: 'n40', name: '这里是攻击名称',
+                    nameSuffix: {
+                        text: '测试',
+                        backgroundColor: 'yellow ',
+                        textStyle: {
+                            color: 'white',
+                        }
+                    }
+                }, position: { x: 400, y: 700 }, style: { shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {} }
+            },
+            {
+                group: 'nodes', data: {
+                    id: 'n50', name: '这里是攻击名称',
+                    nameSuffix: {
+                        text: '测试',
+                        backgroundColor: 'green ',
+                        textStyle: {
+                            color: 'white',
+                        }
+                    }
+                }, position: { x: 400, y: 800 }, style: { shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {} }
+            },
+            { group: 'nodes', data: { id: 'n30', name: '这里是攻击名称', }, position: { x: 400, y: 600 }, style: { shape: 'rounded-rectangle', width: 200, height: 30, color: '#D2514C', border: 2, imageStyle: 'auto', background: {} } },
+            { group: 'nodes',
+             data: { id: 'n1', name: 'skywalking-agent222' },
+             labels: [
+                   [{
+                        text: '测试文本1',
+                        textStyle: {
+                            fontSize: '15px',
+                            fontFamily: 'SimHei',
+                            fontStyle: 'italic',
+                            fontWeight: '900'
+                        },
+                        color: 'blue',
+                        background: {
+                            color: 'yellow',
+                        }
+                    },
+                    {
+                        text: '测试文本2',
+                        textStyle: {
+                            fontSize: '15px',
+                            fontFamily: 'SimHei',
+                            fontStyle: 'italic',
+                            fontWeight: '900'
+                        },
+                        color: '#aa00aa',
+                        background: {
+                            color: 'red',
+                            opacity: 0.1
+                        }
+                    }],
+                    {
+                        text: '10.0.0.12',
+                        textStyle: {
+                            fontSize: '24px',
+                            fontFamily: 'SimHei',
+                            fontStyle: 'italic',
+                            fontWeight: '900'
+                        },
+                        color: 'color'
+                    }
+                ],
+              position: { x: 200, y: 300 }, style: { width: 60, height: 60, image: 'application', color: '#D2514C', border: 2, imageStyle: 'auto', background: {} } },
+            { group: 'nodes', data: { id: 'n2', name: 'skywalking-agent2' }, position: { x: 700, y: 200 }, style: { width: 60, height: 60, image: 'application', border: 2, imageStyle: 'auto', background: {} } },
+            { group: 'nodes', data: { id: 'n3', name: 'skywalking-agent3' }, position: { x: 700, y: 400 }, style: { width: 70, height: 70, image: 'application', color: '#F0A139', border: 2, imageStyle: 'auto', background: {} } },
+            { group: 'edges', data: { id: 'e0', source: 'n1', target: 'n0', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            { group: 'edges', data: { id: 'e1', source: 'n0', target: 'n2', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            //{ group: 'edges', data: { id: 'e2', source: 'n0', target: 'n3', name: 'link2' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            { group: 'edges', data: { id: 'e3', source: 'n10', target: 'n2', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            { group: 'edges', data: { id: 'e4', source: 'n20', target: 'n2', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            { group: 'edges', data: { id: 'e5', source: 'n30', target: 'n2', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            { group: 'edges', data: { id: 'e6', source: 'n40', target: 'n2', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+            { group: 'edges', data: { id: 'e6', source: 'n50', target: 'n2', name: 'link1' }, style: { color: '#F0A139', width: 1, rotate: true } },
+        ]);
+
+        const elments = chart.network.getElements();
+        console.log('elments', elments);
+    };
+    window.zoomLevel = 1;
+    function zoomLarge() {
+        ;
+        // window.zoomLevel = window.zoomLevel * 2;
+        window.chart.network.zoom(2)
+    }
+
+    function zoomSmall() {
+        ;
+        // window.zoomLevel = window.zoomLevel/2;
+        window.chart.network.zoom(0.5)
+    }
+    function deleteNode() {
+        ;
+        window.chart.network.remove('n0')
+    }
+</script>
+
+</html>

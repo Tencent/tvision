@@ -7,17 +7,17 @@
 
 ### 基础词云
 
-[Example: 基础词云](./_example/Basic.jsx)
+[Example: 基础词云](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/wordcloud/Basic.jsx)
 
 
 ### 从中心重新计算各单词位置
 
-[Example: 从中心重新计算各单词位置](./_example/CenterBasic.jsx)
+[Example: 从中心重新计算各单词位置](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/wordcloud/CenterBasic.jsx)
 
 
 ### 配置词云色值
 
-[Example: 配置词云色值](./_example/ColorsBasic.jsx)
+[Example: 配置词云色值](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/wordcloud/ColorsBasic.jsx)
 
 
 ## 组件属性

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script src="./dist/react.production.min.js"></script>
+  <script src="./dist/react-dom.production.min.js"></script>
+  <script src="./dist/tvision-charts-react.min.js"></script>
+</body>
+
+</html>
+
+<script>
+  class App extends React.Component {
+    state = {
+      chartType: 'line',
+      theme: 'tvision',
+      options: {
+        xAxis: {
+          type: 'category',
+          data: ['0:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00', '7:00', '8:00', '9:00', '10:00', '11:00', '12:00'],
+        },
+        yAxis: {
+          axisLabel: { inside: false },
+        },
+        series: [
+          {
+            data: [820, 932, 901, 934, 600, 500, 700, 900, 1330, 1320, 1200, 1300, 1100],
+            type: 'line',
+          },
+        ],
+      },
+    };
+    toggleArea() {
+      const copyOption = {
+        ...this.state.options,
+      };
+      if (copyOption.series[0].areaStyle) {
+        delete copyOption.series[0].areaStyle;
+      } else {
+        copyOption.series[0].areaStyle = {
+          opacity: 0.15,
+        };
+      }
+      this.setState({
+        options: copyOption,
+      });
+    }
+    toggleType() {
+      const copyOption = {
+        ...this.state.options,
+      };
+      const isLine = this.state.chartType === 'line';
+      copyOption.series[0].type = isLine ? 'bar' : 'line';
+      this.setState({
+        chartType: isLine ? 'bar' : 'line',
+        options: copyOption,
+      });
+    }
+    toggleTheme() {
+      const newTheme = /dark$/.test(this.state.theme) ? 'tvision' : 'tvision.dark';
+      this.setState({
+        theme: newTheme,
+      });
+    }
+    render() {
+      var _this = this;
+      return React.createElement("div", {
+        className: "App"
+      }, React.createElement("div", {
+        style: {
+          width: 800,
+          height: 500,
+          background: this.state.theme === 'tvision' ? '#fff' : '#242424'
+        }
+      }, React.createElement(TvisionCharts, {
+        chartType: this.state.chartType,
+        options: this.state.options,
+        theme: this.state.theme,
+        onChartReady: function onChartReady() {
+          return console.log('ready');
+        },
+        onChartDestroyed: function onChartDestroyed() {
+          return console.log('destroyed');
+        },
+        onChartUpdated: function onChartUpdated() {
+          return console.log('updated');
+        }
+      })), React.createElement("p", null, React.createElement("button", {
+        onClick: function onClick() {
+          return _this.toggleArea();
+        }
+      }, "折线图/面积图切换")), React.createElement("p", null, React.createElement("button", {
+        onClick: function onClick() {
+          return _this.toggleType();
+        }
+      }, "折线图/柱状图切换")), React.createElement("p", null, React.createElement("button", {
+        onClick: function onClick() {
+          return _this.toggleTheme();
+        }
+      }, "深浅模式切换")));
+    }
+  }
+
+  ReactDOM.render(React.createElement(App), document.querySelector("#app"));
+</script>

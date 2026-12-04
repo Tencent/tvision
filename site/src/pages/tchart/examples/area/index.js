@@ -1,6 +1,13 @@
-export { default as basicArea } from './_raw/basicArea.option.js';
-export { default as smoothedArea } from './_raw/smoothedArea.option.js';
-export { default as groupArea } from './_raw/groupArea.option.js';
-export { default as stackedArea } from './_raw/stackedArea.option.js';
-export { default as gradientStackedArea } from './_raw/gradientStackedArea.option.js';
-export { default as gradientStepArea } from './_raw/gradientStepArea.option.js';
+import { createOptions as createBasicArea } from '@/demos/area/basic-area/options'
+import { createOptions as createSmoothedArea } from '@/demos/area/smoothed-area/options'
+import { createOptions as createGroupArea } from '@/demos/area/group-area/options'
+import { createOptions as createStackedArea } from '@/demos/area/stacked-area/options'
+import { createOptions as createGradientStackedArea } from '@/demos/area/gradient-stacked-area/options'
+import { createOptions as createGradientStepArea } from '@/demos/area/gradient-step-area/options'
+
+export const basicArea = createBasicArea()
+export const smoothedArea = createSmoothedArea()
+export const groupArea = createGroupArea()
+export const stackedArea = createStackedArea()
+export const gradientStackedArea = createGradientStackedArea()
+export const gradientStepArea = createGradientStepArea()

@@ -1,12 +1,12 @@
-import { html, define } from 'hybrids';
-import style from './style.less?inline';
-import portalStyle from './portal.less?inline';
-import logoIcon from '@/tvision-site-components/images/logo.svg?raw';
-import menuApplicationIcon from '@/tvision-site-components/images/menu-application.svg?raw';
-import chevronRightIcon from '@/tvision-site-components/images/chevron-right.svg?raw';
-import { logoMenuConfigCdn, logoMenuSvgPrefix } from '@/tvision-site-components/config';
+import { html, define } from 'hybrids'
+import style from './style.less?inline'
+import portalStyle from './portal.less?inline'
+import menuApplicationIcon from '@/tvision-site-components/images/menu-application.svg?raw'
+import chevronRightIcon from '@/tvision-site-components/images/chevron-right.svg?raw'
+import { logoMenuConfigCdn, logoMenuSvgPrefix } from '@/tvision-site-components/config'
+import { HOME_PATH } from '@/tvision-site-components/config/navigation'
 
-function renderList(list = []) {
+function renderList (list = []) {
   return html`
     <div class="list">
       ${list.map(item => (html`
@@ -17,32 +17,34 @@ function renderList(list = []) {
             <span class="desc">${item.desc}</span>
           </div>
         </a>`))
-      }
-    </div>`;
+}
+    </div>`
 }
 
-function renderMenu(list) {
-  const len = list.length;
+function renderMenu (list) {
+  const len = list.length
   return list.map((item, index) => html`
     ${
-      item.category_url ? html`
+  item.category_url
+    ? html`
         <a href="${item.category_url}" class="title" target="${item.target}">
           ${item.category_title} <i innerHTML="${chevronRightIcon}"></i>
         </a>
-      ` : html`
+      `
+    : html`
         <span class="title">
           ${item.category_title}
         </span>
       `
-    }
+}
     ${renderList(item.children)}
     ${index < (len - 1) ? html`<div class="line"></div>` : html``}
-  `);
+  `)
 }
 
-function renderHomeLogo() {
+function renderHomeLogo () {
   return html`
-      <a class="home" href="/tchart/chart/overview" title="TVision">
+      <a class="home" href="${HOME_PATH}" title="TVision">
         <svg width="123" height="24" viewBox="0 0 123 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M46.7956 5.93989H41.7018L38.5561 23.7922H34.8195L37.9652 5.93989H32.8555L33.4143 2.87402H47.3544L46.7956 5.93989Z" fill="currentcolor"/>
         <path d="M66.9177 2.87402L56.1393 23.8081H51.9397L49.3369 2.87402H53.0096L54.9736 19.5766L63.4686 2.87402H66.9177Z" fill="currentcolor"/>
@@ -69,33 +71,30 @@ function renderHomeLogo() {
         </defs>
         </svg>
       </a>
-  `;
+  `
 }
 
 export default define({
   tag: 'tvision-logo',
-  menuList: {
-    get: (host, lastValue) => lastValue || [],
-    set: (host, value) => value,
-  },
+  menuList: { value: [] },
   menuConfig: {
     value: false,
     connect: (host) => {
       fetch(logoMenuConfigCdn).then(res => res.json()).then(menuList => {
         // 整理 menu 字段
         menuList.forEach(menu => {
-          menu.target = '_blank';
+          menu.target = '_blank'
           menu.children.forEach(child => {
             if (child.url.includes('tdesign')) {
-              child.target = '_self';
+              child.target = '_self'
             } else {
-              child.target = '_blank';
+              child.target = '_blank'
             }
-          });
-        });
-        Object.assign(host, { menuList });
-      });
-    },
+          })
+        })
+        Object.assign(host, { menuList })
+      }).catch(error => console.error('Could not load the TVision logo menu', error))
+    }
   },
   render: ({ menuList }) => html`
     <style>${style}</style>
@@ -110,5 +109,5 @@ export default define({
       <span class="divider"></span>
       ${renderHomeLogo()}
     </div>
-  `,
-});
+  `
+})

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+  <head> </head>
+  <body>
+    <div id="theme-switch">
+      <span color="rgba(255, 255, 255, 0.6)">123</span>
+      <span class="theme-tip"
+        >当前主题:
+        <span style="color: #0052d9" id="current-theme">TVision主题</span></span
+      >
+      <button class="theme-button active" id="tvision">TVision主题</button>
+      <button class="theme-button" id="tvision-dark">TVision暗色主题</button>
+      <button class="theme-button" id="tcloud">云监控主题</button>
+      <button class="theme-button" id="tcloud-dark">云监控暗色主题</button>
+      <button class="theme-button" id="cloud">云主题</button>
+      <button class="theme-button" id="cloud-dark">云暗色主题</button>
+    </div>
+    <div
+      id="test"
+      style="
+        height: 500px;
+        width: 800px;
+        position: absolute;
+        padding: 10px;
+        margin: 100px;
+      "
+    ></div>
+  </body>
+  <style>
+    body {
+      background: #fff;
+    }
+    body.dark {
+      background-color: #242424;
+    }
+  </style>
+  <script src="/legacy/native/dist/umd/index.js"></script>
+  <script>
+    window.currentTheme = 'tvision';
+    window.chartCache = new Map();
+
+    window.onload = function () {
+      var option = {
+        title: {
+          show: true,
+          text: '桑基图',
+        },
+        tooltip: {
+          trigger: 'item',
+          formatter: (items) => {
+            return `<div>桑基图</div><div>${items[0].name}: ${items[0].value}%</div>  `;
+          },
+        },
+        legend: {
+          show: false,
+        },
+        series: [
+          {
+            type: 'sankey',
+            layout: 'none',
+            emphasis: {
+              focus: 'adjacency',
+            },
+            data: [
+              {
+                name: 'Brazil',
+              },
+              {
+                name: 'Portugal',
+              },
+              {
+                name: 'France',
+              },
+              {
+                name: 'Spain',
+              },
+              {
+                name: 'Canada',
+              },
+              {
+                name: 'Mexico',
+              },
+              {
+                name: 'USA',
+              },
+              {
+                name: 'England',
+              },
+              {
+                name: 'South Africa',
+              },
+              {
+                name: 'Angola',
+              },
+              {
+                name: 'Senegal',
+              },
+              {
+                name: 'Mali',
+              },
+              {
+                name: 'Morocco',
+              },
+              {
+                name: 'China',
+              },
+              {
+                name: 'India',
+              },
+              {
+                name: 'Japan',
+              },
+            ],
+            links: [
+              {
+                source: 'Brazil',
+                target: 'Portugal',
+                value: 5,
+              },
+              {
+                source: 'Brazil',
+                target: 'France',
+                value: 1,
+              },
+              {
+                source: 'Brazil',
+                target: 'Spain',
+                value: 1,
+              },
+              {
+                source: 'Brazil',
+                target: 'England',
+                value: 1,
+              },
+              {
+                source: 'Canada',
+                target: 'Portugal',
+                value: 1,
+              },
+              {
+                source: 'Canada',
+                target: 'France',
+                value: 5,
+              },
+              {
+                source: 'Canada',
+                target: 'England',
+                value: 1,
+              },
+              {
+                source: 'Mexico',
+                target: 'Portugal',
+                value: 1,
+              },
+              {
+                source: 'Mexico',
+                target: 'France',
+                value: 1,
+              },
+              {
+                source: 'Mexico',
+                target: 'Spain',
+                value: 5,
+              },
+              {
+                source: 'Mexico',
+                target: 'England',
+                value: 1,
+              },
+              {
+                source: 'USA',
+                target: 'Portugal',
+                value: 1,
+              },
+              {
+                source: 'USA',
+                target: 'France',
+                value: 1,
+              },
+              {
+                source: 'USA',
+                target: 'Spain',
+                value: 1,
+              },
+              {
+                source: 'USA',
+                target: 'England',
+                value: 5,
+              },
+              {
+                source: 'Portugal',
+                target: 'Angola',
+                value: 2,
+              },
+              {
+                source: 'Portugal',
+                target: 'Senegal',
+                value: 1,
+              },
+              {
+                source: 'Portugal',
+                target: 'Morocco',
+                value: 1,
+              },
+              {
+                source: 'Portugal',
+                target: 'South Africa',
+                value: 3,
+              },
+              {
+                source: 'France',
+                target: 'Angola',
+                value: 1,
+              },
+              {
+                source: 'France',
+                target: 'Senegal',
+                value: 3,
+              },
+              {
+                source: 'France',
+                target: 'Mali',
+                value: 3,
+              },
+              {
+                source: 'France',
+                target: 'Morocco',
+                value: 3,
+              },
+              {
+                source: 'France',
+                target: 'South Africa',
+                value: 1,
+              },
+              {
+                source: 'Spain',
+                target: 'Senegal',
+                value: 1,
+              },
+              {
+                source: 'Spain',
+                target: 'Morocco',
+                value: 3,
+              },
+              {
+                source: 'Spain',
+                target: 'South Africa',
+                value: 1,
+              },
+              {
+                source: 'England',
+                target: 'Angola',
+                value: 1,
+              },
+              {
+                source: 'England',
+                target: 'Senegal',
+                value: 1,
+              },
+              {
+                source: 'England',
+                target: 'Morocco',
+                value: 2,
+              },
+              {
+                source: 'England',
+                target: 'South Africa',
+                value: 7,
+              },
+              {
+                source: 'South Africa',
+                target: 'China',
+                value: 5,
+              },
+              {
+                source: 'South Africa',
+                target: 'India',
+                value: 1,
+              },
+              {
+                source: 'South Africa',
+                target: 'Japan',
+                value: 3,
+              },
+              {
+                source: 'Angola',
+                target: 'China',
+                value: 5,
+              },
+              {
+                source: 'Angola',
+                target: 'India',
+                value: 1,
+              },
+              {
+                source: 'Angola',
+                target: 'Japan',
+                value: 3,
+              },
+              {
+                source: 'Senegal',
+                target: 'China',
+                value: 5,
+              },
+              {
+                source: 'Senegal',
+                target: 'India',
+                value: 1,
+              },
+              {
+                source: 'Senegal',
+                target: 'Japan',
+                value: 3,
+              },
+              {
+                source: 'Mali',
+                target: 'China',
+                value: 5,
+              },
+              {
+                source: 'Mali',
+                target: 'India',
+                value: 1,
+              },
+              {
+                source: 'Mali',
+                target: 'Japan',
+                value: 3,
+              },
+              {
+                source: 'Morocco',
+                target: 'China',
+                value: 5,
+              },
+              {
+                source: 'Morocco',
+                target: 'India',
+                value: 1,
+              },
+              {
+                source: 'Morocco',
+                target: 'Japan',
+                value: 3,
+              },
+            ],
+          },
+        ],
+      };
+
+      window.begin = new Date();
+      var chart = new UWChart('sankey', document.getElementById('test'));
+      chart.setOption(option, 'uw-chart');
+      window.option = option;
+      window.chart = chart;
+    };
+    const themeSwitchEl = document.getElementById('theme-switch');
+    themeSwitchEl.addEventListener('click', (event) => {
+      if (event.target.tagName.toLowerCase() !== 'button') return;
+
+      const id = event.target.id;
+      let newTheme;
+      switch (id) {
+        case 'tvision':
+          newTheme = 'tvision';
+          break;
+        case 'tvision-dark':
+          newTheme = 'tvision.dark';
+          break;
+        case 'tcloud':
+          newTheme = 'default';
+          break;
+        case 'tcloud-dark':
+          newTheme = 'dark';
+          break;
+        case 'cloud':
+          newTheme = 'cloud';
+          break;
+        case 'cloud-dark':
+          newTheme = 'cloud.dark';
+          break;
+        default:
+          break;
+      }
+      if (newTheme !== window.currentTheme) {
+        window.currentTheme = newTheme;
+        document.getElementById('current-theme').innerText =
+          event.target.innerText;
+        if (/dark$/.test(window.currentTheme)) {
+          document.getElementsByTagName('body')[0].classList.add('dark');
+        } else {
+          document.getElementsByTagName('body')[0].classList.remove('dark');
+        }
+        window.chart.setOption(window.option, window.currentTheme);
+      }
+    });
+  </script>
+</html>

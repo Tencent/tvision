@@ -1,5 +1,11 @@
-export { default as basicRing } from './_raw/basicRing.option.js';
-export { default as ringWithGap } from './_raw/ringWithGap.option.js';
-export { default as ringWithCentralText } from './_raw/ringWithCentralText.option.js';
-export { default as ringWithCentralFigure } from './_raw/ringWithCentralFigure.option.js';
-export { default as largeScaleRing } from './_raw/largeScaleRing.option.js';
+import { createOptions as createBasicRing } from '@/demos/ring/basic-ring/options'
+import { createOptions as createRingWithGap } from '@/demos/ring/ring-with-gap/options'
+import { createOptions as createRingWithCentralText } from '@/demos/ring/ring-with-central-text/options'
+import { createOptions as createRingWithCentralFigure } from '@/demos/ring/ring-with-central-figure/options'
+import { createOptions as createLargeScaleRing } from '@/demos/ring/large-scale-ring/options'
+
+export const basicRing = createBasicRing()
+export const ringWithGap = createRingWithGap()
+export const ringWithCentralText = createRingWithCentralText()
+export const ringWithCentralFigure = createRingWithCentralFigure()
+export const largeScaleRing = createLargeScaleRing()

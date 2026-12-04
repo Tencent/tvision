@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test2" style="height:150px;width:100%;float:left;padding:0px;">
+        <button onclick="zoomLarge()">放大</button>
+        <button onclick="zoomSmall()">缩小</button>
+        <button onclick="deleteNode()">删除</button>
+    </div>
+         
+    <div id="test" style="height:900px;width: 1300px;position:absolute;padding:0px;margin: 0px"></div>
+</body>
+<script src="/legacy/native/dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+
+        var chart = new TCharts('topo', document.getElementById('test'));
+        chart.setOption({
+            //如果需要定制节点label的最大长度，在props中增加node配置
+            node: {
+                maxLabelLen: 200,
+            },
+            link: {
+                curve: {
+                    direction: { x: 1, y: 0},
+                    // 二次贝塞尔曲线
+                    type:'bazier',
+                    // 三次贝塞尔曲线
+                    // type:'unbundled-bazier',
+                }
+            },
+        }, 'default');
+        window.chart = chart;
+        chart.network.registerImages([
+            {
+                id:'application',
+                path:'M48.872727 446.836364C23.272727 446.836364 0 425.890909 0 397.963636v-349.090909C0 20.945455 20.945455 0 48.872727 0h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 446.836364c-25.6 0-48.872727-20.945455-48.872727-48.872728v-349.090909c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c27.927273 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091zM48.872727 1024C20.945455 1024 0 1003.054545 0 975.127273V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H48.872727zM623.709091 1024c-25.6 0-48.872727-20.945455-48.872727-48.872727V623.709091c0-25.6 20.945455-48.872727 48.872727-48.872727h351.418182c25.6 0 48.872727 20.945455 48.872727 48.872727v351.418182c0 25.6-20.945455 48.872727-48.872727 48.872727H623.709091z',
+                color:'#8a8a8a',
+                width:24,
+                height : 24.
+            },
+            {
+                id:'attachment',
+                path:'M939.52 331.38A465.39 465.39 0 1 0 976 512a462.4 462.4 0 0 0-36.48-180.62zM512 896c-211.74 0-384-172.26-384-384a382.29 382.29 0 0 1 90.31-247.12l540.81 540.81A382.29 382.29 0 0 1 512 896z m302.65-147.92L275.92 209.35A382.1 382.1 0 0 1 512 128c211.74 0 384 172.26 384 384a382.1 382.1 0 0 1-81.35 236.08z',
+                color:'#d81e06',
+                width: 12,
+                height : 12,
+            }
+        ]);
+        // chart.network.registerBase64Images([{
+        //         id:'attachment',
+        //         imageBase64:'data:image/svg+xml;base64,PHN2ZyB0PSIxNjMyMzExOTc4NTk3IiBjbGFzcz0iaWNvbiIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHAtaWQ9Ijg4NzEiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PHBhdGggZD0iTTUyOS44MDMgMTAzLjU4N2MtMjI1LjgxOSAwLTQwOC44NjUgMTgzLjAxMi00MDguODY1IDQwOC44NjYgMCAyMjUuNzcxIDE4My4wNDcgNDA4LjgxNyA0MDguODY2IDQwOC44MTcgMjI1Ljc4NCAwIDQwOC44NDgtMTgzLjA0OCA0MDguODQ4LTQwOC44MTcgMC0yMjUuODU0LTE4My4wNjQtNDA4Ljg2Ni00MDguODQ4LTQwOC44NjZ6TTM0Mi45MTIgNzY5LjgyMWwtNzAuNDU3LTcwLjU2IDQ0NC4yMDctNDQ0LjEzOCA3MC40OTMgNzAuNTA5LTQ0NC4yNDQgNDQ0LjE4OXoiIHAtaWQ9Ijg4NzIiIGZpbGw9IiM4YThhOGEiPjwvcGF0aD48L3N2Zz4=',
+        //         color:'#707070',
+        //         width:16,
+        //         height : 16,
+        // }]);
+        chart.network.add([
+            { group: 'nodes', data: { id: 'n0', name:'skywalking-watch123456789' }, position: { x: 100, y: 100 }, style:{width:60, height:60, image:'application', color:'#D2514C', border:4} },
+            { group: 'nodes', data: { id: 'n1', name:'skywalking-agent' }, position: { x: 300, y: 300 }, style:{width:60, height:60, image:'application', color:'#D2514C', border:4} },
+            { group: 'nodes', data: { id: 'n2', name:'skywalking-agent2'}, position: { x: 500, y: 100 } , style:{width:60, height:60, image:'application'} },
+            { group: 'nodes', data: { id: 'n3', name:'skywalking-agent3' }, position: { x: 2300, y: 500 }, style:{width:70, height:70, image:'application', color:'#F0A139', border:5} },
+            { group: 'edges', data: { id: 'e0', source: 'n0', target: 'n1', name:'e1-skywalking-agent'  }, style:{ color:'#AAAAAA', width:2,rotate: true}, attachments:[{id: 'attachment', image:'attachment' }]},
+            // { group: 'edges', data: { id: 'e1', source: 'n1', target: 'n2', name:'e2-skywalking-agent' }, style:{ color:'#AAAAAA', width:2 , rotate: true}},
+            // { group: 'edges', data: { id: 'e2', source: 'n1', target: 'n1', name:'e3-skywalking-agent' }, style:{ color:'#AAAAAA', width:2}},
+            // { group: 'edges', data: { id: 'e5', source: 'n2', target: 'n1', name:'e4-skywalking-agent' }, style:{ color:'#AAAAAA', width:2}},
+            // { group: 'edges', data: { id: 'e6', source: 'n2', target: 'n1', name:'e5-skywalking-agent' }, style:{ color:'#AAAAAA', width:2}}
+        ]);
+
+        const elments = chart.network.getElements();
+        console.log('elments',elments);
+    };
+   window.zoomLevel = 1;
+    function zoomLarge() {;
+        // window.zoomLevel = window.zoomLevel * 2;
+        window.chart.network.zoom(2)
+    }
+
+    function zoomSmall() {;
+        // window.zoomLevel = window.zoomLevel/2;
+        window.chart.network.zoom(0.5)
+    }
+    function deleteNode() {;
+        window.chart.network.remove('n0')
+    }
+</script>
+
+</html>

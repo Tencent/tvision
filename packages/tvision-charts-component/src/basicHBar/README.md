@@ -6,9 +6,9 @@
 
 对于最简单的使用只需要配置少量参数即可
 
-[Example: 基本使用](./_example/Basic.jsx)
+[Example: 基本使用](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHBar/Basic.jsx)
 
-[Example: 基本使用](./_example/LabelRotate.jsx)
+[Example: 基本使用](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHBar/LabelRotate.jsx)
 
 ## 组件属性
 
