@@ -111,12 +111,12 @@
 /* global defineProps */
 import { computed, defineAsyncComponent, inject, nextTick, ref, shallowRef, watch } from 'vue'
 import { FileCopyIcon } from 'tdesign-icons-vue-next'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { normalizeFramework } from '@/utils/chart-framework'
 import DemoViewport from '@/components/demo-viewport.vue'
 import { getDemo, chartTypeForCategory } from '@/demos/registry'
-import { describeOptions, unpackEditorText } from '@/utils/editor-link'
+import { describeOptions, editorSnapshotLocation, unpackEditorText } from '@/utils/editor-link'
 import { formatEditorDraft, parseEditorDraft, parseEditorOptions } from './state'
 
 const props = defineProps({
@@ -128,6 +128,7 @@ const CodeEditor = defineAsyncComponent(() => import('./code-editor.vue'))
 const EditorPreview = defineAsyncComponent(() => import('./preview.vue'))
 
 const route = useRoute()
+const router = useRouter()
 const siteTheme = inject('siteTheme')
 const framework = computed(() => normalizeFramework(route.query.framework))
 const sharedPayload = computed(() => new URLSearchParams(route.hash.slice(1)))
@@ -161,10 +162,11 @@ const tab = ref('config')
 const copyLabel = computed(() => tab.value === 'config' ? '复制配置' : '复制完整代码')
 const tabs = ref()
 
-watch([() => props.category, () => props.slug, sharedOptions], async ([, , shared], _, onCleanup) => {
-  let current = true
+watch([() => props.category, () => props.slug, framework, sharedOptions, sharedSource], async ([, , selected, packedOptions, packedSource], _, onCleanup) => {
+  const request = new AbortController()
+  const { signal } = request
   onCleanup(() => {
-    current = false
+    request.abort()
     pendingRun?.abort()
   })
 
@@ -174,50 +176,48 @@ watch([() => props.category, () => props.slug, sharedOptions], async ([, , share
   loadError.value = ''
   editError.value = ''
   options.value = null
+  source.value = ''
   configs.value = []
   activeCase.value = 0
   tab.value = 'config'
-  showOriginal.value = !!demo.value && !shared
-  previewMode.value = shared ? 'config' : 'original'
+  showOriginal.value = false
+  previewMode.value = 'config'
 
+  const entry = demo.value
   try {
-    const defaults = (await demo.value?.loadCases()) || []
-    if (!current) return
+    if (!packedOptions || !packedSource) {
+      if (!entry) throw new Error('找不到该示例或链接缺少示例数据。')
+      const location = await editorSnapshotLocation(router, entry, selected, { options: packedOptions, demoCode: packedSource }, signal)
+      if (!signal.aborted) await router.replace(location)
+      return
+    }
+
+    const [defaults, text, code] = await Promise.all([
+      entry?.loadCases() || [],
+      unpackEditorText(packedOptions),
+      unpackEditorText(packedSource)
+    ])
+    if (signal.aborted) return
 
     const descriptions = defaults.map(({ title, options }) => ({ title, ...describeOptions(options) }))
-    if (!descriptions.length && !shared) throw new Error('找不到该示例。')
-    if (shared) {
-      const text = await unpackEditorText(shared)
-      if (!current) return
-      const { functions } = descriptions[0] || { functions: new Map() }
-      options.value = parseEditorOptions(text, functions)
-      configs.value = [{ title: '', draft: formatEditorDraft(text, functions), functions }]
-    } else {
-      configs.value = descriptions.map(({ title, text, functions }) => ({
-        title,
-        draft: formatEditorDraft(text, functions),
-        functions
-      }))
-    }
+    const [originalConfig, ...otherConfigs] = descriptions
+    const functions = originalConfig?.functions ?? new Map()
+    const snapshot = { title: originalConfig?.title || '', text, functions }
+
+    options.value = parseEditorOptions(text, functions)
+    configs.value = [snapshot, ...otherConfigs].map(({ title, text, functions }) => ({
+      title,
+      draft: formatEditorDraft(text, functions),
+      functions
+    }))
+    source.value = code
   } catch (error) {
-    if (!current) return
+    if (signal.aborted) return
     loadError.value = '无法打开图表配置。' + (error.message || '')
-    showOriginal.value = !!demo.value
+    showOriginal.value = !!entry
     previewMode.value = 'original'
   } finally {
-    if (current) loading.value = false
-  }
-}, { immediate: true })
-
-watch([demo, framework, sharedSource], async ([entry, selected, sharedCode], _, onCleanup) => {
-  let current = true
-  onCleanup(() => { current = false })
-  source.value = ''
-  try {
-    const code = sharedCode ? await unpackEditorText(sharedCode) : await entry?.loadSource(selected)
-    if (current && !source.value) source.value = code || ''
-  } catch {
-    if (current) MessagePlugin.warning('示例源码读取失败')
+    if (!signal.aborted) loading.value = false
   }
 }, { immediate: true })
 

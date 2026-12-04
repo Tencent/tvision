@@ -12,9 +12,10 @@ const reactDemo = /\/(?:src\/demos\/.*\/react\.jsx|legacy\/src\/.*\.[jt]sx)$/
 const siteDir = fileURLToPath(new URL('.', import.meta.url))
 
 // https://vitejs.dev/config/
-export default ({ command, mode }) => {
-  const includeLegacy = command === 'serve' || process.env.SITE_INCLUDE_LEGACY === '1'
-  const includeUnlisted = command === 'serve' || mode === 'preview'
+export default ({ command }) => {
+  const isDevServer = command === 'serve'
+  const includeLegacy = isDevServer || process.env.SITE_INCLUDE_LEGACY === '1'
+  const includeUnlisted = isDevServer || process.env.SITE_INCLUDE_UNLISTED === '1'
 
   return defineConfig({
     base: '/',

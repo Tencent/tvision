@@ -4,11 +4,10 @@
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
   "scripts": {
-    "dev": "pnpm run copy:examples && vite",
-    "build": "pnpm run copy:examples && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "lint": "eslint --resolve-plugins-relative-to . --ext .vue,.js,.ts,.tsx ./src",
     "lint:fix": "pnpm run lint --fix",
-    "copy:examples": "node script/copy-example-images.js",
     "stylelint": "stylelint \"src/**/*.less\"",
     "stylelint:fix": "pnpm stylelint --fix"
   },

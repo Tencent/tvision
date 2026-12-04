@@ -47,3 +47,30 @@ export async function packEditorText (text) {
   if (encoded.length > maxEditorTextBytes) throw new Error('配置过大，无法生成分享链接。')
   return encoded
 }
+
+export async function editorSnapshotLocation (router, demo, framework, { options, demoCode } = {}, signal) {
+  const route = {
+    name: 'chart-editor',
+    params: { category: demo.category, slug: demo.slug },
+    query: { framework }
+  }
+  const [packedOptions, packedSource] = await Promise.all([
+    options || packDefaultOptions(demo, signal),
+    demoCode || demo.loadSource(framework).then(packEditorText)
+  ])
+  const payload = { options: packedOptions, demoCode: packedSource }
+  const queryLocation = { ...route, query: { ...route.query, ...payload } }
+
+  // Oversized snapshots stay in the fragment so the server receives only the short path.
+  return router.resolve(queryLocation).href.length <= 6000
+    ? queryLocation
+    : { ...route, hash: '#' + new URLSearchParams(payload) }
+}
+
+async function packDefaultOptions (demo, signal) {
+  const [firstCase] = await demo.loadCases()
+  if (!firstCase) throw new Error('找不到该示例的默认配置。')
+  const snapshot = await demo.prepareOptions(firstCase.options, signal)
+  if (!snapshot) throw new Error('无法加载示例数据。')
+  return packEditorText(describeOptions(snapshot, 0).text)
+}

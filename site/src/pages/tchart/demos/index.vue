@@ -13,9 +13,9 @@
     </ul>
     <ul v-else-if="categoryDemos" class="demo-index__list">
       <li v-for="demo in categoryDemos.values()" :key="demo.slug">
-        <RouterLink :to="{ name: 'chart-editor', params: { category: demo.category, slug: demo.slug }, query }">
+        <DemoEditorLink class="demo-index__editor" :demo="demo" :framework="framework">
           {{ demo.slug }}
-        </RouterLink>
+        </DemoEditorLink>
       </li>
     </ul>
   </main>
@@ -25,6 +25,7 @@
 /* global defineProps */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import DemoEditorLink from '@/components/demo-editor-link.vue'
 import { demoCategories, toDemoSlug } from '@/demos/registry'
 import { normalizeFramework } from '@/utils/chart-framework'
 
@@ -37,7 +38,8 @@ const heading = computed(() => {
   if (!props.category) return '图表示例'
   return categoryDemos.value ? props.category + ' 示例' : '找不到该分类'
 })
-const query = computed(() => ({ framework: route.query.framework ? normalizeFramework(route.query.framework) : undefined }))
+const framework = computed(() => normalizeFramework(route.query.framework))
+const query = computed(() => ({ framework: route.query.framework ? framework.value : undefined }))
 </script>
 
 <style scoped>
@@ -51,5 +53,18 @@ const query = computed(() => ({ framework: route.query.framework ? normalizeFram
   columns: 18rem;
   padding-left: 24px;
   line-height: 1.9;
+}
+.demo-index__editor {
+  padding: 0;
+  border: 0;
+  color: var(--td-brand-color);
+  background: transparent;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.demo-index__editor[aria-busy="true"] {
+  cursor: progress;
 }
 </style>

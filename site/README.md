@@ -9,7 +9,7 @@ pnpm dev:site
 
 开发和构建站点都会先调用仓库的 `pnpm build`，按 workspace 依赖顺序生成图表包产物。站点和 Demo 源码支持 Vite 热更新。修改图表包源码后，在另一个终端运行 `pnpm build` 并刷新页面。
 
-`pnpm build:site` 只打包官网 Markdown 引用的现代 Demo。PR 预览使用 `pnpm build:site --mode preview`，收录所有现代 Demo，与本地开发的范围一致。两种命令都输出到 `site/_site/`。
+PR 预览与正式站点共用 `pnpm build:site`、同一份 Vite 配置和默认生产模式，输出到 `site/_site/`。正式站点只打包官网 Markdown 引用的现代 Demo。PR 预览设置 `SITE_INCLUDE_UNLISTED=1`，额外纳入只用于独立调试的现代 Demo。预览图统一存放在 `site/public/examples/<分类>/images/`，开发和构建直接使用这份资源。
 
 ## 图表示例
 
@@ -19,11 +19,11 @@ pnpm dev:site
 - `native.js`、`vue.vue` 和 `react.jsx` 是三个框架的运行入口。原生入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。源码面板读取这些入口文件，并内联同目录的 `options.ts`。
 - 示例目录供官网卡片、示例索引和编辑器共用。生产构建根据官网 Markdown 引用生成目录，预览和本地开发按示例目录自动发现。
 
-在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找当前构建中该分类的示例。开发和分享单个示例统一使用 `/tchart/editor/<分类>/<名称>?framework=native|vue|react`，例如 `/tchart/editor/line/basic-line?framework=react`。省略框架时使用原生 JS。
+在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找当前构建中该分类的示例。点击示例名称会打开带配置、数据和源码的编辑器链接。编辑器使用 `/tchart/editor/<分类>/<名称>`，通过 `framework=native|vue|react` 选择框架，省略时使用原生 JS。
 
-在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个目录体系内，通过本地开发或 PR 预览的索引和编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。普通点击「在新窗口打开」会将示例的默认配置、数据和框架源码压缩进链接，打开后还原该份配置。较大的数据快照保存在 URL 片段中。
+在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个目录体系内，通过本地开发或 PR 预览的索引和编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。「在新窗口打开」和示例索引共用链接生成逻辑，将示例的默认配置、数据和框架源码压缩进链接，打开后还原该份配置。较大的数据快照保存在 URL 片段中。
 
-编辑页默认运行该框架的原始示例。点击「立即运行」应用右侧「编辑配置」中的配置，并可以返回原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，包含 `options` 和 `demoCode` 的旧分享链接也能继续打开。
+编辑页默认预览链接中的配置。点击「立即运行」应用右侧「编辑配置」中的配置，也可切回当前站点的原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，已有的完整分享链接可直接打开。旧短链接在站点包含对应示例时会自动补齐快照。
 
 快速开始使用页内标签切换框架，默认打开原生指南。三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。
 
