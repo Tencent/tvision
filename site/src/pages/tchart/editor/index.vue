@@ -2,11 +2,31 @@
   <main class="chart-editor">
     <tvision-header class="chart-editor__header" framework="site" :disabledTheme.prop="false" />
 
-    <p v-if="loading" role="status">正在加载配置…</p>
-    <p v-if="loadError" role="alert">{{ loadError }}</p>
+    <p v-if="loading && !demo && !options" role="status">正在加载配置…</p>
+    <p v-if="loadError && !demo && !options" role="alert">{{ loadError }}</p>
+    <RouterLink v-if="!loading && !demo && !options" :to="{ name: 'chart-demo-index' }">浏览示例</RouterLink>
 
-    <div v-if="options" class="chart-editor__workspace">
-      <EditorPreview :framework="framework" :chart-type="chartType" :options="options" :theme="theme" />
+    <div v-if="demo || options" class="chart-editor__workspace">
+      <section class="chart-editor__preview" aria-label="图表预览">
+        <div v-if="original && options" class="chart-editor__preview-actions">
+          <t-button size="small" variant="text" @click="togglePreview">
+            {{ previewMode === 'original' ? '查看配置预览' : '返回原始示例' }}
+          </t-button>
+        </div>
+        <div v-if="original && showOriginal" v-show="previewMode === 'original'" class="chart-editor__original">
+          <DemoViewport>
+            <component :is="original" :framework="framework" :theme="theme" />
+          </DemoViewport>
+        </div>
+        <EditorPreview
+          v-if="options"
+          v-show="previewMode === 'config'"
+          :framework="framework"
+          :chart-type="chartType"
+          :options="options"
+          :theme="theme"
+        />
+      </section>
 
       <div class="chart-editor__config">
         <div class="chart-editor__toolbar">
@@ -37,12 +57,15 @@
             </button>
           </div>
           <div class="chart-editor__actions">
+            <select v-if="tab === 'config' && configs.length > 1" v-model.number="activeCase" aria-label="配置场景">
+              <option v-for="(config, index) in configs" :key="index" :value="index">{{ config.title }}</option>
+            </select>
             <t-tooltip :content="copyLabel" placement="top">
               <button
                 type="button"
                 class="chart-editor__copy"
                 :aria-label="copyLabel"
-                :disabled="tab === 'source' && !source"
+                :disabled="tab === 'source' ? !source : !activeConfig"
                 @click="copyActiveTab"
               >
                 <FileCopyIcon aria-hidden="true" />
@@ -51,6 +74,8 @@
             <t-button
               class="chart-editor__run"
               size="small"
+              :disabled="!activeConfig || running"
+              :loading="running"
               :title="tab === 'source' ? '运行「编辑配置」中的配置' : undefined"
               @click="applyOptions"
             >
@@ -65,7 +90,10 @@
           role="tabpanel"
           :aria-labelledby="tab === 'config' ? 'editor-config-tab' : 'editor-source-tab'"
         >
+          <p v-if="loading && tab === 'config'" role="status">正在加载配置…</p>
+          <p v-if="loadError" role="alert">{{ loadError }}</p>
           <CodeEditor
+            v-if="activeConfig || tab === 'source'"
             v-model="draft"
             :source="source"
             :tab="tab"
@@ -86,8 +114,8 @@ import { FileCopyIcon } from 'tdesign-icons-vue-next'
 import { useRoute } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { normalizeFramework } from '@/utils/chart-framework'
-import { inlineDemoOptions } from '@/utils/demo-source'
-import EditorPreview from './preview.vue'
+import DemoViewport from '@/components/demo-viewport.vue'
+import { getDemo, chartTypeForCategory } from '@/demos/registry'
 import { describeOptions, formatEditorDraft, parseEditorDraft, parseEditorOptions, unpackEditorText } from './state'
 
 const props = defineProps({
@@ -96,96 +124,111 @@ const props = defineProps({
 })
 
 const CodeEditor = defineAsyncComponent(() => import('./code-editor.vue'))
+const EditorPreview = defineAsyncComponent(() => import('./preview.vue'))
 
-const optionEntries = import.meta.glob('@/demos/*/*/options.ts', { import: 'createOptions' })
-const demoSources = import.meta.glob('@/demos/*/*/{native.js,vue.vue,react.jsx,options.ts}', {
-  import: 'default',
-  query: '?raw'
-})
-const sourceFiles = { native: 'native.js', vue: 'vue.vue', react: 'react.jsx' }
-const chartTypes = {
-  area: 'line',
-  column: 'bar',
-  hbar: 'HBar',
-  heatmap: 'heatMap',
-  'line-column': 'line',
-  'liquid-fill': 'liquidFill',
-  ring: 'pie',
-  rose: 'pie',
-  waterfall: 'bar'
-}
 const route = useRoute()
 const siteTheme = inject('siteTheme')
-const framework = computed(() => route.query.framework === 'vue3' ? 'vue' : normalizeFramework(route.query.framework))
+const framework = computed(() => normalizeFramework(route.query.framework))
 const theme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
-function toSlug (value) {
-  return value.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())
-}
-
-const category = computed(() => toSlug(props.category))
-const chartType = computed(() => chartTypes[category.value] || category.value)
+const demo = computed(() => getDemo(props.category, props.slug))
+const original = computed(() => demo.value?.preview())
+const chartType = computed(() => demo.value?.chartType || chartTypeForCategory(props.category))
 
 const loading = ref(true)
+const running = ref(false)
+let pendingRun
 const loadError = ref('')
 const editError = ref('')
 const source = ref('')
-const draft = ref('')
 const options = shallowRef()
+const previewMode = ref('original')
+const showOriginal = ref(false)
+const configs = ref([])
+const activeCase = ref(0)
+const activeConfig = computed(() => configs.value[activeCase.value])
+const draft = computed({
+  get: () => activeConfig.value?.draft || '',
+  set (value) {
+    if (activeConfig.value) activeConfig.value.draft = value
+  }
+})
+
 const tab = ref('config')
 const copyLabel = computed(() => tab.value === 'config' ? '复制配置' : '复制完整代码')
 const tabs = ref()
-let localFunctions = new Map()
 
-function findDemoRoot () {
-  return '/src/demos/' + category.value + '/' + toSlug(props.slug)
-}
-
-watch(() => route.fullPath, async (_, __, onCleanup) => {
+watch([() => props.category, () => props.slug, () => route.query.options], async ([, , shared], _, onCleanup) => {
   let current = true
-  onCleanup(() => { current = false })
+  onCleanup(() => {
+    current = false
+    pendingRun?.abort()
+  })
 
+  pendingRun = undefined
+  running.value = false
   loading.value = true
   loadError.value = ''
   editError.value = ''
-  source.value = ''
   options.value = null
+  configs.value = []
+  activeCase.value = 0
   tab.value = 'config'
-  const root = findDemoRoot()
+  showOriginal.value = !!demo.value && !shared
+  previewMode.value = shared ? 'config' : 'original'
+
   try {
-    const factory = await optionEntries[root + '/options.ts']?.()
-    const defaults = factory ? describeOptions(factory()) : { text: '', functions: new Map() }
-    const shared = route.query.options
-    const text = shared ? await unpackEditorText(shared) : defaults.text
-    if (!text) throw new Error('找不到该示例的配置。')
-    const parsed = parseEditorOptions(text, defaults.functions)
+    const defaults = (await demo.value?.loadCases()) || []
     if (!current) return
-    localFunctions = defaults.functions
-    draft.value = formatEditorDraft(text, localFunctions)
-    options.value = parsed
-    loading.value = false
+
+    const descriptions = defaults.map(({ title, options }) => ({ title, ...describeOptions(options) }))
+    if (!descriptions.length && !shared) throw new Error('找不到该示例。')
+    if (shared) {
+      const text = await unpackEditorText(shared)
+      if (!current) return
+      const { functions } = descriptions[0] || { functions: new Map() }
+      options.value = parseEditorOptions(text, functions)
+      configs.value = [{ title: '', draft: formatEditorDraft(text, functions), functions }]
+    } else {
+      configs.value = descriptions.map(({ title, text, functions }) => ({
+        title,
+        draft: formatEditorDraft(text, functions),
+        functions
+      }))
+    }
   } catch (error) {
     if (!current) return
     loadError.value = '无法打开图表配置。' + (error.message || '')
-    loading.value = false
-    return
+    showOriginal.value = !!demo.value
+    previewMode.value = 'original'
+  } finally {
+    if (current) loading.value = false
   }
+}, { immediate: true })
 
+watch([demo, framework, () => route.query.demoCode], async ([entry, selected, sharedCode], _, onCleanup) => {
+  let current = true
+  onCleanup(() => { current = false })
+  source.value = ''
   try {
-    const code = route.query.demoCode
-    const loadEntry = demoSources[root + '/' + sourceFiles[framework.value]]
-    const loadOptions = demoSources[root + '/options.ts']
-    let text = ''
-    if (code) {
-      text = await unpackEditorText(code)
-    } else if (loadEntry && loadOptions) {
-      const [entry, config] = await Promise.all([loadEntry(), loadOptions()])
-      text = inlineDemoOptions(entry, config)
-    }
-    if (current && !source.value) source.value = text
+    const code = sharedCode ? await unpackEditorText(sharedCode) : await entry?.loadSource(selected)
+    if (current && !source.value) source.value = code || ''
   } catch {
     if (current) MessagePlugin.warning('示例源码读取失败')
   }
 }, { immediate: true })
+
+function togglePreview () {
+  if (previewMode.value === 'original') {
+    previewMode.value = 'config'
+  } else {
+    showOriginal.value = true
+    previewMode.value = 'original'
+  }
+}
+
+watch(previewMode, () => {
+  window.dispatchEvent(new Event('resize'))
+}, { flush: 'post' })
 
 async function switchTab (value) {
   tab.value = value
@@ -193,12 +236,25 @@ async function switchTab (value) {
   tabs.value?.querySelector('[aria-selected="true"]')?.focus()
 }
 
-function applyOptions () {
+async function applyOptions () {
+  const run = new AbortController()
+  pendingRun = run
+  running.value = true
+  editError.value = ''
   try {
-    options.value = parseEditorDraft(draft.value, localFunctions)
-    editError.value = ''
+    const parsed = parseEditorDraft(draft.value, activeConfig.value.functions)
+    const prepared = demo.value ? await demo.value.prepareOptions(parsed, run.signal) : parsed
+    if (run.signal.aborted) return
+    if (!prepared) throw new Error('无法加载示例数据。')
+    options.value = prepared
+    previewMode.value = 'config'
   } catch (error) {
-    editError.value = error instanceof SyntaxError ? '配置语法有误。' : error.message
+    if (!run.signal.aborted) editError.value = error instanceof SyntaxError ? '配置语法有误。' : error.message
+  } finally {
+    if (pendingRun === run) {
+      pendingRun = undefined
+      running.value = false
+    }
   }
 }
 
@@ -235,6 +291,28 @@ async function copyActiveTab () {
   height: calc(100dvh - 95px);
   min-height: 400px;
   background: var(--td-bg-color-container);
+}
+
+.chart-editor__preview {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.chart-editor__preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px;
+}
+
+.chart-editor__original {
+  padding: 12px;
+}
+
+.chart-editor__preview > :deep(.editor-chart) {
+  flex: 1;
 }
 
 .chart-editor__config {

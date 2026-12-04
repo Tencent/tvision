@@ -1,6 +1,4 @@
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef, Transition, watch, watchEffect } from 'vue'
-import { useRoute } from 'vue-router'
-import { normalizeFramework } from '@/utils/chart-framework'
 
 function mountComponent (mount) {
   return defineComponent({
@@ -51,13 +49,15 @@ export function createDemoEntryPreview (entries) {
 
   return defineComponent({
     name: 'DemoEntryPreview',
-    props: { theme: { type: String, default: 'tvision' } },
+    props: {
+      framework: { type: String, required: true },
+      theme: { type: String, default: 'tvision' }
+    },
     setup (props) {
-      const route = useRoute()
       const active = shallowRef(null)
 
       watchEffect(onCleanup => {
-        const framework = normalizeFramework(route.query.framework)
+        const { framework } = props
         if (!framework || active.value?.framework === framework) return
 
         if (loaded.has(framework)) {

@@ -21,18 +21,17 @@ pnpm build:site
 
 示例按图表类别和名称存放，例如 `site/src/demos/line/basic-line/`。
 
-- `options.ts` 导出 `createOptions()`。通用数据、图表配置和绘制辅助函数都在这里，每次调用返回新配置。
-- 官网图表预览直接使用 `vue.vue`。切换单个示例的代码标签页只更新源码和该示例的操作。
-- `preview.vue` 用于独立页，根据 `?framework=` 挂载对应的示例入口。
-- `native.js`、`react.jsx`、`vue.vue` 是实际运行的框架示例入口。源码面板读取同一个文件并内联 `options.ts`。原生 JS 入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。
+- `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。
+- `native.js`、`vue.vue` 和 `react.jsx` 是三个框架的运行入口。原生入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。源码面板读取这些入口文件，并内联同目录的 `options.ts`。
+- `site/src/demos/registry.js` 按目录自动发现示例，供官网卡片、示例索引和编辑器共用。
 
-新增目录后可在 `/tchart/demos/<分类>` 查看该分类下的独立示例，并通过 `/tchart/demos/<分类>/<名称>` 直达单个示例。例如 `/tchart/demos/line/dynamic-options?framework=react`。独立页从示例目录自动收集入口。
+在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找该分类的全部示例。开发和分享单个示例统一使用 `/tchart/editor/<分类>/<名称>?framework=native|vue|react`，例如 `/tchart/editor/line/dynamic-options?framework=react`。省略框架时使用原生 JS。
 
-在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，就会按 Markdown 的顺序出现在官网图表页。只用于独立调试的示例无需加入 Markdown。官网图表页如 `/tchart/line`，代码标签依次为原生 JS、Vue 3、React，默认选择 Vue 3。图表预览和代码区跟随网站主题。「复制代码」和「在新窗口打开」均使用当前标签所选的框架。
+在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个示例目录体系内，通过索引或编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生 JS、Vue 3、React，默认选择 Vue 3。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。
 
-图表卡片和独立页可用左上角的箭头在全宽与 400 px 之间切换。卡片的「更多个性化定制」打开图表配置编辑器，可编辑配置、立即运行或查看完整代码。已有 `/tchart/editor/<分类>/<名称>?framework=...&options=...&demoCode=...` 链接可以继续打开。
+编辑页默认运行该框架的原始示例。点击「立即运行」应用右侧「编辑配置」中的配置，并可以返回原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，包含 `options` 和 `demoCode` 的旧分享链接也能继续打开。
 
-快速开始的三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。图表页固定用 Vue 3 预览，独立 Demo 页通过 `?framework=` 选择运行框架。
+快速开始的三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。
 
 静态托管需要将深层 URL 回退到 `index.html`。Surge 预览使用构建流程生成的 `200.html`。
 

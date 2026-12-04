@@ -27,18 +27,6 @@ export async function unpackEditorText (value) {
   }
 }
 
-export async function packEditorText (text) {
-  const data = new Blob([text])
-  if (data.size > maxTextBytes) throw new Error('配置过大，无法生成分享链接。')
-  const stream = data.stream().pipeThrough(new CompressionStream('gzip'))
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  const encoded = btoa(binary)
-  if (encoded.length > maxTextBytes) throw new Error('配置过大，无法生成分享链接。')
-  return encoded
-}
-
 export function describeOptions (options) {
   const functions = new Map()
   const text = JSON.stringify(options, (_, value) => {

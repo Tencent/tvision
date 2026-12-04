@@ -201,8 +201,10 @@ function generateDocSfc (options, mdSegment) {
 }
 
 function demoScript ({ demoDefsStr, demoCodeEntries }) {
+  if (!demoDefsStr) return "import Prismjs from 'prismjs';"
   return `
     import { defineAsyncComponent } from 'vue';
+    import { getDemo } from '@/demos/registry';
     ${demoDefsStr}
     import ChartDocDemo from '@/components/chart-doc-demo.vue';
     import Prismjs from 'prismjs';
@@ -212,6 +214,7 @@ function demoScript ({ demoDefsStr, demoCodeEntries }) {
 }
 
 function demoBindings ({ demoInstallStr }) {
+  if (!demoInstallStr) return ''
   return `
     components: { ChartDocDemo, ${demoInstallStr} },
     setup() {

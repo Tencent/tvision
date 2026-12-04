@@ -1,6 +1,6 @@
 import getDocsRoutes from './docs'
 import getExampleRoutes from './example'
-import chartDemoRoute from './demos'
+import demoRoutes from './demos'
 import { quickStartRoutes } from './quick-start'
 
 function processRoutes (docs) {
@@ -64,14 +64,7 @@ export default {
       component: () => import('@/pages/tchart/demos/legacy.vue'),
       meta: { documentTitle: '历史示例 - TVision' }
     },
-    chartDemoRoute,
-    {
-      name: 'chart-editor',
-      path: 'editor/:category/:slug',
-      component: () => import('@/pages/tchart/editor/index.vue'),
-      props: true,
-      meta: { documentTitle: '图表配置 - TVision' }
-    },
+    ...demoRoutes,
     {
       path: '/tchart/docs',
       redirect: findFirstPath(docsRoutes.option),

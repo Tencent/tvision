@@ -1,63 +1,55 @@
 <template>
-  <main class="standalone-chart-demo">
-    <DemoViewport v-if="demo">
-      <component :is="demo" :theme="chartTheme" />
-    </DemoViewport>
-    <template v-else-if="categoryDemos && !slug">
-      <h1>{{ category }} 示例</h1>
-      <ul>
-        <li v-for="name in categoryDemos.keys()" :key="name">
-          <RouterLink :to="{ name: 'chart-demo', params: { category, slug: name }, query: { framework } }">
-            {{ name }}
-          </RouterLink>
-        </li>
-      </ul>
-    </template>
-    <template v-else>
-      <h1>找不到该示例</h1>
-      <RouterLink v-if="categoryDemos" :to="{ name: 'chart-demo', params: { category, slug: '' }, query: { framework } }">
-        查看 {{ category }} 示例
-      </RouterLink>
-    </template>
+  <main class="demo-index">
+    <RouterLink v-if="category" :to="{ name: 'chart-demo-index', params: { category: '' }, query }">
+      所有示例分类
+    </RouterLink>
+    <h1>{{ heading }}</h1>
+    <ul v-if="!category" class="demo-index__list">
+      <li v-for="[name, demos] in demoCategories" :key="name">
+        <RouterLink :to="{ name: 'chart-demo-index', params: { category: name }, query }">
+          {{ name }}（{{ demos.size }}）
+        </RouterLink>
+      </li>
+    </ul>
+    <ul v-else-if="categoryDemos" class="demo-index__list">
+      <li v-for="demo in categoryDemos.values()" :key="demo.slug">
+        <RouterLink :to="{ name: 'chart-editor', params: { category: demo.category, slug: demo.slug }, query }">
+          {{ demo.slug }}
+        </RouterLink>
+      </li>
+    </ul>
   </main>
 </template>
 
 <script setup>
 /* global defineProps */
-import { computed, inject, watch } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import categories from '@/demos/registry'
-import DemoViewport from '@/components/demo-viewport.vue'
+import { demoCategories, toDemoSlug } from '@/demos/registry'
 import { normalizeFramework } from '@/utils/chart-framework'
 
 const props = defineProps({
-  category: { type: String, required: true },
-  slug: { type: String, default: '' }
+  category: { type: String, default: '' }
 })
-
 const route = useRoute()
-const siteTheme = inject('siteTheme')
-const chartTheme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
-const categoryDemos = computed(() => categories.get(props.category))
-const demo = computed(() => categoryDemos.value?.get(props.slug))
-const framework = computed(() => route.query.framework ? normalizeFramework(route.query.framework) : undefined)
-
-watch(() => route.fullPath, () => {
-  const title = demo.value
-    ? props.slug
-    : categoryDemos.value && !props.slug ? props.category + ' 示例' : '找不到该示例'
-  document.title = title + ' - TVision'
-}, { immediate: true, flush: 'post' })
+const categoryDemos = computed(() => demoCategories.get(toDemoSlug(props.category)))
+const heading = computed(() => {
+  if (!props.category) return '图表示例'
+  return categoryDemos.value ? props.category + ' 示例' : '找不到该分类'
+})
+const query = computed(() => ({ framework: route.query.framework ? normalizeFramework(route.query.framework) : undefined }))
 </script>
 
 <style scoped>
-.standalone-chart-demo {
-  box-sizing: border-box;
-  width: 100%;
+.demo-index {
+  max-width: 960px;
+  margin-inline: auto;
   padding: 24px;
 }
 
-.standalone-chart-demo li + li {
-  margin-top: 8px;
+.demo-index__list {
+  columns: 18rem;
+  padding-left: 24px;
+  line-height: 1.9;
 }
 </style>

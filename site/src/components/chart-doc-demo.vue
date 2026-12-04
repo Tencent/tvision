@@ -9,7 +9,7 @@
         <a
           class="chart-doc-demo__action"
           aria-label="在新窗口打开"
-          :href="standaloneUrl"
+          :href="editorUrl"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -33,13 +33,6 @@
           <CodeIcon aria-hidden="true" />
         </button>
       </t-tooltip>
-      <div class="chart-doc-demo__customize">
-        <a :href="editorUrl" target="_blank" rel="noopener noreferrer" @click="openEditor">
-          <RelationIcon aria-hidden="true" />
-          更多个性化定制
-          <JumpIcon aria-hidden="true" />
-        </a>
-      </div>
     </div>
 
     <div v-show="showCode" :id="codeId" class="chart-doc-demo__code">
@@ -82,19 +75,16 @@
 <script setup>
 /* global defineProps */
 import { computed, inject, ref, useId, watch } from 'vue'
-import { CodeIcon, CopyIcon, JumpIcon, RelationIcon } from 'tdesign-icons-vue-next'
+import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRouter } from 'vue-router'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import DeferRender from './defer-render.vue'
 import DemoViewport from './demo-viewport.vue'
-import { inlineDemoOptions } from '@/utils/demo-source'
 
 const props = defineProps({
-  category: { type: String, required: true },
-  slug: { type: String, required: true },
-  sources: { type: Object, required: true }
+  demo: { type: Object, required: true }
 })
 
 const frameworks = [
@@ -112,19 +102,14 @@ const requestedFramework = ref(framework.value)
 const showCode = ref(false)
 const source = ref(null)
 const sourceError = ref(false)
-const sources = new Map()
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => themeData[siteTheme.value])
-function resolveDemoUrl (name, selected = framework.value, state) {
-  return router.resolve({
-    name,
-    params: { category: props.category, slug: props.slug },
-    query: { framework: selected, ...state }
-  }).href
-}
-const standaloneUrl = computed(() => resolveDemoUrl('chart-demo'))
-const editorUrl = computed(() => resolveDemoUrl('chart-editor'))
+const editorUrl = computed(() => router.resolve({
+  name: 'chart-editor',
+  params: { category: props.demo.category, slug: props.demo.slug },
+  query: { framework: framework.value }
+}).href)
 const highlightedCode = computed(() => {
   const { language } = frameworks.find(tab => tab.value === framework.value)
   return Prism.highlight(source.value || '', Prism.languages[language], language)
@@ -145,19 +130,6 @@ function navigateTabs (event, index) {
   event.currentTarget.parentElement.children[nextIndex].focus()
 }
 
-function getCode (framework) {
-  if (!sources.has(framework)) {
-    const load = Promise.all([props.sources[framework](), props.sources.options()])
-      .then(([entry, options]) => inlineDemoOptions(entry.default, options.default))
-      .catch(error => {
-        sources.delete(framework)
-        throw error
-      })
-    sources.set(framework, load)
-  }
-  return sources.get(framework)
-}
-
 watch([showCode, requestedFramework], async ([expanded, selected], _, onCleanup) => {
   if (!expanded || (source.value !== null && selected === framework.value)) return
 
@@ -165,7 +137,7 @@ watch([showCode, requestedFramework], async ([expanded, selected], _, onCleanup)
   onCleanup(() => { current = false })
   sourceError.value = false
   try {
-    const code = await getCode(selected)
+    const code = await props.demo.loadSource(selected)
     if (!current) return
 
     framework.value = selected
@@ -181,36 +153,10 @@ watch([showCode, requestedFramework], async ([expanded, selected], _, onCleanup)
   }
 })
 
-async function openEditor (event) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-
-  const popup = window.open('about:blank', '_blank')
-  if (!popup) return
-  event.preventDefault()
-  popup.opener = null
-
-  const selected = framework.value
-  const fallback = editorUrl.value
-  try {
-    const [options, code, { packEditorText }] = await Promise.all([
-      props.sources.createOptions(),
-      getCode(selected),
-      import('@/pages/tchart/editor/state')
-    ])
-    const [packedOptions, packedCode] = await Promise.all([
-      packEditorText(JSON.stringify(options, (_, value) => typeof value === 'function' ? value.toString() : value)),
-      packEditorText(code)
-    ])
-    popup.location.replace(resolveDemoUrl('chart-editor', selected, { options: packedOptions, demoCode: packedCode }))
-  } catch {
-    popup.location.replace(fallback)
-  }
-}
-
 async function copyCode () {
   const selected = framework.value
   try {
-    const code = getCode(selected)
+    const code = props.demo.loadSource(selected)
     if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
       const text = code.then(value => new Blob([value], { type: 'text/plain' }))
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })])
@@ -245,41 +191,6 @@ async function copyCode () {
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px;
-}
-
-.chart-doc-demo__customize {
-  position: relative;
-  padding-left: 14px;
-}
-
-.chart-doc-demo__customize::before {
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: 0;
-  width: 1px;
-  background: var(--td-component-border);
-  content: "";
-}
-
-.chart-doc-demo__customize a {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  border-radius: 3px;
-  color: var(--td-brand-color);
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.chart-doc-demo__customize a:hover {
-  background: var(--td-bg-color-container-hover);
-}
-
-.chart-doc-demo__customize :deep(svg) {
-  font-size: 16px;
 }
 
 .chart-doc-demo__action {

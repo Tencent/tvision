@@ -11,9 +11,7 @@ export default function renderDemo (md, container) {
       return `
         <chart-doc-demo
           class="tdesign-demo-wrapper tdesign-demo-item--${category}-${slug} tdesign-demo-item--${category}"
-          category="${category}"
-          slug="${slug}"
-          :sources="demoSources.${name}"
+          :demo="demoSources.${name}"
         >
           <template #default="{ theme }">
             <${name} :theme="theme" />

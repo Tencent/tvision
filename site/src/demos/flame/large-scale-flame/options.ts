@@ -1,4 +1,4 @@
-export function createOptions() {
+export function createOptions () {
   return {
     title: {
       show: true,
@@ -17,7 +17,11 @@ export function createOptions() {
   }
 }
 
-export async function loadOptions(signal) {
+export async function loadOptions (signal, options = createOptions()) {
+  if (!options.series) return options
+  const series = Array.isArray(options.series) ? options.series : [options.series]
+  if (series.every(item => item.data != null)) return options
+
   try {
     const response = await fetch('/data/flame-2.json', { signal })
     if (!response.ok || signal.aborted) return null
@@ -25,9 +29,8 @@ export async function loadOptions(signal) {
     const { data } = await response.json()
     if (!Array.isArray(data) || signal.aborted) return null
 
-    const options = createOptions()
     const attachData = (series, index = 0) => {
-      if (data[index]) series.data = data[index]
+      if (series.data == null && data[index]) series.data = data[index]
     }
     if (Array.isArray(options.series)) {
       options.series.forEach(attachData)
