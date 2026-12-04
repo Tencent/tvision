@@ -29,11 +29,10 @@
             :key="index"
           >
             <a class="overview-container__demo"
-              :class="{ 'overview-container__demo--dark': usesDarkPreview(item, name) }"
               :href="`/tchart/${item.type}#${name}`"
             >
               <div class="overview-container__image">
-                <img :src="previewUrl(item, name)" alt="" />
+                <img :src="`/examples/${item.type}/images/${name}.png`" alt="" />
               </div>
               <div class="overview-container__title">{{ name }}</div>
             </a>
@@ -65,8 +64,6 @@ menuList.forEach(e => {
 export default {
   mixins: [anchorMixin],
 
-  inject: ['siteTheme'],
-
   components: {
     DeferRender
   },
@@ -82,13 +79,6 @@ export default {
   },
 
   methods: {
-    usesDarkPreview (item, name) {
-      return this.siteTheme === 'dark' && item.darkImages?.includes(name)
-    },
-    previewUrl (item, name) {
-      const suffix = this.usesDarkPreview(item, name) ? '.dark' : ''
-      return `/examples/${item.type}/images/${name}${suffix}.png`
-    },
     pageInit () {
       const { meta } = this.$route
       this.$refs.tdDocHeader.docInfo = meta
@@ -155,15 +145,6 @@ export default {
       }
       &:hover {
         transform: scale(1.04);
-      }
-    }
-    &.overview-container__demo--dark {
-      background: var(--td-bg-color-secondarycontainer);
-      .overview-container__image {
-        background: var(--td-bg-color-container);
-      }
-      .overview-container__title {
-        color: var(--td-text-color-primary);
       }
     }
     .overview-container__title {
