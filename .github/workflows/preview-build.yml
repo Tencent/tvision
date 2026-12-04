@@ -25,7 +25,7 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:site:preview
+      - run: pnpm build:site --mode preview
       - name: Add Surge fallback and preview metadata
         run: |
           cp site/_site/index.html site/_site/200.html

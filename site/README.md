@@ -7,9 +7,9 @@ pnpm install --frozen-lockfile
 pnpm dev:site
 ```
 
-开发命令先按 workspace 依赖顺序构建站点用到的原生核心、Vue、React 和通用组件包，复制示例图片，再启动 Vite 7。修改包源码后，在另一个终端运行 `pnpm build:site-deps` 并重新加载页面。修改站点和 Demo 源码时可使用 Vite 热更新。依赖包产物已准备好时，可用 `pnpm --filter tvision-site dev` 直接重启站点。
+开发和构建站点都会先调用仓库的 `pnpm build`，按 workspace 依赖顺序生成图表包产物。站点和 Demo 源码支持 Vite 热更新。修改图表包源码后，在另一个终端运行 `pnpm build` 并刷新页面。
 
-`pnpm build:site` 只打包官网 Markdown 引用的现代 Demo。PR 预览使用 `pnpm build:site:preview`，收录所有现代 Demo，与本地开发的范围一致。两种命令都输出到 `site/_site/`。
+`pnpm build:site` 只打包官网 Markdown 引用的现代 Demo。PR 预览使用 `pnpm build:site --mode preview`，收录所有现代 Demo，与本地开发的范围一致。两种命令都输出到 `site/_site/`。
 
 ## 图表示例
 
