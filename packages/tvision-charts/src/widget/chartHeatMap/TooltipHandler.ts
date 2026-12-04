@@ -18,7 +18,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip, coordinateRect } = params;
     pipelines.forEach((pipeline) => {
       const heatMap: ChartHeatMap = pipeline as ChartHeatMap;
@@ -40,7 +40,7 @@ export default class TooltipHandler {
               color: item.color,
             }),
           };
-          datas.push({ items: [dataItem] });
+          dataItems.push({ items: [dataItem] });
         }
         heatMap.setHover(true, point);
       } else {
@@ -48,7 +48,7 @@ export default class TooltipHandler {
       }
     });
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 }

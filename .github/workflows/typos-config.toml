@@ -1,0 +1,101 @@
+[default]
+check-filename = true
+extend-ignore-re = [
+  # Complete labels and fixture values.
+  '\bYau Tsim Mong\b',
+  '''\b73: 'ba',''',
+  '''\bname: 'larget',''',
+  # Legacy filename.
+  '\Amomery-test\.html\z',
+]
+
+[default.extend-identifiers]
+# Proper names, sample labels, and commit hashes.
+0848ba26 = "0848ba26"
+a9b318ba = "a9b318ba"
+AppleHDA = "AppleHDA"
+C1_CompilerThre = "C1_CompilerThre"
+C2_CompilerThre = "C2_CompilerThre"
+DaaMeiling = "DaaMeiling"
+HDAInterface = "HDAInterface"
+Perpetue = "Perpetue"
+nodeBa = "nodeBa"
+nodeBa1 = "nodeBa1"
+
+# Published types and existing instance members.
+BarSerieLabel = "BarSerieLabel"
+LineSerieLabel = "LineSerieLabel"
+LiquidFillSerieData = "LiquidFillSerieData"
+LiquidFillSerieItemStyle = "LiquidFillSerieItemStyle"
+LiquidFillSerieLabel = "LiquidFillSerieLabel"
+LiquidFillSerieOutlineItemStyle = "LiquidFillSerieOutlineItemStyle"
+PieSerieItemStyle = "PieSerieItemStyle"
+PieSerieLabel = "PieSerieLabel"
+PieSerieLabelLine = "PieSerieLabelLine"
+RadarSerieAreaStyle = "RadarSerieAreaStyle"
+RadarSerieData = "RadarSerieData"
+RadarSerieLineStyle = "RadarSerieLineStyle"
+SerieLabel = "SerieLabel"
+SerieLike = "SerieLike"
+SerieOption = "SerieOption"
+SvgDesciption = "SvgDesciption"
+axises = "axises"
+calculatePointAxisLenght = "calculatePointAxisLenght"
+coordinateControll = "coordinateControll"
+defaultSerie = "defaultSerie"
+getDrawedCanvasContext = "getDrawedCanvasContext"
+getDrawedRect = "getDrawedRect"
+getHightPercent = "getHightPercent"
+getNodeDatas = "getNodeDatas"
+getSerieDefaults = "getSerieDefaults"
+getSerieLabel = "getSerieLabel"
+getSerieMaxDataLength = "getSerieMaxDataLength"
+hightValue = "hightValue"
+hightValueTextRender = "hightValueTextRender"
+importantIndexs = "importantIndexs"
+initTopLayerLocalELements = "initTopLayerLocalELements"
+needOptimizate = "needOptimizate"
+nodeDatas = "nodeDatas"
+opactity = "opactity"
+prevSerieValue = "prevSerieValue"
+seletedColor = "seletedColor"
+serieLabel = "serieLabel"
+serieName = "serieName"
+setBackgrounColor = "setBackgrounColor"
+setHightPercent = "setHightPercent"
+setNodeDatas = "setNodeDatas"
+setOffet = "setOffet"
+setPrority = "setPrority"
+setSerieDefaults = "setSerieDefaults"
+setSerieLabel = "setSerieLabel"
+setTagetNode = "setTagetNode"
+swimLaneGropMap = "swimLaneGropMap"
+waveDatas = "waveDatas"
+
+# Existing module symbols and names retained for historical references.
+COLOR_SERIE_1 = "COLOR_SERIE_1"
+COLOR_SERIE_2 = "COLOR_SERIE_2"
+COLOR_SERIE_3 = "COLOR_SERIE_3"
+COLOR_SERIE_4 = "COLOR_SERIE_4"
+COLOR_SERIE_5 = "COLOR_SERIE_5"
+COLOR_SERIE_6 = "COLOR_SERIE_6"
+COLOR_SERIE_7 = "COLOR_SERIE_7"
+COLOR_SERIE_8 = "COLOR_SERIE_8"
+COLOR_SERIE_QUEUE = "COLOR_SERIE_QUEUE"
+NumberSerie = "NumberSerie"
+SERIE_SHOW_TYPE = "SERIE_SHOW_TYPE"
+getAddionalDataByKey = "getAddionalDataByKey"
+numberSerie = "numberSerie"
+numberSerieAdd = "numberSerieAdd"
+numberSerieCompareABS = "numberSerieCompareABS"
+numberSerieMinus = "numberSerieMinus"
+numberSerieToNum = "numberSerieToNum"
+virtuaToNode = "virtuaToNode"
+
+[type.tooltip-contract]
+extend-glob = ["**/chart-core.ts", "**/tooltip.ts"]
+extend-ignore-re = ['\bpublic datas\b', '\bthis\.datas\b', '\bdatas: dataItems\b']
+
+[type.series-fields]
+extend-glob = ["**/chartLiquidFill.ts", "**/swimLaneGroup.ts", "**/numberSerie.ts"]
+extend-ignore-re = ['\bpublic serie;', '\.serie\b', '\bserie:']

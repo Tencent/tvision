@@ -7,8 +7,8 @@ import { Matrix } from "../../../packages/tvision-charts/src/utils/matrixUtil";
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 
-function createScatter(serie: any = {}) {
-  return new ChartScatter({} as any, serie, eventHandler);
+function createScatter(seriesItem: any = {}) {
+  return new ChartScatter({} as any, seriesItem, eventHandler);
 }
 
 /** 用单位矩阵建点，逻辑坐标即画布坐标，便于断言 */

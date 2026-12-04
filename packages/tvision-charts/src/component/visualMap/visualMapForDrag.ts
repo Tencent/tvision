@@ -122,7 +122,7 @@ export default class VisualMapForDrag extends VisualMap {
    */
   public calculateLayout(topCanvasRect: Rect) {
     this.tableRender.clear();
-    const textArr = getByPath(this.visualMapParam, ['text'], ['Hight', 'Low']);
+    const textArr = getByPath(this.visualMapParam, ['text'], ['High', 'Low']);
     this.calculateTextFont();
     const textFont = this.getTextFont();
     const textColor = getByPath(this.visualMapParam, 'textStyle.color');

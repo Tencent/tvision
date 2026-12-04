@@ -1239,7 +1239,7 @@
         }
         ]
     };
-    const drawCardNode = (ctx, node, isSeleced, utils, color) => {
+    const drawCardNode = (ctx, node, isSelected, utils, color) => {
         let position = node.location;
         const { drawText, roundRectPath, font } = utils;
         ctx.save();
@@ -1279,7 +1279,7 @@
             ctx.closePath();
         }
         // 选中的效果
-        if (isSeleced) {
+        if (isSelected) {
             ctx.beginPath();
             ctx.strokeStyle = color;
             roundRectPath(ctx, position.x, position.y, 200, 130, 0, 3);
@@ -1326,8 +1326,8 @@
                     }
                 ],
                 // 用户自定义绘制拓扑节点
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#2d70f6');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#2d70f6');
                 }
 
             }, {
@@ -1349,8 +1349,8 @@
                         image: 'images/table.png',
                     }
                 ],
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#6fd598');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#6fd598');
                 }
             }, {
                 id: '3',
@@ -1370,18 +1370,18 @@
                         image: 'images/alarm.png',
                     }
                 ],
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#f6ca54');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#f6ca54');
                 }
             }, {
                 id: '4',
                 location: { x: 900, y: 300 },
-                name: '4 dashbord配置',
+                name: '4 dashboard 配置',
                 size: {
                     width: 200,
                     height: 130
                 },
-                image: 'images/dashbord.png',
+                image: 'images/dashboard.png',
                 property: {
                     status: 0,
                 },
@@ -1389,11 +1389,11 @@
                     {
                         layout: 'left',
                         offset: { x: 10, y: -30 },
-                        image: 'images/dashbord.png',
+                        image: 'images/dashboard.png',
                     }
                 ],
-                draw: (ctx, node, isSeleced, utils) => {
-                    drawCardNode(ctx, node, isSeleced, utils, '#f6ca54');
+                draw: (ctx, node, isSelected, utils) => {
+                    drawCardNode(ctx, node, isSelected, utils, '#f6ca54');
                 }
             }
             ],
@@ -1479,7 +1479,7 @@
                     ['测试']
                 ] },
                 { name: '管理（Administration）', max: 16000, color: 'red' },
-                { name: '信息技术（Information Techology）', max: 30000 },
+                { name: '信息技术（Information Technology）', max: 30000 },
                 { name: '客服（Customer Support）', max: 38000 },
                 { name: '研发（Development）', max: 52000 },
                 { name: '市场（Marketing）', max: 25000 }
@@ -1524,7 +1524,7 @@
             indicator: [
                 { name: '销售（sales）', max: 6500 },
                 { name: '管理（Administration）', max: 16000 },
-                { name: '信息技术（Information Techology）', max: 30000 },
+                { name: '信息技术（Information Technology）', max: 30000 },
                 { name: '客服（Customer Support）', max: 38000 },
                 { name: '研发（Development）', max: 52000 },
                 { name: '市场（Marketing）', max: 25000 }
@@ -1604,7 +1604,7 @@
             symbolSize: 10,
             labelStyle: {
                 fontSize: '20px',
-                fontWeigth: 'bold',
+                fontWeight: 'bold',
                 color: 'blue',
             },
             click: function (params) {

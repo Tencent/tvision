@@ -16,7 +16,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip, swimLaneRect } = params;
     pipelines.forEach((pipeline: SwimLane) => {
       if (swimLaneRect && isInRect(swimLaneRect, point.x, point.y)) {
@@ -38,12 +38,12 @@ export default class TooltipHandler {
               color,
             }),
           };
-          datas.push({ items: [dataItem] });
+          dataItems.push({ items: [dataItem] });
         }
       }
     });
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 }

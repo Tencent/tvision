@@ -31,19 +31,19 @@ export class ChartGaugeComponent extends BasicConvertor implements Convertor {
       }
     });
   }
-  public createChart = (optionManager, serie, eventHandler, extendParam: ExtendParam) => {
-    const data = serie.data?.[0] ? serie.data[0] : {};
-    const center = get(serie, 'center', ['50%', '50%']);
-    // 兜底值对齐 v2 be3ff283（80%/100% -> 85%/100%）。master 上 serie.radius 恒由
+  public createChart = (optionManager, seriesItem, eventHandler, extendParam: ExtendParam) => {
+    const data = seriesItem.data?.[0] ? seriesItem.data[0] : {};
+    const center = get(seriesItem, 'center', ['50%', '50%']);
+    // 兜底值对齐 v2 be3ff283（80%/100% -> 85%/100%）。master 上 系列.radius 恒由
     // ChartGauge.defaultSerie 提供（合并优先级更高），这个兜底实际不触发，
     // 但保持两处一致，避免默认值打架。
-    const radiuses = get(serie, 'radius', ['85%', '100%']);
+    const radiuses = get(seriesItem, 'radius', ['85%', '100%']);
     const gauge = new ChartGauge(data.name, data.value, eventHandler, extendParam.chart);
     const array: Array<Pipeline> = [gauge];
 
     gauge.setCenterParam(center);
     gauge.setOptionManager(optionManager);
-    gauge.setName(serie.name);
+    gauge.setName(seriesItem.name);
     gauge.setTitle(data.name);
     // 主色取调色板第一色（对齐 v2 8d1ebbe7：替代写死的默认绿 #78BD6D）
     gauge.setColor(optionManager.getColorByIndex(0));
@@ -51,30 +51,30 @@ export class ChartGaugeComponent extends BasicConvertor implements Convertor {
       gauge.setValue(data.value);
       array.push(gauge);
     }
-    if (serie.background) {
-      gauge.setBgColor(serie.background);
+    if (seriesItem.background) {
+      gauge.setBgColor(seriesItem.background);
     }
-    if (serie.detail?.formatter) {
-      // let newValue = serie.detail.formatter(data.value);
+    if (seriesItem.detail?.formatter) {
+      // let newValue = seriesItem.detail.formatter(data.value);
       // if (isNum(newValue)) {
       //   gauge.setValue(newValue);
       // }
-      gauge.setFormatter(serie.detail.formatter);
+      gauge.setFormatter(seriesItem.detail.formatter);
     }
-    if (serie.detail) {
-      gauge.setDetail(serie.detail);
+    if (seriesItem.detail) {
+      gauge.setDetail(seriesItem.detail);
     }
-    if (isNum(serie.startAngle)) {
-      gauge.setStartAngle(serie.startAngle);
+    if (isNum(seriesItem.startAngle)) {
+      gauge.setStartAngle(seriesItem.startAngle);
     }
-    if (isNum(serie.endAngle)) {
-      gauge.setEndAngle(serie.endAngle);
+    if (isNum(seriesItem.endAngle)) {
+      gauge.setEndAngle(seriesItem.endAngle);
     }
-    if (isNum(serie.min)) {
-      gauge.setMin(serie.min);
+    if (isNum(seriesItem.min)) {
+      gauge.setMin(seriesItem.min);
     }
-    if (isNum(serie.max)) {
-      gauge.setMax(serie.max);
+    if (isNum(seriesItem.max)) {
+      gauge.setMax(seriesItem.max);
     }
     // 扇形
     if (radiuses instanceof Array) {
@@ -88,57 +88,57 @@ export class ChartGaugeComponent extends BasicConvertor implements Convertor {
       gauge.setRadiusOuter(radiuses);
     }
     // 刻度线
-    drawScaleline(serie, gauge, optionManager);
+    drawScaleline(seriesItem, gauge, optionManager);
     // 指标名
-    if (serie.title?.show === false) {
+    if (seriesItem.title?.show === false) {
       gauge.setTitleDisplay(false);
     }
-    if (serie.title?.fontSize) {
-      gauge.setTitleFontSize(serie.title.fontSize);
+    if (seriesItem.title?.fontSize) {
+      gauge.setTitleFontSize(seriesItem.title.fontSize);
     }
-    if (serie.title?.color) {
-      gauge.setTitleColor(serie.title.color);
+    if (seriesItem.title?.color) {
+      gauge.setTitleColor(seriesItem.title.color);
     }
     // 值详情
-    if (serie.detail?.show === false) {
+    if (seriesItem.detail?.show === false) {
       gauge.setDetailDisplay(false);
     }
-    if (serie.detail?.unit) {
-      gauge.setUnit(serie.detail.unit);
+    if (seriesItem.detail?.unit) {
+      gauge.setUnit(seriesItem.detail.unit);
     }
     return array;
   };
 }
 /**
  *
- * @param serie 数据项
+ * @param 系列 数据项
  * @param gauge  仪表盘对象
  * @param optionManager  配置管理器
  */
-function drawScaleline(serie: any, gauge: ChartGauge, optionManager: any) {
-  if (serie.axisLine?.lineStyle?.color) {
-    const color = serie.axisLine.lineStyle.color instanceof Array
-      ? serie.axisLine.lineStyle.color
-      : [serie.axisLine.lineStyle.color];
+function drawScaleline(seriesItem: any, gauge: ChartGauge, optionManager: any) {
+  if (seriesItem.axisLine?.lineStyle?.color) {
+    const color = seriesItem.axisLine.lineStyle.color instanceof Array
+      ? seriesItem.axisLine.lineStyle.color
+      : [seriesItem.axisLine.lineStyle.color];
     gauge.setColors(color);
   } else {
     gauge.setColors([optionManager.getColorByIndex(0)]);
   }
-  if (serie.axisLine?.width) {
-    gauge.setLineWidth(serie.axisLine.width);
+  if (seriesItem.axisLine?.width) {
+    gauge.setLineWidth(seriesItem.axisLine.width);
   }
-  if (serie.axisLine?.gapWidth) {
-    gauge.setLineGap(serie.axisLine.gapWidth);
+  if (seriesItem.axisLine?.gapWidth) {
+    gauge.setLineGap(seriesItem.axisLine.gapWidth);
   }
-  if (serie.axisLine?.show === false) {
+  if (seriesItem.axisLine?.show === false) {
     gauge.setLineDisplay(false);
   }
   // 刻度值
-  if (serie.axisLabel) {
-    gauge.setAxisLabel(serie.axisLabel);
+  if (seriesItem.axisLabel) {
+    gauge.setAxisLabel(seriesItem.axisLabel);
   }
-  if (serie.thresholds) {
-    gauge.setThresholds(serie.thresholds);
+  if (seriesItem.thresholds) {
+    gauge.setThresholds(seriesItem.thresholds);
   }
 }
 

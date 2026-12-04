@@ -136,6 +136,6 @@ export class LegendItem {
     if (size && !equal(size.width, null) && !equal(size.height, null) && !equal(this.x, null) && !equal(this.y, null)) {
       return { x: this.x, y: this.y, width: size.width, height: size.height };
     }
-    throw 'rect of legendItem has not been initalize!';
+    throw 'rect of legendItem has not been initialized!';
   }
 }

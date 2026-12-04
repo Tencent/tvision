@@ -49,8 +49,8 @@ export default class ChartTreemapGroup extends Pipeline implements ElementUI {
       this.value = value;
     }
 
-    public getHover = (x, y, datas) => {
-      console.log({ x, y, datas });
+    public getHover = (x, y, dataItems) => {
+      console.log({ x, y, dataItems });
       this.handleHover(x, y);
     }
 

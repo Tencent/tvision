@@ -984,7 +984,7 @@ export class ChartCore {
     this.progressBar.setLeftBtnValue(0);
     this.progressBar.setRightBtnValue(1);
 
-    // 初始化coordianteController
+    // 初始化 coordinateController
     this.coordinateControl.initCoordinate(this.optionManager, this.dataContainer, this.progressBar);
     // 全局 markLine 配置变化时，需要重绘
     const oldMarkLineOption = this.optionManager.getFromOption('markLine');
@@ -1339,13 +1339,13 @@ export class ChartCore {
   public handleXAxisChange() {
     const series = this.optionManager.getFromOption('series') || [];
     const maps = {};
-    series.forEach((serie) => {
-      const xAxisIndex = serie.xAxisIndex || 0;
-      const yAxisIndex = serie.yAxisIndex || 0;
+    series.forEach((seriesItem) => {
+      const xAxisIndex = seriesItem.xAxisIndex || 0;
+      const yAxisIndex = seriesItem.yAxisIndex || 0;
       maps[xAxisIndex] = maps[xAxisIndex] || {};
       maps[xAxisIndex][yAxisIndex] = maps[xAxisIndex][yAxisIndex] || [];
       const array = maps[xAxisIndex][yAxisIndex];
-      array.push(serie.data || []);
+      array.push(seriesItem.data || []);
     });
     this.coordinateControl.handleXAxisChange();
   }
@@ -2082,12 +2082,12 @@ export class ChartCore {
     quicklyForEach(pipelines, (pipe) => {
       if (pipe instanceof ChartPieGroup) {
         pipe.handSelected(x, y, (param: ChartPie[]) => {
-          const pieDatas = [];
+          const pieDataItems = [];
           param?.forEach((item) => {
             const data = item.getData() || {};
-            pieDatas.push({ ...data });
+            pieDataItems.push({ ...data });
           });
-          this.dispatchActionHandler.selectchangeHandle?.(pieDatas);
+          this.dispatchActionHandler.selectchangeHandle?.(pieDataItems);
         });
       }
     });;
@@ -2146,8 +2146,8 @@ export class ChartCore {
 
     if (region && isInRect(region, x, y) && this.optionManager.getFromOption('xAxis')) {
       const data = this.handleLineHoverData(x, y, pipelines);
-      const datas: any = [];
-      datas.push(data);
+      const dataItems: any = [];
+      dataItems.push(data);
       if (
         pipelines
         && pipelines.length > 0
@@ -2269,7 +2269,7 @@ export class ChartCore {
     );
 
     const pipelines = this.dataContainer.getPipelines();
-    const datas: any = [];
+    const dataItems: any = [];
     // 如果之前鼠标在坐标轴区域内，那么允许handletooltip的范围大些(coordinateRegion > coordinateRect, 因为coordinateRegion包括文本)
     const rect = this.handleTooltipInCoordinateRegion ? coordinateRegion : coordinateRect;
     if (isInRect(rect, x, y) && this.optionManager.getFromOption('xAxis')) {
@@ -2300,7 +2300,7 @@ export class ChartCore {
       const oldHoverList = this.hoverList.concat();
       pipelines.forEach((pipeline) => {
         if (pipeline instanceof ChartPieGroup) {
-          const isHover = pipeline.getHover(x, y, datas);
+          const isHover = pipeline.getHover(x, y, dataItems);
           if (isHover) {
             const id = pipeline.getId();
             if (id) {
@@ -2327,7 +2327,7 @@ export class ChartCore {
             const info = pipeline.buildTooltipInfo();
             data.items.push(info);
             parent.setLabelParam(info);
-            datas.push(data);
+            dataItems.push(data);
           }
         }
       }
@@ -2570,7 +2570,7 @@ export class ChartCore {
   }
 
   public handleTooltip(
-    x, y, datas: TooltipData[], optionManager, rect, isFromConnect = false,
+    x, y, dataItems: TooltipData[], optionManager, rect, isFromConnect = false,
     willCallback = true, customTooltipObj = undefined,
   ) {
     if (this.topCanvas) {
@@ -2593,7 +2593,7 @@ export class ChartCore {
           && tooltipShowHandle({
             x,
             y,
-            datas,
+            datas: dataItems,
             offset,
             rect: {
               ...rect,
@@ -2607,9 +2607,9 @@ export class ChartCore {
             ctx: getCtx(this.middleCanvas),
           });
         if (!(this.tooltip as any).enterable) {
-          this.tooltip.show(x, y, datas, offset, rect, optionManager, customTooltipObj);
+          this.tooltip.show(x, y, dataItems, offset, rect, optionManager, customTooltipObj);
         } else {
-          this.tooltip.showEnterableTooltip(x, y, datas, offset, rect, optionManager, this.type);
+          this.tooltip.showEnterableTooltip(x, y, dataItems, offset, rect, optionManager, this.type);
         }
       }
     }
@@ -2638,7 +2638,7 @@ export class ChartCore {
     tipData.items = items;
     tipData.selectedPoints = selectedPoints;
     tipData.items = [];
-    let array: Array<{ chartLine: Pipeline; pointInfos: Array<PointInfo>; serieIndex: number; }> = [];
+    let array: Array<{ chartLine: Pipeline; pointInfos: Array<PointInfo>; seriesIndex: number; }> = [];
     if (pipelines) {
       for (let i = 0; i < pipelines.length; i++) {
         const chartLine: any = pipelines[i];
@@ -2655,7 +2655,7 @@ export class ChartCore {
               // 处理单个chart
               if (checkPoint(getByPath(pointInfos, ['0', 'point']))) {
                 if (array.length < 1) {
-                  array = [{ chartLine, serieIndex: i, pointInfos }];
+                  array = [{ chartLine, seriesIndex: i, pointInfos }];
                 } else {
                   if (!checkPoint(array[0].pointInfos[0]?.point)) {
                     return;
@@ -2664,21 +2664,21 @@ export class ChartCore {
                   const oldDistance = distance(array[0].pointInfos[0].point, { x, y });
                   if (newDistance <= oldDistance) {
                     // 找离鼠标最近的chart
-                    array = [{ chartLine, serieIndex: i, pointInfos }];
+                    array = [{ chartLine, seriesIndex: i, pointInfos }];
                   }
                 }
               } else {
-                array = [{ chartLine, serieIndex: i, pointInfos }];
+                array = [{ chartLine, seriesIndex: i, pointInfos }];
               }
             } else {
-              array.push({ chartLine, serieIndex: i, pointInfos });
+              array.push({ chartLine, seriesIndex: i, pointInfos });
             }
           }
         }
       }
     }
     array.forEach((obj) => {
-      const { chartLine, pointInfos, serieIndex } = obj;
+      const { chartLine, pointInfos, seriesIndex } = obj;
       const color = chartLine.getColor();
       const plugin = (chartLine as any).getPlugin?.();
       for (let j = 0; j < pointInfos.length; j++) {
@@ -2697,7 +2697,7 @@ export class ChartCore {
           const itemColor = pointInfo.getAdditionalDataByKey('color') || color;
           const item: GraphTooltipFormatterParam = {
             seriesType: chartLine.getSeriesType(),
-            seriesIndex: serieIndex,
+            seriesIndex,
             seriesName: chartLine.getName(),
             dataIndex: pointInfo.index,
             name: pointInfo.xValue,
@@ -2710,7 +2710,7 @@ export class ChartCore {
             }),
             axisValueLabel: pointInfo.xValue,
             chartLineId: chartLine.getId(),
-            serialIndex: serieIndex,
+            serialIndex: seriesIndex,
             yAxisIndex: (chartLine as any).yAxisIndex,
             rectInfo: {},
             isSelected,
@@ -3125,8 +3125,8 @@ export class ChartCore {
     }
     const highPercent = coordinate.getTopPercent() || 1;
     const lowPercent = coordinate.getBottomPercent() || 0;
-    const serieType = this.optionManager.getFromOption('series.0')?.type;
-    if (serieType === ChartTypeEnum.HBar) {
+    const seriesType = this.optionManager.getFromOption('series.0')?.type;
+    if (seriesType === ChartTypeEnum.HBar) {
       const xAxis = this.optionManager.getFromOption('xAxis.0');
       if (xAxis?.position == 'top') {
         this.dependency.effect('ChartCore_drawTopFixActionAction', () => {

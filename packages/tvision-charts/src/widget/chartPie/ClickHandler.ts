@@ -25,15 +25,15 @@ export default class ClickHandler {
       && pipelines.length > 0
       && (Event.hasListen(EVENT_IDS.click) || Event.hasListen(EVENT_IDS.lineClick))
     ) {
-      const datas = [];
+      const dataItems = [];
       pipelines.forEach((pipeline) => {
         if (pipeline instanceof ChartPieGroup) {
-          const isHover = pipeline.getHover(point.x, point.y, datas);
+          const isHover = pipeline.getHover(point.x, point.y, dataItems);
           if (isHover) {
             Event.trigger(EVENT_IDS.lineClick, {
               x: point.x,
               y: point.y,
-              data: datas,
+              data: dataItems,
               type: 'pie',
               groupId: lineClickGroupId,
             });

@@ -27,15 +27,15 @@ ___
 假如 series 传入数据：
 ```js
 [
-   { type: 'line', name: 'serie1', ... },
-   { type: 'line', name: 'serie2', ... },
+   { type: 'line', name: 'Series A', ... },
+   { type: 'line', name: 'Series B', ... },
 ];
 ```
 图例配置：
 ```
-legend.data = ['serie1']
+legend.data = ['Series A']
 ```
-此时图例只会展示 serie1。
+此时图例只会展示 Series A。
 
 ___
 

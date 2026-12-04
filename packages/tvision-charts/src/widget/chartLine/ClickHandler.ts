@@ -43,8 +43,8 @@ export default class ClickHandler {
       return;
     }
     const data = handleLineHoverData(point.x, point.y, pipelines, true);
-    const datas: any = [];
-    datas.push(data);
+    const dataItems: any = [];
+    dataItems.push(data);
     if (
       pipelines
       && pipelines.length > 0

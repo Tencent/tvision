@@ -24,7 +24,7 @@ const createChart = (): any => {
   return { container, tipContainer };
 };
 
-const buildLineDatas = () => [
+const buildLineData = () => [
   {
     title: `${TS}`,
     items: [
@@ -85,7 +85,7 @@ describe("tooltip.titleFormatter", () => {
       toolTip.showEnterableTooltip(
         10,
         10,
-        buildLineDatas(),
+        buildLineData(),
         20,
         null,
         optionManager,
@@ -110,7 +110,7 @@ describe("tooltip.titleFormatter", () => {
       toolTip.showEnterableTooltip(
         10,
         10,
-        buildLineDatas(),
+        buildLineData(),
         20,
         null,
         optionManager,
@@ -132,7 +132,7 @@ describe("tooltip.titleFormatter", () => {
       toolTip.showEnterableTooltip(
         10,
         10,
-        buildLineDatas(),
+        buildLineData(),
         20,
         null,
         optionManager,

@@ -99,22 +99,22 @@ export class ChartMapComponent extends BasicConvertor implements Convertor {
   /**
    * 创建图元
    * @param optionManager
-   * @param serie
+   * @param seriesItem
    * @param eventHandler
    * @param extendParam
    * @returns
    */
-  public createChart = (optionManager, serie, eventHandler, extendParam: ExtendParam) => {
+  public createChart = (optionManager, seriesItem, eventHandler, extendParam: ExtendParam) => {
     const DEFAULT_COLOR = optionManager.isDarkTheme() ? '#2C2C2C' : '#E7F1FE';
     // 注册tooltip的监听
     TooltipControl.registerHandler('map', new TooltipHandler());
     ClickEventControl.registerHandler('map', new ClickHandler());
-    const dataArray = serie?.data || [];
-    const nameMap = serie?.nameMap || {};
-    const showLabel = serie?.label?.show;
-    const itemStyle = serie?.itemStyle;
-    const emphasis = serie?.emphasis;
-    const defaultValue = serie?.defaultValue;
+    const dataArray = seriesItem?.data || [];
+    const nameMap = seriesItem?.nameMap || {};
+    const showLabel = seriesItem?.label?.show;
+    const itemStyle = seriesItem?.itemStyle;
+    const emphasis = seriesItem?.emphasis;
+    const defaultValue = seriesItem?.defaultValue;
     const keys = Object.keys(nameMap);
     const name2Alias = {};
     keys.forEach((key) => {
@@ -124,10 +124,10 @@ export class ChartMapComponent extends BasicConvertor implements Convertor {
     dataArray.forEach((item) => {
       name2dataMap[name2Alias[item.name] || item.name] = item;
     });
-    const chartMapMemory = TCharts.getChartMapMemory(serie?.mapType);
+    const chartMapMemory = TCharts.getChartMapMemory(seriesItem?.mapType);
     const  features  = getByPath(chartMapMemory, ['features'], []);
     const array: Array<ChartMap> = [];
-    const nodeDatas = serie?.nodes;
+    const nodeDatas = seriesItem?.nodes;
 
     if (features) {
       features.forEach((feature) => {
@@ -148,16 +148,16 @@ export class ChartMapComponent extends BasicConvertor implements Convertor {
         // chartMap.setOptionManager(optionManager);
 
         // 设置名字
-        chartMap.setName(serie.name);
+        chartMap.setName(seriesItem.name);
         // 设置link
-        chartMap.setLinks(serie.links);
+        chartMap.setLinks(seriesItem.links);
         // 设置节点数据
         chartMap.setNodeDatas(nodeDatas);
         // 设置类型
         chartMap.setType(type);
-        if (serie.backgroundColor) {
+        if (seriesItem.backgroundColor) {
           // 设置颜色
-          chartMap.setColor(serie.backgroundColor);
+          chartMap.setColor(seriesItem.backgroundColor);
         } else {
           // 设置颜色
           chartMap.setColor(DEFAULT_COLOR);
@@ -166,7 +166,7 @@ export class ChartMapComponent extends BasicConvertor implements Convertor {
         // 设置选择颜色
         chartMap.setSelectedColor(optionManager.getFromOption('tooltip.selectColor', '#F4A460'), true);
         chartMap.setEmphasis(emphasis);
-        chartMap.setMapType(serie?.mapType);
+        chartMap.setMapType(seriesItem?.mapType);
         chartMap.setTheme(optionManager.getTheme());
         array.push(chartMap);
       });

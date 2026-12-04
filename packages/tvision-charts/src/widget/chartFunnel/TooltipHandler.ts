@@ -26,7 +26,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip } = params;
     pipelines.forEach((pipeline) => {
       if (pipeline instanceof ChartFunnel) {
@@ -50,7 +50,7 @@ export default class TooltipHandler {
             }),
             percent: funnel.getPercent(),
           };
-          datas.push({ items: [dataItem] });
+          dataItems.push({ items: [dataItem] });
           funnel.setIsHover(true);
         } else {
           funnel.setIsHover(false);
@@ -58,7 +58,7 @@ export default class TooltipHandler {
       }
     });
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 }

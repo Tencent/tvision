@@ -48,9 +48,9 @@ export function parseScatterItem(item): ScatterValue {
 }
 
 /**
- * 把 serie.data 解析为数值对数组，无效项以 valid: false 占位而不过滤，
+ * 把 系列.data 解析为数值对数组，无效项以 valid: false 占位而不过滤，
  * 以保证 pointInfo.index 与用户传入的数组下标一致。
- * @param data serie.data
+ * @param data seriesItem.data
  */
 export function parseScatterData(data): Array<ScatterValue> {
   if (!(data instanceof Array)) {
@@ -97,13 +97,13 @@ export default class ChartScatter extends Pipeline implements ElementUI {
   // chart 的引用
   public chart;
 
-  public constructor(optionManager, serie, eventHandler) {
+  public constructor(optionManager, seriesItem, eventHandler) {
     super();
     this.optionManager = optionManager;
     this.eventHandler = eventHandler;
-    this.values = parseScatterData(get(serie, 'data'));
-    this.itemStyle = get(serie, 'itemStyle');
-    this.setSymbolSize(get(serie, 'symbolSize'));
+    this.values = parseScatterData(get(seriesItem, 'data'));
+    this.itemStyle = get(seriesItem, 'itemStyle');
+    this.setSymbolSize(get(seriesItem, 'symbolSize'));
     this.zIndex = 0;
   }
 

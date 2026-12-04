@@ -117,7 +117,7 @@ window.mockdata = {
                       },
                       text: `Flight-search API latency due to DB quer...
 • SELECT flights query latency spiked to secondSELECT flights 
-• resource_search duration driven by slow SELEC
+• resource_search duration driven by slow SELECT
 • Recent index dependency on DB slowness `,
                       horizontalAlign: "left",
                       verticalAlign: "bottom",

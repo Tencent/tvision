@@ -292,8 +292,8 @@ export default class Pipeline extends BasicRenderItem {
   public getLevel() {
     return this.level;
   }
-  public setSerieLabel(serieLabel) {
-    this.serieLabel = serieLabel;
+  public setSerieLabel(seriesItemLabel) {
+    this.serieLabel = seriesItemLabel;
   }
   public getSerieLabel() {
     return this.serieLabel;

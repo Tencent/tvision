@@ -229,18 +229,18 @@ export default class CoordinateControl extends BasicRenderItem {
   }
 
   public buildCoordinate() {
-    let xAxises = this.optionManager.getFromOption('xAxis');
-    let yAxises = this.optionManager.getFromOption('yAxis');
+    let xAxes = this.optionManager.getFromOption('xAxis');
+    let yAxes = this.optionManager.getFromOption('yAxis');
     const newVerticalAxis: Array<AbstractAxis> = [];
     const newHorizontalAxis: Array<AbstractAxis> = [];
-    if (!(xAxises instanceof Array)) {
-      xAxises = [xAxises];
+    if (!(xAxes instanceof Array)) {
+      xAxes = [xAxes];
     }
-    if (!(yAxises instanceof Array)) {
-      yAxises = [yAxises];
+    if (!(yAxes instanceof Array)) {
+      yAxes = [yAxes];
     }
 
-    xAxises.forEach((xAxis) => {
+    xAxes.forEach((xAxis) => {
       if (xAxis) {
         let temp;
         if (!Coordinate.isCategoryAxis(xAxis)) {
@@ -254,7 +254,7 @@ export default class CoordinateControl extends BasicRenderItem {
         newHorizontalAxis.push(temp);
       }
     });
-    yAxises.forEach((yAxis) => {
+    yAxes.forEach((yAxis) => {
       if (yAxis) {
         let temp;
         if (Coordinate.isCategoryAxis(yAxis)) {

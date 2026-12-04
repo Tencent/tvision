@@ -105,34 +105,34 @@ export class ChartLiquidFill extends Pipeline {
 
   /**
    * Creates an instance of ChartLiquidFill.
-   * @param {*} serie
+   * @param {*} seriesItem
    * @memberof ChartLiquidFill
    */
-  public constructor(serie) {
+  public constructor(seriesItem) {
     super();
-    this.serie = serie;
+    this.serie = seriesItem;
   }
 
   /**
    * 初始化波浪
    *
-   * @param {*} serie
+   * @param {*} seriesItem
    * @returns
    * @memberof ChartLiquidFill
    */
-  public initWaves(serie) {
-    if (!serie || !serie.data) {
+  public initWaves(seriesItem) {
+    if (!seriesItem || !seriesItem.data) {
       return;
     }
-    const { data } = serie;
+    const { data } = seriesItem;
     this.waveDatas = [];
-    let datas: any = [];
+    let dataItems: any = [];
     if (!(data instanceof Array)) {
-      datas = [data];
+      dataItems = [data];
     } else {
-      datas = data;
+      dataItems = data;
     }
-    datas.forEach((obj) => {
+    dataItems.forEach((obj) => {
       if (isNum(obj)) {
         const target: any = this.getWaveData();
         target.value = parseFloat(obj);
@@ -269,10 +269,10 @@ export class ChartLiquidFill extends Pipeline {
 
     const itemStyle = get(outLine, 'itemStyle');
     const opacity = get(itemStyle, 'opacity');
-    const serieBorderColor = get(itemStyle, 'borderColor');
-    const borderColor = serieBorderColor === 'auto'
+    const seriesBorderColor = get(itemStyle, 'borderColor');
+    const borderColor = seriesBorderColor === 'auto'
       ? this.getOptionManager().getColorByIndex(0)
-      : serieBorderColor;
+      : seriesBorderColor;
     const borderWidth = get(itemStyle, 'borderWidth');
     const shadowColor = get(itemStyle, 'shadowColor');
     const shadowBlur = get(itemStyle, 'shadowBlur');
@@ -475,9 +475,9 @@ export class ChartLiquidFill extends Pipeline {
             ctx.globalAlpha = opacity;
           }
 
-          const serieItemColor = get(wave, ['userData', 'itemStyle', 'normal', 'color'], LIQUID_DEFAULT_COLOR);
-          // console.log(serieItemColor, opacity);
-          if (serieItemColor === 'auto') {
+          const seriesItemColor = get(wave, ['userData', 'itemStyle', 'normal', 'color'], LIQUID_DEFAULT_COLOR);
+          // console.log(seriesItemColor, opacity);
+          if (seriesItemColor === 'auto') {
             const isDark = this.getOptionManager().isDarkTheme();
             ctx.fillStyle = getColorGradation(
               this.getOptionManager().getColorByIndex(0),
@@ -487,11 +487,11 @@ export class ChartLiquidFill extends Pipeline {
               isDark,
             );
           } else {
-            ctx.fillStyle = serieItemColor;
+            ctx.fillStyle = seriesItemColor;
           }
-          // ctx.fillStyle = serieItemColor === 'auto'
+          // ctx.fillStyle = seriesItemColor === 'auto'
           //   ? this.getOptionManager().getColorByIndex(0)
-          //   : serieItemColor;
+          //   : seriesItemColor;
           ctx.fill();
           if (borderColor) {
             ctx.stroke();

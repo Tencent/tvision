@@ -405,10 +405,10 @@ export default class TopoNode extends Pipeline implements ElementUI {
     }
   }
 
-  private getPolygonRadius(vertexes) {
+  private getPolygonRadius(vertices) {
     // 确保六边形的外接圆半径不超过矩形框的最小尺寸
     const minDimension = Math.min(this.size.width, this.size.height) / 2;
-    const radian = (2 * Math.PI / vertexes) / 2;
+    const radian = (2 * Math.PI / vertices) / 2;
     // 计算多边形半径，但不超过矩形框的最小尺寸
     const calculatedRadius = (this.size.height / 2) / Math.cos(radian);
     return Math.min(calculatedRadius, minDimension);
@@ -417,14 +417,14 @@ export default class TopoNode extends Pipeline implements ElementUI {
  * 货值多边形
  * @param ctx
  * @param origin
- * @param vertexes
+ * @param vertices
  * @param radius
  * @param startAngle
  */
-  private drawForPolygon(ctx, origin, vertexes, radius, startAngle) {
+  private drawForPolygon(ctx, origin, vertices, radius, startAngle) {
     const points = [];
-    for (let i = 0;i < vertexes;i++) {
-      const angle = startAngle + i * 2 * Math.PI / vertexes;
+    for (let i = 0;i < vertices;i++) {
+      const angle = startAngle + i * 2 * Math.PI / vertices;
       const x = origin.x + radius * Math.cos(angle);
       const y = origin.y + radius * Math.sin(angle);
       points.push([x, y]);
@@ -1060,7 +1060,7 @@ export default class TopoNode extends Pipeline implements ElementUI {
     }
   }
 
-  private calucateRoundRectangeleText(nodeRect: Rect, font: string) {
+  private calculateRoundedRectangleText(nodeRect: Rect, font: string) {
     if (this.labelPosition === 'center') {
       const roundRect = new RoundRect();
       const align = { horizontal: 'middle', vertical: 'middle' };
@@ -1136,7 +1136,7 @@ export default class TopoNode extends Pipeline implements ElementUI {
     const font = `${fontSize}px ${DEFAULT_FONT_FAMILY}`;
     const nodeRect = this.getNodeRect();
     if (this.shape === nodeShape.ROUNDED_RECTANGLE) {
-      this.textRender = this.calucateRoundRectangeleText(nodeRect, font);
+      this.textRender = this.calculateRoundedRectangleText(nodeRect, font);
       return;
     }
     this.tableRender = null;
@@ -1286,8 +1286,8 @@ export default class TopoNode extends Pipeline implements ElementUI {
     // 对齐 v2 b0751c94：location / nodesize 变化都需要联动刷新关联链路
     // （visio/taxi 的拐点计算依赖节点位置与实际宽高；初始加载图片异步完成后 nodesize 变化必须触发链路重算）
     if (type === 'location' || type === 'nodesize') {
-      const bundLinks = this.getBundleLinks();
-      bundLinks.forEach((id) => {
+      const bundleLinks = this.getBundleLinks();
+      bundleLinks.forEach((id) => {
         const ele: BasicRenderItem = this.networkManager.getElementById(id);
         if (ele) {
           ele.setNeedRecalculate(true);

@@ -45,9 +45,9 @@ export type ScaleType = DiscreteScaleType | ContinuousScaleType | DiscretizingSc
 
 export interface IRangeFactor {
   calculateVisibleDomain: (range: any[]) => any;
-  rangeFactor: (_?: [number, number], slience?: boolean, clear?: boolean) => this | any;
-  rangeFactorStart: (_?: number, slience?: boolean) => this | any;
-  rangeFactorEnd: (_?: number, slience?: boolean) => this | any;
+  rangeFactor: (_?: [number, number], silent?: boolean, clear?: boolean) => this | any;
+  rangeFactorStart: (_?: number, silent?: boolean) => this | any;
+  rangeFactorEnd: (_?: number, silent?: boolean) => this | any;
   unknown: (_?: any) => this | any;
 }
 
@@ -65,11 +65,11 @@ export interface IBaseScale {
   readonly type: string;
   unknown: (_?: any) => this | any;
   scale: (x: any) => any;
-  domain: (_?: any[], slience?: boolean) => this | any;
-  range: (_?: any[], slience?: boolean) => this | any;
+  domain: (_?: any[], silent?: boolean) => this | any;
+  range: (_?: any[], silent?: boolean) => this | any;
   invert?: (y: any) => any;
   clone?: () => IBaseScale;
-  rescale?: (slience?: boolean) => this;
+  rescale?: (silent?: boolean) => this;
   tickData?: (count?: number) => TickData[];
 }
 
@@ -85,10 +85,10 @@ export interface IOrdinalScale extends IBaseScale {
 
 export interface IBandLikeScale extends IOrdinalScale, IRangeFactor {
   readonly type: DiscreteScaleType;
-  domain: (_?: any[], slience?: boolean) => this | any;
-  range: (_?: any[], slience?: boolean) => this | any;
-  rescale: (slience?: boolean) => this;
-  rangeRound: (_: any[], slience?: boolean) => this;
+  domain: (_?: any[], silent?: boolean) => this | any;
+  range: (_?: any[], silent?: boolean) => this | any;
+  rescale: (silent?: boolean) => this;
+  rangeRound: (_: any[], silent?: boolean) => this;
   ticks?: (count?: number) => any[];
   /**
    * 生成tick数组，这个tick数组的长度就是count的长度
@@ -98,44 +98,44 @@ export interface IBandLikeScale extends IOrdinalScale, IRangeFactor {
    * 基于给定step的ticks数组生成
    */
   stepTicks: (step: number) => any[];
-  padding: (p?: number | [number, number], slience?: boolean) => this | number;
-  paddingInner: (_?: number, slience?: boolean) => any;
-  paddingOuter: (_?: number, slience?: boolean) => any;
-  bandwidth: (_?: number | 'auto', slience?: boolean) => number;
-  maxBandwidth: (_?: number | 'auto', slience?: boolean) => number;
-  minBandwidth: (_?: number | 'auto', slience?: boolean) => number;
+  padding: (p?: number | [number, number], silent?: boolean) => this | number;
+  paddingInner: (_?: number, silent?: boolean) => any;
+  paddingOuter: (_?: number, silent?: boolean) => any;
+  bandwidth: (_?: number | 'auto', silent?: boolean) => number;
+  maxBandwidth: (_?: number | 'auto', silent?: boolean) => number;
+  minBandwidth: (_?: number | 'auto', silent?: boolean) => number;
   /** 当前 bandwidth 是否被固定 */
   isBandwidthFixed: () => boolean;
   step: () => number;
-  round: (_?: boolean, slience?: boolean) => this | boolean;
-  align: (_?: number, slience?: boolean) => this | number;
+  round: (_?: boolean, silent?: boolean) => this | boolean;
+  align: (_?: number, silent?: boolean) => this | number;
   clone: () => IBandLikeScale;
-  fishEye: (options?: ScaleFishEyeOptions, slience?: boolean, clear?: boolean) => this | ScaleFishEyeOptions;
+  fishEye: (options?: ScaleFishEyeOptions, silent?: boolean, clear?: boolean) => this | ScaleFishEyeOptions;
 }
 
 export interface IContinuousScale extends IBaseScale, IRangeFactor {
   readonly type: ContinuousScaleType;
   invert: (y: number) => any;
-  rangeRound: (_: any[], slience?: boolean) => this;
-  clamp: (_?: boolean, f?: (x: number) => number, slience?: boolean) => this | boolean;
-  interpolate: (_?: InterpolateType<any>, slience?: boolean) => this | InterpolateType<any>;
+  rangeRound: (_: any[], silent?: boolean) => this;
+  clamp: (_?: boolean, f?: (x: number) => number, silent?: boolean) => this | boolean;
+  interpolate: (_?: InterpolateType<any>, silent?: boolean) => this | InterpolateType<any>;
   clone?: () => IContinuousScale;
   rescale: () => this;
-  fishEye: (options?: ScaleFishEyeOptions, slience?: boolean, clear?: boolean) => this | ScaleFishEyeOptions;
+  fishEye: (options?: ScaleFishEyeOptions, silent?: boolean, clear?: boolean) => this | ScaleFishEyeOptions;
 }
 
 export type ILinearScale = IContinuousScale & IContinuesScaleTicks;
 
 export interface IPowScale extends IContinuousScale, IContinuesScaleTicks {
-  exponent: (_?: number, slience?: boolean) => this | number;
+  exponent: (_?: number, silent?: boolean) => this | number;
 }
 
 export interface ILogScale extends IContinuousScale, IContinuesScaleTicks {
-  base: (_?: number, slience?: boolean) => this | number;
+  base: (_?: number, silent?: boolean) => this | number;
 }
 
 export interface ISymlogScale extends IContinuousScale, IContinuesScaleTicks {
-  constant: (_?: number, slience?: boolean) => this | number;
+  constant: (_?: number, silent?: boolean) => this | number;
 }
 
 export interface IQuantileScale extends Omit<IBaseScale, 'clone' | 'invert' | 'ticks' | 'tickData'> {

@@ -22,7 +22,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, network, handleTooltip, parentDom } = params;
     const canvasPosition = network.scrollView.getPositionFromCanvas(point);
     let isSelected = false;
@@ -72,7 +72,7 @@ export default class TooltipHandler {
       parentDom.style.cursor = 'move';
     }
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 

@@ -20,9 +20,9 @@ export class ChartGauge extends Pipeline implements ElementUI {
   static readonly type = 'gauge';
   static readonly defaultSerie = {
     // 半径
-    // 历史背景：v2 的默认半径写在 chartGaugeConvertor 的 get(serie,'radius',[...]) 兜底里，
+    // 历史背景：v2 的默认半径写在 chartGaugeConvertor 的 get(系列,'radius',[...]) 兜底里，
     // be3ff283「调整仪表盘的样式」把它从 80%/100% 改成 85%/100%（环更细、外缘顶到容器边缘）。
-    // master 的 defaultSerie 合并优先级高于用户 serie 之外的其它来源 —— serie.radius 恒由这里
+    // master 的 defaultSerie 合并优先级高于用户 seriesItem 之外的其它来源 —— seriesItem.radius 恒由这里
     // 提供，convertor 里的兜底实际不会触发 —— 所以等价改动落在这里。
     // 注：master 原值是 65%/80%（232abb81 配置重构时自定，v2 从未有此值），
     // 这里直接取 v2 改后的目标值 85%/100%。

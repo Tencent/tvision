@@ -270,8 +270,8 @@ export class Decal {
   private drawForTriangle(ctx: CanvasRenderingContext2D, rectangle: Rect) {
     const topPoint = { x: rectangle.x + rectangle.width / 2, y: rectangle.y };
     const leftPoint = { x: rectangle.x, y: rectangle.y + rectangle.height };
-    const rightPont = { x: rectangle.x + rectangle.width, y: rectangle.y + rectangle.height };
-    const points = [topPoint, leftPoint, rightPont];
+    const rightPoint = { x: rectangle.x + rectangle.width, y: rectangle.y + rectangle.height };
+    const points = [topPoint, leftPoint, rightPoint];
     ctx.save();
     buildPath(ctx, points, false, true);
     ctx.fillStyle = this.color;

@@ -170,7 +170,7 @@ export function layoutGlobalShrink(
 
   // 同一个词如果降低到globalShinkLimit还没有布局成功，恢复到该词未布局状态
   let id = null;
-  let idIntialFactor = 1;
+  let idInitialFactor = 1;
   /* eslint-disable no-loop-func */
   let globalShinkFactor = 1;
   // 找到高优保障词weight，暂定10个
@@ -199,7 +199,7 @@ export function layoutGlobalShrink(
         const wordId = word.datum[Symbol.for('vGrammar_id')];
         if (wordId !== id) {
           id = wordId;
-          idIntialFactor = globalShinkFactor;
+          idInitialFactor = globalShinkFactor;
         }
         // 缩小字号
         globalShinkFactor = globalShinkFactor * fontFactor;
@@ -222,12 +222,12 @@ export function layoutGlobalShrink(
         });
 
         word.skip = true;
-        globalShinkFactor = idIntialFactor;
+        globalShinkFactor = idInitialFactor;
         id = null;
 
         // 清空布局画布
         board = boardOrigin.slice(0);
-        // console.log('重启布局0', word.text, idIntialFactor);
+        // console.log('重启布局0', word.text, idInitialFactor);
         restartTag = true;
         break;
       }
@@ -302,7 +302,7 @@ export function layoutSelfEnlarge(
   }
 
   // 高优词布局成功数量
-  let importantWordSuccessedNum = 0;
+  let successfulImportantWordCount = 0;
   // 目前放大系数
   let globalEnlargeFactor = 1;
   // 回退标志
@@ -324,9 +324,9 @@ export function layoutSelfEnlarge(
       if (word.hasText && word.sprite && place(board, word, maxR, ratio, size, boardSize, stepFactor)) {
         word.hasPlaced = true;
         if (word.weight >= weightStd) {
-          importantWordSuccessedNum += 1;
+          successfulImportantWordCount += 1;
         }
-        if (importantWordSuccessedNum >= importantCount && !layoutFinish) {
+        if (successfulImportantWordCount >= importantCount && !layoutFinish) {
           // 重点词完全布局，尝试增大字号
           // 增大系数
           globalEnlargeFactor = globalEnlargeFactor * fontFactor;
@@ -342,7 +342,7 @@ export function layoutSelfEnlarge(
           board = boardOrigin.slice(0);
           // console.log('重启布局', word.text, globalEnlargeFactor);
           restartTag = true;
-          importantWordSuccessedNum = 0;
+          successfulImportantWordCount = 0;
 
           break;
         }

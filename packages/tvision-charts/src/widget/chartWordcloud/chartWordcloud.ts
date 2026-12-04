@@ -75,7 +75,7 @@ export default class ChartWordcloud extends Pipeline implements ElementUI {
   static readonly defaultSerie = {};
   /* 定制化，重写公共组件配置 */
   static readonly customs = {};
-  // 显示的数值serie.data
+  // 显示的数值系列.data
   public data;
   public eventHandler: EventHandler;
   public config: WordcloudConfig;
@@ -90,22 +90,22 @@ export default class ChartWordcloud extends Pipeline implements ElementUI {
   private canvasScale: number = 1;
   private needCalcScale: boolean;
 
-  public constructor(optionManager, serie, eventHandler) {
+  public constructor(optionManager, seriesItem, eventHandler) {
     super();
     this.color = optionManager.getFromOption('color', []);
     this.defaultTheme = getWordcloudDefaultTheme();
     this.config = {
-      openAdaptive: serie?.openAdaptive,
-      sizeRange: serie?.sizeRange || this.defaultTheme.sizeRange,
-      spiralDistance: serie?.spiralDistance || this.defaultTheme.spiralDistance,
-      radianStep: serie?.radianStep || this.defaultTheme.radianStep,
-      initialDistance: serie?.initialDistance || this.defaultTheme.initialDistance,
-      calculateFromCenter: serie?.calculateFromCenter,
-      openSingleColor: serie?.openSingleColor,
+      openAdaptive: seriesItem?.openAdaptive,
+      sizeRange: seriesItem?.sizeRange || this.defaultTheme.sizeRange,
+      spiralDistance: seriesItem?.spiralDistance || this.defaultTheme.spiralDistance,
+      radianStep: seriesItem?.radianStep || this.defaultTheme.radianStep,
+      initialDistance: seriesItem?.initialDistance || this.defaultTheme.initialDistance,
+      calculateFromCenter: seriesItem?.calculateFromCenter,
+      openSingleColor: seriesItem?.openSingleColor,
     };
     this.eventHandler = eventHandler;
     // 根据value进行排序
-    this.data = serie?.data?.sort((a, b) => +b.value - +a.value);
+    this.data = seriesItem?.data?.sort((a, b) => +b.value - +a.value);
     this.drawPercent = 1;
     this.canvasScale = 1;
     this.needCalcScale = true;

@@ -264,7 +264,7 @@ const getDefaultTCloudFormatter = ({ params, isDark }) => {
     ></span>
   `;
 
-  // tooltip 中一行 serie 的数据
+  // tooltip 中一行 系列 的数据
   const buildTR = (
     label = '',
     value = '',

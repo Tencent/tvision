@@ -92,9 +92,9 @@ export class ChartPie extends Pipeline implements ElementUI {
   public value;
   // legend的名字
   public name;
-  // serie的名字
+  // 系列的名字
   public seriesName;
-  // serie的索引
+  // 系列的索引
   public seriesIndex;
   // dataindex
   public dataIndex;
@@ -235,21 +235,21 @@ export class ChartPie extends Pipeline implements ElementUI {
     return this.parent;
   }
   /**
-   * 设置serie的索引
+   * 设置系列的索引
    * @param seriesIndex
    */
   public setSeriesIndex(seriesIndex) {
     this.seriesIndex = seriesIndex;
   }
   /**
-   * 获取serie的索引
+   * 获取系列的索引
    * @returns
    */
   public getSeriesIndex() {
     return this.seriesIndex;
   }
   /**
-   * 获取serie的名称
+   * 获取系列的名称
    * @returns
    */
   public getSeriesName() {

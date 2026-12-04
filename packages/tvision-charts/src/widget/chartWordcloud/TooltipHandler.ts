@@ -18,7 +18,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip, isCancel } = params;
     let haveData = false;
     pipelines.forEach((pipeline) => {
@@ -26,7 +26,7 @@ export default class TooltipHandler {
       // 判断所在rect
       const { word, tooltipInfo } = chartWordcloud.calculateWordInPoint(point);
       if (!isCancel && word) {
-        datas.push({ items: [tooltipInfo] });
+        dataItems.push({ items: [tooltipInfo] });
         const dataItem: GraphTooltipFormatterParam = {
           ...tooltipInfo,
           seriesIndex: chartWordcloud.getSeriesIndex(),
@@ -42,12 +42,12 @@ export default class TooltipHandler {
             color: tooltipInfo.color,
           }),
         };
-        datas.push({ items: [dataItem] });
+        dataItems.push({ items: [dataItem] });
         haveData = true;
       }
     });
     if (!haveData || !handleTooltip) return;
     // 当包含数据的时候，才显示tooltip。
-    handleTooltip(point, datas);
+    handleTooltip(point, dataItems);
   }
 }

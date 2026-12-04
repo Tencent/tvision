@@ -18,7 +18,7 @@ export default class TooltipHandler {
    * @param {*} params tooltip的参数
    */
   public showTooltip(pipelines, params) {
-    const datas = [];
+    const dataItems = [];
     const { point, handleTooltip, isCancel } = params;
     let haveData = false;
     pipelines.forEach((pipeline) => {
@@ -42,12 +42,12 @@ export default class TooltipHandler {
           }),
           percent: tooltipInfo.percent,
         };
-        datas.push({ items: [dataItem] });
+        dataItems.push({ items: [dataItem] });
         haveData = true;
       }
     });
     if (!haveData || !handleTooltip) return;
     // 当包含数据的时候，才显示tooltip。
-    handleTooltip(point, datas);
+    handleTooltip(point, dataItems);
   }
 }

@@ -256,7 +256,7 @@ export default class DispatchActionHandler {
     let pointX;
     switch (action?.type) {
       case 'highlight':
-        const handleHight = () => {
+        const handleHighlight = () => {
           // seriesName 支持数组， 或者字符串
           // 同一转成字符串数组
           let names = action?.seriesName instanceof Array ? action?.seriesName : [action?.seriesName];
@@ -368,7 +368,7 @@ export default class DispatchActionHandler {
           dataContainer.hoverData = hoverManager.waitHover.concat(hoverManager.keep);
         };
 
-        handleHight();
+        handleHighlight();
         break;
       case 'visible':
         pipelines.forEach((pipeLine) => {

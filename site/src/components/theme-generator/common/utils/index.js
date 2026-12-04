@@ -16,7 +16,7 @@ export const customDarkTheme = 'custom-dark-theme'
 
 export const CUSTOM_THEME_KEY = '__tvision-custom-theme__'
 
-// init vairables for generator, not TDesign UI component
+// init variables for generator, not TDesign UI component
 export function initVariables () {
   let styleSheet
   const themeStylesheet = document.getElementById(generatorSymbol)

@@ -110,7 +110,7 @@ const makeSureRange = ({ min, max, userMin, userMax, isScale }): {
 
 const checkVal = ({
   lowValue,
-  hightValue,
+  highValue,
   usermax,
   usermin,
   value,
@@ -118,7 +118,7 @@ const checkVal = ({
   if ((isNum(usermin) && value < usermin)
   || (isNum(lowValue) && value < lowValue)
   || (isNum(usermax) && value > usermax)
-  || (isNum(hightValue) && value > hightValue)) {
+  || (isNum(highValue) && value > highValue)) {
     return false;
   }
   return true;
@@ -352,7 +352,7 @@ export default class AbstractAxis implements Axis {
       usermax,
       usermin,
       lowValue,
-      hightValue,
+      hightValue: highValue,
       formatFun,
       font,
       angle,
@@ -373,7 +373,7 @@ export default class AbstractAxis implements Axis {
     quicklyForEach(valueArray, (value, i) => {
       if (!checkVal({
         lowValue,
-        hightValue,
+        highValue,
         usermax,
         usermin,
         value,
@@ -408,7 +408,7 @@ export default class AbstractAxis implements Axis {
         usermin,
         usermax,
         lowValue,
-        hightValue,
+        highValue,
         scale,
         minSupport,
         maxSupport,
@@ -431,7 +431,7 @@ export default class AbstractAxis implements Axis {
         usermin,
         usermax,
         lowValue,
-        hightValue,
+        highValue,
         scale,
         minSupport,
         maxSupport,
@@ -454,7 +454,7 @@ export default class AbstractAxis implements Axis {
     usermin: number | undefined;
     usermax: number | undefined;
     lowValue: number;
-    hightValue: number;
+    highValue: number;
     scale: number;
     minSupport: number;
     maxSupport: number;
@@ -469,13 +469,13 @@ export default class AbstractAxis implements Axis {
       usermin,
       usermax,
       lowValue,
-      hightValue,
+      highValue,
       scale,
       minSupport,
       maxSupport,
     } = param;
     const minValMustRender = getMax(usermin, lowValue);
-    const maxValMustRender = getMin(usermax, hightValue);
+    const maxValMustRender = getMin(usermax, highValue);
     let renders = cloneArray(textRenders); // 复制数组
     let tempValues = cloneArray(values); // 复制数组
     let labels = cloneArray(labelArray); // 复制数组
@@ -506,13 +506,13 @@ export default class AbstractAxis implements Axis {
     renders = res.renders;
     labels = res.labels;
     const valueArray: Array<number> = new Array(tempValues.length);
-    const importantIndexs: Array<number> = [];
+    const importantIndices: Array<number> = [];
     quicklyForEach(tempValues, (item, ind: number) => {
       if (isNum(item)) {
         valueArray[ind] = item;
       } else {
         valueArray[ind] = item.value;
-        importantIndexs.push(ind);
+        importantIndices.push(ind);
       }
     });
     let lastMinSupport = minSupport;
@@ -533,7 +533,7 @@ export default class AbstractAxis implements Axis {
       values: tempValues,
       labels,
       scale,
-      importantIndexs,
+      importantIndexs: importantIndices,
     } as any;
   }
 
@@ -571,12 +571,12 @@ export default class AbstractAxis implements Axis {
     const defaultMaxSupport = maxValue;
     const defaultResult =  { maxSupport: defaultMaxSupport, minSupport: defaultMinSupport, scale };
 
-    let hightValue;
+    let highValue;
     let lowValue;
     const offset = maxValue - minValue;
     if (highPercent !== 1 && highPercent > 0) {
-      hightValue = minValue + highPercent * offset;
-      maxValue = hightValue;
+      highValue = minValue + highPercent * offset;
+      maxValue = highValue;
     }
 
     if (lowPercent >= 0 && lowPercent < highPercent) {
@@ -590,7 +590,7 @@ export default class AbstractAxis implements Axis {
         minSupport: supportRange.minSupport,
         maxSupport: supportRange.maxSupport,
         minArray: [lowValue, usermin, supportRange.minSupport],
-        maxArray: [hightValue, usermax, supportRange.maxSupport],
+        maxArray: [highValue, usermax, supportRange.maxSupport],
         scale: supportRange.scale,
         maxCount: undefined,
       });
@@ -599,7 +599,7 @@ export default class AbstractAxis implements Axis {
         usermax,
         usermin,
         lowValue,
-        hightValue,
+        hightValue: highValue,
         formatFun,
         font,
         angle,
@@ -633,7 +633,7 @@ export default class AbstractAxis implements Axis {
         minSupport: supportRange.minSupport,
         maxSupport: supportRange.maxSupport,
         minArray: [lowValue, usermin, supportRange.minSupport],
-        maxArray: [hightValue, usermax, supportRange.maxSupport],
+        maxArray: [highValue, usermax, supportRange.maxSupport],
         scale: supportRange.scale,
         maxCount: tempMaxCount,
       });
@@ -642,7 +642,7 @@ export default class AbstractAxis implements Axis {
         usermax,
         usermin,
         lowValue,
-        hightValue,
+        hightValue: highValue,
         formatFun,
         font,
         angle,
@@ -680,7 +680,7 @@ export default class AbstractAxis implements Axis {
         minSupport,
         maxSupport,
         minArray: [lowValue, usermin, minSupport],
-        maxArray: [hightValue, usermax, maxSupport],
+        maxArray: [highValue, usermax, maxSupport],
         scale,
         maxCount,
       });
@@ -690,7 +690,7 @@ export default class AbstractAxis implements Axis {
         usermax,
         usermin,
         lowValue,
-        hightValue,
+        hightValue: highValue,
         formatFun,
         font,
         angle,

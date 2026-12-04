@@ -790,14 +790,14 @@ export default class ScrollView extends BasicRenderItem {
     const horizontalRect = this.getHorizontalScrollRect();
     const verticalRect = this.getVerticalScrollRect();
     this.tempViewLeftTop = { ...this.viewLeftTop };
-    const drawedView = this.getDrawedRect();
+    const drawnView = this.getDrawedRect();
     if (validateRect(horizontalRect) && isInRect(horizontalRect, pos.x, pos.y)) {
       this.setClickPos(pos);
       this.setDragDirection(Direction.HORIZONTAL);
     } else if (validateRect(verticalRect) && isInRect(verticalRect, pos.x, pos.y)) {
       this.setClickPos(pos);
       this.setDragDirection(Direction.VERTICAL);
-    } else if (validateRect(drawedView) && isInRect(drawedView, pos.x, pos.y)) {
+    } else if (validateRect(drawnView) && isInRect(drawnView, pos.x, pos.y)) {
       const position = pointMultiplyMatrix(pos, this.getInverseMatrix());
       if (this.canDragView({ position, event, pos })) {
         this.setClickPos(pos);

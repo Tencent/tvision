@@ -9,22 +9,22 @@ import { ExtendParam } from '../../temp.interface';
 
 export class ChartRadarComponent extends BasicConvertor implements Convertor {
   public getHandleType = () => ChartTypeEnum.radar.valueOf();
-  public createChart = (optionManager, serie, eventHandler, extendParam: ExtendParam) => {
+  public createChart = (optionManager, seriesItem, eventHandler, extendParam: ExtendParam) => {
     // 注册tooltip的监听
     TooltipControl.registerHandler('radar', new TooltipHandler());
 
     const chartRadarArray: any = [];
-    if (serie) {
+    if (seriesItem) {
       // 获取设置的索引
-      const radarIndex = get(serie, 'radarIndex') || 0;
-      let datas = get(serie, 'data');
-      if (!(datas instanceof Array)) {
+      const radarIndex = get(seriesItem, 'radarIndex') || 0;
+      let dataItems = get(seriesItem, 'data');
+      if (!(dataItems instanceof Array)) {
         // 处理成数组
-        datas = [datas];
+        dataItems = [dataItems];
       }
       const { radarManager } = extendParam;
       const radarParam = optionManager.getFromOption('radar');
-      datas.forEach((data, index) => {
+      dataItems.forEach((data, index) => {
         const chartRadar = new ChartRadar(radarManager, eventHandler);
         const values = get(data, 'value');
         if (!values) {

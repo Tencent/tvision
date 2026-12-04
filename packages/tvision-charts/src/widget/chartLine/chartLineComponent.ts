@@ -111,23 +111,23 @@ export class ChartLineComponent extends BasicConvertor implements Convertor {
     stackLineBar(param.pipelines);
   };
 
-  public createChart = (optionManager, serie, eventHandler, extendsParam: any = {}) => {
+  public createChart = (optionManager, seriesItem, eventHandler, extendsParam: any = {}) => {
     // 注册tooltip的监听
     TooltipControl.registerHandler('line', new TooltipHandler());
     ClickEventControl.registerHandler('line', new ClickHandler());
     const indexRange = optionManager.getIndexRange();
-    if (serie?.data?.length > 0) {
-      const xAxisIndex = get(serie, 'xAxisIndex', 0);
-      const serieLabel = get(serie, 'label');
-      const yAxisIndex = get(serie, 'yAxisIndex', 0);
-      const stack = get(serie, 'stack');
-      const { areaStyle } = serie;
-      const chartLine = new ChartLine(optionManager, serie, eventHandler);
-      const { data } = serie;
+    if (seriesItem?.data?.length > 0) {
+      const xAxisIndex = get(seriesItem, 'xAxisIndex', 0);
+      const seriesItemLabel = get(seriesItem, 'label');
+      const yAxisIndex = get(seriesItem, 'yAxisIndex', 0);
+      const stack = get(seriesItem, 'stack');
+      const { areaStyle } = seriesItem;
+      const chartLine = new ChartLine(optionManager, seriesItem, eventHandler);
+      const { data } = seriesItem;
       // 设置填充配置
       chartLine.setAreaStyle(areaStyle);
       // 设置图元label
-      chartLine.setSerieLabel(serieLabel);
+      chartLine.setSerieLabel(seriesItemLabel);
       // 设置分组id
       chartLine.setStack(stack);
       // 设置x轴索引
@@ -137,31 +137,31 @@ export class ChartLineComponent extends BasicConvertor implements Convertor {
       // 设置索引范围
       chartLine.setIndexRange(indexRange.startIndex, indexRange.endIndex, true);
       // 设置是否光滑
-      chartLine.setSmooth(get(serie, 'smooth'));
+      chartLine.setSmooth(get(seriesItem, 'smooth'));
       // 设置 emphasis.focus（用于 hover 联动淡化）
-      chartLine.setFocus(get(serie, 'emphasis.focus'));
-      chartLine.setStep(get(serie, 'step'));
-      chartLine.setMemoryPriority(get(serie, 'memoryPriority'));
+      chartLine.setFocus(get(seriesItem, 'emphasis.focus'));
+      chartLine.setStep(get(seriesItem, 'step'));
+      chartLine.setMemoryPriority(get(seriesItem, 'memoryPriority'));
       // 设置百分比宽度
-      chartLine.setPercent(get(serie, 'barWidth'));
+      chartLine.setPercent(get(seriesItem, 'barWidth'));
       // 设置是否有动画
       // 动画默认关闭（对齐 v2 6d3c936d feat: 默认关闭动画效果）
       chartLine.setAnimation(optionManager.getFromOption('animation', false));
-      chartLine.setOptimization(get(serie, 'sampling'));
+      chartLine.setOptimization(get(seriesItem, 'sampling'));
       // 设置名字
-      chartLine.setName(serie.name, true);
+      chartLine.setName(seriesItem.name, true);
       // 设置zindex
-      chartLine.setZIndex(serie.z, true);
-      chartLine.setSymbolOptions(get(serie, 'symbol', false));
+      chartLine.setZIndex(seriesItem.z, true);
+      chartLine.setSymbolOptions(get(seriesItem, 'symbol', false));
       // 设置是否可见性
-      chartLine.setVisible(getByPath(serie, ['visible'], true));
+      chartLine.setVisible(getByPath(seriesItem, ['visible'], true));
       chartLine.setChart(extendsParam.chart);
       let lineWidth;
       // 推荐使用lineStyle.width设置曲线的宽度。当曲线的宽度设置为0， 不绘制曲线
-      if (get(serie, 'lineStyle.width') === 0) {
+      if (get(seriesItem, 'lineStyle.width') === 0) {
         lineWidth = 0.1;
       } else {
-        lineWidth = get(serie, 'lineStyle.width') || get(serie, 'lineStyle.normal.width');
+        lineWidth = get(seriesItem, 'lineStyle.width') || get(seriesItem, 'lineStyle.normal.width');
       }
 
       // data.forEach((item) => {
@@ -178,20 +178,20 @@ export class ChartLineComponent extends BasicConvertor implements Convertor {
         // 设置线宽
         chartLine.setLineWidth(lineWidth);
       }
-      let lineOpacity = get(serie, 'lineStyle.opacity');
+      let lineOpacity = get(seriesItem, 'lineStyle.opacity');
       if (lineOpacity !== undefined && lineOpacity !== null) {
         lineOpacity = 1 - parseFloat(lineOpacity) || 0;
         // 设置透明度
         chartLine.setLineOpacity(lineOpacity);
       }
       // 设置颜色
-      chartLine.setColor(get(serie, 'color') || extendsParam.color);
+      chartLine.setColor(get(seriesItem, 'color') || extendsParam.color);
       // 设置宽度
       chartLine.width = extendsParam.width;
       // 设置高度
       chartLine.height = extendsParam.height;
-      const connectNulls = get(serie, 'connectNulls', false);
-      const fullNulls = get(serie, 'fullNulls', false);
+      const connectNulls = get(seriesItem, 'connectNulls', false);
+      const fullNulls = get(seriesItem, 'fullNulls', false);
       if (connectNulls === true) {
         chartLine.setConnectType(CONNECT_NULLS);
       } else if (fullNulls === true) {
@@ -218,7 +218,7 @@ export class ChartLineComponent extends BasicConvertor implements Convertor {
       if (hasLimitValue) {
         chartLine.supportClip(true);
       }
-      const showType = simpleFilter(get(serie, 'showType'), (sType) => {
+      const showType = simpleFilter(get(seriesItem, 'showType'), (sType) => {
         switch (sType) {
           case SERIE_SHOW_TYPE.BAR:
             return sType;

@@ -360,7 +360,7 @@ export class Layout implements IProgressiveTransformResult<any[]> {
     words.sort((a, b) => b.weight - a.weight);
 
     // 进行布局
-    const { fillingWords /* , successedWords, failedWords */ } = cloud(words, layoutConfig, segmentationOutput);
+    const { fillingWords /* , successfulWords, failedWords */ } = cloud(words, layoutConfig, segmentationOutput);
     const textKey = (options.text as FieldOption)?.field ?? 'textKey'; // 记录用户是用什么 key 存储 text 信息
     const dataIndexKey = options.dataIndexKey ?? 'defaultDataIndexKey';
 

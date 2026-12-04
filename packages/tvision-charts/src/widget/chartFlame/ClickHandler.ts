@@ -16,7 +16,7 @@ export default class ClickHandler {
    * @param {*} params click的参数
    */
   public click(pipelines: any[], params) {
-    const datas = [];
+    const dataItems = [];
     const { point, lineClickGroupId, optionManager } = params;
     let hasData = false;
     pipelines?.forEach((pipeline) => {
@@ -24,7 +24,7 @@ export default class ClickHandler {
       // 判断所在rect
       const { rect, tooltipInfo, isClickReset } = chartFlame.calculateRectInPoint(point, true);
       if (!rect)  return;
-      datas.push({ items: [tooltipInfo] });
+      dataItems.push({ items: [tooltipInfo] });
       hasData = true;
       chartFlame.beginAnimation(optionManager.getFromOption('animation', true));
       // 透传 isClickReset，点 reset 文案回到 root 时不画选中描边（对齐 v2 MR!350）
@@ -38,7 +38,7 @@ export default class ClickHandler {
     Event.trigger(EVENT_IDS.lineClick, {
       x: point.x,
       y: point.y,
-      data: datas,
+      data: dataItems,
       type: 'flame',
       groupId: lineClickGroupId,
     });

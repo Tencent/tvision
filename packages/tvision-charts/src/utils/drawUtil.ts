@@ -3211,7 +3211,7 @@ function isAlphabeticLetter(ch: string): boolean {
   // not covered.
   const code = ch.charCodeAt(0);
   return (code >= 0x20 && code <= 0x24F) // Latin
-        || (code >= 0x370 && code <= 0x10FF) // Greek, Coptic, Cyrilic, and etc.
+        || (code >= 0x370 && code <= 0x10FF) // Greek, Coptic, Cyrillic, etc.
         || (code >= 0x1200 && code <= 0x13FF) // Ethiopic and Cherokee
         || (code >= 0x1E00 && code <= 0x206F); // Latin and Greek extended
 }

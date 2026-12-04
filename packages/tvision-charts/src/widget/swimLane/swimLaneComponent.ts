@@ -10,13 +10,13 @@ import { ExtendParam } from '../../temp.interface';
 
 export class SwimLaneComponent extends BasicConvertor implements Convertor {
   getHandleType = () => ChartTypeEnum.swimLane.valueOf();
-  public createChart = (optionManager, serie, eventHandler, extendParam: ExtendParam) => {
+  public createChart = (optionManager, seriesItem, eventHandler, extendParam: ExtendParam) => {
     // 注册tooltip的监听
     TooltipControl.registerHandler('swimLane', new TooltipHandler());
     const { swimLaneManager } = extendParam;
     // 默认把swimLane放到第0个SwimLaneGroup里
-    const swimGroupIndex = get(serie, 'xIndex', 0);
-    const swims: any = buildSwimLanes(serie, eventHandler);
+    const swimGroupIndex = get(seriesItem, 'xIndex', 0);
+    const swims: any = buildSwimLanes(seriesItem, eventHandler);
     swims.forEach((swimLane) => {
       swimLaneManager.putSwimLane(swimLane, swimGroupIndex);
     });
@@ -25,15 +25,15 @@ export class SwimLaneComponent extends BasicConvertor implements Convertor {
   };
 }
 
-function buildSwimLanes(serie, eventHandler) {
+function buildSwimLanes(seriesItem, eventHandler) {
   const swimLanes: any = [];
   const label2Item = {};
-  const values = get(serie, 'data', []);
+  const values = get(seriesItem, 'data', []);
   // swimPoint的半径
-  let symbolSize = get(serie, 'symbolSize', 8);
-  const labelStyle = get(serie, 'labelStyle');
+  let symbolSize = get(seriesItem, 'symbolSize', 8);
+  const labelStyle = get(seriesItem, 'labelStyle');
   // 获取回调
-  const click = get(serie, 'click');
+  const click = get(seriesItem, 'click');
   if (isNaN(symbolSize)) {
     symbolSize = 8;
   }
@@ -53,25 +53,25 @@ function buildSwimLanes(serie, eventHandler) {
     });
   }
   for (const label in label2Item) {
-    let swimPonts = label2Item[label];
+    let swimPoints = label2Item[label];
     // 折半插入排序
-    swimPonts = insertSort(swimPonts, (a, b) => {
+    swimPoints = insertSort(swimPoints, (a, b) => {
       const aData = a.getData();
       const bData = b.getData();
       const aValue = get(aData, '0');
       const bValue = get(bData, '0');
       return aValue - bValue;
     });
-    label2Item[label] = swimPonts;
+    label2Item[label] = swimPoints;
     const swimLane = new SwimLane();
     swimLane.setEventHandler(eventHandler);
-    swimLane.setName(get(serie, 'name'));
+    swimLane.setName(get(seriesItem, 'name'));
     swimLane.setLabel(label);
     swimLane.setPointRadius(symbolSize);
     swimLane.setClickCallback(click);
     swimLane.setSeriesType('swimLane');
     swimLane.setLabelStyle(labelStyle);
-    swimLane.setSwimPoints(swimPonts);
+    swimLane.setSwimPoints(swimPoints);
     swimLanes.push(swimLane);
   }
   return swimLanes;

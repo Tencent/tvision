@@ -30,22 +30,22 @@ export class ChartPieComponent extends BasicConvertor implements Convertor {
       }
     });
   }
-  public createChart = (optionManager: OptionManager, serie, eventHandler, extendParam) => {
+  public createChart = (optionManager: OptionManager, seriesItem, eventHandler, extendParam) => {
     ClickEventControl.registerHandler('pie', new ClickHandler());
     TooltipControl.registerHandler('pie', new TooltipHandler());
     let lastIndex = get(extendParam, 'lastIndex', 0);
     const pieGroup = new ChartPieGroup(eventHandler, extendParam.chart);
-    const center = get(serie, 'center', ['50%', '50%']);
-    const radiuses = get(serie, 'radius', ['0%', '100%']);
+    const center = get(seriesItem, 'center', ['50%', '50%']);
+    const radiuses = get(seriesItem, 'radius', ['0%', '100%']);
     // 动画默认关闭（对齐 v2 6d3c936d feat: 默认关闭动画效果）
-    const animation = get(serie, 'animation', false);
-    const labelLayout = get(serie, 'label.layout');
-    const labelLine = get(serie, 'labelLine');
-    const showLabel = get(serie, 'label.show', true);
-    const itemStyle = get(serie, 'itemStyle');
-    const roseType = get(serie, 'roseType');
-    const scaleSize = get(serie, 'scaleSize', null);
-    const autoMerge = get(serie, 'autoMerge', false);
+    const animation = get(seriesItem, 'animation', false);
+    const labelLayout = get(seriesItem, 'label.layout');
+    const labelLine = get(seriesItem, 'labelLine');
+    const showLabel = get(seriesItem, 'label.show', true);
+    const itemStyle = get(seriesItem, 'itemStyle');
+    const roseType = get(seriesItem, 'roseType');
+    const scaleSize = get(seriesItem, 'scaleSize', null);
+    const autoMerge = get(seriesItem, 'autoMerge', false);
 
     const array: Array<Pipeline> = [pieGroup];
     pieGroup.setCenterParam(center);
@@ -71,7 +71,7 @@ export class ChartPieComponent extends BasicConvertor implements Convertor {
     } else {
       pieGroup.setRadiusOuter(radiuses);
     }
-    let data = [...(serie.data || [])]; // 重新赋值，保留用户原始数据
+    let data = [...(seriesItem.data || [])]; // 重新赋值，保留用户原始数据
     const children: Array<ChartPie> = [];
     let dataIndex = 0;
     // 需要合并处理的占比标准，限制在(0, 50)区间内，否则没有意义
@@ -81,8 +81,8 @@ export class ChartPieComponent extends BasicConvertor implements Convertor {
     // `copiedData[-1].value` 必抛 `Cannot read properties of undefined (reading 'value')`。
     // 这里按 v2 恢复守卫，空数据直接走下方的占位饼分支（这正是 pie-dark demo 的场景）。
     if (autoMerge && data.length) {
-      const mergeItemName = get(serie, 'mergeItemName', '其他'); // 合并项目的标题文字
-      let autoMergePercent = get(serie, 'autoMergePercent', 1); // 自动合并占比阈值
+      const mergeItemName = get(seriesItem, 'mergeItemName', '其他'); // 合并项目的标题文字
+      let autoMergePercent = get(seriesItem, 'autoMergePercent', 1); // 自动合并占比阈值
       autoMergePercent = autoMergePercent > 0 && autoMergePercent < 50 ? autoMergePercent : 1;
       data = mergePieData(data, autoMergePercent, mergeItemName);
     }
@@ -90,7 +90,7 @@ export class ChartPieComponent extends BasicConvertor implements Convertor {
     data.forEach((item) => {
       if (isNum(item.value)) {
         const pieItem = new ChartPie(item.name, item.value, item);
-        pieItem.setSeriesName(serie.name);
+        pieItem.setSeriesName(seriesItem.name);
         pieItem.setSeriesIndex(extendParam.seriesIndex);
         pieItem.setOptionManager(optionManager);
         pieItem.setDataIndex(dataIndex);
@@ -124,23 +124,23 @@ export class ChartPieComponent extends BasicConvertor implements Convertor {
       pieGroup.enabled = false;
     }
     pieGroup.addChildren(children);
-    const labelParam = getLabelParam(serie);
+    const labelParam = getLabelParam(seriesItem);
     pieGroup.setLabelPosition(labelParam.position);
     pieGroup.setLabelFontSize(labelParam.fontSize);
-    const formatters = getLabelFormatters(serie);
+    const formatters = getLabelFormatters(seriesItem);
     if (formatters) {
       pieGroup.setHoverFormatter(get(formatters, 'hover'));
-      pieGroup.setNormalFormatter(getLabelNewFormatters(serie) || get(formatters, 'normal'));
+      pieGroup.setNormalFormatter(getLabelNewFormatters(seriesItem) || get(formatters, 'normal'));
     }
     pieGroup.setSeriesType('pie');
-    pieGroup.setSeriesName(serie.name);
+    pieGroup.setSeriesName(seriesItem.name);
     return array;
   };
 }
 
-function getLabelParam(serie) {
-  const size = get(serie, 'label.emphasis.textStyle.fontSize', '12');
-  const position = get(serie, 'label.normal.position', 'center');
+function getLabelParam(seriesItem) {
+  const size = get(seriesItem, 'label.emphasis.textStyle.fontSize', '12');
+  const position = get(seriesItem, 'label.normal.position', 'center');
   const fontSize = parseInt(size, 10);
   return { fontSize, position };
 }

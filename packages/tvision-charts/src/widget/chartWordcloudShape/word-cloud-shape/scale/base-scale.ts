@@ -19,8 +19,8 @@ export abstract class BaseScale implements IRangeFactor {
   protected _fishEyeTransform?: (_output: number) => number;
 
   public rangeFactor(): [number, number];
-  public rangeFactor(_: [number, number], slience?: boolean, clear?: boolean): this;
-  public rangeFactor(_?: [number, number], slience?: boolean, clear?: boolean): this | any[] | null {
+  public rangeFactor(_: [number, number], silent?: boolean, clear?: boolean): this;
+  public rangeFactor(_?: [number, number], silent?: boolean, clear?: boolean): this | any[] | null {
     if (!_) {
       if (clear) {
         this._wholeRange = null;
@@ -49,8 +49,8 @@ export abstract class BaseScale implements IRangeFactor {
   }
 
   public rangeFactorStart(): number;
-  public rangeFactorStart(_: number, slience?: boolean): this;
-  public rangeFactorStart(_?: number, _slience?: boolean): this | any {
+  public rangeFactorStart(_: number, silent?: boolean): this;
+  public rangeFactorStart(_?: number, _silent?: boolean): this | any {
     if (isNil(_)) {
       return this._rangeFactorStart;
     }
@@ -69,8 +69,8 @@ export abstract class BaseScale implements IRangeFactor {
   }
 
   public rangeFactorEnd(): number;
-  public rangeFactorEnd(_: number, slience?: boolean): this;
-  public rangeFactorEnd(_?: number, _slience?: boolean): this | any {
+  public rangeFactorEnd(_: number, silent?: boolean): this;
+  public rangeFactorEnd(_?: number, _silent?: boolean): this | any {
     if (isNil(_)) {
       return this._rangeFactorEnd;
     }

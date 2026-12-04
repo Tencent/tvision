@@ -65,8 +65,8 @@ export class SouthChinaSeaRender extends BasicRenderItem {
 
 export function computeSouthChinaSeaRect(pipelines: ChartMap[]): Rect | undefined {
   const rects = [];
-  pipelines.forEach((elment) => {
-    const coordinatesPointInfoList = elment?.coordinatesPointInfoList;
+  pipelines.forEach((element) => {
+    const coordinatesPointInfoList = element?.coordinatesPointInfoList;
     if (coordinatesPointInfoList) {
       coordinatesPointInfoList.forEach((coordinatesPointInfo) => {
         // const controlPoints = calculateControlPoints(coordinatesPointInfo, 0.3);

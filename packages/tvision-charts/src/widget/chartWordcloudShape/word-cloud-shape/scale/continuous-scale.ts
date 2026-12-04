@@ -73,13 +73,13 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
   }
 
   public fishEye(): ScaleFishEyeOptions;
-  public fishEye(options: ScaleFishEyeOptions, slience?: boolean, clear?: boolean): this;
-  public fishEye(options?: ScaleFishEyeOptions, slience?: boolean, clear?: boolean): this | ScaleFishEyeOptions {
+  public fishEye(options: ScaleFishEyeOptions, silent?: boolean, clear?: boolean): this;
+  public fishEye(options?: ScaleFishEyeOptions, silent?: boolean, clear?: boolean): this | ScaleFishEyeOptions {
     if (options || clear) {
       this._fishEyeOptions = options;
       this._fishEyeTransform = undefined;
 
-      return this.rescale(slience);
+      return this.rescale(silent);
     }
     if (!this._fishEyeOptions) {
       return this;
@@ -116,8 +116,8 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
   }
 
   public domain(): any[];
-  public domain(_: any[], slience?: boolean): this;
-  public domain(_?: any[], slience?: boolean): this | any[] {
+  public domain(_: any[], silent?: boolean): this;
+  public domain(_?: any[], silent?: boolean): this | any[] {
     if (!_) {
       return (this._niceDomain ?? this._domain).slice();
     }
@@ -127,30 +127,30 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
     const nextDomain = Array.from(_, toNumber) as [number, number];
 
     this._domain = nextDomain;
-    return this.rescale(slience);
+    return this.rescale(silent);
   }
 
   public range(): any[];
-  public range(_: any[], slience?: boolean): this;
-  public range(_?: any[], slience?: boolean): this | any[] {
+  public range(_: any[], silent?: boolean): this;
+  public range(_?: any[], silent?: boolean): this | any[] {
     if (!_) {
       return this._range.slice();
     }
 
     const nextRange = Array.from(_) as [number, number];
     this._range = nextRange;
-    return this.rescale(slience);
+    return this.rescale(silent);
   }
 
-  public rangeRound(_: any[], slience?: boolean): this {
+  public rangeRound(_: any[], silent?: boolean): this {
     const nextRange = Array.from(_) as [number, number];
     this._range = nextRange;
     this._interpolate = interpolateNumberRound;
-    return this.rescale(slience);
+    return this.rescale(silent);
   }
 
-  public rescale(slience?: boolean): this {
-    if (slience) {
+  public rescale(silent?: boolean): this {
+    if (silent) {
       return this;
     }
     const domain = this._niceDomain ?? this._domain;
@@ -183,8 +183,8 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
   }
 
   public clamp(): boolean;
-  public clamp(_: boolean, f?: (x: number) => number, slience?: boolean): this;
-  public clamp(_?: boolean, f?: (x: number) => number, slience?: boolean): this | boolean {
+  public clamp(_: boolean, f?: (x: number) => number, silent?: boolean): this;
+  public clamp(_?: boolean, f?: (x: number) => number, silent?: boolean): this | boolean {
     if (!arguments.length) {
       return this._clamp !== identity;
     }
@@ -197,19 +197,19 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
       this._clamp = identity;
     }
 
-    return this.rescale(slience);
+    return this.rescale(silent);
   }
 
   public interpolate(): InterpolateType<any>;
-  public interpolate(_: InterpolateType<any>, slience?: boolean): this;
-  public interpolate(_?: InterpolateType<any>, slience?: boolean) {
+  public interpolate(_: InterpolateType<any>, silent?: boolean): this;
+  public interpolate(_?: InterpolateType<any>, silent?: boolean) {
     if (!arguments.length) {
       return this._interpolate;
     }
     if (_) {
       this._interpolate = _;
     }
-    return this.rescale(slience);
+    return this.rescale(silent);
   }
 
   public ticks(_count = 10): any[] {
@@ -229,8 +229,8 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
   }
 
   public override rangeFactor(): [number, number];
-  public override rangeFactor(_: [number, number], slience?: boolean): this;
-  public override rangeFactor(_?: [number, number], _slience?: boolean): this | any[] {
+  public override rangeFactor(_: [number, number], silent?: boolean): this;
+  public override rangeFactor(_?: [number, number], _silent?: boolean): this | any[] {
     if (!_) {
       return super.rangeFactor();
     }
@@ -242,8 +242,8 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
   }
 
   public override rangeFactorStart(): number;
-  public override rangeFactorStart(_: number, slience?: boolean): this;
-  public override rangeFactorStart(_?: number, _slience?: boolean): this | any {
+  public override rangeFactorStart(_: number, silent?: boolean): this;
+  public override rangeFactorStart(_?: number, _silent?: boolean): this | any {
     if (isNil(_)) {
       return super.rangeFactorStart();
     }
@@ -255,8 +255,8 @@ export class ContinuousScale extends BaseScale implements IContinuousScale {
   }
 
   public override rangeFactorEnd(): number;
-  public override rangeFactorEnd(_: number, slience?: boolean): this;
-  public override rangeFactorEnd(_?: number, _slience?: boolean): this | any {
+  public override rangeFactorEnd(_: number, silent?: boolean): this;
+  public override rangeFactorEnd(_?: number, _silent?: boolean): this | any {
     if (isNil(_)) {
       return super.rangeFactorEnd();
     }

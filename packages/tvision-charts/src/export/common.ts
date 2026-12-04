@@ -1,6 +1,6 @@
 
 /**
- *  serie配置
+ *  系列配置
  */
 export interface SerieLike {
   type: string;

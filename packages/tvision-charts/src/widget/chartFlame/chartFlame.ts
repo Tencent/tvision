@@ -80,7 +80,7 @@ export default class ChartFlame extends Pipeline implements ElementUI {
   static readonly customs = {
     color: [],
   };
-  // 显示的数值serie.data
+  // 显示的数值系列.data
   public data;
   public optionManager: OptionManager;
   public eventHandler: EventHandler;
@@ -116,21 +116,21 @@ export default class ChartFlame extends Pipeline implements ElementUI {
   // 为 true 时不画选中描边，避免点 reset 回到 root 后 root 仍带描边
   private isClickReset: boolean;
 
-  public constructor(optionManager, serie, eventHandler) {
+  public constructor(optionManager, seriesItem, eventHandler) {
     super();
     this.color = optionManager.getFromOption('color', []);
     this.theme = getDefaultFlameTheme();
     this.optionManager = optionManager;
     this.eventHandler = eventHandler;
-    this.data = serie?.data;
+    this.data = seriesItem?.data;
     this.grid = optionManager.getFromOption('grid', {});
-    this.background = serie?.backgroundStyle;
-    this.itemStyle = serie?.itemStyle;
+    this.background = seriesItem?.backgroundStyle;
+    this.itemStyle = seriesItem?.itemStyle;
     this.rectPadding = this.itemStyle?.padding || this.theme.rectPadding;
-    this.hue = serie?.hue;
-    this.labelConfig = serie?.label;
-    this.descriptions = serie?.descriptions;
-    this.resetConfig = serie?.reset;
+    this.hue = seriesItem?.hue;
+    this.labelConfig = seriesItem?.label;
+    this.descriptions = seriesItem?.descriptions;
+    this.resetConfig = seriesItem?.reset;
   }
   public draw(ctx) {
     const { top, bottom, left, right } = this.grid;

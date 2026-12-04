@@ -30,16 +30,16 @@ class App extends Component {
         if (jsonData) {
           const { data } = jsonData;
           const newOptions = { ...this.state.options };
-          const handleSerie = (s, index = 0) => {
+          const handleSeriesItem = (s, index = 0) => {
             if (data[index]) {
               s.data = data[index];
             }
           };
           if (Array.isArray(newOptions.series)) {
-            newOptions.series.forEach(handleSerie);
+            newOptions.series.forEach(handleSeriesItem);
             newOptions.series = newOptions.series.filter(s => s.data);
           } else {
-            handleSerie(newOptions.series);
+            handleSeriesItem(newOptions.series);
           }
           this.setState({
             dataLoaded: true,

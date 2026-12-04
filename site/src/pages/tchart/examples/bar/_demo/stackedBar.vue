@@ -72,7 +72,7 @@ export default {
                      }
                    },
                    {
-                     name: 'Andriod',
+                     name: 'Android',
                      type: 'bar',
                      data: [1.2, 1.5, 1.4, 1.6, 1.8, 1.9],
                      stack: 'a',

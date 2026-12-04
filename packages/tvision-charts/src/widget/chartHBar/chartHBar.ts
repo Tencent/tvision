@@ -90,7 +90,7 @@ export default class ChartHBar extends Pipeline implements ElementUI {
       },
     },
   };
-  // 显示的数值serie.data
+  // 显示的数值系列.data
   public valueArray;
   // 最大值数组
   public maxValueArray;
@@ -147,15 +147,15 @@ export default class ChartHBar extends Pipeline implements ElementUI {
   public initData(series, isValue) {
     const list: any[] = [];
     if (isValue) {
-      series.forEach((serie) => {
-        const { data } = serie;
+      series.forEach((seriesItem) => {
+        const { data } = seriesItem;
         if (data) {
           list.push(sumArray(data));
         }
       });
     } else {
-      series.forEach((serie) => {
-        const { maxData } = serie;
+      series.forEach((seriesItem) => {
+        const { maxData } = seriesItem;
         if (maxData && maxData.length > 0) {
           list.push(sumArray(maxData));
         }

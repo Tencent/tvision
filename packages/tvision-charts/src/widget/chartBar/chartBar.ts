@@ -41,7 +41,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
       icon: 'square',
     },
   };
-  // 显示的数值serie.data
+  // 显示的数值系列.data
   public valueArray;
   // 点的信息
   public pointInfoList: Array<PointInfo> = [];
@@ -106,12 +106,12 @@ export default class ChartBar extends Pipeline implements ElementUI {
   private decalPatterns: Map<string, CanvasPattern> = new Map();
   /** plugin 与 gradientMode / decal 组合不支持的提示，只打一次 */
   private pluginThresholdWarned = false;
-  public constructor(optionManager, serie, eventHandler) {
+  public constructor(optionManager, seriesItem, eventHandler) {
     super();
     this.optionManager = optionManager;
-    this.valueArray = serie.data;
+    this.valueArray = seriesItem.data;
     this.eventHandler = eventHandler;
-    this.maxData = serie.maxData;
+    this.maxData = seriesItem.maxData;
   }
   public setColor(color, notFire = false) {
     this.color = color;

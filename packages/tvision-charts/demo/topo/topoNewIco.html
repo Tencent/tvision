@@ -23,7 +23,7 @@
         <button onclick="ForceLayout()">ForceLayout布局</button> 
         <button onclick="RadialLayout()">辐射形</button> 
         <button onclick="removeAll()">删除所有节点</button> 
-        <button onclick="clickSeleced()">点击选中</button> 
+        <button onclick="selectNode()">点击选中</button>
     </div>
          
     <div id="test" style="height:800px;width: 1200px;position:absolute;padding:10px;margin: 100px"></div>
@@ -491,7 +491,7 @@
     function RadialLayout(){
         window.chart.network.layout('RadialLayout', {}, {alignHCenter: true, alignVCenter: true}); 
     }
-    function clickSeleced(){
+    function selectNode(){
         window.chart.dispatchAction({
             type: 'select',
             id: "n2",

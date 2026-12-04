@@ -44,16 +44,16 @@ export default {
       .then((jsonData) => {
         if (jsonData) {
           const { data } = jsonData
-          const handleSerie = (s, index = 0) => {
+          const handleSeriesItem = (s, index = 0) => {
             if (data[index]) {
               s.data = data[index]
             }
           }
           if (Array.isArray(this.options.series)) {
-            this.options.series.forEach(handleSerie)
+            this.options.series.forEach(handleSeriesItem)
             this.options.series = this.options.series.filter((s) => s.data)
           } else {
-            handleSerie(this.options.series)
+            handleSeriesItem(this.options.series)
           }
           this.dataLoaded = true
         }

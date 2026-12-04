@@ -30,16 +30,16 @@ fetch('/data/flame-1.json')
   .then((jsonData) => {
     if (jsonData) {
       const { data } = jsonData;
-      const handleSerie = (s, index = 0) => {
+      const handleSeriesItem = (s, index = 0) => {
         if (data[index]) {
           s.data = data[index];
         }
       };
       if (Array.isArray(options.series)) {
-        options.series.forEach(handleSerie);
+        options.series.forEach(handleSeriesItem);
         options.series = options.series.filter((s) => s.data);
       } else {
-        handleSerie(options.series);
+        handleSeriesItem(options.series);
       }
       chart.setOption(options);
     }

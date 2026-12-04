@@ -15,7 +15,7 @@ export default class TooltipHandler {
    */
   public showTooltip(pipelines, params) {
     const { point, handleTooltip } = params;
-    const datas = [];
+    const dataItems = [];
     pipelines.forEach((pipeline) => {
       const chartHBar: ChartHBar = pipeline as ChartHBar;
       // 使用统一命中判断（内部处理虚拟滚动的坐标转换，对齐 v2 b6a0e452）。
@@ -45,7 +45,7 @@ export default class TooltipHandler {
               color: c,
             })),
           };
-          datas.push({
+          dataItems.push({
             items: [
               dataItem,
             ],
@@ -54,7 +54,7 @@ export default class TooltipHandler {
       }
     });
     if (handleTooltip) {
-      handleTooltip(point, datas);
+      handleTooltip(point, dataItems);
     }
   }
 }
