@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '深市主板市场估值走势图',
       show: true

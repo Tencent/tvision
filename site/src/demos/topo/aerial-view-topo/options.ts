@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: '鸟瞰图',
     description: '',
     type: 'topo',
@@ -15,7 +16,7 @@ export function createOptions() {
   }
 }
 
-export function drawTopology(chart) {
+export function drawTopology (chart) {
   chart.network.registerImages([
     {
       id: 'application',
@@ -241,7 +242,7 @@ export function drawTopology(chart) {
   chart.network.showOverview({ width: 200, height: 200, right: 10 })
 }
 
-export function renderTopology(chart) {
+export function renderTopology (chart) {
   queueMicrotask(() => {
     if (chart.container?.isConnected && chart.network) drawTopology(chart)
   })

@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     xAxis: {
       boundaryGap: false,
       data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月']
@@ -45,14 +46,14 @@ export function createOptions() {
                        </td>
                      </tr>
                      ${legalSeries
-                       .map((param, index) => {
-                         let { value } = param
-                         if (index) {
-                           value = `${value}%`
-                         } else {
-                           value = `${value}Bytes`
-                         }
-                         return `
+    .map((param, index) => {
+      let { value } = param
+      if (index) {
+        value = `${value}%`
+      } else {
+        value = `${value}Bytes`
+      }
+      return `
                          <tr style="font-size:12px;line-height:1;color:rgba(0, 0, 0, 0.6);vertical-align:bottom;">
                            <td style="vertical-align:middle;${index ? 'padding-top:8px;' : ''}">
                              ${param.marker}
@@ -63,8 +64,8 @@ export function createOptions() {
                            </td>
                          </tr>
                        `
-                       })
-                       .join('')}
+    })
+    .join('')}
                      </tbody>
                    </table>`
       }

@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '居民消费价格指数(CPI) ',
       show: true

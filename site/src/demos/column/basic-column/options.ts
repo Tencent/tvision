@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '国内新能源Top10汽车品牌销售趋势',
       show: true

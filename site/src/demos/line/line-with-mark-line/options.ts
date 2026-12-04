@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '深圳一周内AQI指数变化',
       show: true

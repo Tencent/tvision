@@ -1,9 +1,9 @@
-function formatTimestamp(value) {
+function formatTimestamp (value) {
   const timestamp = Number(value)
   return Number.isFinite(timestamp) ? new Date(timestamp * 1000).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : value
 }
 
-function formatTooltip(params) {
+function formatTooltip (params) {
   if (!params?.length) return ''
 
   const { axisValueLabel, titleFormatter } = params[0]
@@ -13,10 +13,10 @@ function formatTooltip(params) {
   return `<strong>${title}</strong><div>${flag}</div>${rows}`
 }
 
-export function createOptions(withTitleFormatter = false, withCustomFormatter = false) {
+export function createOptions (withTitleFormatter = false, withCustomFormatter = false) {
   const start = 1587959414
   return {
-    animation: false,
+    animation: true,
     grid: { top: 28, bottom: 32, left: 55, right: 25 },
     xAxis: {
       type: 'category',
@@ -43,7 +43,7 @@ export function createOptions(withTitleFormatter = false, withCustomFormatter = 
   }
 }
 
-export function createCases() {
+export function createCases () {
   return [
     { title: '默认内容 · 原始时间戳', options: createOptions() },
     { title: '默认内容 · 格式化标题', options: createOptions(true) },

@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '2021我国粮食产量细分结构对比',
       show: true

@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     bucketsPaddings: {
       paddingTop: 2,
       paddingBottom: 2,
@@ -383,7 +384,7 @@ export function createOptions() {
     },
     yAxis: {
       axisLabel: {
-        formatter: function formatter(value) {
+        formatter: function formatter (value) {
           return `${value}m`
         },
         inside: false

@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '中国人口出生情况走势图',
       show: true
@@ -12,7 +13,7 @@ export function createOptions() {
     yAxis: {
       axisLabel: {
         inside: false,
-        formatter: function formatter(value) {
+        formatter: function formatter (value) {
           return value ? `${value}亿` : value
         }
       }

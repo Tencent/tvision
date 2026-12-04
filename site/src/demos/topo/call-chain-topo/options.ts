@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: '调用链拓扑图',
     description: '',
     type: 'topo',
@@ -28,7 +29,7 @@ export function createOptions() {
   }
 }
 
-export function drawTopology(chart) {
+export function drawTopology (chart) {
   chart.network.registerImages([
     {
       id: 'outerservice',
@@ -277,7 +278,7 @@ export function drawTopology(chart) {
   chart.network.layout('dagre', { rankDir: 'LR' }, { alignHCenter: true, alignVCenter: true })
 }
 
-export function renderTopology(chart) {
+export function renderTopology (chart) {
   queueMicrotask(() => {
     if (chart.container?.isConnected && chart.network) drawTopology(chart)
   })

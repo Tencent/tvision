@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: '支持子网和分组的拓扑图',
     description: '',
     type: 'topo',
@@ -8,7 +9,7 @@ export function createOptions() {
   }
 }
 
-export function drawTopology(chart) {
+export function drawTopology (chart) {
   chart.network.registerImages([
     {
       id: 'cdn',
@@ -758,7 +759,7 @@ export function drawTopology(chart) {
   ])
 }
 
-export function renderTopology(chart) {
+export function renderTopology (chart) {
   queueMicrotask(() => {
     if (chart.container?.isConnected && chart.network) drawTopology(chart)
   })

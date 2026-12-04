@@ -1,5 +1,6 @@
 export function createOptions () {
   return {
+    animation: true,
     title: {
       show: true,
       text: '代码执行耗时分析'

@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '中国茶叶产量结构占比情况（单位：%）',
       show: true

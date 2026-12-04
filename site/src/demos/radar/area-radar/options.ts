@@ -1,5 +1,6 @@
-export function createOptions() {
+export function createOptions () {
   return {
+    animation: true,
     title: {
       text: '迈阿密热火队首发的两名篮球选手',
       show: true

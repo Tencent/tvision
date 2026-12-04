@@ -1,7 +1,7 @@
-export function createOptions(connectNulls = false) {
+export function createOptions (connectNulls = false) {
   const start = 1587959414
   return {
-    animation: false,
+    animation: true,
     xAxis: {
       type: 'category',
       boundaryGap: false,
@@ -28,7 +28,7 @@ export function createOptions(connectNulls = false) {
   }
 }
 
-export function createCases() {
+export function createCases () {
   return [
     { title: '保留空数据断点', options: createOptions() },
     { title: '跨越空数据连接曲线', options: createOptions(true) }
