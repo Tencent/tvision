@@ -15,6 +15,7 @@
     "build:site-deps": "pnpm -r --filter \"tvision-site^...\" --workspace-concurrency=1 run build",
     "dev:site": "pnpm build:site-deps && pnpm --filter tvision-site dev",
     "build:site": "pnpm build:site-deps && pnpm --filter tvision-site build",
+    "build:site:preview": "pnpm build:site-deps && pnpm --filter tvision-site build --mode preview",
     "lint": "eslint \"packages/*/src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix",
     "stylelint": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint",

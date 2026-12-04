@@ -9,13 +9,7 @@ pnpm dev:site
 
 开发命令先按 workspace 依赖顺序构建站点用到的原生核心、Vue、React 和通用组件包，复制示例图片，再启动 Vite 7。修改包源码后，在另一个终端运行 `pnpm build:site-deps` 并重新加载页面。修改站点和 Demo 源码时可使用 Vite 热更新。依赖包产物已准备好时，可用 `pnpm --filter tvision-site dev` 直接重启站点。
 
-生产构建：
-
-```sh
-pnpm build:site
-```
-
-产物位于 `site/_site/`。
+`pnpm build:site` 只打包官网 Markdown 引用的现代 Demo。PR 预览使用 `pnpm build:site:preview`，收录所有现代 Demo，与本地开发的范围一致。两种命令都输出到 `site/_site/`。
 
 ## 图表示例
 
@@ -23,11 +17,11 @@ pnpm build:site
 
 - `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。
 - `native.js`、`vue.vue` 和 `react.jsx` 是三个框架的运行入口。原生入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。源码面板读取这些入口文件，并内联同目录的 `options.ts`。
-- `site/src/demos/registry.js` 按目录自动发现示例，供官网卡片、示例索引和编辑器共用。
+- 示例目录供官网卡片、示例索引和编辑器共用。生产构建根据官网 Markdown 引用生成目录，预览和本地开发按示例目录自动发现。
 
-在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找该分类的全部示例。开发和分享单个示例统一使用 `/tchart/editor/<分类>/<名称>?framework=native|vue|react`，例如 `/tchart/editor/line/dynamic-options?framework=react`。省略框架时使用原生 JS。
+在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找当前构建中该分类的示例。开发和分享单个示例统一使用 `/tchart/editor/<分类>/<名称>?framework=native|vue|react`，例如 `/tchart/editor/line/basic-line?framework=react`。省略框架时使用原生 JS。
 
-在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个示例目录体系内，通过索引或编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。
+在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个目录体系内，通过本地开发或 PR 预览的索引和编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。
 
 编辑页默认运行该框架的原始示例。点击「立即运行」应用右侧「编辑配置」中的配置，并可以返回原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，包含 `options` 和 `demoCode` 的旧分享链接也能继续打开。
 
@@ -37,7 +31,7 @@ pnpm build:site
 
 ## 历史示例
 
-本地开发时访问 `/tchart/demos/legacy`，可按名称查找从各包迁入的示例。默认生产构建只发布官网和现代 Demo。需要同时发布历史索引、独立 HTML 及其资源时，使用：
+本地开发时访问 `/tchart/demos/legacy`，可按名称查找从各包迁入的示例。生产构建和 PR 预览默认排除历史归档。需要同时打包历史索引、独立 HTML 及其资源时，可为任一构建命令设置 `SITE_INCLUDE_LEGACY=1`，例如：
 
 ```sh
 SITE_INCLUDE_LEGACY=1 pnpm build:site

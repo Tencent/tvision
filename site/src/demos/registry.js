@@ -1,15 +1,7 @@
+import { configs, runtimeEntries, sourceEntries, filenames } from 'virtual:chart-demo-catalog'
 import { createDemoEntryPreview } from '@/components/framework-preview/demo-entry-preview'
 import { inlineDemoOptions } from '@/utils/demo-source'
 
-// Every demo has one directory. The docs, standalone editor and category index
-// all resolve their entries from this catalog.
-const configs = import.meta.glob('./*/*/options.ts')
-const runtimeEntries = import.meta.glob('./*/*/{native.js,react.jsx,vue.vue}')
-const sourceEntries = import.meta.glob('./*/*/{native.js,react.jsx,vue.vue,options.ts}', {
-  import: 'default',
-  query: '?raw'
-})
-const filenames = { native: 'native.js', vue: 'vue.vue', react: 'react.jsx' }
 const chartTypes = {
   area: 'line',
   column: 'bar',
@@ -34,8 +26,8 @@ export function chartTypeForCategory (category) {
 export const demoCategories = new Map()
 
 for (const [file, loadConfig] of Object.entries(configs)) {
-  const [, category, slug] = file.split('/')
-  const root = './' + category + '/' + slug
+  const [, , , category, slug] = file.split('/')
+  const root = file.slice(0, -'/options.ts'.length)
   const entries = Object.fromEntries(Object.entries(filenames).map(([framework, filename]) => [
     framework,
     runtimeEntries[root + '/' + filename]

@@ -5,21 +5,19 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import legacyDemos from './plugin-legacy-demos.mjs'
 import tdocPlugin from './plugin-tdoc/index.js'
+import demoCatalog from './plugin-tdoc/demo-catalog.js'
 
 const reactDemo = /\/src\/(?:demos\/.*\/react\.jsx|legacy\/.*\.[jt]sx)$/
 
 const siteDir = fileURLToPath(new URL('.', import.meta.url))
 
-const publicPathMap = {
-  production: '/'
-}
-
 // https://vitejs.dev/config/
 export default ({ command, mode }) => {
   const includeLegacy = command === 'serve' || process.env.SITE_INCLUDE_LEGACY === '1'
+  const includeUnlisted = command === 'serve' || mode === 'preview'
 
   return defineConfig({
-    base: publicPathMap[mode],
+    base: '/',
     assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.mov'],
     define: {
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
@@ -82,6 +80,7 @@ export default ({ command, mode }) => {
       },
       vueJsx({ exclude: reactDemo }),
       legacyDemos(includeLegacy),
+      demoCatalog(siteDir, includeUnlisted),
       tdocPlugin()
     ],
   })
