@@ -37,6 +37,7 @@ export default {
       demoCodeEntries: entries.map(([name, base]) => `
         ${name}: {
           options: () => import('${base}/options.ts?raw'),
+          createOptions: () => import('${base}/options.ts').then(module => module.createOptions()),
           native: () => import('${base}/native.js?raw'),
           react: () => import('${base}/react.jsx?raw'),
           vue: () => import('${base}/vue.vue?raw')

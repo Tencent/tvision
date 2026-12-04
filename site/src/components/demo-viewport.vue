@@ -1,65 +1,89 @@
 <template>
-  <div class="demo-viewport">
-    <div class="demo-viewport__stage" :style="{ maxWidth: width ? width + 'px' : undefined }">
-      <slot />
+  <div class="demo-viewport" :class="{ 'demo-viewport--folded': folded }">
+    <div class="demo-viewport__header">
+      <button
+        type="button"
+        class="demo-viewport__toggle"
+        :aria-label="toggleLabel"
+        :title="toggleLabel"
+        :aria-pressed="folded"
+        @click="folded = !folded"
+      >
+        <ExpandHorizontalIcon v-if="folded" aria-hidden="true" />
+        <ShrinkHorizontalIcon v-else aria-hidden="true" />
+      </button>
     </div>
-    <div class="demo-viewport__toolbar">
-      <label class="demo-viewport__size">
-        预览尺寸
-        <select v-model.number="width">
-          <option :value="0">自适应</option>
-          <option :value="1024">桌面 · 1024 px</option>
-          <option :value="768">平板 · 768 px</option>
-          <option :value="375">手机 · 375 px</option>
-        </select>
-      </label>
-      <slot name="actions" />
-    </div>
+    <slot />
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { ExpandHorizontalIcon, ShrinkHorizontalIcon } from 'tdesign-icons-vue-next'
 
-const width = ref(0)
+const folded = ref(false)
+const toggleLabel = computed(() => folded.value ? '恢复全宽' : '切换窄屏')
 
-// TVision Charts measures its container when it receives a resize event.
-watch(width, () => window.dispatchEvent(new Event('resize')), { flush: 'post' })
+watch(folded, (_, __, onCleanup) => {
+  // Match the old fold interaction: remeasure the canvas after the width transition.
+  const resizeTimer = window.setTimeout(() => window.dispatchEvent(new Event('resize')), 250)
+  onCleanup(() => window.clearTimeout(resizeTimer))
+})
 </script>
 
 <style scoped>
-.demo-viewport__stage {
-  min-width: 0;
-  margin-inline: auto;
-}
-
-.demo-viewport__toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--td-component-border);
-}
-
-.demo-viewport__size {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-inline-end: auto;
-  color: var(--td-text-color-secondary);
-  font-size: 14px;
-}
-
-.demo-viewport__size select {
+.demo-viewport {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
-  min-height: 32px;
-  padding: 2px 6px;
-  border: 1px solid var(--td-component-border);
-  border-radius: var(--td-radius-medium);
-  background: var(--td-bg-color-container);
+  margin-inline: auto;
+  transition: max-width 200ms ease;
+}
+
+.demo-viewport--folded {
+  max-width: 400px;
+}
+
+.demo-viewport__header {
+  position: relative;
+  height: 40px;
+}
+
+.demo-viewport__toggle {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  width: 30px;
+  height: 22px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-color-demo-toggle, var(--td-component-border));
+  border-radius: 3px;
+  background: var(--bg-color-demo-fold, var(--td-bg-color-secondarycontainer));
   color: var(--td-text-color-primary);
-  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.demo-viewport__toggle:hover {
+  background: var(--bg-color-demo-fold-hover, var(--td-bg-color-container-hover));
+}
+
+.demo-viewport__toggle:focus-visible {
+  outline: 2px solid var(--td-brand-color);
+  outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+  .demo-viewport__toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-viewport {
+    transition: none;
+  }
 }
 </style>

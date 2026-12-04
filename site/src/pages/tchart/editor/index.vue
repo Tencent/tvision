@@ -1,35 +1,70 @@
 <template>
   <main class="chart-editor">
-    <header class="chart-editor__heading">
-      <div>
-        <h1>图表配置</h1>
-        <p>{{ category }} / {{ slug }} · {{ frameworkLabel }}</p>
-      </div>
-      <t-button v-if="options" variant="outline" @click="copyLink">复制配置链接</t-button>
-    </header>
+    <tvision-header class="chart-editor__header" framework="site" :disabledTheme.prop="false" />
 
     <p v-if="loading" role="status">正在加载配置…</p>
     <p v-if="loadError" role="alert">{{ loadError }}</p>
 
     <div v-if="options" class="chart-editor__workspace">
-      <div class="chart-editor__preview">
-        <DemoViewport>
-          <EditorPreview :framework="framework" :chart-type="chartType" :options="options" :theme="theme" />
-        </DemoViewport>
-      </div>
+      <EditorPreview :framework="framework" :chart-type="chartType" :options="options" :theme="theme" />
 
       <div class="chart-editor__config">
-        <label for="chart-editor-options">图表配置（JSON）</label>
-        <textarea id="chart-editor-options" v-model="draft" rows="20" spellcheck="false" />
-        <p v-if="editError" role="alert">{{ editError }}</p>
-        <div class="chart-editor__actions">
-          <t-button @click="applyOptions">应用配置</t-button>
-          <t-button variant="outline" @click="resetOptions">恢复初始配置</t-button>
+        <div class="chart-editor__toolbar">
+          <div ref="tabs" class="chart-editor__tabs" role="tablist" aria-label="编辑器视图">
+            <button
+              id="editor-config-tab"
+              type="button"
+              role="tab"
+              :aria-selected="tab === 'config'"
+              :tabindex="tab === 'config' ? 0 : -1"
+              aria-controls="editor-config-panel"
+              @click="tab = 'config'"
+              @keydown.left.right.prevent="switchTab('source')"
+            >
+              编辑配置
+            </button>
+            <button
+              id="editor-source-tab"
+              type="button"
+              role="tab"
+              :aria-selected="tab === 'source'"
+              :tabindex="tab === 'source' ? 0 : -1"
+              aria-controls="editor-source-panel"
+              @click="tab = 'source'"
+              @keydown.left.right.prevent="switchTab('config')"
+            >
+              完整代码
+            </button>
+          </div>
+          <div v-if="tab === 'config'" class="chart-editor__actions">
+            <t-tooltip content="复制配置" placement="top">
+              <button type="button" class="chart-editor__copy" aria-label="复制配置" @click="copyOptions">
+                <CopyIcon aria-hidden="true" />
+              </button>
+            </t-tooltip>
+            <t-button size="small" @click="applyOptions">立即运行</t-button>
+          </div>
         </div>
-        <details v-if="source">
-          <summary>示例源码</summary>
-          <pre><code>{{ source }}</code></pre>
-        </details>
+
+        <section
+          v-show="tab === 'config'"
+          id="editor-config-panel"
+          class="chart-editor__panel"
+          role="tabpanel"
+          aria-labelledby="editor-config-tab"
+        >
+          <textarea v-model="draft" aria-label="图表配置" spellcheck="false" />
+          <p v-if="editError" role="alert">{{ editError }}</p>
+        </section>
+        <section
+          v-show="tab === 'source'"
+          id="editor-source-panel"
+          class="chart-editor__panel"
+          role="tabpanel"
+          aria-labelledby="editor-source-tab"
+        >
+          <textarea :value="source" aria-label="完整示例代码" readonly spellcheck="false" />
+        </section>
       </div>
     </div>
   </main>
@@ -37,14 +72,14 @@
 
 <script setup>
 /* global defineProps */
-import { computed, inject, ref, shallowRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, inject, nextTick, ref, shallowRef, watch } from 'vue'
+import { CopyIcon } from 'tdesign-icons-vue-next'
+import { useRoute } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
-import DemoViewport from '@/components/demo-viewport.vue'
 import { normalizeFramework } from '@/utils/chart-framework'
 import { inlineDemoOptions } from '@/utils/demo-source'
 import EditorPreview from './preview.vue'
-import { describeOptions, packEditorText, parseEditorOptions, unpackEditorText } from './state'
+import { describeOptions, formatEditorDraft, parseEditorDraft, parseEditorOptions, unpackEditorText } from './state'
 
 const props = defineProps({
   category: { type: String, required: true },
@@ -69,12 +104,15 @@ const chartTypes = {
   waterfall: 'bar'
 }
 const route = useRoute()
-const router = useRouter()
 const siteTheme = inject('siteTheme')
 const framework = computed(() => route.query.framework === 'vue3' ? 'vue' : normalizeFramework(route.query.framework))
 const theme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
-const chartType = computed(() => chartTypes[props.category] || props.category)
-const frameworkLabel = computed(() => ({ native: '原生', vue: 'Vue 3', react: 'React' })[framework.value])
+function toSlug (value) {
+  return value.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())
+}
+
+const category = computed(() => toSlug(props.category))
+const chartType = computed(() => chartTypes[category.value] || category.value)
 
 const loading = ref(true)
 const loadError = ref('')
@@ -82,13 +120,12 @@ const editError = ref('')
 const source = ref('')
 const draft = ref('')
 const options = shallowRef()
-let initialText = ''
-let appliedText = ''
+const tab = ref('config')
+const tabs = ref()
 let localFunctions = new Map()
 
 function findDemoRoot () {
-  const slug = props.slug.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())
-  return '/src/demos/' + props.category + '/' + slug
+  return '/src/demos/' + category.value + '/' + toSlug(props.slug)
 }
 
 watch(() => route.fullPath, async (_, __, onCleanup) => {
@@ -100,6 +137,7 @@ watch(() => route.fullPath, async (_, __, onCleanup) => {
   editError.value = ''
   source.value = ''
   options.value = null
+  tab.value = 'config'
   const root = findDemoRoot()
   try {
     const factory = await optionEntries[root + '/options.ts']?.()
@@ -110,9 +148,7 @@ watch(() => route.fullPath, async (_, __, onCleanup) => {
     const parsed = parseEditorOptions(text, defaults.functions)
     if (!current) return
     localFunctions = defaults.functions
-    initialText = text
-    appliedText = text
-    draft.value = text
+    draft.value = formatEditorDraft(text, localFunctions)
     options.value = parsed
     loading.value = false
   } catch (error) {
@@ -139,46 +175,27 @@ watch(() => route.fullPath, async (_, __, onCleanup) => {
   }
 }, { immediate: true })
 
+async function switchTab (value) {
+  tab.value = value
+  await nextTick()
+  tabs.value?.querySelector('[aria-selected="true"]')?.focus()
+}
+
 function applyOptions () {
   try {
-    options.value = parseEditorOptions(draft.value, localFunctions)
-    appliedText = draft.value
+    options.value = parseEditorDraft(draft.value, localFunctions)
     editError.value = ''
-  } catch {
-    editError.value = '配置格式有误，请检查 JSON。'
+  } catch (error) {
+    editError.value = error instanceof SyntaxError ? '配置语法有误。' : error.message
   }
 }
 
-function resetOptions () {
-  draft.value = initialText
-  applyOptions()
-}
-
-async function createShareUrl () {
-  const [packedOptions, packedCode] = await Promise.all([
-    packEditorText(appliedText),
-    source.value ? packEditorText(source.value) : undefined
-  ])
-  const href = router.resolve({
-    name: 'chart-editor',
-    params: { category: props.category, slug: props.slug },
-    query: { framework: framework.value, options: packedOptions, demoCode: packedCode }
-  }).href
-  return new URL(href, location.origin).href
-}
-
-async function copyLink () {
+async function copyOptions () {
   try {
-    const url = createShareUrl()
-    if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
-      const text = url.then(value => new Blob([value], { type: 'text/plain' }))
-      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })])
-    } else {
-      await navigator.clipboard.writeText(await url)
-    }
-    MessagePlugin.success('配置链接已复制')
-  } catch (error) {
-    MessagePlugin.error(error.message || '复制配置链接失败')
+    await navigator.clipboard.writeText(draft.value.replace(/^options\s*=\s*/, ''))
+    MessagePlugin.success('配置已复制')
+  } catch {
+    MessagePlugin.error('复制配置失败')
   }
 }
 </script>
@@ -186,87 +203,114 @@ async function copyLink () {
 <style scoped>
 .chart-editor {
   box-sizing: border-box;
-  max-width: 1440px;
   min-height: 100vh;
-  margin-inline: auto;
-  padding: clamp(16px, 4vw, 40px);
+  padding: 80px 15px 15px;
+  background: var(--td-bg-color-page);
   color: var(--td-text-color-primary);
 }
 
-.chart-editor__heading,
-.chart-editor__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-
-.chart-editor__heading {
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.chart-editor__heading :is(h1, p) {
-  margin: 0;
-}
-
-.chart-editor__heading p {
-  margin-top: 6px;
-  color: var(--td-text-color-secondary);
+.chart-editor__header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 999;
 }
 
 .chart-editor__workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-}
-
-.chart-editor__preview,
-.chart-editor__config {
-  overflow: hidden;
-  border: 1px solid var(--td-component-border);
-  border-radius: var(--td-radius-medium);
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  height: calc(100dvh - 95px);
+  min-height: 400px;
   background: var(--td-bg-color-container);
 }
 
 .chart-editor__config {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-left: 1px solid var(--td-component-border);
 }
 
-.chart-editor__config textarea,
-.chart-editor__config pre {
+.chart-editor__toolbar,
+.chart-editor__tabs,
+.chart-editor__actions {
+  display: flex;
+  align-items: center;
+}
+
+.chart-editor__toolbar {
+  min-height: 50px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--td-component-border);
+}
+
+.chart-editor__tabs button,
+.chart-editor__copy {
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--td-text-color-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chart-editor__tabs button + button {
+  border-left: 1px solid var(--td-component-border);
+}
+
+.chart-editor__tabs button[aria-selected="true"] {
+  color: var(--td-text-color-primary);
+  font-weight: 500;
+}
+
+.chart-editor__copy {
+  display: inline-grid;
+  min-height: 30px;
+  place-items: center;
+  margin-right: 8px;
+  border-radius: 3px;
+  font-size: 16px;
+}
+
+.chart-editor__copy:hover {
+  background: var(--td-bg-color-container-hover);
+}
+
+.chart-editor__panel {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.chart-editor__panel textarea {
   box-sizing: border-box;
   width: 100%;
-  margin: 0;
-  padding: 12px;
-  border: 1px solid var(--td-component-border);
-  border-radius: var(--td-radius-medium);
-  background: var(--td-bg-color-secondarycontainer);
-  color: inherit;
+  min-height: 0;
+  flex: 1;
+  padding: 12px 16px;
+  border: 0;
+  background: var(--td-bg-color-container);
+  color: var(--td-text-color-primary);
   font-family: ui-monospace, monospace;
+  resize: none;
 }
 
-.chart-editor__config textarea {
-  min-height: 12rem;
-  resize: vertical;
-}
-
-.chart-editor__config pre {
-  max-height: 24rem;
-  overflow: auto;
-}
-
-.chart-editor__config summary {
-  margin-bottom: 8px;
-  cursor: pointer;
+.chart-editor__panel p {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--td-error-color);
 }
 
 @media (max-width: 880px) {
   .chart-editor__workspace {
     grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .chart-editor__panel textarea {
+    min-height: 300px;
   }
 }
 </style>

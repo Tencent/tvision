@@ -1,3 +1,5 @@
+import { parse } from 'acorn'
+
 const maxTextBytes = 1024 * 1024
 
 export async function unpackEditorText (value) {
@@ -73,4 +75,66 @@ export function parseEditorOptions (text, functions) {
     throw new Error('配置必须是 JSON 对象。')
   }
   return options
+}
+
+export function formatEditorDraft (text, functions) {
+  const isIdentifier = /^[$_a-z][$_a-z\d]*$/i
+  const format = (value, level, key) => {
+    if (typeof value === 'string' && (functions.has(value) || (key === 'formatter' && typeof simpleFormatter(value) === 'function'))) {
+      return value
+    }
+    if (value === null || typeof value !== 'object') return JSON.stringify(value)
+
+    const isArray = Array.isArray(value)
+    const indent = '  '.repeat(level + 1)
+    const values = isArray
+      ? value.map(item => format(item, level + 1))
+      : Object.entries(value).map(([key, item]) =>
+        (isIdentifier.test(key) ? key : JSON.stringify(key)) + ': ' + format(item, level + 1, key)
+      )
+    const [open, close] = isArray ? ['[', ']'] : ['{', '}']
+    return values.length ? open + '\n' + indent + values.join(',\n' + indent) + '\n' + '  '.repeat(level) + close : open + close
+  }
+  return 'options = ' + format(JSON.parse(text), 0)
+}
+
+export function parseEditorDraft (draft, functions) {
+  if (new Blob([draft]).size > maxTextBytes) throw new Error('配置过大。')
+  const body = draft.trim().replace(/^options\s*=\s*/, '').replace(/;\s*$/, '')
+  const expression = '(' + body + '\n)'
+  const ast = parse(expression, { ecmaVersion: 'latest' })
+  if (ast.body.length !== 1) throw new Error('配置必须是对象字面量。')
+
+  // Accept data literals and the same formatter strings supported by shared URLs.
+  function read (node, key) {
+    switch (node.type) {
+    case 'Literal':
+      if (!node.regex && typeof node.value !== 'bigint') return node.value
+      break
+    case 'ArrayExpression':
+      return node.elements.map(item => item ? read(item) : null)
+    case 'ObjectExpression':
+      return Object.fromEntries(node.properties.map(property => {
+        if (property.type !== 'Property' || property.computed || property.shorthand || property.kind !== 'init') {
+          throw new Error('请使用普通对象属性。')
+        }
+        const name = property.key.type === 'Identifier' ? property.key.name : String(property.key.value)
+        return [name, read(property.value, name)]
+      }))
+    case 'UnaryExpression':
+      if (node.argument.type === 'Literal' && typeof node.argument.value === 'number' && ['+', '-'].includes(node.operator)) {
+        return node.operator === '-' ? -node.argument.value : node.argument.value
+      }
+      break
+    case 'ArrowFunctionExpression':
+    case 'FunctionExpression': {
+      const value = expression.slice(node.start, node.end)
+      if (functions.has(value) || (key === 'formatter' && typeof simpleFormatter(value) === 'function')) return value
+      break
+    }
+    }
+    throw new Error('请使用普通数据或简单的标签格式化函数。')
+  }
+
+  return parseEditorOptions(JSON.stringify(read(ast.body[0].expression)), functions)
 }

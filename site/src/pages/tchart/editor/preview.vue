@@ -76,11 +76,15 @@ watch([container, () => props.framework, () => props.chartType], async ([element
 
 <style scoped>
 .editor-chart {
+  box-sizing: border-box;
+  display: flex;
   min-height: 350px;
+  flex-direction: column;
   padding: 12px;
 }
 
 .editor-chart__render {
-  height: 350px;
+  min-height: 350px;
+  flex: 1;
 }
 </style>
