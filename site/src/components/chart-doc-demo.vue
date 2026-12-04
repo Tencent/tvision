@@ -12,6 +12,7 @@
           :href="editorUrl"
           target="_blank"
           rel="noopener noreferrer"
+          @click="openEditor"
         >
           <JumpIcon aria-hidden="true" />
         </a>
@@ -79,6 +80,7 @@ import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { useRouter } from 'vue-router'
 import Prism from 'prismjs'
+import { describeOptions, packEditorText } from '@/utils/editor-link'
 import 'prismjs/components/prism-jsx'
 import DeferRender from './defer-render.vue'
 import DemoViewport from './demo-viewport.vue'
@@ -105,11 +107,12 @@ const sourceError = ref(false)
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => themeData[siteTheme.value])
-const editorUrl = computed(() => router.resolve({
+const editorRoute = computed(() => ({
   name: 'chart-editor',
   params: { category: props.demo.category, slug: props.demo.slug },
   query: { framework: framework.value }
-}).href)
+}))
+const editorUrl = computed(() => router.resolve(editorRoute.value).href)
 const highlightedCode = computed(() => {
   const { language } = frameworks.find(tab => tab.value === framework.value)
   return Prism.highlight(source.value || '', Prism.languages[language], language)
@@ -152,6 +155,39 @@ watch([showCode, requestedFramework], async ([expanded, selected], _, onCleanup)
     }
   }
 })
+
+async function openEditor (event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+
+  event.preventDefault()
+  const popup = window.open('about:blank', '_blank')
+  if (!popup) {
+    MessagePlugin.warning('请允许弹出窗口后重试。')
+    return
+  }
+  popup.opener = null
+
+  const demo = props.demo
+  const route = editorRoute.value
+  try {
+    const [[firstCase], code] = await Promise.all([demo.loadCases(), demo.loadSource(route.query.framework)])
+    const snapshot = await demo.prepareOptions(firstCase.options, new AbortController().signal)
+    if (!snapshot) throw new Error('无法加载示例数据。')
+
+    const [options, demoCode] = await Promise.all([packEditorText(describeOptions(snapshot, 0).text), packEditorText(code)])
+    const payload = { options, demoCode }
+    const queryUrl = router.resolve({ ...route, query: { ...route.query, ...payload } }).href
+    // Oversized snapshots stay in the fragment so the server only receives the short path.
+    const url = queryUrl.length <= 6000
+      ? queryUrl
+      : router.resolve({ ...route, hash: '#' + new URLSearchParams(payload) }).href
+    popup.location.replace(url)
+  } catch (error) {
+    popup.close()
+    console.error('Could not generate a demo link', error)
+    MessagePlugin.error('示例链接生成失败，请重试。')
+  }
+}
 
 async function copyCode () {
   const selected = framework.value

@@ -116,7 +116,8 @@ import { MessagePlugin } from 'tdesign-vue-next'
 import { normalizeFramework } from '@/utils/chart-framework'
 import DemoViewport from '@/components/demo-viewport.vue'
 import { getDemo, chartTypeForCategory } from '@/demos/registry'
-import { describeOptions, formatEditorDraft, parseEditorDraft, parseEditorOptions, unpackEditorText } from './state'
+import { describeOptions, unpackEditorText } from '@/utils/editor-link'
+import { formatEditorDraft, parseEditorDraft, parseEditorOptions } from './state'
 
 const props = defineProps({
   category: { type: String, required: true },
@@ -129,6 +130,9 @@ const EditorPreview = defineAsyncComponent(() => import('./preview.vue'))
 const route = useRoute()
 const siteTheme = inject('siteTheme')
 const framework = computed(() => normalizeFramework(route.query.framework))
+const sharedPayload = computed(() => new URLSearchParams(route.hash.slice(1)))
+const sharedOptions = computed(() => route.query.options ?? sharedPayload.value.get('options'))
+const sharedSource = computed(() => route.query.demoCode ?? sharedPayload.value.get('demoCode'))
 const theme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
 const demo = computed(() => getDemo(props.category, props.slug))
 const original = computed(() => demo.value?.preview())
@@ -157,7 +161,7 @@ const tab = ref('config')
 const copyLabel = computed(() => tab.value === 'config' ? '复制配置' : '复制完整代码')
 const tabs = ref()
 
-watch([() => props.category, () => props.slug, () => route.query.options], async ([, , shared], _, onCleanup) => {
+watch([() => props.category, () => props.slug, sharedOptions], async ([, , shared], _, onCleanup) => {
   let current = true
   onCleanup(() => {
     current = false
@@ -205,7 +209,7 @@ watch([() => props.category, () => props.slug, () => route.query.options], async
   }
 }, { immediate: true })
 
-watch([demo, framework, () => route.query.demoCode], async ([entry, selected, sharedCode], _, onCleanup) => {
+watch([demo, framework, sharedSource], async ([entry, selected, sharedCode], _, onCleanup) => {
   let current = true
   onCleanup(() => { current = false })
   source.value = ''

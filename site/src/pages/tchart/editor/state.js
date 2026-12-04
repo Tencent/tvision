@@ -1,42 +1,6 @@
 import { parse } from 'acorn'
 
-const maxTextBytes = 1024 * 1024
-
-export async function unpackEditorText (value) {
-  if (!value) return ''
-  if (typeof value !== 'string' || value.length > maxTextBytes) throw new Error('链接里的配置过大或格式无效。')
-
-  const bytes = Uint8Array.from(atob(value.replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0))
-  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
-  const decoder = new TextDecoder()
-  let length = 0
-  let text = ''
-  try {
-    while (true) {
-      const { done, value: chunk } = await reader.read()
-      if (done) return text + decoder.decode()
-      length += chunk.byteLength
-      if (length > maxTextBytes) {
-        await reader.cancel()
-        throw new Error('链接里的配置过大。')
-      }
-      text += decoder.decode(chunk, { stream: true })
-    }
-  } finally {
-    reader.releaseLock()
-  }
-}
-
-export function describeOptions (options) {
-  const functions = new Map()
-  const text = JSON.stringify(options, (_, value) => {
-    if (typeof value !== 'function') return value
-    const source = value.toString()
-    functions.set(source, value)
-    return source
-  }, 2)
-  return { text, functions }
-}
+import { maxEditorTextBytes } from '@/utils/editor-link'
 
 function decodeLiteral (text) {
   return text.replace(/\\u([\da-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
@@ -90,11 +54,13 @@ export function formatEditorDraft (text, functions) {
     const [open, close] = isArray ? ['[', ']'] : ['{', '}']
     return values.length ? open + '\n' + indent + values.join(',\n' + indent) + '\n' + '  '.repeat(level) + close : open + close
   }
-  return format(JSON.parse(text), 0)
+  const options = JSON.parse(text)
+  const draft = format(options, 0)
+  return new Blob([draft]).size <= maxEditorTextBytes ? draft : JSON.stringify(options)
 }
 
 export function parseEditorDraft (draft, functions) {
-  if (new Blob([draft]).size > maxTextBytes) throw new Error('配置过大。')
+  if (new Blob([draft]).size > maxEditorTextBytes) throw new Error('配置过大。')
   const body = draft.trim().replace(/^options\s*=\s*/, '').replace(/;\s*$/, '')
   const expression = '(' + body + '\n)'
   const ast = parse(expression, { ecmaVersion: 'latest' })
