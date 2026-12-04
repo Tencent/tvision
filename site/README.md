@@ -37,8 +37,8 @@ pnpm dev:site
 SITE_INCLUDE_LEGACY=1 pnpm build:site
 ```
 
-- `site/public/legacy/native/demo/` 保存核心包 HTML 和相对路径资源。Vite 在开发和显式开启历史示例的构建中提供本地构建的 UMD 文件。
-- `site/legacy/` 保存 React、Vue 和通用组件的独立 HTML 入口。对应源码在 `site/src/legacy/`。React 和 Vue 的 UMD 验证页位于 `site/public/legacy/`。
+- `site/legacy/static/` 存放原生 HTML、UMD 验证页和相对路径资源。开启归档时，静态文件原样复制到产物的 `legacy/`，并使用 workspace 构建的 UMD 文件。
+- `site/legacy/{react,vue,component}/index.html` 是 Vite 入口，对应源码位于 `site/legacy/src/`。开发和归档构建使用相同的 `/legacy/…` 地址。
 - 通用组件的单个示例可通过 `/legacy/component/index.html?example=basicLine/Basic` 访问。原 Markdown 片段也可在历史示例页打开。
 - 各包的 `pnpm dev` 转发到站点，并打开该包对应的入口。
 

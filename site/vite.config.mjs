@@ -7,7 +7,7 @@ import legacyDemos from './plugin-legacy-demos.mjs'
 import tdocPlugin from './plugin-tdoc/index.js'
 import demoCatalog from './plugin-tdoc/demo-catalog.js'
 
-const reactDemo = /\/src\/(?:demos\/.*\/react\.jsx|legacy\/.*\.[jt]sx)$/
+const reactDemo = /\/(?:src\/demos\/.*\/react\.jsx|legacy\/src\/.*\.[jt]sx)$/
 
 const siteDir = fileURLToPath(new URL('.', import.meta.url))
 
@@ -39,7 +39,6 @@ export default ({ command, mode }) => {
     },
     build: {
       outDir: '_site',
-      copyPublicDir: includeLegacy,
       rollupOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),

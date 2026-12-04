@@ -7,7 +7,7 @@ import { pointMultiplyMatrix } from '../../../packages/tvision-charts/src/utils/
 
 const { TCharts } = UserEvent;
 
-const DATA_DIR = resolve(__dirname, '../../../site/public/legacy/native/demo/data');
+const DATA_DIR = resolve(__dirname, '../../../site/legacy/static/native/demo/data');
 
 function registerMap(key: string, file: string) {
   TCharts.registerMap(key, JSON.parse(readFileSync(resolve(DATA_DIR, file), 'utf8')));

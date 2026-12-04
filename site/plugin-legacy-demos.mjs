@@ -3,6 +3,7 @@ import { cp } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import sirv from 'sirv'
 
 const fromSite = relative => fileURLToPath(new URL(relative, import.meta.url))
 const fromReactPackage = createRequire(new URL('../packages/tvision-charts-react/package.json', import.meta.url))
@@ -11,15 +12,15 @@ const archiveModule = 'virtual:legacy-demos'
 const routesModule = 'virtual:legacy-demo-routes'
 const legacyPath = 'demos/legacy'
 
-const mapDir = 'public/legacy/native/demo/data/'
+const staticDir = fromSite('legacy/static')
+const mapDir = path.join(staticDir, 'native/demo/data')
 const sharedMaps = [
   'china_map_geojson.202007211628.json',
   'hk_map_geojson_from_echarts.json',
   'world.json'
 ]
 
-function scan (relative, extension, urlPrefix) {
-  const root = fromSite(relative)
+function scan (root, extension, urlPrefix) {
   return readdirSync(root, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith(extension))
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)))
@@ -36,7 +37,6 @@ export default function legacyDemos (includeLegacy) {
     '/legacy/vue/dist/tvision-charts-vue-next.min.js': fromSite('../packages/tvision-charts-vue-next/dist/tvision-charts-vue-next.min.js'),
     '/legacy/vue/dist/vue.global.prod.js': fromSitePackage.resolve('vue/dist/vue.global.prod.js')
   } : {}
-  let publicDir
   return {
     name: 'tvision-legacy-demos',
     resolveId (id) {
@@ -58,17 +58,14 @@ export default function legacyDemos (includeLegacy) {
       }
       if (!includeLegacy) return
       if (id.startsWith('\0legacy-demo-data:')) {
-        return 'export default ' + readFileSync(fromSite(mapDir + id.slice('\0legacy-demo-data:'.length, -3)), 'utf8')
+        return 'export default ' + readFileSync(path.join(mapDir, id.slice('\0legacy-demo-data:'.length, -3)), 'utf8')
       }
       if (id !== '\0' + archiveModule) return
-      const html = scan('public/legacy/native/demo', '.html', '/legacy/native/demo/')
-      const snippets = scan('public/legacy/component/snippets', '.md', '/legacy/component/snippets/')
-      const component = scan('src/legacy/component/examples', '.jsx', '/legacy/component/index.html?example=')
+      const html = scan(path.join(staticDir, 'native/demo'), '.html', '/legacy/native/demo/')
+      const snippets = scan(path.join(staticDir, 'component/snippets'), '.md', '/legacy/component/snippets/')
+      const component = scan(fromSite('legacy/src/component/examples'), '.jsx', '/legacy/component/index.html?example=')
         .map(({ file, href }) => ({ file: file.slice(0, -4), href: href.slice(0, -4) }))
       return `export const component = ${JSON.stringify(component)}; export const html = ${JSON.stringify(html)}; export const snippets = ${JSON.stringify(snippets)};`
-    },
-    configResolved (config) {
-      publicDir = config.publicDir
     },
     configureServer (server) {
       const { httpServer, config } = server
@@ -85,12 +82,13 @@ export default function legacyDemos (includeLegacy) {
         config.logger.info(`  ➜  历史示例: ${protocol}://${host}:${address.port}${config.base}tchart/${legacyPath}`)
       })
 
-      server.middlewares.use((req, res, next) => {
-        const pathname = req.url?.split('?')[0]
+      server.middlewares.use('/legacy', (req, res, next) => {
+        const pathname = '/legacy' + req.url.split('?')[0]
         if (!Object.hasOwn(assets, pathname) || !existsSync(assets[pathname])) return next()
         res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
         createReadStream(assets[pathname]).on('error', next).pipe(res)
       })
+      server.middlewares.use('/legacy', sirv(staticDir, { dev: true, extensions: [] }))
     },
     generateBundle () {
       if (!includeLegacy) return
@@ -99,13 +97,7 @@ export default function legacyDemos (includeLegacy) {
       }
     },
     async writeBundle ({ dir }) {
-      if (includeLegacy || !publicDir) return
-      const legacyDir = path.join(publicDir, 'legacy')
-      // Vite copies the whole public directory by default.
-      await cp(publicDir, dir, {
-        recursive: true,
-        filter: source => source !== legacyDir
-      })
+      if (includeLegacy) await cp(staticDir, path.join(dir, 'legacy'), { recursive: true })
     }
   }
 }
