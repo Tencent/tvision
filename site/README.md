@@ -27,7 +27,7 @@ pnpm build:site
 
 在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找该分类的全部示例。开发和分享单个示例统一使用 `/tchart/editor/<分类>/<名称>?framework=native|vue|react`，例如 `/tchart/editor/line/dynamic-options?framework=react`。省略框架时使用原生 JS。
 
-在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个示例目录体系内，通过索引或编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生 JS、Vue 3、React，默认选择 Vue 3。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。
+在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个示例目录体系内，通过索引或编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」和「在新窗口打开」都使用当前标签选中的框架。
 
 编辑页默认运行该框架的原始示例。点击「立即运行」应用右侧「编辑配置」中的配置，并可以返回原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，包含 `options` 和 `demoCode` 的旧分享链接也能继续打开。
 
