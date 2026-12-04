@@ -15,7 +15,7 @@ jobs:
     name: Publish site preview
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: pr-id
           path: preview-metadata
@@ -44,7 +44,7 @@ jobs:
             }
             core.setOutput('number', number);
             core.setOutput('url', `https://preview-pr-${number}-tvision.surge.sh`);
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.preview.outputs.number != ''
         with:
           name: tvision-site
