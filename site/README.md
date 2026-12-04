@@ -31,7 +31,7 @@ pnpm build:site
 
 编辑页默认运行该框架的原始示例。点击「立即运行」应用右侧「编辑配置」中的配置，并可以返回原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，包含 `options` 和 `demoCode` 的旧分享链接也能继续打开。
 
-快速开始的三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。
+快速开始使用页内标签切换框架，默认打开原生指南。三个安装指南使用 `/tchart/intro/quick-start/native`、`/tchart/intro/quick-start/vue3` 和 `/tchart/intro/quick-start/react`。旧的查询参数链接会重定向到对应指南。
 
 静态托管需要将深层 URL 回退到 `index.html`。Surge 预览使用构建流程生成的 `200.html`。
 

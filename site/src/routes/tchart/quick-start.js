@@ -6,6 +6,12 @@ export const quickStartFrameworks = [
   { value: 'react', label: 'React' }
 ]
 
+export const quickStartDocInfo = {
+  title: '快速开始',
+  desc: 'TVision 桌面图表库，基于原生 JS 开发，并提供 Vue 3 和 React 封装。',
+  spline: 'intro.png'
+}
+
 export function redirectQuickStart ({ query, hash }) {
   const { framework, ...rest } = query
   const value = framework === 'react' ? 'react' : ['vue', 'vue3'].includes(framework) ? 'vue3' : 'native'
@@ -18,10 +24,8 @@ export const quickStartRoutes = quickStartFrameworks.map(({ value, label }) => (
   component: () => import('@/pages/tchart/intro/quick-start.vue'),
   props: { framework: value },
   meta: {
-    title: '快速开始',
+    ...quickStartDocInfo,
     documentTitle: `快速开始 · ${label} - TVision`,
-    desc: 'TVision 桌面图表库，基于原生 JS 开发，并提供 Vue 3 和 React 封装。',
-    spline: 'intro.png',
     quickStart: true
   }
 }))

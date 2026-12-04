@@ -1,5 +1,6 @@
 ---
 title: 快速开始 - React 封装库
+contentOnly: true
 ---
 
 ## 安装

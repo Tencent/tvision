@@ -36,16 +36,18 @@ const router = createRouter({
   routes,
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
-    if (!to.hash || (to.path === from.path && to.hash === from.hash)) return false;
-
-    const anchor = document.getElementById(to.hash.slice(1));
-    return anchor ? { el: anchor, top: 88 } : false;
+    const switchingGuide = to.meta.quickStart && from.meta.quickStart && to.path !== from.path;
+    if (to.hash && (to.path !== from.path || to.hash !== from.hash)) {
+      const anchor = document.getElementById(to.hash.slice(1));
+      if (anchor) return { el: anchor, top: 88 };
+    }
+    return switchingGuide ? { top: 0 } : false;
   },
 });
 app.use(router);
 
 router.beforeEach((to, from) => {
-  if (to.name !== from.name) {
+  if (to.name !== from.name && !(to.meta.quickStart && from.meta.quickStart)) {
     window.NProgress && NProgress.start?.();
   }
 });

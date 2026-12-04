@@ -13,8 +13,33 @@ const DEFAULT_TABS = [
 
 export default async function mdToVue (options) {
   const mdSegment = await customRender(options)
+  if (mdSegment.contentOnly) return generateContentSfc(options, mdSegment)
   if (mdSegment.isComponent) return generateComponentSfc(options, mdSegment)
   return generateDocSfc(options, mdSegment)
+}
+
+function generateContentSfc (options, { docMd, lastUpdated }) {
+  const anchors = Array.from(docMd.matchAll(/<h[1-6]\b[^>]*\bid="([^"]+)"/g), match => match[1])
+  return `
+    <template>
+      <div>
+        <div name="DOC">${docMd}</div>
+        <div style="margin-top: 48px;">
+          <td-doc-history :time="${lastUpdated}"></td-doc-history>
+        </div>
+      </div>
+    </template>
+    <script>
+      ${demoScript(options)}
+      export const anchors = ${JSON.stringify(anchors)};
+      export default {
+        ${demoBindings(options)}
+        mounted() {
+          Prismjs.highlightAllUnder(this.$el);
+        }
+      };
+    </script>
+  `
 }
 
 function generateComponentSfc (options, mdSegment) {
