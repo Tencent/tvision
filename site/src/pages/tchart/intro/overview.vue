@@ -14,30 +14,26 @@
           </li>
         </ol>
       </nav>
-      <template v-for="item in configs">
-        <!-- eslint-disable-next-line vue/require-v-for-key -->
+      <!-- eslint-disable-next-line vue/no-v-for-template-key -->
+      <template v-for="item in configs" :key="item.category">
         <h2>
           {{ item.title }}
         </h2>
-        <!-- eslint-disable-next-line vue/require-v-for-key -->
-        <div class="overview-chart-count"><div>{{ item.images.length }}</div></div>
-        <!-- eslint-disable-next-line vue/require-v-for-key -->
+        <div class="overview-chart-count"><div>{{ item.demos.length }}</div></div>
         <div class="overview-container">
-          <defer-render
-            class="overview-item"
-            v-for="(name, index) in item.images"
-            :key="index"
+          <RouterLink
+            v-for="demo in item.demos"
+            :key="demo.slug"
+            class="overview-container__demo"
+            :to="{ path: '/tchart/' + demo.category, hash: '#demo-' + demo.category + '-' + demo.slug }"
           >
-            <a class="overview-container__demo"
-              :class="{ 'overview-container__demo--dark': usesDarkPreview(item, name) }"
-              :href="`/tchart/${item.type}#${name}`"
-            >
-              <div class="overview-container__image">
-                <img :src="previewUrl(item, name)" alt="" />
-              </div>
-              <div class="overview-container__title">{{ name }}</div>
-            </a>
-          </defer-render>
+            <div class="overview-container__preview" aria-hidden="true">
+              <DeferRender class="overview-container__chart" unmount-on-exit>
+                <component :is="demo.component" :theme="chartTheme" />
+              </DeferRender>
+            </div>
+            <div class="overview-container__title">{{ demo.title }}</div>
+          </RouterLink>
         </div>
       </template>
     </div>
@@ -46,20 +42,28 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
+import { overviewEntries } from 'virtual:chart-demo-catalog'
 import DeferRender from '../../../components/defer-render.vue'
 import anchorMixin from '../../mixins/anchor'
-import config from '../examples/config.mjs'
+import { getDemo } from '@/demos/registry'
 import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
-// 根据菜单顺序，调整配置文件顺序
-const menuList = getExampleRoutes(TCHART_ROUTE_PREFIX).docs[1].children.slice(1)
-const targetList = []
-menuList.forEach(e => {
-  const categary = e.path.split('/').pop()
-  const target = config.find(v => v.type === categary)
-  if (categary && target) {
-    targetList.push(target)
-  }
+
+const menu = getExampleRoutes(TCHART_ROUTE_PREFIX).docs[1].children
+const configs = menu.flatMap(route => {
+  const category = route.path.split('/').pop()
+  const demos = overviewEntries[category]
+  if (!demos?.length || route.meta.overview === false) return []
+
+  return [{
+    category,
+    title: route.title,
+    demos: demos.map(demo => ({
+      ...demo,
+      component: defineAsyncComponent(getDemo(demo.category, demo.slug).entries.vue)
+    }))
+  }]
 })
 
 export default {
@@ -71,9 +75,12 @@ export default {
     DeferRender
   },
 
-  data () {
-    return {
-      configs: targetList
+  computed: {
+    configs () {
+      return configs
+    },
+    chartTheme () {
+      return this.siteTheme === 'dark' ? 'tvision.dark' : 'tvision'
     }
   },
 
@@ -82,13 +89,6 @@ export default {
   },
 
   methods: {
-    usesDarkPreview (item, name) {
-      return this.siteTheme === 'dark' && item.darkImages?.includes(name)
-    },
-    previewUrl (item, name) {
-      const suffix = this.usesDarkPreview(item, name) ? '.dark' : ''
-      return `/examples/${item.type}/images/${name}${suffix}.png`
-    },
     pageInit () {
       const { meta } = this.$route
       this.$refs.tdDocHeader.docInfo = meta
@@ -119,7 +119,7 @@ export default {
       display: flex;
       align-items: center;
       padding: 0px 10px;
-      background: #DCDCDC;
+      background: var(--td-bg-color-secondarycontainer);
       border-radius: 3px;
       font-family: 'PingFang SC';
       font-style: normal;
@@ -128,7 +128,7 @@ export default {
       line-height: 16px;
       text-align: center;
       height: 23px;
-      color: rgba(0, 0, 0, 0.6);
+      color: var(--td-text-color-secondary);
     }
   }
 
@@ -139,47 +139,51 @@ export default {
   margin-bottom: 48px;
   &__demo {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
     padding: 4px;
-    background: #F3F3F3;
-    border-radius: 3px;
+    border: 1px solid var(--td-component-border);
+    border-radius: var(--td-radius-medium);
+    background: var(--td-bg-color-secondarycontainer);
     text-decoration: none;
-    .overview-container__image {
-      transition: all .2s;
-      background: #fff;
-      img {
-        object-fit: contain;
-        margin: 0 auto !important;
-        display: block;
-      }
-      &:hover {
-        transform: scale(1.04);
-      }
+    &:hover {
+      border-color: var(--td-brand-color);
     }
-    &.overview-container__demo--dark {
-      background: var(--td-bg-color-secondarycontainer);
-      .overview-container__image {
-        background: var(--td-bg-color-container);
-      }
-      .overview-container__title {
-        color: var(--td-text-color-primary);
-      }
-    }
-    .overview-container__title {
-      font-weight: 400;
-      font-size: 14px;
-      line-height: 22px;
-      color: rgba(0, 0, 0, 0.9);
-      opacity: 0.77;
-      padding-left: 10px;
-      padding-top: 8px;
+    &:focus-visible {
+      outline: 2px solid var(--td-brand-color);
+      outline-offset: 2px;
     }
   }
-}
 
-.overview-item {
-  min-height: 200px;
+  &__preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    min-height: 170px;
+    max-height: 240px;
+    overflow: hidden;
+    background: var(--td-bg-color-container);
+    pointer-events: none;
+  }
+
+  &__chart {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    padding: 8px;
+    > div,
+    .tvision-demo__content {
+      height: 100% !important;
+    }
+  }
+
+  &__title {
+    padding: 8px 10px;
+    color: var(--td-text-color-primary);
+    font-size: 14px;
+    line-height: 22px;
+  }
 }
 
 @media (min-width: 688px) {
@@ -195,9 +199,6 @@ export default {
 @media (min-width: 1600px) {
   .overview-container {
     grid-template-columns: repeat(4,minmax(0,1fr));
-  }
-  .overview-item {
-    min-height: 175px;
   }
 }
 </style>

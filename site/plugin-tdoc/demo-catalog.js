@@ -17,25 +17,22 @@ export default function demoCatalog (siteDir, includeUnlisted) {
     load (id) {
       if (id !== '\0' + catalogModule) return
 
-      const roots = new Set()
-      if (includeUnlisted) {
-        roots.add(demoUrl + '*/*')
-      } else {
-        const demosDir = path.join(siteDir, 'src/demos')
-        for (const file of globSync(examplesDir + '/*/*.md', { cwd: siteDir }).sort()) {
-          const category = path.basename(path.dirname(file))
-          if (path.basename(file) !== category + '.md') continue
+      const docs = {}
+      const demosDir = path.join(siteDir, 'src/demos')
+      for (const file of globSync(examplesDir + '/*/*.md', { cwd: siteDir }).sort()) {
+        const category = path.basename(path.dirname(file))
+        if (path.basename(file) !== category + '.md') continue
 
-          const absoluteFile = path.join(siteDir, file)
-          this.addWatchFile(absoluteFile)
-          const markdown = expandDemoReferences(readFileSync(absoluteFile, 'utf8'), absoluteFile, demosDir)
-          for (const { slug, category } of readDemoReferences(markdown)) {
-            roots.add(demoUrl + category + '/' + slug)
-          }
-        }
+        const absoluteFile = path.join(siteDir, file)
+        this.addWatchFile(absoluteFile)
+        const markdown = expandDemoReferences(readFileSync(absoluteFile, 'utf8'), absoluteFile, demosDir)
+        docs[category] = readDemoReferences(markdown)
       }
 
-      const patterns = files => JSON.stringify([...roots].map(root => root + '/' + files))
+      const roots = includeUnlisted
+        ? [demoUrl + '*/*']
+        : [...new Set(Object.values(docs).flatMap(entries => entries.map(({ category, slug }) => demoUrl + category + '/' + slug)))]
+      const patterns = files => JSON.stringify(roots.map(root => root + '/' + files))
       const frameworkFiles = Object.values(demoFiles).join(',')
       return `
         export const configs = import.meta.glob(${patterns('options.ts')})
@@ -43,6 +40,7 @@ export default function demoCatalog (siteDir, includeUnlisted) {
         export const sourceEntries = import.meta.glob(${patterns('{' + frameworkFiles + ',options.ts}')}, {
           import: 'default', query: '?raw'
         })
+        export const overviewEntries = ${JSON.stringify(docs)}
         export const filenames = ${JSON.stringify(demoFiles)}
       `
     }
