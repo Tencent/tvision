@@ -10,10 +10,9 @@
   display: flex;
   flex-direction: column;
   padding: 20px 22px;
-  width: auto;
+  width: 676px;
   box-sizing: border-box;
-  row-gap: 24px;
-  max-width: 676px;
+  max-width: calc(100vw - 24px);
   &__web,
   &__mobile {
     display: flex;
@@ -22,8 +21,8 @@
   }
 
   &__list {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -44,7 +43,6 @@
     align-items: center;
     box-sizing: border-box;
     min-height: 66px;
-    width: 312px;
     
     &:not(.disabled):hover {
       color: var(--text-primary);
@@ -54,14 +52,14 @@
     .details {
       display: flex;
       flex-direction: column;
-      min-width: 230px;
+      min-width: 0;
     }
     
     .name {
       font-weight: 600;
       font-size: 16px;
       line-height: 24px;
-      color: rgba(0, 0, 0, 0.9);
+      color: var(--text-primary);
       font-weight: 500;
     }
 
@@ -69,12 +67,13 @@
       font-weight: 400;
       font-size: 14px;
       line-height: 20px;
-      color: rgba(0, 0, 0, 0.4);
+      color: var(--text-secondary);
     }
 
     .icon {
       width: 54px;
       height: 54px;
+      flex-shrink: 0;
       border-radius: 3px;
       margin-right: 12px;
     }
@@ -89,10 +88,10 @@
       display: inline-flex;
       align-items: center;
       a {
-        color: #0052D9;
+        color: var(--brand-main);
         text-decoration: none;
         &:hover {
-          color: #366EF4;
+          text-decoration: underline;
         }
       }
     }
@@ -100,7 +99,7 @@
     .divided {
       width: 1px;
       height: 10px;
-      background: #0052D9;
+      background: var(--brand-main);
       opacity: 0.2;
       margin: 0 8px
     }

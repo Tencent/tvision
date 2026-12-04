@@ -1,6 +1,6 @@
 import siteConfig from './site.config.mjs'
 import tchartRoutes from './tchart'
-import { isInternalHost } from '@/tvision-site-components/utils'
+import { getSiteNavigation } from '@/tvision-site-components/config/navigation'
 
 function getDocsRoutes (docs) {
   let docsRoutes = []
@@ -24,16 +24,16 @@ function getDocsRoutes (docs) {
 }
 
 // 内部站点保留品牌首页；外部站点根路径直接进入图表库
-const homeRoute = isInternalHost()
-  ? {
-    path: '/',
-    name: 'home',
+const { home } = getSiteNavigation(location.hostname, import.meta.env.VITE_INTERNAL_HOSTS)
+const homeRoute = home.redirect
+  ? home
+  : {
+    ...home,
     meta: {
       documentTitle: 'TVision - 开源的企业级设计体系'
     },
     component: () => import('@/pages/home/index.vue')
   }
-  : { path: '/', redirect: '/tchart/chart/overview' }
 
 const routes = [
   homeRoute,

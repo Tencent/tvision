@@ -18,6 +18,16 @@ pnpm dev:site
 
 `pnpm build:site` 默认使用 `production`。预览图统一存放在 `site/public/examples/<分类>/images/`，开发和构建直接使用这份资源。
 
+## 站点导航回归测试
+
+导航逻辑测试随仓库根目录的 `pnpm test` 运行。只跑这一项时使用：
+
+```sh
+pnpm test --runTestsByPath tests/ut/site/chartNavigation.test.ts
+```
+
+测试直接检查 WOA 域名对应的导航配置和首页路由，无需启动站点或浏览器。
+
 ## 图表示例
 
 示例按图表类别和名称存放，例如 `site/src/demos/line/basic-line/`。
