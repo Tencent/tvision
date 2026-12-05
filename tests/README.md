@@ -1,0 +1,26 @@
+# TVision 测试规范
+
+测试文件放在所属子项目的 `packages/<包名>/tests/` 下，按源码模块组织并使用 `*.test.ts` 命名。核心包维护图表、事件和绘图测试，React 与 Vue 封装分别维护自己的生命周期测试。站点导航测试位于 `site/tests/`。供多个用例使用的静态数据放在该包的 `tests/fixtures/`，避免依赖站点示例路径。
+
+## 运行测试
+
+在仓库根目录使用 Node.js 22.12+ 和 pnpm。
+
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm test` | 一次性运行全部测试项目 |
+| `pnpm test --project tvision-charts-react` | 只运行指定子项目，可替换为 `tvision-charts`、`tvision-charts-vue-next` 或 `tvision-site` |
+| `pnpm test:watch` | 开发时监听文件变化 |
+| `pnpm test:typecheck` | 检查测试、配置和导入源码的类型 |
+| `pnpm test:lint` | 检查各子项目的测试代码 |
+| `pnpm test:coverage` | 运行全部用例并在根目录 `coverage/` 生成覆盖率报告 |
+
+CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-charts/src/**/*.ts` 的覆盖率。在本地运行 `pnpm test:coverage` 后，可在终端或 `coverage/index.html` 查看结果。Vitest 禁止提交带 `.only` 的用例。
+
+## 编写用例
+
+- 显式从 `vitest` 导入测试 API。默认使用 Node，需要 DOM 或依赖在加载时访问浏览器全局对象时，在文件首行添加 `// @vitest-environment jsdom`。
+- 用「场景 + 预期行为」命名。优先断言公开输出、事件和生命周期。多个输入共享同一行为时用 `it.each`，浮点断言显式指定精度。
+- 每个用例独立创建自己的状态和 DOM 容器，在钩子中卸载组件、销毁实例并恢复 spy。按需用 `vi.useFakeTimers()` 推进计时，在清理阶段调用 `vi.useRealTimers()`。
+- Canvas mock 只实现当前测试需要的 API。需要验证像素、字体度量、DPR 或真实浏览器布局时，使用 Vitest Browser Mode 与 Playwright。
+- 修复 bug 时，补一条能够复现问题的用例。异步操作应等待可观察的结果，例如 Vue 的 `nextTick()` 或可控计时器。

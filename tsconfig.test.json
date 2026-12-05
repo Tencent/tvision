@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "target": "ES2022",
+    "useDefineForClassFields": false,
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "paths": {
+      "src/*": ["./packages/tvision-charts/src/*"],
+      "tvision-charts": ["./packages/tvision-charts/src/index.ts"],
+      "tvision-charts/dist/types/export/*": ["./packages/tvision-charts/src/export/*"]
+    }
+  },
+  "include": ["packages/*/tests/**/*.ts", "site/tests/**/*.ts", "vitest.config.mts"]
+}
