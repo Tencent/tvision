@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint --resolve-plugins-relative-to . --ext .vue,.js,.ts,.tsx ./src",
+    "lint": "eslint --ignore-pattern \"**/__tests__/**\" --resolve-plugins-relative-to . --ext .vue,.js,.ts,.tsx ./src",
     "lint:fix": "pnpm run lint --fix",
     "stylelint": "stylelint \"src/**/*.less\"",
     "stylelint:fix": "pnpm stylelint --fix"

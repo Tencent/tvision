@@ -12,5 +12,11 @@
       "tvision-charts/dist/types/export/*": ["./packages/tvision-charts/src/export/*"]
     }
   },
-  "include": ["packages/*/tests/**/*.ts", "site/tests/**/*.ts", "vitest.config.mts"]
+  "include": [
+    "packages/*/src/**/__tests__/**/*.ts",
+    "packages/*/tests/**/*.ts",
+    "site/src/**/__tests__/**/*.ts",
+    "site/tests/**/*.ts",
+    "vitest.config.mts"
+  ]
 }
