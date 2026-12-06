@@ -1,5 +1,6 @@
 import Chart from '../../packages/tvision-charts/src/chart';
 import { stress } from './scenarios.mjs';
+import { segmentExperiment } from './segmented-line.mjs';
 
 const fixture = stress['line-1000000-unsampled'];
 const container = document.getElementById('chart');
@@ -22,6 +23,14 @@ function pixels(canvas) {
   return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
 }
 
+function encodePixels(data) {
+  let bytes = '';
+  for (let offset = 0; offset < data.length; offset += 8192) {
+    bytes += String.fromCharCode(...data.subarray(offset, offset + 8192));
+  }
+  return btoa(bytes);
+}
+
 async function fingerprint({ width, height, data }) {
   const buffer = await crypto.subtle.digest('SHA-256', data);
   return { width, height, sha256: Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('') };
@@ -37,11 +46,13 @@ async function measureDraw(chart, phase, action) {
   chart.draw = function (...args) {
     if (result || !chart.dataContainer.isDirty()) return original.apply(this, args);
     mark(phase, 'drawStart');
+    segmentExperiment.batches = [];
     const drawStart = performance.now();
     const returned = original.apply(this, args);
     const drawn = performance.now();
     drawMs += drawn - drawStart;
-    mark(phase, 'drawEnd', { drawMs });
+    const segments = segmentExperiment.batches;
+    mark(phase, 'drawEnd', { drawMs, segments });
     mark(phase, 'pixelStart');
     const pixelStart = performance.now();
     middle = pixels(chart.middleCanvas);
@@ -50,7 +61,7 @@ async function measureDraw(chart, phase, action) {
     pixelValidationMs += validated - pixelStart;
     mark(phase, 'pixelEnd', { pixelValidationMs, colored });
     if (colored >= 16) {
-      result = { drawMs, drawingReturnedMs: drawn - started, pixelValidationMs, validatedMs: validated - started, colored };
+      result = { drawMs, drawingReturnedMs: drawn - started, pixelValidationMs, validatedMs: validated - started, colored, segments };
     }
     return returned;
   };
@@ -67,26 +78,29 @@ async function measureDraw(chart, phase, action) {
     ]);
     await frame();
     mark(phase, 'complete', result);
-    return { ...result, layers };
+    return { ...result, layers, rgba: encodePixels(middle.data) };
   } finally {
     chart.draw = original;
   }
 }
 
-window.runOfflineCanvasAB = async useOfflineCanvas => {
+window.runOfflineCanvasAB = async segmented => {
+  segmentExperiment.enabled = segmented;
   const started = performance.now();
-  const options = { ...fixture.options(), animation: false, useOfflineCanvas };
+  const options = { ...fixture.options(), animation: false, useOfflineCanvas: true };
   if (options.series[0].sampling !== false || options.series[0].data.length !== 1_000_000) throw new Error('Unexpected fixture');
   const dataMs = performance.now() - started;
   const chart = new Chart(fixture.type, container);
   try {
     const first = await measureDraw(chart, 'first', () => {
       chart.setOption(options, 'tvision');
-      if (chart.optionManager.getFromOption('useOfflineCanvas') !== useOfflineCanvas) throw new Error('Canvas mode was not applied');
+      if (chart.optionManager.getFromOption('useOfflineCanvas') !== true) throw new Error('Canvas mode was not applied');
     });
     fixture.verify(chart);
     const zoom = await measureDraw(chart, 'zoom', () => fixture.interact(chart));
     fixture.verifyInteraction(chart);
+    if (segmented && (!first.segments.some(batch => batch.vertices === 1_000_000 && batch.strokes > 1)
+      || !zoom.segments.some(batch => batch.strokes > 1))) throw new Error('The unsampled path was not segmented in both phases');
     if (first.layers[1].sha256 === zoom.layers[1].sha256) throw new Error('Zoom did not change the chart pixels');
     return { dataMs, first, zoom };
   } finally {

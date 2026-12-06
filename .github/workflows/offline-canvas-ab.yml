@@ -1,8 +1,8 @@
-name: Offline Canvas A/B
+name: Segmented line A/B
 
 on:
   push:
-    branches: [diagnostics/offline-canvas-ab]
+    branches: [diagnostics/segmented-line-ab]
 
 permissions:
   contents: read
@@ -25,11 +25,11 @@ jobs:
         run: |
           pnpm exec playwright-core install --with-deps chromium
           echo "PERF_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
-      - name: Run both Canvas modes on this runner
+      - name: Run original and segmented drawing on this runner
         run: node tests/performance/offline-canvas-ab.mjs
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: offline-canvas-ab
-          path: test-results/offline-canvas-ab/
+          name: segmented-line-ab
+          path: test-results/segmented-line-ab/
           if-no-files-found: error
