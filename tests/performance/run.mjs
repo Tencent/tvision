@@ -87,7 +87,8 @@ function reportMarkdown(report, baseline, previous) {
       const delta = Number.isFinite(previousMs) && previousMs > 0
         ? `${((ms / previousMs - 1) * 100).toFixed(1)}%` : '—';
       const fixed = baseline?.scenarios[id]?.median[key];
-      const state = result.regressions.includes(key) ? '回退' : !gate.has(key) ? '观察' : '通过';
+      const checked = gate.has(key) && Number.isFinite(fixed);
+      const state = result.regressions.includes(key) ? '回退' : checked ? '通过' : '观察';
       lines.push(`| ${id} | ${metricLabels[key]} | ${formatMs(fixed)} | ${formatMs(previousMs)} | ${formatMs(ms)} | ${delta} | ${state} |`);
     }
   }
