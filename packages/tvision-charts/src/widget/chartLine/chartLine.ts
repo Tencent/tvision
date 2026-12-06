@@ -1629,6 +1629,9 @@ export default class ChartLine extends Pipeline implements ElementUI {
     } else if (DASH_CONFIG[this.lineStyle.type]) {
       dashArray = DASH_CONFIG[this.lineStyle.type];
     }
+    const coordinate = this.getCoordinateInner();
+    const thresholdObj = getByPath(coordinate, ['thresholdMap', this.xAxisIndex, this.yAxisIndex]);
+    const segmentLargePaths = !this.isOptimization() && !this.smooth && !thresholdObj;
     const innerDraw = (ctx, color) => {
       // visualMap 分色（位置型 LinearGradient 方案）需要 pieces + dimension + outOfRange 色
       const vmForDraw = this.isVisualMap ? this.optionManager.getFromOption('visualMap') : null;
@@ -1655,6 +1658,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
               dimensionForDraw,
               outOfRangeForDraw,
               this.startIndex,
+              segmentLargePaths,
             );
           } else {
             drawBezierCurveByPointInfoSkipNull(
@@ -1681,9 +1685,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
         drawStepLines(ctx, pointInfoList, color, this.lineWidth, coordinateRect);
       }
     };
-    const coordinate = this.getCoordinateInner();
     let hasDrawThreshold = false;
-    const thresholdObj = getByPath(coordinate, ['thresholdMap', this.xAxisIndex, this.yAxisIndex]);
 
     const offset = this.lineWidth / 2;
 

@@ -26,6 +26,7 @@ import {
 } from './commonUtil';
 import { BORDER_BOTTOM_LEFT_RADIUS_STR, BORDER_BOTTOM_RIGHT_RADIUS_STR, BORDER_TOP_LEFT_RADIUS_STR, BORDER_TOP_RIGHT_RADIUS_STR, BubblePosition, DASH_CONFIG, DEFAULT_FONT_FAMILY, Direction, HorizontalAlign, TEXT_BORDER_TYPE, VerticalAlign } from './constant';
 import { Matrix, pointMultiplyMatrix } from './matrixUtil';
+import { drawSegmentedLine } from './segmentedLine';
 import { computeBorderRadius } from './styleMergeUtil';
 import { colorMap } from './styleUtil';
 import { distance, getPerpendicularVector, scale, vector, vectorAdd, vectorSub } from './vectorUtil';
@@ -428,6 +429,7 @@ export function drawLinesByPointInfoSkipNull(
   dimension?: number,
   outOfRangeColor?: string,
   startIndex = 0,
+  segmentLargePaths = false,
 ) {
   let list: any = [];
   const listArray: any = [];
@@ -488,6 +490,10 @@ export function drawLinesByPointInfoSkipNull(
         drawLinesByPointInfo(ctx, newList, color, lineWidth, lineDash, validRect, opacity, symbol, isVisualMap, pieces, matrix, dimension, outOfRangeColor, startIndex);
       }
     }
+    if (segmentLargePaths && !lineDash && !symbol && !isVisualMap && typeof color === 'string'
+      && drawSegmentedLine(ctx, list, lineWidth, validRect, (points, clip) => {
+        drawLinesByPointInfo(ctx, points, color, lineWidth, null, clip, opacity);
+      })) continue;
     drawLinesByPointInfo(ctx, list, color, lineWidth, lineDash, validRect, opacity, symbol, isVisualMap, pieces, matrix, dimension, outOfRangeColor, startIndex);
   }
 }
