@@ -31,6 +31,7 @@ timed(Chart.prototype, 'setOption', 'configuration');
 timed(Chart.prototype, 'draw', () => phase + '.canvas', chart => chart.dataContainer.isDirty());
 timed(Chart.prototype, 'refreshPipeline', () => phase + '.pipeline');
 timed(ChartLine.prototype, 'draw', () => phase + '.lineDraw');
+timed(ChartLine.prototype, 'drawAfter', () => phase + '.lineOverlays');
 const drawLine = ChartLine.prototype.draw;
 ChartLine.prototype.draw = function (...args) {
   activeLineDraw = active;
@@ -41,6 +42,7 @@ ChartLine.prototype.draw = function (...args) {
   }
 };
 timed(CanvasRenderingContext2D.prototype, 'stroke', () => phase + '.lineStroke', () => activeLineDraw);
+timed(CanvasRenderingContext2D.prototype, 'drawImage', () => phase + '.canvasComposite');
 timed(CanvasRenderingContext2D.prototype, 'getImageData', () => phase + '.pixelReadback');
 const changeProgress = Chart.prototype.changeProgress;
 Chart.prototype.changeProgress = function (...args) {
