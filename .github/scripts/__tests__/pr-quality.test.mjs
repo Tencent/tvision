@@ -1,0 +1,188 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { compatiblePerformance, marker, renderQualityComment } from '../pr-quality-report.mjs';
+import { publishQualityComment } from '../publish-pr-quality.mjs';
+
+const profile = { chrome: 'test', arch: 'arm64' };
+const meta = { sha: 'a'.repeat(40), runNumber: 7, attempt: 1, runUrl: 'https://github.com/Tencent/tvision/actions/runs/22' };
+const statuses = { coverage: 'failure', representative: 'failure', stress: 'skipped' };
+const coverage = value => ({
+  coverage: { overall: { lines: { covered: value, total: 100 } }, rows: [
+    { component: 'widget/chartLine', 'line coverage': `${value}.00%`, status: 'open' },
+  ] },
+  tests: { total: 3, passed: 2, failed: 1 },
+});
+const performance = value => ({
+  profile, scenarios: { line: { median: { firstDrawMs: value }, regressions: ['firstDrawMs'] } },
+});
+
+test('failure still shows measurements, comparison, gaps and skipped stress', () => {
+  const comment = renderQualityComment({
+    current: { coverage: coverage(70), representative: performance(120) },
+    previous: { coverage: coverage(80), representative: performance(100) },
+    statuses, meta,
+  });
+  assert.match(comment, /80\.00% \| 70\.00% \| -10\.00 pp/);
+  assert.match(comment, /100\.00 ms \| 120\.00 ms \| \+20\.00% \| ❌/);
+  assert.match(comment, /1 个意外失败/);
+  assert.match(comment, /本次未运行/);
+});
+
+test('missing reports and incompatible browser profiles show no fabricated comparison', () => {
+  const now = performance(120);
+  const before = { ...performance(100), profile: { chrome: 'older', arch: 'arm64' } };
+  assert.equal(compatiblePerformance(before, now), false);
+  const comment = renderQualityComment({
+    current: { representative: { ...now, scenarios: {
+      ...now.scenarios, 'bad|key': { median: { firstDrawMs: 42 } },
+      error: { error: '<script>not Markdown</script>' },
+    } } },
+    previous: { representative: before }, statuses, meta,
+  });
+  assert.match(comment, /未生成可读覆盖率/);
+  assert.match(comment, /没有同采样配置/);
+  assert.doesNotMatch(comment, /100\.00 ms|bad\|key|<script>/);
+});
+
+function fakeGitHub({ comment, sha = meta.sha } = {}) {
+  const calls = [];
+  const repository = { id: 2 };
+  const pr = {
+    number: 15, state: 'open', base: { ref: 'develop', repo: repository },
+    head: { ref: 'feature', sha, repo: { id: 3 } },
+  };
+  const run = {
+    event: 'pull_request', id: 22, run_attempt: 1, run_number: 7, workflow_id: 11,
+    head_sha: meta.sha, head_branch: 'feature', head_repository: { id: 3, owner: { login: 'fork-owner' } },
+    pull_requests: [],
+  };
+  const rest = {
+    pulls: { list: async () => [pr], get: async () => ({ data: pr }) },
+    actions: {
+      listJobsForWorkflowRunAttempt: async () => [{ name: 'Unit tests', conclusion: 'failure' }],
+      listWorkflowRuns: async () => ({ data: { workflow_runs: [] } }),
+      listWorkflowRunArtifacts: async () => [],
+    },
+    issues: {
+      listComments: () => [],
+      updateComment: async payload => { calls.push({ method: 'update', ...payload }); },
+      createComment: async payload => { calls.push({ method: 'create', ...payload }); },
+    },
+  };
+  const paginate = (...args) => args[0](args[1]);
+  paginate.iterator = async function* () { yield { data: comment ? [comment] : [] }; };
+  const context = { repo: { owner: 'Tencent', repo: 'tvision' }, serverUrl: 'https://github.com', payload: { repository, workflow_run: run } };
+  return { calls, context, github: { rest, paginate }, log: { notice() {}, warning() {} } };
+}
+
+test('publisher creates once, updates its bot comment and skips stale runs', async () => {
+  for (const [config, expected] of [
+    [{}, 'create'],
+    [{ comment: { id: 123, user: { login: 'github-actions[bot]' }, body: marker } }, 'update'],
+    [{ comment: { id: 123, user: { login: 'github-actions[bot]' }, body: `${marker}\n<!-- quality-run:8:1 -->` } }, undefined],
+    [{ sha: 'b'.repeat(40) }, undefined],
+  ]) {
+    const { calls, context, github, log } = fakeGitHub(config);
+    await publishQualityComment(github, context, log);
+    assert.equal(calls[0]?.method, expected);
+    assert.equal(calls.length, expected ? 1 : 0);
+    if (expected) assert.match(calls[0].body, /本次未生成可读覆盖率/);
+  }
+});
+
+test('publisher compares the two specific runs and renders partial results from a failing run', async () => {
+  const { calls, context, github, log } = fakeGitHub();
+  const check = github.rest.actions;
+  check.listWorkflowRuns = async args => {
+    assert.equal(args.branch, 'develop');
+    assert.equal(args.event, 'push');
+    assert.equal(args.status, 'success');
+    return { data: { workflow_runs: [{ id: 20 }] } };
+  };
+  const folder = mkdtempSync(join(tmpdir(), 'quality-archives-'));
+  try {
+    const archives = new Map();
+    for (const [run, report] of [[20, coverage(80)], [22, coverage(70)]]) {
+      writeFileSync(join(folder, 'coverage.json'), JSON.stringify(report));
+      execFileSync('zip', ['-q', `${run}.zip`, 'coverage.json'], { cwd: folder });
+      archives.set(run, readFileSync(join(folder, `${run}.zip`)));
+    }
+    check.listWorkflowRunArtifacts = async ({ run_id }) => [{
+      name: 'quality-coverage-summary', id: run_id, size_in_bytes: archives.get(run_id).length,
+    }];
+    check.downloadArtifact = async ({ artifact_id }) => ({ data: archives.get(artifact_id) });
+    await publishQualityComment(github, context, log);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].body, /actions\/runs\/20/);
+    assert.match(calls[0].body, /80\.00% \| 70\.00% \| -10\.00 pp/);
+    assert.match(calls[0].body, /1 个意外失败/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('default view shows only increases and decreases, with unchanged or incomparable data folded', () => {
+  const currentCoverage = coverage(85);
+  const previousCoverage = coverage(80);
+  currentCoverage.coverage.rows[0].status = 'met';
+  for (const [input, rows] of [
+    [currentCoverage, [
+      { component: 'widget/chartBar', 'line coverage': '94.00%', status: 'met' },
+      { component: 'widget/chartTopo', 'line coverage': '75.00%', status: 'open' },
+      { component: 'widget/chartRadar', 'line coverage': '92.00%', status: 'met' },
+    ]],
+    [previousCoverage, [
+      { component: 'widget/chartBar', 'line coverage': '94.00%', status: 'met' },
+      { component: 'widget/chartTopo', 'line coverage': '76.00%', status: 'open' },
+    ]],
+  ]) input.coverage.rows.push(...rows);
+  const currentPerformance = performance(90);
+  const previousPerformance = performance(100);
+  currentPerformance.scenarios.same = { median: { drawMs: 2.001 } };
+  previousPerformance.scenarios.same = { median: { drawMs: 2 } };
+
+  const comment = renderQualityComment({
+    current: { coverage: currentCoverage, representative: currentPerformance },
+    previous: { coverage: previousCoverage, representative: previousPerformance },
+    statuses, meta,
+  });
+  const start = comment.indexOf('<details>');
+  const summary = comment.slice(0, start);
+  const tables = comment.slice(start);
+
+  assert.deepEqual(summary.match(/^### .+/gm), ['### 测试覆盖率', '### 浏览器性能']);
+  assert.match(summary, /```diff/);
+  assert.match(summary, /^\+\+ 全仓行覆盖率  80\.00% → 85\.00% \(\+5\.00 pp\)$/m);
+  assert.match(summary, /^-- widget\/chartTopo  76\.00% → 75\.00% \(-1\.00 pp\)$/m);
+  assert.match(summary, /^-- line · 首次绘制  100\.00 ms → 90\.00 ms \(-10\.00%\)$/m);
+  assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|same · Canvas/);
+  assert.doesNotMatch(tables, /<details open/);
+  assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| 0\.00 pp \| ✅/);
+  assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| -1\.00 pp \| ❌/);
+  assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| — \| ✅/);
+  assert.match(tables, /same` \| Canvas 绘制 \| 2\.00 ms \| 2\.00 ms \| 0\.00%/);
+});
+
+test('both performance tables distinguish checked metrics from observations and errors', () => {
+  const measured = {
+    profile, baselineAt: '2026-12-06T00:00:00Z', scenarios: {
+      tested: { median: { firstDrawMs: 75, drawMs: 2, dataMs: 20 }, checked: ['firstDrawMs'], regressions: [] },
+      broken: { error: 'no pixels' },
+    },
+  };
+  const comment = renderQualityComment({
+    current: { representative: measured, stress: measured }, previous: {},
+    statuses: { ...statuses, stress: 'success' }, meta,
+  });
+  for (const name of ['各组件性能明细', '浏览器压测明细']) {
+    const table = comment.split(`<details><summary>${name}</summary>`)[1].split('</details>')[0];
+    assert.match(table, /首次绘制 \| — \| 75\.00 ms \| — \| ✅/);
+    assert.match(table, /Canvas 绘制 \| — \| 2\.00 ms \| — \| ℹ️/);
+    assert.match(table, /准备数据 \| — \| 20\.00 ms \| — \| ℹ️/);
+    assert.match(table, /场景失败 \| — \| — \| — \| ❌/);
+  }
+});
