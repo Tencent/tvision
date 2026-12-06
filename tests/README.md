@@ -64,7 +64,7 @@ CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-c
 
 ## PR 测试与性能评论
 
-CI 的覆盖率和浏览器性能在独立 job 中并行运行，包体积压缩检查也可以在独立 runner 上并行。浏览器 job 内的代表场景与压力场景顺序执行，本地 `pnpm test:report` 也顺序执行。代表场景每次 PR 都运行；用 `performance:stress` 标签启用 PR 压测，`develop` 的推送 CI 会采集两组历史数据。
+CI 的覆盖率和浏览器性能在独立 job 中并行运行，包体积压缩检查也可以在独立 runner 上并行。浏览器 job 内的代表场景与压力场景顺序执行，本地 `pnpm test:report` 也顺序执行。每次 PR 都自动跑代表场景并查找匹配的固定基准。用 `performance:stress` 标签启用 PR 压测，`develop` 的推送 CI 会采集两组历史数据。每次浏览器采样由 Node.js 进程执行 30 秒超时，页面主线程卡顿时也能按时记为失败。
 
 评论分为覆盖率和浏览器性能两部分，默认仅列出可比较且有变化的数值，差异用 `diff` 块的 `++` 或 `--` 标记。组件覆盖率目标和性能全量明细默认折叠。性能结果用 ✅ 表示通过门槛、❌ 表示回退或场景失败，ℹ️ 表示仅记录。性能经浏览器版本、系统、CPU、采样配置和夹具指纹校验后才对比。没有同环境数据时显示缺失，Istanbul HTML、Vitest JSON 和浏览器原始采样可通过运行链接下载。
 
@@ -74,4 +74,4 @@ CI 的覆盖率和浏览器性能在独立 job 中并行运行，包体积压缩
 
 首版基准取自 PR #30 的 18 个代表场景和 4 个完成采样的压测场景，环境为 AMD EPYC 9V45、Chromium 145.0.7632.6。百万点无采样折线在该运行中超时，报告未生成中位数，待同环境成功采样后补录。原始报告保留了每次采样。[基准来源 CI](https://github.com/Tencent/tvision/actions/runs/47651413013)
 
-PR 加上 `performance:diagnostic` 标签时，浏览器 job 仅运行百万点无采样折线诊断。附件中的 `timeline.jsonl` 记录浏览器阶段、每秒 Chromium 进程 CPU 与 RSS、runner 可用内存和 cgroup 计数。CPU 的 100% 表示占满一个逻辑核，单个进程 RSS 可能包含共享内存。诊断有 90 秒宿主侧时限，超时也保留已采集的记录。诊断结果无需更新固定基准。
+Linux 上可手动执行 `pnpm test:perf --diagnose`，单独诊断百万点无采样折线。输出目录 `test-results/ci/diagnostic/` 中的 `timeline.jsonl` 记录浏览器阶段、每秒 Chromium 进程 CPU 与 RSS、可用内存和 cgroup 计数。CPU 的 100% 表示占满一个逻辑核，单个进程 RSS 可能包含共享内存。诊断有 90 秒宿主侧时限，超时仍保留采集记录。

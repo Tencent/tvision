@@ -98,19 +98,19 @@ function reportMarkdown(report, baseline, previous) {
 }
 
 async function measureScenario(page, id) {
-  const run = () => page.evaluate(async scenario => {
+  const run = async () => {
     let timer;
     try {
       return await Promise.race([
-        window.runRenderBenchmark(scenario),
+        page.evaluate(scenario => window.runRenderBenchmark(scenario), id),
         new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error('浏览器场景超时')), 30_000);
+          timer = setTimeout(() => reject(new Error('浏览器场景超过 30 秒')), 30_000);
         }),
       ]);
     } finally {
       clearTimeout(timer);
     }
-  }, id);
+  };
   for (let i = 0; i < (values.stress ? 1 : 2); i++) await run();
   const measured = [];
   for (let i = 0; i < samples; i++) measured.push(await run());

@@ -153,12 +153,7 @@ export function renderQualityComment({ current, previous, statuses: jobStatuses,
   const details = [];
   coverageSection(lines, details, current.coverage, previous.coverage, jobStatuses.coverage);
   lines.push('### 浏览器性能', '');
-  if (jobStatuses.diagnostic && jobStatuses.diagnostic !== 'skipped') {
-    lines.push(`**百万点无采样折线诊断 · ${statuses[jobStatuses.diagnostic] ?? '无结果'}**`, '',
-      '本次仅运行该场景的诊断，阶段和资源占用见运行附件。', '');
-  } else {
-    performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
-    performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
-  }
+  performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
+  performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
   return lines.concat(details).join('\n');
 }

@@ -59,12 +59,10 @@ function getJobStatuses(jobs) {
   const performance = jobs.find(job => job.name === 'Browser performance');
   const representative = performance?.steps?.find(step => step.name === 'Representative scenarios')?.conclusion;
   const stress = performance?.steps?.find(step => step.name === 'Stress scenarios')?.conclusion;
-  const diagnostic = performance?.steps?.find(step => step.name === 'Diagnose unsampled million-point line')?.conclusion;
   return {
     coverage: unit?.conclusion,
-    representative: representative === 'skipped' && diagnostic === 'skipped' ? performance?.conclusion : representative ?? performance?.conclusion,
+    representative: representative && representative !== 'skipped' ? representative : performance?.conclusion,
     stress: stress ?? (performance?.conclusion === 'skipped' ? 'skipped' : undefined),
-    diagnostic,
   };
 }
 
