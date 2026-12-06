@@ -92,25 +92,26 @@ export async function publishQualityComment(github, context, log) {
   const historical = history[0];
   const runBase = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/`;
   const runUrl = item => `${runBase}${item.id}/attempts/${item.run_attempt ?? 1}`;
-  const [current, previous] = await Promise.all([
+  const [current, targetReports] = await Promise.all([
     readReports(github, repo, run, log),
     readReports(github, repo, historical, log),
   ]);
-  if (historical) previous.runUrl = runUrl(historical);
+  let previous = targetReports;
+  if (Object.keys(targetReports).length) previous.runUrl = runUrl(historical);
 
-  if (run.run_attempt > 1 && !previous.runUrl && run.head_repository.id === repository.id) {
-    const prior = { ...run, run_attempt: run.run_attempt - 1 };
-    const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-      ...repo, run_id: run.id, attempt_number: prior.run_attempt,
+  // A full rerun removes the preceding attempt's artifacts. Use a separate
+  // successful workflow run, whose artifacts retain their own run ID.
+  if (!previous.runUrl && run.head_repository.id === repository.id) {
+    const { data: { workflow_runs: priorRuns } } = await github.rest.actions.listWorkflowRuns({
+      ...repo, workflow_id: run.workflow_id, branch: pr.head.ref, event: 'pull_request', status: 'success', per_page: 10,
     });
-    const priorStatuses = getJobStatuses(jobs);
-    const reports = await readReports(github, repo, prior, log);
-    for (const kind of Object.keys(artifacts)) {
-      if (priorStatuses[kind] === 'success' && reports[kind]) previous[kind] = reports[kind];
-    }
-    if (Object.keys(previous).length) {
-      previous.runUrl = runUrl(prior);
-      previous.runLabel = '本 PR 同一提交的上一次通过结果';
+    for (const prior of priorRuns) {
+      if (prior.run_number >= run.run_number || prior.head_repository?.id !== repository.id
+        || !prior.pull_requests?.some(reference => reference.number === pr.number && reference.base?.ref === pr.base.ref)) continue;
+      const reports = await readReports(github, repo, prior, log);
+      if (!Object.keys(reports).length) continue;
+      previous = { ...reports, runUrl: runUrl(prior), runLabel: '本 PR 上一次通过的运行' };
+      break;
     }
   }
   const expected = { ...repo, pull_number: pr.number };

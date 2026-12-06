@@ -120,6 +120,38 @@ test('publisher compares the two specific runs and renders partial results from 
     assert.match(calls[0].body, /actions\/runs\/20/);
     assert.match(calls[0].body, /80\.00% \| 70\.00% \| -10\.00 pp/);
     assert.match(calls[0].body, /1 个意外失败/);
+
+    const { repository, workflow_run: run } = context.payload;
+    const [pr] = await github.rest.pulls.list();
+    pr.head.repo = repository;
+    run.head_repository.id = repository.id;
+    run.run_attempt = 2;
+    calls.length = 0;
+    const samePr = { number: pr.number, base: { ref: pr.base.ref } };
+    check.listWorkflowRuns = async ({ event, branch }) => {
+      if (event === 'push') {
+        assert.equal(branch, pr.base.ref);
+        return { data: { workflow_runs: [{ id: 19 }] } };
+      }
+      assert.equal(event, 'pull_request');
+      assert.equal(branch, pr.head.ref);
+      return { data: { workflow_runs: [
+        { ...run, pull_requests: [samePr] },
+        { ...run, id: 21, run_number: 6, pull_requests: [{ ...samePr, number: 99 }] },
+        { ...run, id: 20, run_number: 5, run_attempt: 3, pull_requests: [samePr] },
+      ] } };
+    };
+    check.listWorkflowRunArtifacts = async ({ run_id }) => {
+      assert.notEqual(run_id, 21);
+      const attempt = { 20: 3, 22: 2 }[run_id];
+      return archives.has(run_id) ? [{
+        name: `quality-coverage-summary-${attempt}`, id: run_id, size_in_bytes: archives.get(run_id).length,
+      }] : [];
+    };
+    await publishQualityComment(github, context, log);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].body, /本 PR 上一次通过的运行.*actions\/runs\/20\/attempts\/3/);
+    assert.match(calls[0].body, /80\.00% \| 70\.00% \| -10\.00 pp/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
