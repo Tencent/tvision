@@ -22,18 +22,20 @@ describe('大规模实线分段绘制', () => {
     const draw = vi.fn();
     const clip = { x: 0.5, y: 1, width: 11, height: 3 };
     expect(drawSegmentedLine(context(), points, 1, clip, draw)).toBe(true);
-    expect(draw.mock.calls.map(([, rect]) => rect)).toEqual([
-      { x: 0.5, y: 1, width: 3.5, height: 3 },
-      { x: 4, y: 1, width: 4, height: 3 },
-      { x: 8, y: 1, width: 3.5, height: 3 },
-    ]);
-    const [left, middle, right] = draw.mock.calls.map(([segment]) => segment as PointInfo[]);
-    expect(left.at(-1).point.x).toBeGreaterThan(4);
-    expect(middle[0].point.x).toBeLessThan(4);
-    expect(middle.at(-1).point.x).toBeGreaterThan(8);
-    expect(right[0].point.x).toBeLessThan(8);
-    expect(left[0]).toBe(points[0]);
-    expect(right.at(-1)).toBe(points.at(-1));
+    const clips = draw.mock.calls.map(([, bounds]) => bounds);
+    expect(clips).toHaveLength(12);
+    expect(clips[0]).toEqual({ x: 0.5, y: 1, width: 0.5, height: 3 });
+    expect(clips.at(-1)).toEqual({ x: 11, y: 1, width: 0.5, height: 3 });
+    const paths = draw.mock.calls.map(([segment]) => segment as PointInfo[]);
+    for (let index = 1; index < clips.length; index++) {
+      const seam = clips[index].x;
+      expect(seam).toBe(index);
+      expect(clips[index - 1].x + clips[index - 1].width).toBe(seam);
+      expect(paths[index - 1].at(-1).point.x).toBeGreaterThan(seam);
+      expect(paths[index][0].point.x).toBeLessThan(seam);
+    }
+    expect(paths[0][0]).toBe(points[0]);
+    expect(paths.at(-1).at(-1)).toBe(points.at(-1));
   });
 
   it('保留小路径、非单调坐标和复杂合成的原有绘制路径', () => {
