@@ -1,10 +1,12 @@
 import Chart from '../../packages/tvision-charts/src/chart';
+import ChartLine from '../../packages/tvision-charts/src/widget/chartLine/chartLine';
 import { stress } from './scenarios.mjs';
 import './browser.mjs';
 
 const id = 'line-1000000-unsampled';
 let phase = 'firstDraw';
 let active = false;
+let activeLineDraw = false;
 const report = (stage, state, elapsedMs) => console.info('TVISION_DIAGNOSTIC ' + JSON.stringify({
   stage, state, elapsedMs, browserMs: performance.now(),
 }));
@@ -27,6 +29,18 @@ function timed(target, method, stage, enabled = () => true) {
 timed(stress[id], 'options', 'dataPreparation');
 timed(Chart.prototype, 'setOption', 'configuration');
 timed(Chart.prototype, 'draw', () => phase + '.canvas', chart => chart.dataContainer.isDirty());
+timed(Chart.prototype, 'refreshPipeline', () => phase + '.pipeline');
+timed(ChartLine.prototype, 'draw', () => phase + '.lineDraw');
+const drawLine = ChartLine.prototype.draw;
+ChartLine.prototype.draw = function (...args) {
+  activeLineDraw = active;
+  try {
+    return drawLine.apply(this, args);
+  } finally {
+    activeLineDraw = false;
+  }
+};
+timed(CanvasRenderingContext2D.prototype, 'stroke', () => phase + '.lineStroke', () => activeLineDraw);
 timed(CanvasRenderingContext2D.prototype, 'getImageData', () => phase + '.pixelReadback');
 const changeProgress = Chart.prototype.changeProgress;
 Chart.prototype.changeProgress = function (...args) {

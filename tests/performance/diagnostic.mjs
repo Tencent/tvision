@@ -29,7 +29,9 @@ async function processes(rootPid) {
   return Promise.all(tree.map(async item => {
     const cmd = await readOptional(`/proc/${item.pid}/cmdline`);
     const type = item.pid === rootPid ? 'browser' : cmd.match(/--type=([^\0 ]+)/)?.[1] ?? 'other';
-    return { ...item, type };
+    const thread = type === 'renderer' ? await readOptional(`/proc/${item.pid}/task/${item.pid}/stat`) : '';
+    const fields = thread.slice(thread.lastIndexOf(')') + 2).split(' ');
+    return { ...item, type, mainThreadTicks: thread ? Number(fields[11]) + Number(fields[12]) : null };
   }));
 }
 
@@ -41,7 +43,7 @@ export async function diagnoseLine(browser, context, url) {
   await writeFile(timeline, '');
   const start = performance.now();
   const log = (event, details) => {
-    const entry = { event, elapsedMs: Math.round(performance.now() - start), ...details };
+    const entry = { event, hostElapsedMs: Math.round(performance.now() - start), ...details };
     appendFileSync(timeline, JSON.stringify(entry) + '\n');
     if (event !== 'resources') process.stdout.write(JSON.stringify(entry) + '\n');
   };
@@ -76,16 +78,18 @@ export async function diagnoseLine(browser, context, url) {
         readOptional('/sys/fs/cgroup/cpu.stat'), readOptional('/sys/fs/cgroup/memory.events'),
       ]);
       const now = performance.now();
+      const percent = (current, before) => Number.isFinite(current) && Number.isFinite(before) && now > lastAt
+        ? Math.round((current - before) * 100_000 / (ticks * (now - lastAt))) : null;
       const browserProcesses = tree.map(item => ({
         pid: item.pid, type: item.type, rssBytes: item.rssPages * pageSize,
-        cpuPct: previous.has(item.pid) && now > lastAt
-          ? Math.round((item.ticks - previous.get(item.pid)) * 100_000 / (ticks * (now - lastAt))) : null,
+        cpuPct: percent(item.ticks, previous.get(item.pid)?.ticks),
+        mainThreadCpuPct: percent(item.mainThreadTicks, previous.get(item.pid)?.mainThreadTicks),
       }));
       log('resources', {
         browserProcesses, availableRamKiB: Number(meminfo.match(/^MemAvailable:\s+(\d+)/m)?.[1]) || null,
         cpuStat: cpuStat.trim(), memoryEvents: memoryEvents.trim(),
       });
-      previous = new Map(tree.map(item => [item.pid, item.ticks]));
+      previous = new Map(tree.map(item => [item.pid, item]));
       lastAt = now;
       await delay(1000);
     }
