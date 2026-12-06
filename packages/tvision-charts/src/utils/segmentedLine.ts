@@ -46,10 +46,11 @@ export function drawSegmentedLine(
   }
   if (points[0].point.x === previousX) return false;
 
-  // Preserve joins by including overlapping vertices. Pixel-aligned clips
-  // prevent the overlap from being blended twice.
-  const joinReach = ctx.lineJoin === 'miter' ? ctx.miterLimit : 1;
-  const padding = (lineWidth || ctx.lineWidth) * joinReach / 2 + 2 / scaleX;
+  // When both edges advance along X, a miter reaches at most half a stroke
+  // width horizontally. Square caps can extend by sqrt(2) times that distance.
+  // Pixel-aligned clips prevent the overlap from being blended twice.
+  const capReach = ctx.lineCap === 'square' ? Math.SQRT2 : 1;
+  const padding = (lineWidth || ctx.lineWidth) * capReach / 2 + 2 / scaleX;
   const rightEdge = (end - offsetX) / scaleX;
   let left = (start - offsetX) / scaleX;
   let edge = (Math.floor(start / TILE_PIXELS) + 1) * TILE_PIXELS;
