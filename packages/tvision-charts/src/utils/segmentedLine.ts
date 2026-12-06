@@ -1,7 +1,7 @@
 import type PointInfo from '../interface/pointInfo';
 import type Rect from '../interface/Rect';
 
-const MIN_SEGMENTED_POINTS = 250_000;
+export const MIN_SEGMENTED_POINTS = 250_000;
 const TILE_PIXELS = 8;
 
 function lowerBoundX(points: PointInfo[], x: number) {
