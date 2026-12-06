@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened]
   push:
     branches: [develop]
 
@@ -83,7 +83,7 @@ jobs:
         env:
           PERF_REPORT_DIR: test-results/ci/representative
       - name: Stress scenarios
-        if: ${{ !cancelled() && steps.chromium.outcome == 'success' && (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'performance:stress')) }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: pnpm test:perf --stress
         env:
           PERF_REPORT_DIR: test-results/ci/stress

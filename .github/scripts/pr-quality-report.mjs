@@ -95,7 +95,7 @@ function coverageSection(lines, details, current, before, status) {
 function performanceSection(lines, details, title, current, before, status) {
   lines.push(`**${title} · ${statuses[status] ?? '无结果'}**`, '');
   if (status === 'skipped') {
-    lines.push('本次未运行。给 PR 添加 `performance:stress` 标签可触发压力测试。', '');
+    lines.push('本次未运行。请查看 CI 步骤的状态和日志。', '');
     return;
   }
   if (!current?.scenarios || typeof current.scenarios !== 'object') {
