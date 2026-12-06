@@ -1,0 +1,35 @@
+name: Tune segmented line
+
+on:
+  push:
+    branches: [diagnostics/segmented-line-tune]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare one million unsampled points
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - name: Install the locked Chromium build
+        run: |
+          pnpm exec playwright-core install --with-deps chromium
+          echo "PERF_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: Run original and segmented drawing on this runner
+        run: node tests/performance/offline-canvas-ab.mjs
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: segmented-line-tune
+          path: test-results/segmented-line-tune/
+          if-no-files-found: error
