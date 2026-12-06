@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:perf": "node tests/performance/run.mjs",
+    "test:perf:baseline": "node tests/performance/update-baseline.mjs",
+    "test:perf:baseline:write": "node tests/performance/update-baseline.mjs --write",
     "test:report": "node tests/run-test-report.mjs",
     "test:coverage": "vitest run --coverage",
     "test:coverage:components": "node tests/report-component-coverage.mjs",

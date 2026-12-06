@@ -1,11 +1,11 @@
 import { chromium } from 'playwright-core';
 import { build } from 'vite';
-import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { gate, hash, profileKey, readJson, summarize, writeJson } from './measurements.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -23,32 +23,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 const folder = path.join(root, 'tests/performance');
 const viewport = { width: 960, height: 540 };
 const url = 'http://127.0.0.1:48764';
-const gate = new Set(['firstDrawMs', 'drawMs', 'interactionMs']);
 const threshold = { ratio: 0.15, milliseconds: 5 };
-const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 12);
-
-async function readJson(file) {
-  try {
-    return JSON.parse(await readFile(file, 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') return null;
-    throw error;
-  }
-}
-
-async function writeJson(file, value) {
-  const temporary = `${file}.${process.pid}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
-  await rename(temporary, file);
-}
-
-function summarize(runs) {
-  return Object.fromEntries(Object.keys(runs[0]).map(key => {
-    const sorted = runs.map(run => run[key]).sort((a, b) => a - b);
-    const middle = Math.floor(sorted.length / 2);
-    return [key, sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2];
-  }));
-}
 
 function regressions(baseline, current) {
   if (!baseline) return [];
@@ -150,14 +125,14 @@ async function run() {
     scenarios: [...(values.scenario ?? [])].sort(),
     fixtures: hash(JSON.stringify([entrySource, demoOptions, await readFile(path.join(folder, 'browser.mjs'), 'utf8')])),
   };
-  const profileKey = `${suite}-${hash(JSON.stringify(profile))}`;
-  const results = path.resolve(process.env.PERF_RESULTS_DIR || path.join(folder, 'results'), profileKey);
+  const key = profileKey(profile);
+  const results = path.resolve(process.env.PERF_RESULTS_DIR || path.join(folder, 'results'), key);
   await mkdir(results, { recursive: true });
   const baselineFile = path.join(results, 'baseline.json');
   const previousFile = path.join(results, 'last-pass.json');
   // CI compares only against an explicitly saved, compatible baseline.
   const baseline = await readJson(process.env.PERF_BASELINE_DIR
-    ? path.resolve(process.env.PERF_BASELINE_DIR, profileKey, 'baseline.json')
+    ? path.resolve(process.env.PERF_BASELINE_DIR, key, 'baseline.json')
     : baselineFile);
   const previous = await readJson(previousFile);
   const report = {
@@ -181,6 +156,7 @@ async function run() {
   await catalogPage.waitForFunction(() => window.renderBenchmarkScenarios);
   const available = await catalogPage.evaluate(profileName => window.renderBenchmarkScenarios[profileName], suite);
   await catalogPage.close();
+  report.expectedScenarios = available;
   const ids = values.scenario ?? available;
   if (ids.some(id => !available.includes(id))) throw new Error(`无效场景，${suite} 可用：${available.join(', ')}`);
 

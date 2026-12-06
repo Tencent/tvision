@@ -28,6 +28,8 @@
 | `pnpm test:coverage` | 运行全部用例并在根目录 `coverage/` 生成覆盖率报告 |
 | `pnpm test:coverage:components` | 从现有报告汇总组件行与分支覆盖率，无需重跑测试 |
 | `pnpm test:perf` | 在本机 Chrome 测量各图表的代表场景 |
+| `pnpm test:perf:baseline` | 跑两次性能测试，保存报告并预览固定基准 |
+| `pnpm test:perf:baseline:write` | 用已保存的报告更新固定基准 |
 | `pnpm test:report` | 顺序运行覆盖率、代表场景性能和压力测试，输出合并报告 |
 
 CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-charts/src/**/*.ts` 的覆盖率，排除 `__tests__/`。核心包的声明构建也排除 `__tests__/`。在本地运行 `pnpm test:coverage` 后，可在终端或 `coverage/index.html` 查看结果。Vitest 禁止提交带 `.only` 的用例。
@@ -47,6 +49,19 @@ CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-c
 报告写到 `tests/performance/results/`。不同 Chrome 版本、机器、样本数、场景或夹具对应独立目录。第一次整组通过会写入 `baseline.json`，之后更新 `last-pass.json`，同时保留每次的原始样本。打开 `latest.md` 对比首版、上次通过和本次结果。`PERF_RESULTS_DIR` 可以指定其他输出目录。
 
 首次有效绘制、Canvas 绘制或缩放重绘耗时同时增加超过 15% 和 5 ms 时，该场景自动复测。复测仍超出阈值时返回非零退出码，基准和上次通过结果保持原样。画面检查失败也返回非零退出码。
+
+### 手动更新固定性能基准
+
+先生成并预览报告，再按需写入。
+
+```sh
+pnpm test:perf:baseline
+pnpm test:perf:baseline:write
+```
+
+第一条命令顺序跑两次代表场景，将报告保存到 `test-results/baseline-candidates/representative/`。第二条直接读取这两份报告，写入 `tests/performance/ci-baselines/<配置目录>/baseline.json`。处理完整压测时，两条命令均加 `--stress`。使用已有报告时，也可直接给任一命令传入两个 JSON 路径。可用 `PERF_BASELINE_DIR` 指定其他基准目录，CI 不会自动写入。
+
+脚本要求两份报告环境、场景和阈值一致，整组完整采样并成功。首次绘制、Canvas 绘制和缩放重绘各取两次中位数中较慢的值。任一已有指标变慢时保留整组基准。全部持平时无需写入。数据准备和配置耗时仍作为观察项。
 
 ## 编写用例
 
