@@ -5,6 +5,7 @@ const performanceMetrics = {
   firstDrawMs: '首次绘制', drawMs: 'Canvas 绘制', interactionMs: '缩放重绘',
   dataMs: '准备数据', actionMs: '配置或添加',
 };
+const sourceLabels = { coverage: '覆盖率', representative: '代表场景', stress: '完整压测' };
 const statuses = {
   success: '通过', failure: '失败', timed_out: '超时', cancelled: '取消', skipped: '未运行',
 };
@@ -138,19 +139,26 @@ function performanceSection(lines, details, title, current, before, status) {
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
+  const sources = Object.entries(previous.sources ?? {}).map(([kind, source]) =>
+    `[${sourceLabels[kind]} · ${source.event === 'push' ? '目标分支' : '本 PR'}](${source.url})`);
   const lines = [
     marker,
     `<!-- quality-run:${meta.runNumber}:${meta.attempt} -->`,
     '## TVision 测试与性能报告',
     '',
     `提交 \`${meta.sha.slice(0, 12)}\` · [本次运行与报告附件](${meta.runUrl})`,
-    previous.runUrl ? `历史参考 [${previous.runLabel ?? '目标分支最近一次通过的运行'}](${previous.runUrl})` : '目标分支暂无成功的历史报告。',
+    sources.length ? `历史成功结果 ${sources.join(' · ')}` : '暂无可比的历史成功报告。',
     '',
   ];
   const details = [];
   coverageSection(lines, details, current.coverage, previous.coverage, jobStatuses.coverage);
   lines.push('### 浏览器性能', '');
-  performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
-  performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
+  if (jobStatuses.diagnostic && jobStatuses.diagnostic !== 'skipped') {
+    lines.push(`**百万点无采样折线诊断 · ${statuses[jobStatuses.diagnostic] ?? '无结果'}**`, '',
+      '本次仅运行该场景的诊断，阶段和资源占用见运行附件。', '');
+  } else {
+    performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
+    performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
+  }
   return lines.concat(details).join('\n');
 }

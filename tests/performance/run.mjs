@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 
 const { values } = parseArgs({
   options: {
+    diagnose: { type: 'boolean' },
     stress: { type: 'boolean' },
     scenario: { type: 'string', multiple: true },
     samples: { type: 'string' },
@@ -118,10 +119,14 @@ async function measureScenario(page, id) {
 
 const output = await mkdtemp(path.join(os.tmpdir(), 'tvision-render-perf-'));
 let browser;
-try {
+async function run() {
   const buildResult = await build({
     configFile: false, root: folder, publicDir: false,
     resolve: { alias: { src: path.join(root, 'packages/tvision-charts/src') } },
+    plugins: values.diagnose ? [{
+      name: 'render-diagnostic-entry',
+      transformIndexHtml: { order: 'pre', handler: html => html.replace('./browser.mjs', './diagnostic-browser.mjs') },
+    }] : [],
     build: { outDir: output, reportCompressedSize: false, chunkSizeWarningLimit: 2_000 },
     logLevel: 'error',
   });
@@ -166,6 +171,11 @@ try {
     if (request.origin !== url || !assets.has(file)) return route.abort();
     await route.fulfill({ path: path.join(output, file) });
   });
+  if (values.diagnose) {
+    const { diagnoseLine } = await import('./diagnostic.mjs');
+    await diagnoseLine(browser, context, url);
+    return;
+  }
   const catalogPage = await context.newPage();
   await catalogPage.goto(url);
   await catalogPage.waitForFunction(() => window.renderBenchmarkScenarios);
@@ -220,6 +230,10 @@ try {
   }
   process.stdout.write(`报告：${markdown}\n`);
   if (failed) process.exitCode = 1;
+}
+
+try {
+  await run();
 } finally {
   await browser?.close();
   await rm(output, { recursive: true, force: true });

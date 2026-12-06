@@ -97,16 +97,20 @@ test('publisher creates once, updates its bot comment and skips stale runs', asy
 test('publisher compares the two specific runs and renders partial results from a failing run', async () => {
   const { calls, context, github, log } = fakeGitHub();
   const check = github.rest.actions;
+  check.listJobsForWorkflowRunAttempt = async ({ run_id }) => [
+    { name: 'Unit tests', conclusion: run_id === 20 ? 'success' : 'failure' },
+    { name: 'Browser performance', conclusion: 'failure' },
+  ];
   check.listWorkflowRuns = async args => {
     assert.equal(args.branch, 'develop');
     assert.equal(args.event, 'push');
-    assert.equal(args.status, 'success');
-    return { data: { workflow_runs: [{ id: 20 }] } };
+    assert.equal(args.status, 'completed');
+    return { data: { workflow_runs: [{ id: 21, run_number: 6 }, { id: 20, run_number: 5 }] } };
   };
   const folder = mkdtempSync(join(tmpdir(), 'quality-archives-'));
   try {
     const archives = new Map();
-    for (const [run, report] of [[20, coverage(80)], [22, coverage(70)]]) {
+    for (const [run, report] of [[20, coverage(80)], [21, coverage(90)], [22, coverage(70)]]) {
       writeFileSync(join(folder, 'coverage.json'), JSON.stringify(report));
       execFileSync('zip', ['-q', `${run}.zip`, 'coverage.json'], { cwd: folder });
       archives.set(run, readFileSync(join(folder, `${run}.zip`)));
@@ -150,7 +154,7 @@ test('publisher compares the two specific runs and renders partial results from 
     };
     await publishQualityComment(github, context, log);
     assert.equal(calls.length, 1);
-    assert.match(calls[0].body, /本 PR 上一次通过的运行.*actions\/runs\/20\/attempts\/3/);
+    assert.match(calls[0].body, /覆盖率 · 本 PR.*actions\/runs\/20\/attempts\/3/);
     assert.match(calls[0].body, /80\.00% \| 70\.00% \| -10\.00 pp/);
   } finally {
     rmSync(folder, { recursive: true, force: true });

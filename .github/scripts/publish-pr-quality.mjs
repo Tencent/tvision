@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { marker, renderQualityComment } from './pr-quality-report.mjs';
+import { compatiblePerformance, marker, renderQualityComment } from './pr-quality-report.mjs';
 
 const unzip = promisify(execFile);
 const maxBytes = 1024 * 1024;
@@ -59,11 +59,48 @@ function getJobStatuses(jobs) {
   const performance = jobs.find(job => job.name === 'Browser performance');
   const representative = performance?.steps?.find(step => step.name === 'Representative scenarios')?.conclusion;
   const stress = performance?.steps?.find(step => step.name === 'Stress scenarios')?.conclusion;
+  const diagnostic = performance?.steps?.find(step => step.name === 'Diagnose unsampled million-point line')?.conclusion;
   return {
     coverage: unit?.conclusion,
-    representative: representative && representative !== 'skipped' ? representative : performance?.conclusion,
+    representative: representative === 'skipped' && diagnostic === 'skipped' ? performance?.conclusion : representative ?? performance?.conclusion,
     stress: stress ?? (performance?.conclusion === 'skipped' ? 'skipped' : undefined),
+    diagnostic,
   };
+}
+
+async function readHistory(github, repo, run, repository, pr, current, log) {
+  const previous = { sources: {} };
+  const missing = new Set(Object.keys(current));
+  const search = async (event, branch, matches) => {
+    if (!missing.size) return;
+    const { data: { workflow_runs: candidates } } = await github.rest.actions.listWorkflowRuns({
+      ...repo, workflow_id: run.workflow_id, event, branch, status: 'completed', per_page: 10,
+    });
+    for (const prior of candidates) {
+      if (!missing.size) break;
+      if (!matches(prior) || prior.run_number >= run.run_number) continue;
+      const reports = await readReports(github, repo, prior, log);
+      const comparable = [...missing].filter(kind => reports[kind]
+        && (kind === 'coverage' || compatiblePerformance(reports[kind], current[kind])));
+      if (!comparable.length) continue;
+      const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+        ...repo, run_id: prior.id, attempt_number: prior.run_attempt ?? 1,
+      });
+      const statuses = getJobStatuses(jobs);
+      for (const kind of comparable) {
+        if (statuses[kind] !== 'success') continue;
+        previous[kind] = reports[kind];
+        previous.sources[kind] = { run: prior, event };
+        missing.delete(kind);
+      }
+    }
+  };
+  await search('push', pr.base.ref, () => true);
+  if (run.head_repository.id === repository.id) {
+    await search('pull_request', pr.head.ref, prior => prior.head_repository?.id === repository.id
+      && prior.pull_requests?.some(reference => reference.number === pr.number && reference.base?.ref === pr.base.ref));
+  }
+  return previous;
 }
 
 export async function publishQualityComment(github, context, log) {
@@ -86,33 +123,12 @@ export async function publishQualityComment(github, context, log) {
   const statuses = getJobStatuses(currentJobs);
   if (statuses.coverage === 'skipped' && statuses.representative === 'skipped') return;
 
-  const { data: { workflow_runs: history } } = await github.rest.actions.listWorkflowRuns({
-    ...repo, workflow_id: run.workflow_id, branch: pr.base.ref, event: 'push', status: 'success', per_page: 1,
-  });
-  const historical = history[0];
   const runBase = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/`;
   const runUrl = item => `${runBase}${item.id}/attempts/${item.run_attempt ?? 1}`;
-  const [current, targetReports] = await Promise.all([
-    readReports(github, repo, run, log),
-    readReports(github, repo, historical, log),
-  ]);
-  let previous = targetReports;
-  if (Object.keys(targetReports).length) previous.runUrl = runUrl(historical);
-
-  // A full rerun removes the preceding attempt's artifacts. Use a separate
-  // successful workflow run, whose artifacts retain their own run ID.
-  if (!previous.runUrl && run.head_repository.id === repository.id) {
-    const { data: { workflow_runs: priorRuns } } = await github.rest.actions.listWorkflowRuns({
-      ...repo, workflow_id: run.workflow_id, branch: pr.head.ref, event: 'pull_request', status: 'success', per_page: 10,
-    });
-    for (const prior of priorRuns) {
-      if (prior.run_number >= run.run_number || prior.head_repository?.id !== repository.id
-        || !prior.pull_requests?.some(reference => reference.number === pr.number && reference.base?.ref === pr.base.ref)) continue;
-      const reports = await readReports(github, repo, prior, log);
-      if (!Object.keys(reports).length) continue;
-      previous = { ...reports, runUrl: runUrl(prior), runLabel: '本 PR 上一次通过的运行' };
-      break;
-    }
+  const current = await readReports(github, repo, run, log);
+  const previous = await readHistory(github, repo, run, repository, pr, current, log);
+  for (const source of Object.values(previous.sources)) {
+    source.url = runUrl(source.run);
   }
   const expected = { ...repo, pull_number: pr.number };
   const { data: fresh } = await github.rest.pulls.get(expected);
