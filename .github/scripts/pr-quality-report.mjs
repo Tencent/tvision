@@ -5,6 +5,31 @@ const performanceMetrics = {
   firstDrawMs: '首次绘制', drawMs: 'Canvas 绘制', interactionMs: '缩放重绘',
   dataMs: '准备数据', actionMs: '配置或添加',
 };
+const scenarioLabels = {
+  'line-10000': '折线图',
+  'bar-group': '柱状图',
+  'flame-stack': '火焰图',
+  'funnel-basic': '漏斗图',
+  'gauge-basic': '仪表盘',
+  'hbar-basic': '横向柱状图',
+  'heatmap-basic': '热力图',
+  'liquidfill-basic': '水球图',
+  'pie-basic': '饼图',
+  'radar-basic': '雷达图',
+  'sankey-basic': '桑基图',
+  'wordcloud-basic': '词云',
+  'topo-grid-1024': '拓扑图',
+  'scatter-points': '散点图',
+  'treemap-nested': '矩形树图',
+  'wordcloud-shape-mask': '异形词云',
+  'swimlane-status': '泳道图',
+  'map-regions': '地图',
+  'line-100000-unsampled': '折线图 · 10 万点 · 无采样',
+  'line-1000000-unsampled': '折线图 · 百万点 · 无采样',
+  'line-100000-sampled': '折线图 · 10 万点 · 采样',
+  'line-1000000-sampled': '折线图 · 百万点 · 采样',
+  'topo-grid-10000': '拓扑图 · 万节点',
+};
 const sourceLabels = { coverage: '覆盖率', representative: '代表场景', stress: '完整压测' };
 const statuses = {
   success: '通过', failure: '失败', timed_out: '超时', cancelled: '取消', skipped: '未运行',
@@ -30,7 +55,7 @@ function comparison(label, previous, current, unit, deltaUnit = ' pp') {
   const suffix = relative ? '%' : deltaUnit;
   return {
     label, previous: before, current: after,
-    delta, difference: delta === null ? '—' : `${delta > 0 ? '+' : ''}${format(delta, suffix)}`,
+    change, delta, relative, difference: delta === null ? '—' : `${delta > 0 ? '+' : ''}${format(delta, suffix)}`,
   };
 }
 
@@ -47,12 +72,18 @@ function changes(lines, rows) {
   lines.push('```', '');
 }
 
+function table(headers, rows) {
+  return [
+    `| ${headers.join(' | ')} |`, `| ${headers.map(() => '---').join(' | ')} |`,
+    ...rows.map(row => `| ${row.join(' | ')} |`),
+  ];
+}
+
 function foldedTable(details, title, headers, rows, legend = '') {
   if (!rows.length) return;
   details.push(
     `<details><summary>${title}</summary>`, '',
-    `| ${headers.join(' | ')} |`, `| ${headers.map(() => '---').join(' | ')} |`,
-    ...rows.map(row => `| ${row.join(' | ')} |`),
+    ...table(headers, rows),
     ...(legend ? ['', legend] : []),
     '', '</details>', '',
   );
@@ -92,6 +123,15 @@ function coverageSection(lines, details, current, before, status) {
     components.map(row => [`\`${row.label}\``, row.previous, row.current, row.difference, row.goal]));
 }
 
+function performanceCell(row) {
+  if (!row) return '—';
+  if (!row.change) return row.current;
+  const direction = row.change > 0 ? '↑' : '↓';
+  const difference = format(Math.abs(row.change), ' ms');
+  const relative = row.relative ? ` / ${format(Math.abs(row.delta), '%')}` : '';
+  return `${row.previous.replace(/ ms$/, '')} → ${row.current}（${direction} ${difference}${relative}）`;
+}
+
 function performanceSection(lines, details, title, current, before, status) {
   lines.push(`**${title} · ${statuses[status] ?? '无结果'}**`, '');
   if (status === 'skipped') {
@@ -107,32 +147,52 @@ function performanceSection(lines, details, title, current, before, status) {
   if (!current.baselineAt) lines.push('尚未配置此环境的固定基准，本次仅观察耗时。', '');
 
   const rows = [];
-  const failures = new Set();
+  const summary = [];
+  const stress = title === '浏览器压测';
   for (const [scenario, sample] of Object.entries(current.scenarios).slice(0, 50)) {
     if (!validKey(scenario)) continue;
+    const label = Object.hasOwn(scenarioLabels, scenario) ? scenarioLabels[scenario] : `\`${scenario}\``;
     if (sample?.error) {
-      failures.add(scenario);
       rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', difference: '—', result: '❌' });
+      summary.push({ label, failed: true, error: true });
       continue;
     }
+    const metrics = {};
     for (const [key, metric] of Object.entries(performanceMetrics)) {
       const now = number(sample?.median?.[key]);
       if (now === null) continue;
       const regressed = Array.isArray(sample?.regressions) && sample.regressions.includes(key);
-      if (regressed) failures.add(scenario);
       const checked = Array.isArray(sample?.checked) && sample.checked.includes(key);
-      rows.push({
+      metrics[key] = {
         ...comparison(`${scenario} · ${metric}`, number(prior?.scenarios?.[scenario]?.median?.[key]), now, ' ms', ' ms'),
         scenario, metric, result: regressed ? '❌' : checked ? '✅' : 'ℹ️',
-      });
+      };
     }
+    const entries = Object.values(metrics);
+    if (!entries.length) continue;
+    rows.push(...entries);
+    const failed = entries.some(row => row.result === '❌');
+    const result = failed ? '❌' : entries.some(row => row.result === '✅') ? '✅' : 'ℹ️';
+    const { firstDrawMs: first, interactionMs: zoom } = metrics;
+    if (stress || failed || first?.change || zoom?.change) summary.push({ label, first, zoom, failed, result });
   }
-  if (failures.size) {
-    lines.push(`失败或回退场景 ${[...failures].map(id => `\`${id}\``).join('、')}，详见运行日志。`, '');
+  if (!stress) {
+    const sortChange = row => row.first?.change || row.zoom?.change || 0;
+    summary.sort((a, b) => Number(b.failed) - Number(a.failed) || sortChange(b) - sortChange(a));
   }
-  if (rows.length) changes(lines, rows.filter(row => 'delta' in row));
-  else lines.push('没有可展示的采样，请查看运行日志。', '');
-  foldedTable(details, title === '代表场景' ? '各组件性能明细' : '浏览器压测明细',
+  if (summary.length) {
+    lines.push(...table(
+      [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘', '结果'],
+      summary.map(row => row.error ? [row.label, '场景失败', '—', '❌']
+        : [row.label, performanceCell(row.first), performanceCell(row.zoom), row.result]),
+    ), '');
+    if (summary.some(row => row.failed)) lines.push('失败或回退原因见运行日志和下方明细。', '');
+  } else if (rows.length) {
+    lines.push('主要指标没有可比变化，完整数据见折叠明细。', '');
+  } else {
+    lines.push('没有可展示的采样，请查看运行日志。', '');
+  }
+  foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
     ['场景', '指标', '上次', '本次', '差异', '结果'],
     rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, row.difference, row.result]),
     '✅ 通过门槛 · ❌ 回退或场景失败 · ℹ️ 仅记录');

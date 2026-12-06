@@ -161,7 +161,7 @@ test('publisher compares the two specific runs and renders partial results from 
   }
 });
 
-test('default view shows only increases and decreases, with unchanged or incomparable data folded', () => {
+test('default view uses separate summary tables and folds unchanged or secondary metrics', () => {
   const currentCoverage = coverage(85);
   const previousCoverage = coverage(80);
   currentCoverage.coverage.rows[0].status = 'met';
@@ -176,15 +176,28 @@ test('default view shows only increases and decreases, with unchanged or incompa
       { component: 'widget/chartTopo', 'line coverage': '76.00%', status: 'open' },
     ]],
   ]) input.coverage.rows.push(...rows);
-  const currentPerformance = performance(90);
-  const previousPerformance = performance(100);
-  currentPerformance.scenarios.same = { median: { drawMs: 2.001 } };
-  previousPerformance.scenarios.same = { median: { drawMs: 2 } };
+  const currentPerformance = { profile, scenarios: {
+    'line-10000': { median: { firstDrawMs: 90, interactionMs: 25 }, checked: ['firstDrawMs'] },
+    'bar-group': { median: { firstDrawMs: 30 } },
+    'pie-basic': { median: { firstDrawMs: 15, drawMs: 5 } },
+    'radar-basic': { median: { firstDrawMs: 18 } },
+    'topo-grid-1024': { median: { firstDrawMs: 80, drawMs: 30 }, regressions: ['drawMs'] },
+    'gauge-basic': { error: 'no pixels' },
+  } };
+  const previousPerformance = { profile, scenarios: {
+    'line-10000': { median: { firstDrawMs: 100, interactionMs: 20 } },
+    'bar-group': { median: { firstDrawMs: 20 } },
+    'pie-basic': { median: { firstDrawMs: 15, drawMs: 4 } },
+    'topo-grid-1024': { median: { firstDrawMs: 80, drawMs: 15 } },
+  } };
+  const stress = { profile, scenarios: {
+    'line-1000000-unsampled': { median: { firstDrawMs: 9376.30, interactionMs: 4080.40 } },
+  } };
 
   const comment = renderQualityComment({
-    current: { coverage: currentCoverage, representative: currentPerformance },
+    current: { coverage: currentCoverage, representative: currentPerformance, stress },
     previous: { coverage: previousCoverage, representative: previousPerformance },
-    statuses, meta,
+    statuses: { ...statuses, stress: 'success' }, meta,
   });
   const start = comment.indexOf('<details>');
   const summary = comment.slice(0, start);
@@ -194,13 +207,20 @@ test('default view shows only increases and decreases, with unchanged or incompa
   assert.match(summary, /```diff/);
   assert.match(summary, /^\+\+ 全仓行覆盖率  80\.00% → 85\.00% \(\+5\.00 pp\)$/m);
   assert.match(summary, /^-- widget\/chartTopo  76\.00% → 75\.00% \(-1\.00 pp\)$/m);
-  assert.match(summary, /^-- line · 首次绘制  100\.00 ms → 90\.00 ms \(-10\.00%\)$/m);
-  assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|same · Canvas/);
+  assert.match(summary, /^\| 组件 \| 首次绘制 \| 缩放重绘 \| 结果 \|$/m);
+  assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 缩放重绘 \| 结果 \|$/m);
+  assert.deepEqual(summary.match(/^\| (?:仪表盘|拓扑图|柱状图|折线图) \|/gm), ['| 拓扑图 |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
+  assert.match(summary, /\| 折线图 \| 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| ✅ \|/);
+  assert.match(summary, /\| 拓扑图 \| 80\.00 ms \| — \| ❌ \|/);
+  assert.match(summary, /\| 仪表盘 \| 场景失败 \| — \| ❌ \|/);
+  assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 9376\.30 ms \| 4080\.40 ms \| ℹ️ \|/);
+  assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|饼图|雷达图|Canvas 绘制|-- line/);
   assert.doesNotMatch(tables, /<details open/);
   assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| 0\.00 pp \| ✅/);
   assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| -1\.00 pp \| ❌/);
   assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| — \| ✅/);
-  assert.match(tables, /same` \| Canvas 绘制 \| 2\.00 ms \| 2\.00 ms \| 0\.00%/);
+  assert.match(tables, /pie-basic` \| Canvas 绘制 \| 4\.00 ms \| 5\.00 ms \| \+25\.00%/);
+  assert.match(tables, /radar-basic` \| 首次绘制 \| — \| 18\.00 ms \| — \| ℹ️/);
 });
 
 test('both performance tables distinguish checked metrics from observations and errors', () => {
