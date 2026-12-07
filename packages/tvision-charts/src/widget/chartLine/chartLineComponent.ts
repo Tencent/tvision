@@ -10,7 +10,7 @@ import { ChartCore } from '../../chart-core';
 import { clipPath } from '../../utils/drawUtil';
 import BasicConvertor, { transformWithCoordinate } from '../../interface/basicConvertor';
 import { stackLineBar } from '../../utils/stackLineAndBar';
-import Pipeline from 'src/interface/pipeline';
+import Pipeline from '../../interface/pipeline';
 import { GlobalMarkArea } from '../../remark/markArea';
 import { GlobalMarkLine } from '../../remark/markLine';
 import MarkLineManager from '../../remark/markLineManager';

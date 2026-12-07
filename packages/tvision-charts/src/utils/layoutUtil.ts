@@ -7,7 +7,7 @@ import { ABSOLUTE_STR,  RELATIVE_STR, FLEX_ROW } from './constant';
 import RotateTextRender from '../render/rotateTextRender';
 import WrapperRotateRenderForBasicRender from '../render/wrapperRotateTextRenderForBasicRender';
 import { getInitStyleFromConfig, setTargetInitStyle } from './styleMergeUtil';
-import EventHandler from 'src/event/EventHandler';
+import EventHandler from '../event/EventHandler';
 /**
  * 判断title是否有定位参数
  * @param titleConfig

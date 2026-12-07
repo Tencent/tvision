@@ -16,8 +16,8 @@ import {
   unionRect,
 } from '../../utils/commonUtil';
 import VisualMapBar from './visualMapBar';
-import Rect from 'src/interface/Rect';
-import { ValueRange } from 'src/interface/ValueRange';
+import Rect from '../../interface/Rect';
+import { ValueRange } from '../../interface/ValueRange';
 import VisualMap from './visualMap';
 import { FontProperty } from '../../utils/FontProperty';
 /**
