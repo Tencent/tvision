@@ -97,8 +97,8 @@ import mdIcon from './assets/source/md-logo.svg'
 import mastergoIcon from './assets/source/mastergo-logo.svg'
 
 import FigmaGallery from '@/components/figma-gallery.vue'
-import { CDN_BASE, figmaWebUrl, webSourceList, mobileSourceList, threeDSourceList, webChartSourceList } from '@/consts'
-import { webDesignContributor, mobileDesignContributor, webChartDesignContributor } from '@/contributor'
+import { CDN_BASE, figmaWebUrl, webSourceList } from '@/consts'
+import { webChartDesignContributor } from '@/contributor'
 
 export default {
   components: { FigmaGallery },
@@ -107,11 +107,6 @@ export default {
       chartGalleryManifestUrl: `${CDN_BASE}/design-source/figma/charts/manifest.json`,
       figmaWebUrl,
       webSourceList,
-      mobileSourceList,
-      threeDSourceList,
-      webChartSourceList,
-      webDesignContributor,
-      mobileDesignContributor,
       webChartDesignContributor,
       iconMap: {
         figma: figmaIcon,
@@ -126,14 +121,12 @@ export default {
     }
   },
   computed: {
-    // designContributor () {
-    //   const map = {
-    //     web: this.webDesignContributor,
-    //     mobile: this.mobileDesignContributor,
-    //     'web-chart': this.webChartDesignContributor
-    //   }
-    //   return map[this.tab]
-    // },
+    designContributor () {
+      const map = {
+        'web-chart': this.webChartDesignContributor
+      }
+      return map[this.tab]
+    },
     sourceList () {
       const map = {
         web: this.webSourceList
@@ -167,16 +160,6 @@ export default {
     this.$refs.tabs.onchange = ({ detail: currentTab }) => {
       this.$router.push(`${location.pathname}?tab=${currentTab}`)
     }
-    // fetch(sourceDownloadUrl).then(res => res.json()).then((res) => {
-    //   this.webSourceList = this.webSourceList.map(item => {
-    //     item.watch = res[item.id]
-    //     return item
-    //   })
-    //   this.mobileSourceList = this.mobileSourceList.map(item => {
-    //     item.watch = res[item.id]
-    //     return item
-    //   })
-    // })
   },
 
   methods: {

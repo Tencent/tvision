@@ -1,9 +1,9 @@
 import { html, define } from 'hybrids'
-import headerData from '@/tvision-site-components/config/header.js'
+import headerData from '@/components/config/header.js'
 import style from './style.less?inline'
 import portalStyle from './portal.less?inline'
-import githubIcon from '@/tvision-site-components/images/github.svg?raw'
-import fakeArrowIcon from '@/tvision-site-components/images/fake-arrow.svg?raw'
+import githubIcon from '@/components/images/github.svg?raw'
+import fakeArrowIcon from '@/components/images/fake-arrow.svg?raw'
 
 const { headerList, baseComponentPrefix } = headerData
 

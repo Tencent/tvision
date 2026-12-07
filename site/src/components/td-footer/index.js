@@ -7,11 +7,11 @@ import {
   getFooterLocale,
   fetchEcosystemConfig,
   getEcosystemLinkTarget
-} from '@/tvision-site-components/config/footer'
-import { patchShadowDomIntoDom } from '@/tvision-site-components/utils'
-import tencentCloudIcon from '@/tvision-site-components/images/footer/tencentcloud-logo.svg?raw'
-import committeeIcon from '@/tvision-site-components/images/footer/committee-logo.svg?raw'
-import tvisionLogo from '@/tvision-site-components/images/logo.svg?raw'
+} from '@/components/config/footer'
+import { patchShadowDomIntoDom } from '@/components/utils'
+import tencentCloudIcon from '@/components/images/footer/tencentcloud-logo.svg?raw'
+import committeeIcon from '@/components/images/footer/committee-logo.svg?raw'
+import tvisionLogo from '@/components/images/logo.svg?raw'
 
 import style from './style.less?inline'
 

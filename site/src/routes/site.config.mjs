@@ -150,50 +150,39 @@ const siteConfig = {
     title: '关于',
     url: 'about',
     docs: [
-        {
-          title: '介绍',
-          children: [
-            {
-              name: 'introduce',
-              title: '关于我们',
-              path: '/about/introduce',
-              meta: {
-                documentTitle: '关于我们 - TVision'
-              },
-              component: () => import('@tvision/about/introduce.md')
+      {
+        title: '介绍',
+        children: [
+          {
+            name: 'introduce',
+            title: '关于我们',
+            path: '/about/introduce',
+            meta: {
+              documentTitle: '关于我们 - TVision'
             },
-            {
-              name: 'roadmap',
-              title: '后续计划',
-              path: '/about/roadmap',
-              meta: {
-                documentTitle: '后续计划 - TVision',
-                title: '后续计划',
-                desc: ''
-              },
-              component: () => import('@tvision/about/roadmap.md')
+            component: () => import('@tvision/about/introduce.md')
+          },
+          {
+            name: 'contributing',
+            title: '如何贡献',
+            path: '/about/contributing',
+            meta: {
+              documentTitle: '如何贡献 - TVision'
             },
-            {
-              name: 'contributing',
-              title: '如何贡献',
-              path: '/about/contributing',
-              meta: {
-                documentTitle: '如何贡献 - TVision'
-              },
-              component: () => import('../../../CONTRIBUTING.md')
+            component: () => import('../../../CONTRIBUTING.md')
+          },
+          {
+            name: 'contact',
+            title: '联系我们',
+            path: '/about/contact',
+            meta: {
+              documentTitle: '联系我们 - TVision'
             },
-            {
-              name: 'contact',
-              title: '联系我们',
-              path: '/about/contact',
-              meta: {
-                documentTitle: '联系我们 - TVision'
-              },
-              component: () => import('@tvision/about/contact.md')
-            }
-          ]
-        }
-      ]
+            component: () => import('@tvision/about/contact.md')
+          }
+        ]
+      }
+    ]
   }
 }
 

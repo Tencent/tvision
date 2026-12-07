@@ -1,8 +1,8 @@
 import { html, define } from 'hybrids'
 import style from './style.less?inline'
 import portalStyle from './portal.less?inline'
-import bulletpointIcon from '@/tvision-site-components/images/bulletpoint.svg?raw'
-import githubIcon from '@/tvision-site-components/images/github.svg?raw'
+import bulletpointIcon from '@/components/images/bulletpoint.svg?raw'
+import githubIcon from '@/components/images/github.svg?raw'
 import { gitPath, resolveComponentLink } from '../index'
 
 function renderLinks ({ headerList, platform, framework }) {

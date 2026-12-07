@@ -7,7 +7,7 @@
 
 <script>
 import { onBeforeUnmount, provide, ref } from 'vue'
-import { watchHtmlMode } from './tvision-site-components/utils'
+import { watchHtmlMode } from './components/utils'
 import { addMeta } from './utils/meta'
 export default {
   setup () {

@@ -1,6 +1,6 @@
 import siteConfig from './site.config.mjs'
 import tchartRoutes from './tchart'
-import { getSiteNavigation } from '@/tvision-site-components/config/navigation'
+import { getSiteNavigation } from '@/components/config/navigation'
 
 function getDocsRoutes (docs) {
   let docsRoutes = []

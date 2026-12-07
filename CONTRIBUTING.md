@@ -60,7 +60,7 @@ pnpm dev:site
 │   └── tvision-charts-component// 图表组件相关代码
 ├── site                        // 站点、文档与图表示例
 │   ├── src/pages/tchart        // 图表示例页面与设计文档
-│   ├── tvision-document        // 文档内容（Markdown）
+│   ├── docs                    // 文档内容（Markdown）
 │   ├── public                  // 静态资源（含示例与设计图）
 │   └── plugin-tdoc             // 文档渲染插件
 ├── tests/ut                    // 单元测试

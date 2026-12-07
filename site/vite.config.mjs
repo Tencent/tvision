@@ -39,7 +39,7 @@ export default ({ command }) => {
         { find: '@docs', replacement: path.resolve(siteDir, './src/docs') },
         { find: '@consts', replacement: path.resolve(siteDir, './src/consts') },
         { find: '@components', replacement: path.resolve(siteDir, './src/components') },
-        { find: '@tvision', replacement: path.resolve(siteDir, './tvision-document') },
+        { find: '@tvision', replacement: path.resolve(siteDir, './docs') },
         { find: '@tchart-demo', replacement: path.resolve(siteDir, './src/pages/tchart/examples') }
       ]
     },

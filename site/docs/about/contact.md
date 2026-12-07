@@ -15,4 +15,4 @@ title: 联系我们
 
 ### 邮件联系
 
-[tdesign@tencent.com](mailto:tdesign@tencent.com)
+[tvision@tencent.com](mailto:tvision@tencent.com)

@@ -1,7 +1,7 @@
 /** @jest-environment node */
 
 // Site 站点导航测试，后续随站点测试一并迁移到 Vitest。
-import { getSiteNavigation, HOME_PATH } from '../../../site/src/tvision-site-components/config/navigation'
+import { getSiteNavigation, HOME_PATH } from '../../../site/src/components/config/navigation'
 
 test('WOA uses a chart dropdown and the TVision logo leads to the brand homepage', () => {
   const { chartComponents, home } = getSiteNavigation('tvision.woa.com')
