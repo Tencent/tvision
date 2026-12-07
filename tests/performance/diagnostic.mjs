@@ -35,7 +35,7 @@ async function processes(rootPid) {
   }));
 }
 
-export async function diagnoseLine(browser, context, url) {
+export async function diagnoseLine(browser, context, url, scenario = 'line-1000000-unsampled') {
   if (process.platform !== 'linux') throw new Error('Chromium process diagnostics require Linux /proc.');
   const directory = process.env.PERF_DIAGNOSTIC_DIR ?? 'test-results/ci/diagnostic';
   await mkdir(directory, { recursive: true });
@@ -60,6 +60,7 @@ export async function diagnoseLine(browser, context, url) {
     cpuQuota: (await readOptional('/sys/fs/cgroup/cpu.max')).trim(),
     memoryLimit: (await readOptional('/sys/fs/cgroup/memory.max')).trim(),
   });
+  await context.addInitScript(id => { window.renderDiagnosticScenario = id; }, scenario);
   const page = await context.newPage();
   let stopped = false;
   let lastPhase;
@@ -100,7 +101,11 @@ export async function diagnoseLine(browser, context, url) {
     await page.goto(url);
     await page.waitForFunction(() => window.runRenderDiagnostic);
     const metrics = await Promise.race([
-      page.evaluate(() => window.runRenderDiagnostic()),
+      page.evaluate(async count => {
+        const samples = [];
+        for (let index = 0; index < count; index++) samples.push(await window.runRenderDiagnostic());
+        return samples;
+      }, scenario === 'line-10000' ? 9 : 1),
       delay(Number(process.env.PERF_DIAGNOSTIC_TIMEOUT_MS ?? 90_000), null, { signal: timer.signal }).then(() => {
         timedOut = true;
         throw new Error(`Host-side diagnostic deadline exceeded (${Number(process.env.PERF_DIAGNOSTIC_TIMEOUT_MS ?? 90_000) / 1000} s)`);

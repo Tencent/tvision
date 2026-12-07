@@ -143,7 +143,7 @@ async function run() {
   });
   if (values.diagnose) {
     const { diagnoseLine } = await import('./diagnostic.mjs');
-    await diagnoseLine(browser, context, url);
+    await diagnoseLine(browser, context, url, values.scenario?.[0]);
     return;
   }
   const catalogPage = await context.newPage();

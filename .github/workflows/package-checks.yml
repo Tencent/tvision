@@ -66,6 +66,7 @@ jobs:
     env:
       PERF_BASELINE_DIR: ${{ github.workspace }}/tests/performance/ci-baselines
       PERF_REQUIRE_BASELINE: '1'
+      PERF_DIAGNOSE_LINE_ZOOM: '1'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -117,6 +118,7 @@ jobs:
             test-results/ci/representative-repeat/
             test-results/ci/stress-repeat/
             test-results/ci/diagnostic/
+            test-results/ci/diagnostic-line-10000/
           if-no-files-found: ignore
 
   core:

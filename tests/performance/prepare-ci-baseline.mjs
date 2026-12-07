@@ -14,6 +14,17 @@ for (const suite of ['representative', 'stress']) {
     });
     if (diagnostic.error) throw diagnostic.error;
   }
+  if (suite === 'representative' && first?.scenarios['line-10000']
+    && (process.env.PERF_DIAGNOSE_LINE_ZOOM === '1' || first.scenarios['line-10000'].regressions?.includes('interactionMs'))) {
+    const diagnostic = spawnSync(process.execPath, [runner, '--diagnose', '--scenario', 'line-10000'], {
+      stdio: 'inherit',
+      env: {
+        ...process.env, PERF_DIAGNOSTIC_TIMEOUT_MS: '30000',
+        PERF_DIAGNOSTIC_DIR: 'test-results/ci/diagnostic-line-10000',
+      },
+    });
+    if (diagnostic.error) throw diagnostic.error;
+  }
   if (!first?.baselineMissing?.length) continue;
   if (Object.values(first.scenarios).some(item => item.error || item.regressions.length)) {
     console.error(`${suite} 有场景失败，无法生成完整基准候选，请先修复场景。`);

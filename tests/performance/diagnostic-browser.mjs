@@ -1,21 +1,24 @@
 import Chart from '../../packages/tvision-charts/src/chart';
 import ChartLine from '../../packages/tvision-charts/src/widget/chartLine/chartLine';
-import { stress } from './scenarios.mjs';
+import EventHandler from '../../packages/tvision-charts/src/event/EventHandler';
+import { representative, stress } from './scenarios.mjs';
 import './browser.mjs';
 
-const id = 'line-1000000-unsampled';
+const scenarios = { ...representative, ...stress };
+const id = window.renderDiagnosticScenario ?? 'line-1000000-unsampled';
+let iteration = 0;
 let phase = 'firstDraw';
 let active = false;
 let activeLineDraw = false;
 const report = (stage, state, elapsedMs) => console.info('TVISION_DIAGNOSTIC ' + JSON.stringify({
-  stage, state, elapsedMs, browserMs: performance.now(),
+  iteration, stage, state, elapsedMs, browserMs: performance.now(),
 }));
 
 function timed(target, method, stage, enabled = () => true) {
   const original = target[method];
   target[method] = function (...args) {
     if (!active || !enabled(this)) return original.apply(this, args);
-    const name = typeof stage === 'function' ? stage() : stage;
+    const name = typeof stage === 'function' ? stage(this) : stage;
     report(name, 'start');
     const start = performance.now();
     try {
@@ -26,7 +29,11 @@ function timed(target, method, stage, enabled = () => true) {
   };
 }
 
-timed(stress[id], 'options', 'dataPreparation');
+timed(scenarios[id], 'options', 'dataPreparation');
+timed(EventHandler.prototype, 'batchRun', handler =>
+  phase + '.events.' + Object.keys(handler.batchEventMap ?? {}).join(','));
+timed(Chart.prototype, 'handleXAxisChange', () => phase + '.axisUpdate');
+timed(Chart.prototype, 'transformChart', () => phase + '.transform');
 timed(Chart.prototype, 'setOption', 'configuration');
 timed(Chart.prototype, 'draw', () => phase + '.canvas', chart => chart.dataContainer.isDirty());
 timed(Chart.prototype, 'refreshPipeline', () => phase + '.pipeline');
@@ -53,6 +60,7 @@ Chart.prototype.changeProgress = function (...args) {
 };
 
 window.runRenderDiagnostic = async () => {
+  iteration++;
   phase = 'firstDraw';
   active = true;
   try {
