@@ -97,6 +97,8 @@ Linux 上可手动执行 `pnpm test:perf --diagnose`，单独诊断百万点无�
 
 百万点无采样折线在 CI 中超过 30 秒时，会在同一 runner 上额外执行一次最多 30 秒的阶段诊断。阶段、Chromium 进程 CPU 和内存数据随性能附件的 diagnostic 目录上传，正式压测仍保持 30 秒超时。
 
-新版 Linux 基准按各 CPU 独立采集，两轮报告通过本地命令校验后提交。EPYC 9V45 的 18 个代表场景与 5 个压测场景均已完成，EPYC 9V74 和 Xeon 8573C 当前只有完整代表场景基准，其百万点无采样压测曾超时，未用不完整报告生成压测基准。[9V45 采集来源](https://github.com/Tencent/tvision/actions/runs/47788073802)，[9V74 采集来源](https://github.com/Tencent/tvision/actions/runs/47786861091)，[Xeon 采集来源](https://github.com/Tencent/tvision/actions/runs/47789368116/attempts/2)。
+Linux 基准按各 CPU 和夹具版本独立采集，两轮报告通过本地命令校验后提交。历史夹具的基准保留供复现，修复等待逻辑后的夹具使用独立基准，未用旧数据替代新测量。[9V45 采集来源](https://github.com/Tencent/tvision/actions/runs/47788073802)，[9V74 采集来源](https://github.com/Tencent/tvision/actions/runs/47786861091)，[Xeon 采集来源](https://github.com/Tencent/tvision/actions/runs/47789368116/attempts/2)。
 
 EPYC 7763 的同机诊断显示，百万点无采样场景在缩放前发生了三次约 8 秒的离屏合成，而数据准备约 170 ms、像素读取约 3 ms。额外两帧等待原本用于地图初始化，却应用到了所有图表，耗尽整次场景的 30 秒预算。等待已限定为地图场景，折线保留百万点、关闭采样、像素检查及实际缩放窗口校验。[诊断运行](https://github.com/Tencent/tvision/actions/runs/47809551726)
+
+修复等待逻辑后的夹具版本为 `e88eea923566`。EPYC 7763 已完成两轮 18 个代表场景与 5 个完整压测采样，并保存 41 个代表场景指标和 15 个压测指标的固定基准。两轮百万点无采样首次绘制中位数为 9206.40 ms、9285.90 ms，缩放重绘为 4231.30 ms、4405.90 ms，全部保留 30 秒超时。[修复后基准采集](https://github.com/Tencent/tvision/actions/runs/47811037054)
