@@ -76,8 +76,10 @@ window.runRenderBenchmark = async id => {
 
     const metrics = { dataMs, actionMs: first.actionMs, firstDrawMs: first.firstDrawMs, drawMs: first.drawMs };
     if (scenario.interact) {
-      await nextFrame();
-      await nextFrame();
+      if (scenario.settleBeforeInteraction) {
+        await nextFrame();
+        await nextFrame();
+      }
       let interaction;
       const update = await measureDraw(chart, () => { interaction = scenario.interact(chart); }, true);
       scenario.verifyInteraction?.(chart, interaction);

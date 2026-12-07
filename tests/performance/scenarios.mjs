@@ -61,8 +61,16 @@ function line(points, sampling, interact = false) {
     },
     interact: interact ? chart => chart.changeProgress(0.25, 0.60) : undefined,
     verifyInteraction: chart => {
-      if (chart.progressBar.getLeftBtnValue() !== 0.25 || chart.progressBar.getRightBtnValue() !== 0.60) {
-        throw new Error('折线图缩放后未应用指定数据窗口');
+      const { startIndex, endIndex } = chart.optionManager.getIndexRange();
+      const expectedStart = Math.round((points - 1) * 0.25);
+      const expectedEnd = Math.round((points - 1) * 0.60);
+      const series = chart.dataContainer.getPipelines().find(item => item.valueArray?.length === points);
+      const drawn = series?.pointInfoListForDraw?.length;
+      if (chart.progressBar.getLeftBtnValue() !== 0.25 || chart.progressBar.getRightBtnValue() !== 0.60
+        || startIndex !== expectedStart || endIndex !== expectedEnd
+        || !(drawn > 0 && drawn <= expectedEnd - expectedStart + 1)
+        || (!sampling && drawn !== expectedEnd - expectedStart + 1)) {
+        throw new Error('折线图缩放后未应用指定数据窗口或绘制点数不正确');
       }
     },
   };
@@ -156,6 +164,7 @@ export const representative = {
     }],
   })),
   'map-regions': {
+    settleBeforeInteraction: true,
     ...demo('map', () => ({
       geo: { roam: true },
       series: [{ type: 'map', name: '请求数', mapType: mapName,
