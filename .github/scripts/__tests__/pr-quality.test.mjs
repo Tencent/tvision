@@ -125,6 +125,7 @@ test('publisher compares the two specific runs and renders partial results from 
     assert.match(calls[0].body, /actions\/runs\/20/);
     assert.match(calls[0].body, /80\.00% \| 70\.00% \| 🔻 -10\.00 个百分点/);
     assert.match(calls[0].body, /1 个意外失败/);
+    assert.match(calls[0].body, /\| 折线图 \| — \| — \| 80\.00% \| 70\.00% \| 🔻 -10\.00 个百分点 \|/);
 
     const { repository, workflow_run: run } = context.payload;
     const [pr] = await github.rest.pulls.list();
@@ -162,7 +163,7 @@ test('publisher compares the two specific runs and renders partial results from 
   }
 });
 
-test('default view uses separate summary tables and folds unchanged or secondary metrics', () => {
+test('default view combines component performance and coverage and folds unchanged or secondary metrics', () => {
   const currentCoverage = coverage(85);
   const previousCoverage = coverage(80);
   currentCoverage.coverage.rows[0].status = 'met';
@@ -171,10 +172,12 @@ test('default view uses separate summary tables and folds unchanged or secondary
       { component: 'widget/chartBar', 'line coverage': '94.00%', status: 'met' },
       { component: 'widget/chartTopo', 'line coverage': '75.00%', status: 'open' },
       { component: 'widget/chartRadar', 'line coverage': '92.00%', status: 'met' },
+      { component: 'component/visualMap', 'line coverage': '91.00%' },
     ]],
     [previousCoverage, [
       { component: 'widget/chartBar', 'line coverage': '94.00%', status: 'met' },
       { component: 'widget/chartTopo', 'line coverage': '76.00%', status: 'open' },
+      { component: 'component/visualMap', 'line coverage': '90.00%' },
     ]],
   ]) input.coverage.rows.push(...rows);
   const currentPerformance = { profile, scenarios: {
@@ -210,13 +213,14 @@ test('default view uses separate summary tables and folds unchanged or secondary
   assert.deepEqual(summary.match(/^### .+/gm), ['### 测试覆盖率', '### 浏览器性能']);
   assert.match(summary, /```diff/);
   assert.match(summary, /^\+\+ 全仓行覆盖率  80\.00% → 85\.00% \(\+5\.00 pp\) 🏆$/m);
-  assert.match(summary, /^-- widget\/chartTopo  76\.00% → 75\.00% \(-1\.00 pp\) 🔻$/m);
-  assert.match(summary, /^\| 组件 \| 首次绘制 \| 缩放重绘 \|$/m);
+  assert.match(summary, /^\| 组件 \| 首次绘制 \| 缩放重绘 \| 上次覆盖率 \| 本次覆盖率 \| 变化 \|$/m);
   assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 缩放重绘 \|$/m);
   assert.deepEqual(summary.match(/^\| (?:仪表盘|拓扑图|柱状图|折线图)(?:<br>[^|]+)? \|/gm),
     ['| 拓扑图<br>Canvas 绘制 ❌ |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
-  assert.match(summary, /\| 折线图 \| 🏆 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 🔻 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \|/);
-  assert.match(summary, /\| 拓扑图<br>Canvas 绘制 ❌ \| ➖ 80\.00 ms \| — \|/);
+  assert.match(summary, /\| 折线图 \| 🏆 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 🔻 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| 80\.00% \| 85\.00% \| 🏆 \+5\.00 个百分点 \|/);
+  assert.match(summary, /\| 拓扑图<br>Canvas 绘制 ❌ \| ➖ 80\.00 ms \| — \| 76\.00% \| 75\.00% \| 🔻 -1\.00 个百分点 \|/);
+  assert.match(summary, /\| 柱状图 \| .* \| — \| 94\.00% \| 94\.00% \| ➖ 持平 \|/);
+  assert.match(summary, /\| `component\/visualMap` \| — \| — \| 90\.00% \| 91\.00% \| 🏆 \+1\.00 个百分点 \|/);
   assert.match(summary, /\| 仪表盘 \| ❌ 场景失败 \| — \|/);
   assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 🏆 9600\.00 → 9376\.30 ms（↓ 223\.70 ms \/ 2\.33%） \| ➖ 4080\.40 ms \|/);
   assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|饼图|雷达图|-- line/);

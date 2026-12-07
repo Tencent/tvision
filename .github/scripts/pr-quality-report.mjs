@@ -5,25 +5,28 @@ const performanceMetrics = {
   firstDrawMs: '首次绘制', drawMs: 'Canvas 绘制', interactionMs: '缩放重绘',
   dataMs: '准备数据', actionMs: '配置或添加',
 };
-const scenarioLabels = {
-  'line-10000': '折线图',
-  'bar-group': '柱状图',
-  'flame-stack': '火焰图',
-  'funnel-basic': '漏斗图',
-  'gauge-basic': '仪表盘',
-  'hbar-basic': '横向柱状图',
-  'heatmap-basic': '热力图',
-  'liquidfill-basic': '水球图',
-  'pie-basic': '饼图',
-  'radar-basic': '雷达图',
-  'sankey-basic': '桑基图',
-  'wordcloud-basic': '词云',
-  'topo-grid-1024': '拓扑图',
-  'scatter-points': '散点图',
-  'treemap-nested': '矩形树图',
-  'wordcloud-shape-mask': '异形词云',
-  'swimlane-status': '泳道图',
-  'map-regions': '地图',
+const representativeComponents = {
+  'line-10000': ['widget/chartLine', '折线图'],
+  'bar-group': ['widget/chartBar', '柱状图'],
+  'flame-stack': ['widget/chartFlame', '火焰图'],
+  'funnel-basic': ['widget/chartFunnel', '漏斗图'],
+  'gauge-basic': ['widget/chartGauge', '仪表盘'],
+  'hbar-basic': ['widget/chartHBar', '横向柱状图'],
+  'heatmap-basic': ['widget/chartHeatMap', '热力图'],
+  'liquidfill-basic': ['widget/chartLiquidFill', '水球图'],
+  'pie-basic': ['widget/chartPie', '饼图'],
+  'radar-basic': ['widget/chartRadar', '雷达图'],
+  'sankey-basic': ['widget/chartSankey', '桑基图'],
+  'wordcloud-basic': ['widget/chartWordcloud', '词云'],
+  'topo-grid-1024': ['widget/chartTopo', '拓扑图'],
+  'scatter-points': ['widget/chartScatter', '散点图'],
+  'treemap-nested': ['widget/chartTreemap', '矩形树图'],
+  'wordcloud-shape-mask': ['widget/chartWordcloudShape', '异形词云'],
+  'swimlane-status': ['widget/swimLane', '泳道图'],
+  'map-regions': ['widget/chartMap', '地图'],
+};
+const componentLabels = new Map(Object.values(representativeComponents));
+const stressLabels = {
   'line-100000-unsampled': '折线图 · 10 万点 · 无采样',
   'line-1000000-unsampled': '折线图 · 百万点 · 无采样',
   'line-100000-sampled': '折线图 · 10 万点 · 采样',
@@ -118,7 +121,7 @@ function coverageSection(lines, details, current, before, status) {
   lines.push('');
   if (!current?.coverage?.overall) {
     lines.push('本次未生成可读覆盖率，请查看运行日志。', '');
-    return;
+    return [];
   }
 
   const overall = Object.entries(coverageMetrics).map(([key, name]) => comparison(
@@ -132,12 +135,13 @@ function coverageSection(lines, details, current, before, status) {
       return comparison(row.component, percentage(prior?.['line coverage']), percentage(row['line coverage']), '%');
     });
 
-  changes(lines, [...overall, ...components]);
+  changes(lines, overall);
   const columns = ['上次覆盖率', '本次覆盖率', '变化'];
   foldedTable(details, '全仓覆盖率', ['指标', ...columns],
     overall.map(row => [row.label, row.previous, row.current, changeCell(row)]));
   foldedTable(details, '各组件行覆盖率', ['组件', ...columns],
     components.map(row => [`\`${row.label}\``, row.previous, row.current, changeCell(row)]));
+  return components;
 }
 
 function performanceCell(row) {
@@ -148,29 +152,30 @@ function performanceCell(row) {
   return `${icon} ${row.previous.replace(/ ms$/, '')} → ${row.current}（${performanceDifference(row)}）${warning}`;
 }
 
-function performanceSection(lines, details, title, current, before, status) {
+function performanceSection(lines, details, title, current, before, status, coverageRows) {
+  const stress = coverageRows === undefined;
+  const hasReport = status !== 'skipped' && current?.scenarios && typeof current.scenarios === 'object';
+  const prior = hasReport && compatiblePerformance(before, current) ? before : null;
   lines.push(`**${title} · ${statuses[status] ?? '无结果'}**`, '');
   if (status === 'skipped') {
     lines.push('本次未运行。请查看 CI 步骤的状态和日志。', '');
-    return;
-  }
-  if (!current?.scenarios || typeof current.scenarios !== 'object') {
+  } else if (!hasReport) {
     lines.push('本次未生成可读性能数据，请查看运行日志。', '');
-    return;
+  } else {
+    if (!prior) lines.push('没有同采样配置和浏览器环境的历史通过数据。', '');
+    if (!current.baselineAt) lines.push('本次没有匹配的固定基准。', '');
   }
-  const prior = compatiblePerformance(before, current) ? before : null;
-  if (!prior) lines.push('没有同采样配置和浏览器环境的历史通过数据。', '');
-  if (!current.baselineAt) lines.push('本次没有匹配的固定基准。', '');
 
   const rows = [];
-  const summary = [];
-  const stress = title === '浏览器压测';
-  for (const [scenario, sample] of Object.entries(current.scenarios).slice(0, 50)) {
+  const scenarios = new Map();
+  for (const [scenario, sample] of Object.entries(hasReport ? current.scenarios : {}).slice(0, 50)) {
     if (!validKey(scenario)) continue;
-    const label = Object.hasOwn(scenarioLabels, scenario) ? scenarioLabels[scenario] : `\`${scenario}\``;
+    const [component, label] = Object.hasOwn(representativeComponents, scenario) && !stress
+      ? representativeComponents[scenario]
+      : [scenario, Object.hasOwn(stressLabels, scenario) ? stressLabels[scenario] : `\`${scenario}\``];
     if (sample?.error) {
       rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', error: true });
-      summary.push({ label, failed: true, error: true });
+      scenarios.set(component, { label, failed: true, error: true });
       continue;
     }
     const metrics = {};
@@ -189,23 +194,43 @@ function performanceSection(lines, details, title, current, before, status) {
     const { firstDrawMs: first, interactionMs: zoom, ...secondary } = metrics;
     const secondaryFailures = Object.values(secondary).filter(row => row.regressed).map(row => `${row.metric} ❌`);
     const failed = Boolean(first?.regressed || zoom?.regressed || secondaryFailures.length);
-    if (stress || failed || first?.change || zoom?.change) summary.push({ label, first, zoom, failed, secondaryFailures });
+    scenarios.set(component, { label, first, zoom, failed, secondaryFailures });
   }
+
+  for (const coverage of coverageRows ?? []) {
+    const rendered = scenarios.get(coverage.label);
+    if (rendered) {
+      rendered.coverage = coverage;
+    } else if (coverage.change) {
+      scenarios.set(coverage.label, {
+        label: componentLabels.get(coverage.label) ?? `\`${coverage.label}\``,
+        coverage,
+      });
+    }
+  }
+
+  const summary = [...scenarios.values()].filter(row =>
+    stress || row.failed || row.first?.change || row.zoom?.change || row.coverage?.change);
   if (!stress) {
     const sortChange = row => row.first?.change || row.zoom?.change || 0;
-    summary.sort((a, b) => Number(b.failed) - Number(a.failed) || sortChange(b) - sortChange(a));
+    summary.sort((a, b) => Number(Boolean(b.failed)) - Number(Boolean(a.failed)) || sortChange(b) - sortChange(a));
   }
   if (summary.length) {
-    lines.push(...table(
-      [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘'],
-      summary.map(row => row.error ? [row.label, '❌ 场景失败', '—']
-        : [[row.label, ...row.secondaryFailures].join('<br>'), performanceCell(row.first), performanceCell(row.zoom)]),
-    ), '');
+    const headers = [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘'];
+    if (!stress) headers.push('上次覆盖率', '本次覆盖率', '变化');
+    lines.push(...table(headers, summary.map(row => {
+      const { coverage } = row;
+      const cells = [
+        [row.label, ...(row.secondaryFailures ?? [])].join('<br>'),
+        row.error ? '❌ 场景失败' : performanceCell(row.first),
+        performanceCell(row.zoom),
+      ];
+      if (!stress) cells.push(coverage?.previous ?? '—', coverage?.current ?? '—', coverage ? changeCell(coverage) : '—');
+      return cells;
+    })), '');
     if (summary.some(row => row.failed)) lines.push('失败或回退原因见运行日志和下方明细。', '');
-  } else if (rows.length) {
-    lines.push('主要指标没有可比变化，完整数据见折叠明细。', '');
-  } else {
-    lines.push('没有可展示的采样，请查看运行日志。', '');
+  } else if (hasReport) {
+    lines.push(rows.length ? '主要指标没有可比变化，完整数据见折叠明细。' : '没有可展示的采样，请查看运行日志。', '');
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
     ['场景', '指标', '上次', '本次', '变化'],
@@ -225,9 +250,9 @@ export function renderQualityComment({ current, previous, statuses: jobStatuses,
     '',
   ];
   const details = [];
-  coverageSection(lines, details, current.coverage, previous.coverage, jobStatuses.coverage);
+  const coverageRows = coverageSection(lines, details, current.coverage, previous.coverage, jobStatuses.coverage);
   lines.push('### 浏览器性能', '');
-  performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
+  performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative, coverageRows);
   performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
   lines.push('🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限或场景失败', '');
   return lines.concat(details).join('\n');
