@@ -9,9 +9,9 @@ permissions:
 
 jobs:
   compare:
-    name: EPYC 9V45 candidate ${{ matrix.runner }}
+    name: EPYC 7763 candidate ${{ matrix.runner }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -24,19 +24,21 @@ jobs:
           set -euo pipefail
           cpu=$(awk -F': ' '/^model name/ { print $2; exit }' /proc/cpuinfo)
           kernel=$(uname -r)
-          printf 'CPU=%s\nKernel=%s\n' "$cpu" "$kernel" | tee "$RUNNER_TEMP/topo-zoom-host.txt"
-          if [[ "$cpu" == "AMD EPYC 9V45 96-Core Processor" && "$kernel" == "7.0.0-1020-azure" ]]; then
+          printf 'CPU=%s\nKernel=%s\nRunner=%s\n' "$cpu" "$kernel" "$RUNNER_NAME" | tee "$RUNNER_TEMP/zoom-host.txt"
+          lscpu >> "$RUNNER_TEMP/zoom-host.txt"
+          free -m >> "$RUNNER_TEMP/zoom-host.txt"
+          if [[ "$cpu" == "AMD EPYC 7763 64-Core Processor" && "$kernel" == "7.0.0-1020-azure" ]]; then
             echo "matched=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7
         if: steps.host.outputs.matched == 'true'
         with:
-          ref: ab279e9104e36d90311e2daa506a7a4e47dff90b
+          ref: 2efa5e761f8c81fb0ec6b63af08dd2bc6966e83a
           persist-credentials: false
       - uses: actions/checkout@v7
         if: steps.host.outputs.matched == 'true'
         with:
-          ref: 8831faa5c45988f34be4b41da2d844a2874d63b2
+          ref: 978ff417e0c46b83a76b5609701028a42f40d470
           path: baseline-src
           persist-credentials: false
       - uses: pnpm/action-setup@v6
@@ -49,6 +51,16 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.host.outputs.matched == 'true'
         run: pnpm --dir baseline-src install --frozen-lockfile
+      - name: Verify identical benchmark inputs
+        if: steps.host.outputs.matched == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -qr packages/tvision-charts/src baseline-src/packages/tvision-charts/src
+          diff pnpm-lock.yaml baseline-src/pnpm-lock.yaml
+          for file in run.mjs browser.mjs scenarios.mjs interaction-ready.mjs measurements.mjs; do
+            diff "tests/performance/$file" "baseline-src/tests/performance/$file"
+          done
       - name: Install the locked Chromium build
         if: steps.host.outputs.matched == 'true'
         run: |
@@ -59,32 +71,36 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          output="$GITHUB_WORKSPACE/test-results/topo-zoom"
+          output="$GITHUB_WORKSPACE/test-results/zoom-ab"
+          mkdir -p "$output"
           for round in 1 2 3 4; do
             if ((round % 2)); then order=(baseline current); else order=(current baseline); fi
-            for suite in representative stress; do
-              args=(--scenario topo-grid-1024)
-              if [[ "$suite" == stress ]]; then args=(--stress --scenario topo-grid-10000); fi
-              for arm in "${order[@]}"; do
-                checkout=.
-                if [[ "$arm" == baseline ]]; then checkout=baseline-src; fi
-                echo "::group::$suite / round $round / $arm"
-                PERF_RESULTS_DIR="$RUNNER_TEMP/topo-check/$arm" \
-                PERF_BASELINE_DIR="$RUNNER_TEMP/topo-check/no-fixed-baselines" \
-                PERF_REPORT_DIR="$output/$suite/$round/$arm" \
-                  pnpm --dir "$checkout" test:perf "${args[@]}"
-                echo "::endgroup::"
-              done
+            for arm in "${order[@]}"; do
+              checkout=.
+              if [[ "$arm" == baseline ]]; then checkout=baseline-src; fi
+              echo "::group::representative / round $round / $arm"
+              date --utc --iso-8601=seconds
+              uptime
+              free -m
+              result=0
+              PERF_RESULTS_DIR="$RUNNER_TEMP/zoom-check/$round/$arm" \
+              PERF_BASELINE_DIR="$GITHUB_WORKSPACE/tests/performance/ci-baselines" \
+              PERF_REQUIRE_BASELINE=1 \
+              PERF_REPORT_DIR="$output/$round/$arm" \
+                pnpm --dir "$checkout" test:perf || result=$?
+              echo "$result" > "$output/$round/$arm/exit-code.txt"
+              test -s "$output/$round/$arm/report.json"
+              echo "::endgroup::"
             done
           done
       - name: Save the runner fingerprint
         if: ${{ !cancelled() }}
         run: |
-          mkdir -p test-results/topo-zoom
-          cp "$RUNNER_TEMP/topo-zoom-host.txt" test-results/topo-zoom/runner.txt
+          mkdir -p test-results/zoom-ab
+          cp "$RUNNER_TEMP/zoom-host.txt" test-results/zoom-ab/runner.txt
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: topology-zoom-9v45-${{ matrix.runner }}
-          path: test-results/topo-zoom/
+          name: line-bar-zoom-7763-${{ matrix.runner }}
+          path: test-results/zoom-ab/
           if-no-files-found: error
