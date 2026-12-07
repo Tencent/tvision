@@ -27,10 +27,25 @@ test('failure still shows measurements, comparison, gaps and skipped stress', ()
     statuses, meta,
   });
   assert.match(comment, /80\.00% \| 70\.00% \| -10\.00 pp \|/);
-  assert.match(comment, /100\.00 ms \| 120\.00 ms ❌ \| \+20\.00 ms \/ \+20\.00%/);
-  assert.match(comment, /100\.00 ms → 120\.00 ms ❌ \| \+20\.00 ms \/ \+20\.00% \| — \|/);
+  assert.match(comment, /100\.00 ms \| 120\.00 ms \| ❌ \+20\.00 ms \/ \+20\.00%/);
+  assert.match(comment, /100\.00 ms → 120\.00 ms \| ❌ \+20\.00 ms \/ \+20\.00% \| — \|/);
   assert.match(comment, /^\*\*测试失败\*\* · 3 个用例 · 1 个意外失败$/m);
   assert.match(comment, /^### 完整压测 · 未运行$/m);
+});
+
+test('regression without comparable history places the failure icon only in the change cell', () => {
+  const comment = renderQualityComment({
+    current: {
+      representative: { profile, scenarios: {
+        'line-10000': { median: { firstDrawMs: 219, interactionMs: 114 }, regressions: ['interactionMs'] },
+        'bar-group': { median: { firstDrawMs: 26.2, interactionMs: 43 }, regressions: ['interactionMs'] },
+      } },
+    },
+    previous: {}, statuses, meta,
+  });
+  assert.match(comment, /折线图 \| 219\.00 ms \| ℹ️ \| 114\.00 ms \| ❌ \|/);
+  assert.match(comment, /柱状图 \| 26\.20 ms \| ℹ️ \| 43\.00 ms \| ❌ \|/);
+  assert.doesNotMatch(comment, /ms ❌|❌ ℹ️|ℹ️ ❌/);
 });
 
 test('missing reports and incompatible browser profiles show no fabricated comparison', () => {
@@ -226,12 +241,12 @@ test('default view combines component performance and coverage and folds unchang
   assert.match(summary, /^\| 组件 \| 首次绘制 \| 变化 \| 缩放重绘 \| 变化 \| 覆盖率 \| 变化 \|$/m);
   assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 变化 \| 缩放重绘 \| 变化 \|$/m);
   assert.deepEqual(summary.match(/^\| (?:仪表盘|拓扑图|柱状图|折线图)(?:<br>[^|]+)? \|/gm),
-    ['| 拓扑图<br>Canvas 绘制 ❌ |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
+    ['| 拓扑图 |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
   assert.match(summary, /\| 折线图 \| 100\.00 ms → 90\.00 ms \| -10\.00 ms \/ -10\.00% \| 20\.00 ms → 25\.00 ms \| \+5\.00 ms \/ \+25\.00% \| 80\.00% → 85\.00% \| \+5\.00 pp \|/);
-  assert.match(summary, /\| 拓扑图<br>Canvas 绘制 ❌ \| 80\.00 ms \| ➖ \| — \| — \| 76\.00% → 75\.00% \| -1\.00 pp \|/);
+  assert.match(summary, /\| 拓扑图 \| 80\.00 ms \| ➖<br>Canvas 绘制 ❌ \| — \| — \| 76\.00% → 75\.00% \| -1\.00 pp \|/);
   assert.match(summary, /\| 柱状图 \| .* \| 0\.00 ms → 1\.00 ms \| \+1\.00 ms \| 94\.00% \| ➖ \|/);
   assert.match(summary, /\| `component\/visualMap` \| — \| — \| — \| — \| 90\.00% → 91\.00% \| \+1\.00 pp \|/);
-  assert.match(summary, /\| 仪表盘 \| ❌ 场景失败 \| — \| — \| — \| — \| — \|/);
+  assert.match(summary, /\| 仪表盘 \| — \| ❌ 场景失败 \| — \| — \| — \| — \|/);
   assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 9600\.00 ms → 9376\.30 ms \| -223\.70 ms \/ -2\.33% \| 4080\.40 ms \| ➖ \|/);
   assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|饼图|雷达图|-- line/);
   assert.doesNotMatch(comment, /🏆|🔻|\| (?:差异|趋势|检查) \|/);
@@ -245,7 +260,7 @@ test('default view combines component performance and coverage and folds unchang
   assert.match(tables, /radar-basic` \| 首次绘制 \| — \| 18\.00 ms \| ℹ️/);
 });
 
-test('performance details show failures in the metric rather than a separate column', () => {
+test('performance status icons appear only in change columns', () => {
   const measured = {
     profile, baselineAt: '2026-12-06T00:00:00Z', scenarios: {
       tested: { median: { firstDrawMs: 75, drawMs: 2, dataMs: 20 }, checked: ['firstDrawMs'], regressions: [] },
@@ -262,7 +277,7 @@ test('performance details show failures in the metric rather than a separate col
     assert.match(table, /首次绘制 \| — \| 75\.00 ms \| ℹ️ \|/);
     assert.match(table, /Canvas 绘制 \| — \| 2\.00 ms \| ℹ️ \|/);
     assert.match(table, /准备数据 \| — \| 20\.00 ms \| ℹ️ \|/);
-    assert.match(table, /场景失败 \| — \| ❌ 场景失败 \| — \|/);
+    assert.match(table, /场景失败 \| — \| — \| ❌ 场景失败 \|/);
   }
 });
 
@@ -336,7 +351,7 @@ test('missing mandatory baselines fail visibly and unsupported zoom is explicit'
   });
   const main = comment.split('<details>')[0];
   assert.match(main, /❌ 固定基准缺失或指标不完整/);
-  assert.match(main, /柱状图 \| 20\.00 ms \| ℹ️ \| 8\.00 ms ❌ 缺基准 \| ℹ️/);
-  assert.match(main, /折线图 · 百万点 · 无采样 \| ❌ 超时（30 秒）/);
+  assert.match(main, /柱状图 \| 20\.00 ms \| ℹ️ \| 8\.00 ms \| ❌ 缺基准/);
+  assert.match(main, /折线图 · 百万点 · 无采样 \| — \| ❌ 超时（30 秒）/);
   assert.match(main, /散点图 \| 10\.00 ms \| ℹ️ \| 不适用 \| —/);
 });

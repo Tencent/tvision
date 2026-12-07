@@ -69,15 +69,15 @@ function performanceDifference(row) {
 }
 
 function changeCell(row, performance = false) {
-  if (!row || row.error) return '—';
+  if (!row) return '—';
+  if (row.error) return '❌ 场景失败';
+  if (performance && row.missingBaseline) return '❌ 缺基准';
+  if (performance && row.regressed) {
+    return row.change === null || row.change === 0 ? '❌' : `❌ ${performanceDifference(row)}`;
+  }
   if (row.change === null) return 'ℹ️';
   if (row.change === 0) return '➖';
   return performance ? performanceDifference(row) : row.difference;
-}
-
-function performanceWarning(row) {
-  if (row.regressed) return ' ❌';
-  return row.missingBaseline ? ' ❌ 缺基准' : '';
 }
 
 function changes(lines, rows) {
@@ -139,12 +139,6 @@ function coverageSection(lines, details, current, before, status) {
   foldedTable(details, '各组件行覆盖率', ['组件', '覆盖率', '变化'],
     components.map(row => [`\`${row.label}\``, valueCell(row), changeCell(row)]));
   return components;
-}
-
-function performanceCell(row) {
-  if (!row) return '—';
-  if (row.error) return '❌ 场景失败';
-  return valueCell(row) + performanceWarning(row);
 }
 
 function performanceSection(lines, details, title, current, before, status, coverageRows) {
@@ -223,10 +217,10 @@ function performanceSection(lines, details, title, current, before, status, cove
       const { coverage } = row;
       const failure = row.timedOut ? '❌ 超时（30 秒）' : '❌ 场景失败';
       const cells = [
-        [row.label, ...(row.secondaryFailures ?? [])].join('<br>'),
-        row.error ? failure : performanceCell(row.first),
-        changeCell(row.first, true),
-        row.interaction?.applicable === false ? '不适用' : performanceCell(row.zoom),
+        row.label,
+        row.error ? '—' : valueCell(row.first),
+        [row.error ? failure : changeCell(row.first, true), ...(row.secondaryFailures ?? [])].join('<br>'),
+        row.interaction?.applicable === false ? '不适用' : valueCell(row.zoom),
         changeCell(row.zoom, true),
       ];
       if (!stress) cells.push(valueCell(coverage), changeCell(coverage));
@@ -238,7 +232,7 @@ function performanceSection(lines, details, title, current, before, status, cove
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
     ['场景', '指标', '上次', '本次', '变化'],
-    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.error ? '❌ 场景失败' : row.current + performanceWarning(row), changeCell(row, true)]));
+    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, changeCell(row, true)]));
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
