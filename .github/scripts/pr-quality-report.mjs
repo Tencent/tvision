@@ -111,6 +111,12 @@ function foldedTable(details, title, headers, rows) {
   );
 }
 
+function coverageCell(row) {
+  if (!row) return 'ℹ️ —';
+  const value = row.change ? `${row.previous} → ${row.current}` : row.current;
+  return `${trend(row.change)} ${value}`;
+}
+
 function coverageSection(lines, details, current, before, status) {
   lines.push('### 测试覆盖率', '', `**${statuses[status] ?? '无结果'}**`);
   const tests = current?.tests;
@@ -135,11 +141,10 @@ function coverageSection(lines, details, current, before, status) {
     });
 
   changes(lines, overall);
-  const columns = ['上次覆盖率', '本次覆盖率', '变化'];
-  foldedTable(details, '全仓覆盖率', ['指标', ...columns],
+  foldedTable(details, '全仓覆盖率', ['指标', '上次覆盖率', '本次覆盖率', '变化'],
     overall.map(row => [row.label, row.previous, row.current, trend(row.change)]));
-  foldedTable(details, '各组件行覆盖率', ['组件', ...columns],
-    components.map(row => [`\`${row.label}\``, row.previous, row.current, trend(row.change)]));
+  foldedTable(details, '各组件行覆盖率', ['组件', '覆盖率'],
+    components.map(row => [`\`${row.label}\``, coverageCell(row)]));
   return components;
 }
 
@@ -216,7 +221,7 @@ function performanceSection(lines, details, title, current, before, status, cove
   }
   if (summary.length) {
     const headers = [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘'];
-    if (!stress) headers.push('上次覆盖率', '本次覆盖率', '变化');
+    if (!stress) headers.push('覆盖率');
     lines.push(...table(headers, summary.map(row => {
       const { coverage } = row;
       const cells = [
@@ -224,7 +229,7 @@ function performanceSection(lines, details, title, current, before, status, cove
         row.error ? '❌ 场景失败' : performanceCell(row.first),
         performanceCell(row.zoom),
       ];
-      if (!stress) cells.push(coverage?.previous ?? '—', coverage?.current ?? '—', trend(coverage?.change ?? null));
+      if (!stress) cells.push(coverageCell(coverage));
       return cells;
     })), '');
     if (summary.some(row => row.failed)) lines.push('失败或回退原因见运行日志和下方明细。', '');
