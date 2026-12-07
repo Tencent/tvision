@@ -7,6 +7,13 @@ const runner = fileURLToPath(new URL('./run.mjs', import.meta.url));
 for (const suite of ['representative', 'stress']) {
   const directory = path.resolve('test-results/ci', suite);
   const first = await readJson(path.join(directory, 'report.json'));
+  if (first?.scenarios['line-1000000-unsampled']?.error?.includes('30 秒')) {
+    const diagnostic = spawnSync(process.execPath, [runner, '--diagnose'], {
+      stdio: 'inherit',
+      env: { ...process.env, PERF_DIAGNOSTIC_TIMEOUT_MS: '30000' },
+    });
+    if (diagnostic.error) throw diagnostic.error;
+  }
   if (!first?.baselineMissing?.length) continue;
   if (Object.values(first.scenarios).some(item => item.error || item.regressions.length)) {
     console.error(`${suite} 有场景失败，无法生成完整基准候选，请先修复场景。`);

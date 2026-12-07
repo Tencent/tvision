@@ -330,11 +330,13 @@ test('missing mandatory baselines fail visibly and unsupported zoom is explicit'
           'scatter-points': { median: { firstDrawMs: 10 }, interaction: { applicable: false }, regressions: [] },
         },
       },
+      stress: { profile, scenarios: { 'line-1000000-unsampled': { error: '浏览器场景超过 30 秒' } } },
     },
-    previous: {}, statuses, meta,
+    previous: {}, statuses: { ...statuses, stress: 'failure' }, meta,
   });
   const main = comment.split('<details>')[0];
   assert.match(main, /❌ 固定基准缺失或指标不完整/);
-  assert.match(main, /柱状图 \| ℹ️ 20\.00 ms \| ℹ️ 8\.00 ms/);
+  assert.match(main, /柱状图 \| ℹ️ 20\.00 ms \| ℹ️ 8\.00 ms ❌ 缺基准/);
+  assert.match(main, /折线图 · 百万点 · 无采样 \| ❌ 超时（30 秒）/);
   assert.match(main, /散点图 \| ℹ️ 10\.00 ms \| 不适用/);
 });

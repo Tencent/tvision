@@ -114,6 +114,7 @@ jobs:
             test-results/ci/stress/
             test-results/ci/representative-repeat/
             test-results/ci/stress-repeat/
+            test-results/ci/diagnostic/
           if-no-files-found: ignore
 
   core:

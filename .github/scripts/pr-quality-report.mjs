@@ -79,7 +79,7 @@ function performanceChangeCell(row) {
   const details = row.change === null ? '无可比数据'
     : row.change === 0 ? '持平'
       : performanceDifference(row);
-  return `${trend(row.change, true)} ${details}${row.regressed ? ' ❌' : ''}`;
+  return `${trend(row.change, true)} ${details}${row.regressed ? ' ❌' : row.missingBaseline ? ' ❌ 缺基准' : ''}`;
 }
 
 function changes(lines, rows) {
@@ -147,7 +147,7 @@ function coverageSection(lines, details, current, before, status) {
 function performanceCell(row) {
   if (!row) return '—';
   const icon = trend(row.change, true);
-  const warning = row.regressed ? ' ❌' : '';
+  const warning = row.regressed ? ' ❌' : row.missingBaseline ? ' ❌ 缺基准' : '';
   if (!row.change) return `${icon} ${row.current}${warning}`;
   return `${icon} ${row.previous} → ${row.current}（${performanceDifference(row)}）${warning}`;
 }
@@ -179,7 +179,7 @@ function performanceSection(lines, details, title, current, before, status, cove
       : [scenario, Object.hasOwn(stressLabels, scenario) ? stressLabels[scenario] : `\`${scenario}\``];
     if (sample?.error) {
       rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', error: true });
-      scenarios.set(component, { label, failed: true, error: true });
+      scenarios.set(component, { label, failed: true, error: true, timedOut: String(sample.error).includes('30 秒') });
       continue;
     }
     const metrics = {};
@@ -190,14 +190,16 @@ function performanceSection(lines, details, title, current, before, status, cove
       metrics[key] = {
         ...comparison(`${scenario} · ${metric}`, number(prior?.scenarios?.[scenario]?.median?.[key]), now, ' ms', ' ms'),
         scenario, metric, regressed,
+        missingBaseline: current.baselineRequired && current.baselineMissing?.includes(`${scenario}/${key}`),
       };
     }
     const entries = Object.values(metrics);
     if (!entries.length) continue;
     rows.push(...entries);
     const { firstDrawMs: first, interactionMs: zoom, ...secondary } = metrics;
-    const secondaryFailures = Object.values(secondary).filter(row => row.regressed).map(row => `${row.metric} ❌`);
-    const failed = Boolean(first?.regressed || zoom?.regressed || secondaryFailures.length);
+    const secondaryFailures = Object.values(secondary).filter(row => row.regressed || row.missingBaseline)
+      .map(row => `${row.metric} ❌${row.missingBaseline ? ' 缺基准' : ''}`);
+    const failed = Boolean(first?.regressed || zoom?.regressed || first?.missingBaseline || zoom?.missingBaseline || secondaryFailures.length);
     scenarios.set(component, { label, first, zoom, interaction: sample.interaction, failed, secondaryFailures });
   }
 
@@ -224,9 +226,10 @@ function performanceSection(lines, details, title, current, before, status, cove
     if (!stress) headers.push('覆盖率');
     lines.push(...table(headers, summary.map(row => {
       const { coverage } = row;
+      const failure = row.timedOut ? '❌ 超时（30 秒）' : '❌ 场景失败';
       const cells = [
         [row.label, ...(row.secondaryFailures ?? [])].join('<br>'),
-        row.error ? '❌ 场景失败' : performanceCell(row.first),
+        row.error ? failure : performanceCell(row.first),
         row.interaction?.applicable === false ? '不适用' : performanceCell(row.zoom),
       ];
       if (!stress) cells.push(coverageCell(coverage));

@@ -101,9 +101,9 @@ export async function diagnoseLine(browser, context, url) {
     await page.waitForFunction(() => window.runRenderDiagnostic);
     const metrics = await Promise.race([
       page.evaluate(() => window.runRenderDiagnostic()),
-      delay(90_000, null, { signal: timer.signal }).then(() => {
+      delay(Number(process.env.PERF_DIAGNOSTIC_TIMEOUT_MS ?? 90_000), null, { signal: timer.signal }).then(() => {
         timedOut = true;
-        throw new Error('Host-side diagnostic deadline exceeded (90 s)');
+        throw new Error(`Host-side diagnostic deadline exceeded (${Number(process.env.PERF_DIAGNOSTIC_TIMEOUT_MS ?? 90_000) / 1000} s)`);
       }),
     ]);
     log('result', { metrics });
