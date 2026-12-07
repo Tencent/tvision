@@ -13,14 +13,14 @@ const artifacts = {
   stress: ['quality-performance-stress', 'report.json'],
 };
 
-async function readReports(github, repo, run, log) {
+async function readReports(github, repo, run, log, attempts) {
   if (!run) return {};
   const list = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { ...repo, run_id: run.id });
   const directory = await mkdtemp(join(tmpdir(), 'tvision-pr-quality-'));
   try {
     const reports = {};
     for (const [kind, [name, entry]] of Object.entries(artifacts)) {
-      const attempt = run.run_attempt ?? 1;
+      const attempt = attempts[kind] ?? run.run_attempt ?? 1;
       const item = list.find(artifact => artifact.name === `${name}-${attempt}` && !artifact.expired)
         ?? (attempt === 1 ? list.find(artifact => artifact.name === name && !artifact.expired) : undefined);
       if (!item || item.size_in_bytes > maxBytes) continue;
@@ -66,6 +66,30 @@ function getJobStatuses(jobs) {
   };
 }
 
+async function readExecution(github, repo, run, log) {
+  const jobs = new Map();
+  const attempts = {};
+  for (let attempt = run.run_attempt ?? 1; attempt >= 1; attempt--) {
+    const batch = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+      ...repo, run_id: run.id, attempt_number: attempt,
+    });
+    for (const job of batch) {
+      if (jobs.has(job.name)) continue;
+      jobs.set(job.name, job);
+      if (job.name === 'Unit tests') attempts.coverage = attempt;
+      if (job.name === 'Browser performance') {
+        attempts.representative = attempt;
+        attempts.stress = attempt;
+      }
+    }
+    if (attempts.coverage && attempts.representative) break;
+  }
+  return {
+    reports: await readReports(github, repo, run, log, attempts),
+    statuses: getJobStatuses([...jobs.values()]),
+  };
+}
+
 async function readHistory(github, repo, run, repository, pr, current, log) {
   const previous = { sources: {} };
   const missing = new Set(Object.keys(current));
@@ -77,14 +101,10 @@ async function readHistory(github, repo, run, repository, pr, current, log) {
     for (const prior of candidates) {
       if (!missing.size) break;
       if (!matches(prior) || prior.run_number >= run.run_number) continue;
-      const reports = await readReports(github, repo, prior, log);
+      const { reports, statuses } = await readExecution(github, repo, prior, log);
       const comparable = [...missing].filter(kind => reports[kind]
         && (kind === 'coverage' || compatiblePerformance(reports[kind], current[kind])));
       if (!comparable.length) continue;
-      const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-        ...repo, run_id: prior.id, attempt_number: prior.run_attempt ?? 1,
-      });
-      const statuses = getJobStatuses(jobs);
       for (const kind of comparable) {
         if (statuses[kind] !== 'success') continue;
         previous[kind] = reports[kind];
@@ -115,15 +135,11 @@ export async function publishQualityComment(github, context, log) {
     return;
   }
   const pr = matches[0];
-  const currentJobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-    ...repo, run_id: run.id, attempt_number: run.run_attempt,
-  });
-  const statuses = getJobStatuses(currentJobs);
+  const { reports: current, statuses } = await readExecution(github, repo, run, log);
   if (statuses.coverage === 'skipped' && statuses.representative === 'skipped') return;
 
   const runBase = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/`;
   const runUrl = item => `${runBase}${item.id}/attempts/${item.run_attempt ?? 1}`;
-  const current = await readReports(github, repo, run, log);
   const previous = await readHistory(github, repo, run, repository, pr, current, log);
   for (const source of Object.values(previous.sources)) {
     source.url = runUrl(source.run);

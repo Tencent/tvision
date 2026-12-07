@@ -264,3 +264,52 @@ test('performance details show failures in the metric rather than a separate col
     assert.match(table, /场景失败 \| — \| — \| ❌ \|/);
   }
 });
+
+test('partial reruns retain reused coverage and never reuse a rerun job’s old report', async () => {
+  const { calls, context, github, log } = fakeGitHub();
+  context.payload.workflow_run.run_attempt = 2;
+  const folder = mkdtempSync(join(tmpdir(), 'quality-rerun-'));
+  try {
+    const measured = { profile, scenarios: {
+      'line-10000': { median: { firstDrawMs: 100 } },
+    } };
+    const archives = new Map();
+    for (const [id, entry, report] of [
+      [1, 'coverage.json', { ...coverage(95), tests: { total: 858, passed: 858, failed: 0 } }],
+      [2, 'report.json', measured],
+    ]) {
+      writeFileSync(join(folder, entry), JSON.stringify(report));
+      execFileSync('zip', ['-q', `${id}.zip`, entry], { cwd: folder });
+      archives.set(id, readFileSync(join(folder, `${id}.zip`)));
+    }
+    const actions = github.rest.actions;
+    actions.downloadArtifact = async ({ artifact_id }) => ({ data: archives.get(artifact_id) });
+    actions.listWorkflowRunArtifacts = async () => [
+      { name: 'quality-coverage-summary-1', id: 1, size_in_bytes: archives.get(1).length },
+      { name: 'quality-performance-representative-2', id: 2, size_in_bytes: archives.get(2).length },
+    ];
+    actions.listJobsForWorkflowRunAttempt = async ({ attempt_number }) => attempt_number === 2
+      ? [{ name: 'Browser performance', conclusion: 'success', steps: [
+        { name: 'Representative scenarios', conclusion: 'success' },
+        { name: 'Stress scenarios', conclusion: 'skipped' },
+      ] }]
+      : [{ name: 'Unit tests', conclusion: 'success' }, { name: 'Browser performance', conclusion: 'failure' }];
+    await publishQualityComment(github, context, log);
+    assert.match(calls[0].body, /\*\*测试通过\*\* · 858 个用例/);
+    assert.match(calls[0].body, /widget\/chartLine` \| ℹ️ 95\.00%/);
+    assert.match(calls[0].body, /line-10000` \| 首次绘制 \| — \| 100\.00 ms/);
+    assert.doesNotMatch(calls[0].body, /未生成可读覆盖率/);
+
+    calls.length = 0;
+    actions.listJobsForWorkflowRunAttempt = async () => [
+      { name: 'Unit tests', conclusion: 'failure' },
+      { name: 'Browser performance', conclusion: 'success' },
+    ];
+    await publishQualityComment(github, context, log);
+    assert.match(calls[0].body, /\*\*测试失败\*\*/);
+    assert.match(calls[0].body, /未生成可读覆盖率/);
+    assert.doesNotMatch(calls[0].body, /858 个用例|95\.00%/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
