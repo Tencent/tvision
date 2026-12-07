@@ -110,3 +110,5 @@ Linux 可运行 `pnpm test:perf --diagnose --scenario line-10000`。诊断保留
 坐标矩阵完成判定修复后的夹具版本为 `df5080282a7b`。EPYC 9V74 的固定基准追加到代表场景目录 `representative-cb7e87a53953` 和压测目录 `stress-55c2c672ade4`，覆盖 18 个代表场景和 5 个压测场景。基准使用同一 runner 的两轮完整采样，每个指标取两轮中位数中的较大值，万点折线缩放重绘基准为 73.90 ms。[采集来源](https://github.com/Tencent/tvision/actions/runs/47820264469)
 
 同一夹具 `df5080282a7b` 的 EPYC 7763 固定基准追加到 `representative-df251425424d` 和 `stress-14811e14ffcf`，同样来自一台 runner 的两轮完整采样。该 CPU 的万点折线缩放完成基准为 89.90 ms，单独与本 CPU 的后续结果比较。[采集来源](https://github.com/Tencent/tvision/actions/runs/47822364954)
+
+同一夹具 `df5080282a7b` 的 EPYC 9V45 固定基准追加到 `representative-70ec7eeed6d4` 和 `stress-2e9246fe70c5`。来源为同一 runner 的两轮完整采样，18 个代表场景各采样 7 次、5 个压测场景各采样 3 次，没有场景错误或超时；原运行仅因缺少固定基准失败。41 个代表场景指标及 15 个压测指标均取两轮中位数中的较大值，保留历史基准及 15% 和 5 ms 的回退阈值。万点折线缩放基准为 60.70 ms，百万点无采样首次绘制为 6166.60 ms、缩放重绘为 3999.20 ms；万节点拓扑缩放两轮为 49.60 / 64.90 ms，基准取 64.90 ms。[采集来源](https://github.com/Tencent/tvision/actions/runs/47826543274)
