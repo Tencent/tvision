@@ -35,7 +35,7 @@ export function regressions(baseline, current, thresholds, initial = current) {
     return gate.has(key) && Number.isFinite(before)
       && [initial[key], current[key]].every(value =>
         Number.isFinite(value)
-        && value > before * (1 + thresholds.ratio)
+        && value - before > before * thresholds.ratio
         && value - before > thresholds.milliseconds);
   });
 }
