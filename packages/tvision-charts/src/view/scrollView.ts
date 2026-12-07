@@ -482,7 +482,11 @@ export default class ScrollView extends BasicRenderItem {
     if (this.autoHide && !this.contentHovering && !checkPoint(this.clickPos)) {
       return false;
     }
-    if (validateRect(outerRect) && validateRect(scrollRect)) {
+    if (
+      validateRect(outerRect) && validateRect(scrollRect)
+      && outerRect.width > 0 && outerRect.height > 0
+      && scrollRect.width > 0 && scrollRect.height > 0
+    ) {
       // 自定义样式：无外层轨道边框，仅绘制细、圆角、半透明滑块
       if (this.scrollbarStyle) {
         const style = this.scrollbarStyle;
@@ -528,19 +532,12 @@ export default class ScrollView extends BasicRenderItem {
 
   getScrollSizes(hasHorizontal, hasVertical) {
     const innerViewRect = this.innerViewRect || this.rangeRect;
-    let usefulWidth = this.width;
-    let usefulHeight = this.height;
+    const usefulWidth = Math.max(0, this.width - (hasVertical ? this.barWidth : 0));
+    const usefulHeight = Math.max(0, this.height - (hasHorizontal ? this.barWidth : 0));
     let horizontalSize = { width: 0, height: 0 };
     let verticalSize = { width: 0, height: 0 };
     let horizontalOuterRect;
     let verticalOuterRect;
-    if (hasHorizontal) {
-      usefulHeight = this.height - this.barWidth;
-    }
-    if (hasVertical) {
-      usefulWidth = this.width - this.barWidth;
-    }
-
     const componentRect = {
       x: this.x,
       y: this.y,
