@@ -1,12 +1,17 @@
 name: CI
 
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [develop]
 
 permissions:
   contents: read
 
 jobs:
   lint:
+    if: github.event_name == 'pull_request'
     name: ESLint
     runs-on: ubuntu-latest
     steps:
@@ -16,7 +21,10 @@ jobs:
         with:
           node-version: '22'
       - run: pnpm install --frozen-lockfile
+      - name: Test report and performance helpers
+        run: node --test scripts/testing/pr-quality/__tests__/*.test.mjs tests/performance/__tests__/*.test.mjs
       - run: pnpm lint
+      - run: pnpm test:lint
 
   unit-tests:
     name: Unit tests
@@ -28,9 +36,92 @@ jobs:
         with:
           node-version: '22'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test --runInBand
+        id: install
+      - run: pnpm test:typecheck
+      - name: Run tests with Istanbul coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p test-results/ci
+          pnpm test:coverage --coverage.reportOnFailure --reporter=default --reporter=json --outputFile.json=test-results/ci/vitest.json
+      - name: Summarize available coverage
+        if: ${{ !cancelled() }}
+        run: node scripts/testing/coverage/write-ci-summary.mjs
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: quality-coverage-summary-${{ github.run_attempt }}
+          path: test-results/ci/coverage.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: quality-coverage-details-${{ github.run_attempt }}
+          path: |
+            coverage/
+            test-results/ci/vitest.json
+
+  performance:
+    name: Browser performance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PERF_BASELINE_DIR: ${{ github.workspace }}/tests/performance/ci-baselines
+      PERF_REQUIRE_BASELINE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - name: Install the locked Chromium build
+        id: chromium
+        run: |
+          pnpm exec playwright-core install --with-deps chromium
+          echo "PERF_RESULTS_DIR=$RUNNER_TEMP/tvision-perf" >> "$GITHUB_ENV"
+          echo "PERF_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: Representative scenarios
+        run: pnpm test:perf
+        env:
+          PERF_REPORT_DIR: test-results/ci/representative
+      - name: Stress scenarios
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: pnpm test:perf --stress
+        env:
+          PERF_REPORT_DIR: test-results/ci/stress
+      - name: Collect missing baseline candidates
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: node tests/performance/prepare-ci-baseline.mjs
+      - name: Upload representative summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-performance-representative-${{ github.run_attempt }}
+          path: test-results/ci/representative/report.json
+          if-no-files-found: ignore
+      - name: Upload stress summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-performance-stress-${{ github.run_attempt }}
+          path: test-results/ci/stress/report.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: quality-performance-details-${{ github.run_attempt }}
+          path: |
+            test-results/ci/representative/
+            test-results/ci/stress/
+            test-results/ci/representative-repeat/
+            test-results/ci/stress-repeat/
+            test-results/ci/diagnostic/
+            test-results/ci/diagnostic-line-10000/
+          if-no-files-found: ignore
 
   core:
+    if: github.event_name == 'pull_request'
     name: Build (tvision-charts)
     runs-on: ubuntu-latest
     steps:
@@ -45,6 +136,7 @@ jobs:
         with:
           name: core-dist
           path: packages/tvision-charts/dist/
+          overwrite: true
           if-no-files-found: error
 
   dependent-packages:
@@ -72,3 +164,29 @@ jobs:
       - run: pnpm --filter "$PACKAGE_NAME" build
         env:
           PACKAGE_NAME: ${{ matrix.package }}
+
+  quality-comment:
+    name: Update PR quality comment
+    needs: [unit-tests, performance]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.id == github.event.repository.id && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: pr-quality-comment-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      # Only repository branches can use this publisher; fork runs use the default-branch publisher.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { resolve } = require('node:path');
+            const { publishCurrentQualityComment } = await import(pathToFileURL(resolve('scripts/testing/pr-quality/publish.mjs')).href);
+            await publishCurrentQualityComment(github, context, core);

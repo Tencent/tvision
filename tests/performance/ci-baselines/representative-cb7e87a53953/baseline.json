@@ -1,0 +1,173 @@
+{
+  "at": "2026-12-07T12:31:43.954Z",
+  "profile": {
+    "chrome": "145.0.7632.6",
+    "os": "linux 7.0.0-1020-azure",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "deviceScaleFactor": 1,
+    "samples": 7,
+    "suite": "representative",
+    "scenarios": [],
+    "fixtures": "df5080282a7b"
+  },
+  "thresholds": {
+    "ratio": 0.15,
+    "milliseconds": 5
+  },
+  "scenarios": {
+    "line-10000": {
+      "median": {
+        "dataMs": 0.8000000000465661,
+        "actionMs": 17.5,
+        "firstDrawMs": 116.80000000001746,
+        "drawMs": 68.70000000001164,
+        "interactionMs": 73.89999999999418
+      }
+    },
+    "bar-group": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 10.300000000046566,
+        "firstDrawMs": 22.60000000000582,
+        "drawMs": 3,
+        "interactionMs": 29.199999999982538
+      }
+    },
+    "flame-stack": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 6.099999999976717,
+        "firstDrawMs": 14,
+        "drawMs": 2
+      }
+    },
+    "funnel-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 7.300000000046566,
+        "firstDrawMs": 14.700000000011642,
+        "drawMs": 3.5
+      }
+    },
+    "gauge-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 7.2000000000116415,
+        "firstDrawMs": 15.099999999976717,
+        "drawMs": 3.7000000000116415
+      }
+    },
+    "hbar-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 8.799999999988358,
+        "firstDrawMs": 16.60000000000582,
+        "drawMs": 2.7999999999883585
+      }
+    },
+    "heatmap-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 13.200000000011642,
+        "firstDrawMs": 32.10000000000582,
+        "drawMs": 2.2000000000116415,
+        "interactionMs": 32.79999999998836
+      }
+    },
+    "liquidfill-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 7.5,
+        "firstDrawMs": 14.399999999965075,
+        "drawMs": 3.900000000023283
+      }
+    },
+    "pie-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 8.100000000034925,
+        "firstDrawMs": 15.199999999953434,
+        "drawMs": 3.699999999953434
+      }
+    },
+    "radar-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 8,
+        "firstDrawMs": 15,
+        "drawMs": 3.099999999976717
+      }
+    },
+    "sankey-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 8.10000000000582,
+        "firstDrawMs": 19.399999999965075,
+        "drawMs": 3.8999999999650754
+      }
+    },
+    "wordcloud-basic": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 6.900000000023283,
+        "firstDrawMs": 14,
+        "drawMs": 3.6000000000058208
+      }
+    },
+    "topo-grid-1024": {
+      "median": {
+        "dataMs": 0.20000000001164153,
+        "actionMs": 108.39999999996508,
+        "firstDrawMs": 150.10000000000582,
+        "drawMs": 20.399999999965075,
+        "interactionMs": 24.79999999998836
+      }
+    },
+    "scatter-points": {
+      "median": {
+        "dataMs": 0.10000000000582077,
+        "actionMs": 9.400000000023283,
+        "firstDrawMs": 19.199999999953434,
+        "drawMs": 2.5
+      }
+    },
+    "treemap-nested": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 6.2000000000116415,
+        "firstDrawMs": 15,
+        "drawMs": 2.599999999976717
+      }
+    },
+    "wordcloud-shape-mask": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 6.399999999994179,
+        "firstDrawMs": 99.79999999998836,
+        "drawMs": 74.59999999997672
+      }
+    },
+    "swimlane-status": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 6.5,
+        "firstDrawMs": 14.89999999999418,
+        "drawMs": 2.5
+      }
+    },
+    "map-regions": {
+      "median": {
+        "dataMs": 0,
+        "actionMs": 6.7000000000116415,
+        "firstDrawMs": 16.89999999999418,
+        "drawMs": 1.5,
+        "interactionMs": 18
+      }
+    }
+  }
+}

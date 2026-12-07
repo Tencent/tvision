@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { regressions } from '../measurements.mjs';
+
+const thresholds = { ratio: 0.15, milliseconds: 5 };
+
+test('only the same metric exceeding both limits twice confirms a regression', () => {
+  const baseline = { firstDrawMs: 149.3, drawMs: 22.8, interactionMs: 55.2 };
+  const initial = { firstDrawMs: 126.1, drawMs: 24.6, interactionMs: 77.2 };
+  const repeat = { firstDrawMs: 114.9, drawMs: 35.1, interactionMs: 52 };
+  assert.deepEqual(regressions(baseline, initial, thresholds), ['interactionMs']);
+  assert.deepEqual(regressions(baseline, repeat, thresholds, initial), []);
+  assert.deepEqual(regressions(baseline, { ...repeat, interactionMs: 80 }, thresholds, initial), ['interactionMs']);
+});
+
+test('missing baselines, secondary metrics, and equality at either limit do not regress', () => {
+  assert.deepEqual(regressions(undefined, { drawMs: 100 }, thresholds), []);
+  assert.deepEqual(regressions({ drawMs: 10 }, { drawMs: 15 }, thresholds), []);
+  assert.deepEqual(regressions({ drawMs: 100 }, { drawMs: 115 }, thresholds), []);
+  assert.deepEqual(regressions({ dataMs: 10 }, { dataMs: 100 }, thresholds), []);
+  assert.deepEqual(regressions({ drawMs: 10 }, { drawMs: 16 }, thresholds, { drawMs: 16 }), ['drawMs']);
+});
