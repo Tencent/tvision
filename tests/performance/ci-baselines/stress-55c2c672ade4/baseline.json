@@ -1,0 +1,69 @@
+{
+  "at": "2026-12-07T12:32:07.560Z",
+  "profile": {
+    "chrome": "145.0.7632.6",
+    "os": "linux 7.0.0-1020-azure",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "deviceScaleFactor": 1,
+    "samples": 3,
+    "suite": "stress",
+    "scenarios": [],
+    "fixtures": "df5080282a7b"
+  },
+  "thresholds": {
+    "ratio": 0.15,
+    "milliseconds": 5
+  },
+  "scenarios": {
+    "line-100000-unsampled": {
+      "median": {
+        "dataMs": 8.5,
+        "actionMs": 50.80000000001746,
+        "firstDrawMs": 2561.3000000000466,
+        "drawMs": 2395.2000000000116,
+        "interactionMs": 1351.7000000000116
+      }
+    },
+    "line-1000000-unsampled": {
+      "median": {
+        "dataMs": 94.60000000000582,
+        "actionMs": 176.90000000002328,
+        "firstDrawMs": 7827.199999999953,
+        "drawMs": 6938.299999999988,
+        "interactionMs": 4981.700000000012
+      }
+    },
+    "line-100000-sampled": {
+      "median": {
+        "dataMs": 7.599999999976717,
+        "actionMs": 37.29999999998836,
+        "firstDrawMs": 171.60000000003492,
+        "drawMs": 48.90000000002328,
+        "interactionMs": 140.5
+      }
+    },
+    "line-1000000-sampled": {
+      "median": {
+        "dataMs": 100.70000000001164,
+        "actionMs": 180.29999999998836,
+        "firstDrawMs": 1120,
+        "drawMs": 59.100000000034925,
+        "interactionMs": 750.3999999999651
+      }
+    },
+    "topo-grid-10000": {
+      "median": {
+        "dataMs": 4.800000000046566,
+        "actionMs": 6611.300000000047,
+        "firstDrawMs": 6696.099999999977,
+        "drawMs": 66.19999999995343,
+        "interactionMs": 85.39999999990687
+      }
+    }
+  }
+}
