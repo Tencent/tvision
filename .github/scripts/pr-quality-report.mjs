@@ -163,6 +163,8 @@ function performanceSection(lines, details, title, current, before, status, cove
       lines.push('❌ 固定基准缺失或指标不完整，本次检查失败。需要复测后提交此环境的基准。', '');
     } else if (!current.baselineAt) {
       lines.push('本次没有匹配的固定基准。', '');
+    } else {
+      lines.push('固定基准已匹配。', '');
     }
   } else if (status !== 'skipped') {
     lines.push('本次未生成可读性能数据，请查看运行日志。', '');

@@ -256,6 +256,7 @@ test('performance details show failures in the metric rather than a separate col
     current: { representative: measured, stress: measured }, previous: {},
     statuses: { ...statuses, stress: 'success' }, meta,
   });
+  assert.equal(comment.match(/固定基准已匹配。/g)?.length, 2);
   for (const name of ['各组件性能明细', '浏览器压测明细']) {
     const table = comment.split(`<details><summary>${name}</summary>`)[1].split('</details>')[0];
     assert.match(table, /首次绘制 \| — \| 75\.00 ms \| ℹ️ 无可比数据 \|/);
