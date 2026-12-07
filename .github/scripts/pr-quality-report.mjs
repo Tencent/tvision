@@ -62,24 +62,22 @@ function comparison(label, previous, current, unit, deltaUnit = ' pp') {
   };
 }
 
-function trend(change, lowerIsBetter = false) {
-  if (change === null) return 'ℹ️';
-  if (change === 0) return '➖';
-  return (change < 0) === lowerIsBetter ? '🏆' : '🔻';
-}
-
 function performanceDifference(row) {
   const sign = row.change > 0 ? '+' : '-';
   const difference = `${sign}${format(Math.abs(row.change), ' ms')}`;
   return row.relative ? `${difference} / ${sign}${format(Math.abs(row.delta), '%')}` : difference;
 }
 
-function performanceChangeCell(row) {
-  if (row.error) return '❌';
-  const details = row.change === null ? '无可比数据'
-    : row.change === 0 ? '持平'
-      : performanceDifference(row);
-  return `${trend(row.change, true)} ${details}${row.regressed ? ' ❌' : row.missingBaseline ? ' ❌ 缺基准' : ''}`;
+function changeCell(row, performance = false) {
+  if (!row || row.error) return '—';
+  if (row.change === null) return 'ℹ️';
+  if (row.change === 0) return '➖';
+  return performance ? performanceDifference(row) : row.difference;
+}
+
+function performanceWarning(row) {
+  if (row.regressed) return ' ❌';
+  return row.missingBaseline ? ' ❌ 缺基准' : '';
 }
 
 function changes(lines, rows) {
@@ -87,7 +85,7 @@ function changes(lines, rows) {
   if (!changed.length) return;
   lines.push('```diff');
   for (const row of changed) {
-    lines.push(`${row.delta > 0 ? '++' : '--'} ${row.label}  ${row.previous} → ${row.current} (${row.difference}) ${trend(row.change)}`);
+    lines.push(`${row.delta > 0 ? '++' : '--'} ${row.label}  ${row.previous} → ${row.current} (${row.difference})`);
   }
   lines.push('```', '');
 }
@@ -108,10 +106,9 @@ function foldedTable(details, title, headers, rows) {
   );
 }
 
-function coverageCell(row) {
-  if (!row) return 'ℹ️ —';
-  const value = row.change ? `${row.previous} → ${row.current}` : row.current;
-  return `${trend(row.change)} ${value}`;
+function valueCell(row) {
+  if (!row) return '—';
+  return row.change ? `${row.previous} → ${row.current}` : row.current;
 }
 
 function coverageSection(lines, details, current, before, status) {
@@ -138,18 +135,16 @@ function coverageSection(lines, details, current, before, status) {
 
   changes(lines, overall);
   foldedTable(details, '全仓覆盖率', ['指标', '上次覆盖率', '本次覆盖率', '变化'],
-    overall.map(row => [row.label, row.previous, row.current, trend(row.change)]));
-  foldedTable(details, '各组件行覆盖率', ['组件', '覆盖率'],
-    components.map(row => [`\`${row.label}\``, coverageCell(row)]));
+    overall.map(row => [row.label, row.previous, row.current, changeCell(row)]));
+  foldedTable(details, '各组件行覆盖率', ['组件', '覆盖率', '变化'],
+    components.map(row => [`\`${row.label}\``, valueCell(row), changeCell(row)]));
   return components;
 }
 
 function performanceCell(row) {
   if (!row) return '—';
-  const icon = trend(row.change, true);
-  const warning = row.regressed ? ' ❌' : row.missingBaseline ? ' ❌ 缺基准' : '';
-  if (!row.change) return `${icon} ${row.current}${warning}`;
-  return `${icon} ${row.previous} → ${row.current}（${performanceDifference(row)}）${warning}`;
+  if (row.error) return '❌ 场景失败';
+  return valueCell(row) + performanceWarning(row);
 }
 
 function performanceSection(lines, details, title, current, before, status, coverageRows) {
@@ -222,17 +217,19 @@ function performanceSection(lines, details, title, current, before, status, cove
     summary.sort((a, b) => Number(Boolean(b.failed)) - Number(Boolean(a.failed)) || sortChange(b) - sortChange(a));
   }
   if (summary.length) {
-    const headers = [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘'];
-    if (!stress) headers.push('覆盖率');
+    const headers = [stress ? '压测场景' : '组件', '首次绘制', '变化', '缩放重绘', '变化'];
+    if (!stress) headers.push('覆盖率', '变化');
     lines.push(...table(headers, summary.map(row => {
       const { coverage } = row;
       const failure = row.timedOut ? '❌ 超时（30 秒）' : '❌ 场景失败';
       const cells = [
         [row.label, ...(row.secondaryFailures ?? [])].join('<br>'),
         row.error ? failure : performanceCell(row.first),
+        changeCell(row.first, true),
         row.interaction?.applicable === false ? '不适用' : performanceCell(row.zoom),
+        changeCell(row.zoom, true),
       ];
-      if (!stress) cells.push(coverageCell(coverage));
+      if (!stress) cells.push(valueCell(coverage), changeCell(coverage));
       return cells;
     })), '');
     if (summary.some(row => row.failed)) lines.push('失败或回退原因见运行日志和下方明细。', '');
@@ -241,7 +238,7 @@ function performanceSection(lines, details, title, current, before, status, cove
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
     ['场景', '指标', '上次', '本次', '变化'],
-    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, performanceChangeCell(row)]));
+    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.error ? '❌ 场景失败' : row.current + performanceWarning(row), changeCell(row, true)]));
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
@@ -266,6 +263,6 @@ export function renderQualityComment({ current, previous, statuses: jobStatuses,
   const coverageRows = coverageSection(lines, details, current.coverage, previous.coverage, jobStatuses.coverage);
   performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative, coverageRows);
   performanceSection(lines, details, '完整压测', current.stress, previous.stress, jobStatuses.stress);
-  lines.push('> 🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限或场景失败', '');
+  lines.push('> 耗时负值表示改善，覆盖率正值表示改善，pp 表示百分点。➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限、缺失或场景失败', '');
   return lines.concat(details).join('\n');
 }
