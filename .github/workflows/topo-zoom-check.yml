@@ -1,0 +1,61 @@
+name: Topology zoom same-runner check
+
+on:
+  push:
+    branches: [diagnostics/topo-zoom-check]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ab279e9104e36d90311e2daa506a7a4e47dff90b
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: 8831faa5c45988f34be4b41da2d844a2874d63b2
+          path: baseline-src
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir baseline-src install --frozen-lockfile
+      - name: Install the locked Chromium build
+        run: |
+          pnpm exec playwright-core install --with-deps chromium
+          echo "PERF_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: Alternate baseline and current commits on this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$GITHUB_WORKSPACE/test-results/topo-zoom"
+          for round in 1 2 3 4; do
+            if ((round % 2)); then order=(baseline current); else order=(current baseline); fi
+            for suite in representative stress; do
+              args=(--scenario topo-grid-1024)
+              if [[ "$suite" == stress ]]; then args=(--stress --scenario topo-grid-10000); fi
+              for arm in "${order[@]}"; do
+                checkout=.
+                if [[ "$arm" == baseline ]]; then checkout=baseline-src; fi
+                echo "::group::$suite / round $round / $arm"
+                PERF_RESULTS_DIR="$RUNNER_TEMP/topo-check/$arm" \
+                PERF_BASELINE_DIR="$RUNNER_TEMP/topo-check/no-fixed-baselines" \
+                PERF_REPORT_DIR="$output/$suite/$round/$arm" \
+                  pnpm --dir "$checkout" test:perf "${args[@]}"
+                echo "::endgroup::"
+              done
+            done
+          done
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: topology-zoom-same-runner
+          path: test-results/topo-zoom/
+          if-no-files-found: error
