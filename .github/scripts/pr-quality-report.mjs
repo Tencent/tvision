@@ -110,7 +110,7 @@ function foldedTable(details, title, headers, rows) {
 
 function coverageCell(row) {
   if (!row) return 'ℹ️ —';
-  const value = row.change ? `${row.previous} → ${row.current}（${row.difference}）` : row.current;
+  const value = row.change ? `${row.previous} → ${row.current}` : row.current;
   return `${trend(row.change)} ${value}`;
 }
 
@@ -232,8 +232,7 @@ function performanceSection(lines, details, title, current, before, status, cove
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
     ['场景', '指标', '上次', '本次', '变化'],
-    rows.filter(row => stress || !summary.some(item => item.first === row || item.zoom === row))
-      .map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, performanceChangeCell(row)]));
+    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, performanceChangeCell(row)]));
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
