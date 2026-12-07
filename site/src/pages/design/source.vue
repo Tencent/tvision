@@ -88,7 +88,6 @@
 
 <script>
 import figmaIcon from './assets/source/figma-logo.svg'
-import sketchIcon from './assets/source/sketch-logo.svg'
 import xdIcon from './assets/source/xd-logo.svg'
 import axureIcon from './assets/source/axure-logo.svg'
 import codesignIcon from './assets/source/codesign-logo.svg'
@@ -116,7 +115,6 @@ export default {
       webChartDesignContributor,
       iconMap: {
         figma: figmaIcon,
-        sketch: sketchIcon,
         xd: xdIcon,
         axure: axureIcon,
         codesign: codesignIcon,

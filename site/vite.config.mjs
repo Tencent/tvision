@@ -71,7 +71,7 @@ export default ({ command }) => {
         include: /(\.md|\.vue)$/,
         template: {
           compilerOptions: {
-            isCustomElement: tag => tag.startsWith('td-') || (tag.startsWith('tvision-') && !['tvision-footer', 'tvision-charts'].includes(tag))
+            isCustomElement: tag => tag.startsWith('td-') || (tag.startsWith('tvision-') && tag !== 'tvision-charts')
           }
         }
       }),

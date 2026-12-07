@@ -4,12 +4,6 @@ import mobileChartIcon from '../images/tvision-mobile.png?url'
 import chart3dIcon from '../images/tvision-3d.png?url'
 import { getSiteNavigation } from './navigation'
 
-// import reactIcon from '../images/react-logo.svg?url';
-// import wxIcon from '../images/wx-logo.svg?url';
-// import qqIcon from '../images/qq-logo.svg?url';
-// import taroIcon from '../images/taro-logo.png?url';
-// import flutterIcon from '../images/flutter-logo.svg?url';
-
 const { chartComponents } = getSiteNavigation(location.hostname, import.meta.env.VITE_INTERNAL_HOSTS)
 
 const headerList = [

@@ -5,8 +5,6 @@ export const figmaMobileUrl = 'https://www.figma.com/file/RIfCDGO5MIcsAQnTLzmFmy
 export const figma3DUrl = 'https://www.figma.com/file/2YKOb6kj5dMP57aiOfVVxc/TVision3D%E5%9B%BE%E8%A1%A8%E7%BB%84%E4%BB%B6%E5%BA%93?type=design&t=Q8JQ3wV31mbw67nn-6'
 export const figmaWebStarterUrl = ''
 
-export const sketchWebUrl = 'https://codesign.qq.com/s/Mx86jz7LOL9brz3?feature_aside=resource'
-
 export const sketchMobileUrl = `${CDN_BASE}/design-source/TDesign_Sketch_Library_Mobile_1.0.1.sketch`
 
 // export const axWebUrl = `${CDN_BASE}/design-source/TDesign_Axure_Library_Web_1.1.0.rplib`
@@ -25,16 +23,6 @@ export const webSourceList = [
     icon: 'figma',
     actionType: 'jump',
     id: 'figma_web_down'
-  },
-  {
-    title: 'Sketch 设计资源',
-    eventLabel: 'Sketch 桌面端组件库',
-    actionUrl: sketchWebUrl,
-    description: '内置丰富的图表资源',
-    status: 1,
-    icon: 'sketch',
-    actionType: 'jump',
-    id: 'sketch_web_down'
   },
   // {
   //   title: 'Axure 设计资源',

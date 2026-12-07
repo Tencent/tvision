@@ -14,7 +14,7 @@ import 'tdesign-vue-next/es/style/index.css';
 
 // import site webcomponents
 import '@tdesign/site-components/lib/site.es.js';
-import TVisionFooter from './tvision-site-components/footer';
+import './tvision-site-components/td-footer';
 import './tvision-site-components/td-logo';
 import './tvision-site-components/td-header';
 import './tvision-site-components/td-header/td-collapse-menu';
@@ -24,7 +24,6 @@ import '@tdesign/site-components/lib/styles/prism-theme-dark.less';
 import './style/style.css'; // override some td style
 
 const app = createApp(App);
-app.component('tvision-footer', TVisionFooter);
 app.component('TvisionCharts', defineAsyncComponent(() => import('tvision-charts-vue-next')));
 [
   Button, Col, ColorPicker, Divider, Drawer, Form, FormItem, Icon, InputNumber,

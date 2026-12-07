@@ -3,7 +3,6 @@
     <tvision-header slot="header" framework="site" :disabledTheme.prop="false" />
     <td-doc-aside ref="tdDocAside" title="桌面图表库" :routerList.prop="asideList" />
     <router-view :style="contentStyle" @loaded="contentLoaded" />
-    <theme-generator v-if="showThemeGenerator" />
   </td-doc-layout>
 </template>
 
@@ -12,7 +11,6 @@ import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 import { QUICK_START_PATH } from '@/routes/tchart/quick-start'
 import pageLoadMixin from '../../mixins/page-load.js'
-import ThemeGenerator from '../../../components/theme-generator'
 
 const { docs: tchartExamples } = JSON.parse(JSON.stringify(getExampleRoutes(TCHART_ROUTE_PREFIX)).replace(/component:.+/g, ''))
 
@@ -24,10 +22,6 @@ export default {
       changeTheme: this.changeTheme,
       themeData: this.themeData
     }
-  },
-
-  components: {
-    ThemeGenerator
   },
 
   data () {
@@ -49,9 +43,6 @@ export default {
           item.path === QUICK_START_PATH ? { ...item, path: this.$route.path } : item
         )
       }))
-    },
-    showThemeGenerator () {
-      return this.$route.meta.chartExample
     }
   },
 

@@ -76,6 +76,22 @@ export const mobileBodyStyle = {
   }
 }
 
+export function getLang () {
+  return /-en$/.test(location.pathname) ? 'en' : 'zh'
+}
+
+export function isEn () {
+  return getLang() === 'en'
+}
+
+export function jumpLocation (url) {
+  return isEn() ? `${url}-en` : url
+}
+
+export function isIntranet () {
+  return location.hostname === 'woa.com' || location.hostname.endsWith('.woa.com')
+}
+
 // 监听暗黑模式
 export function watchHtmlMode (callback = () => {}) {
   const targetNode = document.documentElement
