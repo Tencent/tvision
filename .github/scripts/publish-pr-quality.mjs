@@ -69,20 +69,27 @@ function getJobStatuses(jobs) {
 async function readExecution(github, repo, run, log) {
   const jobs = new Map();
   const attempts = {};
+  const pending = new Set(['Unit tests', 'Browser performance']);
   for (let attempt = run.run_attempt ?? 1; attempt >= 1; attempt--) {
     const batch = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
       ...repo, run_id: run.id, attempt_number: attempt,
     });
     for (const job of batch) {
-      if (jobs.has(job.name)) continue;
-      jobs.set(job.name, job);
+      if (!pending.has(job.name)) continue;
+      const latest = jobs.get(job.name);
+      // GitHub repeats reused jobs in rerun responses with the same start time.
+      if (latest && (!job.started_at || latest.started_at !== job.started_at)) {
+        pending.delete(job.name);
+        continue;
+      }
+      jobs.set(job.name, latest ?? job);
       if (job.name === 'Unit tests') attempts.coverage = attempt;
       if (job.name === 'Browser performance') {
         attempts.representative = attempt;
         attempts.stress = attempt;
       }
     }
-    if (attempts.coverage && attempts.representative) break;
+    if (!pending.size) break;
   }
   return {
     reports: await readReports(github, repo, run, log, attempts),

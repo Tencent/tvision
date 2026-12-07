@@ -289,11 +289,16 @@ test('partial reruns retain reused coverage and never reuse a rerun job’s old 
       { name: 'quality-performance-representative-2', id: 2, size_in_bytes: archives.get(2).length },
     ];
     actions.listJobsForWorkflowRunAttempt = async ({ attempt_number }) => attempt_number === 2
-      ? [{ name: 'Browser performance', conclusion: 'success', steps: [
+      ? [
+        { name: 'Unit tests', conclusion: 'success', started_at: '2026-12-07T07:08:27Z' },
+        { name: 'Browser performance', conclusion: 'success', started_at: '2026-12-07T07:13:44Z', steps: [
         { name: 'Representative scenarios', conclusion: 'success' },
         { name: 'Stress scenarios', conclusion: 'skipped' },
       ] }]
-      : [{ name: 'Unit tests', conclusion: 'success' }, { name: 'Browser performance', conclusion: 'failure' }];
+      : [
+        { name: 'Unit tests', conclusion: 'success', started_at: '2026-12-07T07:08:27Z' },
+        { name: 'Browser performance', conclusion: 'failure', started_at: '2026-12-07T07:08:30Z' },
+      ];
     await publishQualityComment(github, context, log);
     assert.match(calls[0].body, /\*\*测试通过\*\* · 858 个用例/);
     assert.match(calls[0].body, /widget\/chartLine` \| ℹ️ 95\.00%/);
