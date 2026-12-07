@@ -65,6 +65,21 @@ function trend(change, lowerIsBetter = false) {
   return (change < 0) === lowerIsBetter ? '🏆' : '🔻';
 }
 
+function performanceDifference(row) {
+  const direction = row.change > 0 ? '↑' : '↓';
+  const difference = format(Math.abs(row.change), ' ms');
+  const relative = row.relative ? ` / ${format(Math.abs(row.delta), '%')}` : '';
+  return `${direction} ${difference}${relative}`;
+}
+
+function changeCell(row, lowerIsBetter = false) {
+  if (row.error) return '❌';
+  const details = row.change === null ? '无可比数据'
+    : row.change === 0 ? '持平'
+      : lowerIsBetter ? performanceDifference(row) : row.difference.replace(' pp', ' 个百分点');
+  return `${trend(row.change, lowerIsBetter)} ${details}${row.regressed ? ' ❌' : ''}`;
+}
+
 function changes(lines, rows) {
   const changed = rows.filter(row => row.delta !== null && row.delta !== 0);
   if (!changed.length) {
@@ -118,21 +133,19 @@ function coverageSection(lines, details, current, before, status) {
     });
 
   changes(lines, [...overall, ...components]);
-  const columns = ['上次覆盖率', '本次覆盖率', '差异', '趋势'];
+  const columns = ['上次覆盖率', '本次覆盖率', '变化'];
   foldedTable(details, '全仓覆盖率', ['指标', ...columns],
-    overall.map(row => [row.label, row.previous, row.current, row.difference, trend(row.change)]));
+    overall.map(row => [row.label, row.previous, row.current, changeCell(row)]));
   foldedTable(details, '各组件行覆盖率', ['组件', ...columns],
-    components.map(row => [`\`${row.label}\``, row.previous, row.current, row.difference, trend(row.change)]));
+    components.map(row => [`\`${row.label}\``, row.previous, row.current, changeCell(row)]));
 }
 
 function performanceCell(row) {
   if (!row) return '—';
   const icon = trend(row.change, true);
-  if (!row.change) return `${icon} ${row.current}`;
-  const direction = row.change > 0 ? '↑' : '↓';
-  const difference = format(Math.abs(row.change), ' ms');
-  const relative = row.relative ? ` / ${format(Math.abs(row.delta), '%')}` : '';
-  return `${icon} ${row.previous.replace(/ ms$/, '')} → ${row.current}（${direction} ${difference}${relative}）`;
+  const warning = row.regressed ? ' ❌' : '';
+  if (!row.change) return `${icon} ${row.current}${warning}`;
+  return `${icon} ${row.previous.replace(/ ms$/, '')} → ${row.current}（${performanceDifference(row)}）${warning}`;
 }
 
 function performanceSection(lines, details, title, current, before, status) {
@@ -156,7 +169,7 @@ function performanceSection(lines, details, title, current, before, status) {
     if (!validKey(scenario)) continue;
     const label = Object.hasOwn(scenarioLabels, scenario) ? scenarioLabels[scenario] : `\`${scenario}\``;
     if (sample?.error) {
-      rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', difference: '—', trendIcon: '—', result: '❌' });
+      rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', error: true });
       summary.push({ label, failed: true, error: true });
       continue;
     }
@@ -165,19 +178,18 @@ function performanceSection(lines, details, title, current, before, status) {
       const now = number(sample?.median?.[key]);
       if (now === null) continue;
       const regressed = Array.isArray(sample?.regressions) && sample.regressions.includes(key);
-      const checked = Array.isArray(sample?.checked) && sample.checked.includes(key);
       metrics[key] = {
         ...comparison(`${scenario} · ${metric}`, number(prior?.scenarios?.[scenario]?.median?.[key]), now, ' ms', ' ms'),
-        scenario, metric, result: regressed ? '❌' : checked ? '✅' : '—',
+        scenario, metric, regressed,
       };
     }
     const entries = Object.values(metrics);
     if (!entries.length) continue;
     rows.push(...entries);
-    const failed = entries.some(row => row.result === '❌');
-    const result = failed ? '❌' : entries.some(row => row.result === '✅') ? '✅' : '—';
-    const { firstDrawMs: first, interactionMs: zoom } = metrics;
-    if (stress || failed || first?.change || zoom?.change) summary.push({ label, first, zoom, failed, result });
+    const { firstDrawMs: first, interactionMs: zoom, ...secondary } = metrics;
+    const secondaryFailures = Object.values(secondary).filter(row => row.regressed).map(row => `${row.metric} ❌`);
+    const failed = Boolean(first?.regressed || zoom?.regressed || secondaryFailures.length);
+    if (stress || failed || first?.change || zoom?.change) summary.push({ label, first, zoom, failed, secondaryFailures });
   }
   if (!stress) {
     const sortChange = row => row.first?.change || row.zoom?.change || 0;
@@ -185,9 +197,9 @@ function performanceSection(lines, details, title, current, before, status) {
   }
   if (summary.length) {
     lines.push(...table(
-      [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘', '检查'],
-      summary.map(row => row.error ? [row.label, '场景失败', '—', '❌']
-        : [row.label, performanceCell(row.first), performanceCell(row.zoom), row.result]),
+      [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘'],
+      summary.map(row => row.error ? [row.label, '❌ 场景失败', '—']
+        : [[row.label, ...row.secondaryFailures].join('<br>'), performanceCell(row.first), performanceCell(row.zoom)]),
     ), '');
     if (summary.some(row => row.failed)) lines.push('失败或回退原因见运行日志和下方明细。', '');
   } else if (rows.length) {
@@ -196,9 +208,8 @@ function performanceSection(lines, details, title, current, before, status) {
     lines.push('没有可展示的采样，请查看运行日志。', '');
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
-    ['场景', '指标', '上次', '本次', '差异', '趋势', '检查'],
-    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, row.difference,
-      row.trendIcon ?? trend(row.change, true), row.result]));
+    ['场景', '指标', '上次', '本次', '变化'],
+    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, changeCell(row, true)]));
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
@@ -218,6 +229,6 @@ export function renderQualityComment({ current, previous, statuses: jobStatuses,
   lines.push('### 浏览器性能', '');
   performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
   performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
-  lines.push('🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ✅ 通过固定基准 · ❌ 回退或场景失败', '');
+  lines.push('🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限或场景失败', '');
   return lines.concat(details).join('\n');
 }
