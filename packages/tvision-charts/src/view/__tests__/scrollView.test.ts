@@ -1,19 +1,20 @@
-import ScrollView from "../../../packages/tvision-charts/src/view/scrollView";
+import { expect, test, vi } from "vitest";
+import ScrollView from "../scrollView";
 
 function createContext() {
   return {
-    arc: jest.fn((_x: number, _y: number, radius: number) => {
+    arc: vi.fn((_x: number, _y: number, radius: number) => {
       if (radius < 0) throw new DOMException("Negative arc radius", "IndexSizeError");
     }),
-    beginPath: jest.fn(),
-    clip: jest.fn(),
-    closePath: jest.fn(),
-    fill: jest.fn(),
-    lineTo: jest.fn(),
-    moveTo: jest.fn(),
-    restore: jest.fn(),
-    save: jest.fn(),
-    stroke: jest.fn(),
+    beginPath: vi.fn(),
+    clip: vi.fn(),
+    closePath: vi.fn(),
+    fill: vi.fn(),
+    lineTo: vi.fn(),
+    moveTo: vi.fn(),
+    restore: vi.fn(),
+    save: vi.fn(),
+    stroke: vi.fn(),
   };
 }
 
