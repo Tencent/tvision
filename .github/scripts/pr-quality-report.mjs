@@ -75,12 +75,12 @@ function performanceDifference(row) {
   return `${direction} ${difference}${relative}`;
 }
 
-function changeCell(row, lowerIsBetter = false) {
+function performanceChangeCell(row) {
   if (row.error) return '❌';
   const details = row.change === null ? '无可比数据'
     : row.change === 0 ? '持平'
-      : lowerIsBetter ? performanceDifference(row) : row.difference.replace(' pp', ' 个百分点');
-  return `${trend(row.change, lowerIsBetter)} ${details}${row.regressed ? ' ❌' : ''}`;
+      : performanceDifference(row);
+  return `${trend(row.change, true)} ${details}${row.regressed ? ' ❌' : ''}`;
 }
 
 function changes(lines, rows) {
@@ -138,9 +138,9 @@ function coverageSection(lines, details, current, before, status) {
   changes(lines, overall);
   const columns = ['上次覆盖率', '本次覆盖率', '变化'];
   foldedTable(details, '全仓覆盖率', ['指标', ...columns],
-    overall.map(row => [row.label, row.previous, row.current, changeCell(row)]));
+    overall.map(row => [row.label, row.previous, row.current, trend(row.change)]));
   foldedTable(details, '各组件行覆盖率', ['组件', ...columns],
-    components.map(row => [`\`${row.label}\``, row.previous, row.current, changeCell(row)]));
+    components.map(row => [`\`${row.label}\``, row.previous, row.current, trend(row.change)]));
   return components;
 }
 
@@ -225,7 +225,7 @@ function performanceSection(lines, details, title, current, before, status, cove
         row.error ? '❌ 场景失败' : performanceCell(row.first),
         performanceCell(row.zoom),
       ];
-      if (!stress) cells.push(coverage?.previous ?? '—', coverage?.current ?? '—', coverage ? changeCell(coverage) : '—');
+      if (!stress) cells.push(coverage?.previous ?? '—', coverage?.current ?? '—', trend(coverage?.change ?? null));
       return cells;
     })), '');
     if (summary.some(row => row.failed)) lines.push('失败或回退原因见运行日志和下方明细。', '');
@@ -234,7 +234,7 @@ function performanceSection(lines, details, title, current, before, status, cove
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
     ['场景', '指标', '上次', '本次', '变化'],
-    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, changeCell(row, true)]));
+    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, performanceChangeCell(row)]));
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
@@ -254,6 +254,6 @@ export function renderQualityComment({ current, previous, statuses: jobStatuses,
   lines.push('### 浏览器性能', '');
   performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative, coverageRows);
   performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
-  lines.push('🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限或场景失败', '');
+  lines.push('> 🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限或场景失败', '');
   return lines.concat(details).join('\n');
 }

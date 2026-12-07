@@ -26,7 +26,7 @@ test('failure still shows measurements, comparison, gaps and skipped stress', ()
     previous: { coverage: coverage(80), representative: performance(100) },
     statuses, meta,
   });
-  assert.match(comment, /80\.00% \| 70\.00% \| 🔻 -10\.00 个百分点/);
+  assert.match(comment, /80\.00% \| 70\.00% \| 🔻 \|/);
   assert.match(comment, /100\.00 ms \| 120\.00 ms \| 🔻 ↑ 20\.00 ms \/ 20\.00% ❌/);
   assert.match(comment, /100\.00 → 120\.00 ms（↑ 20\.00 ms \/ 20\.00%） ❌ \| — \|/);
   assert.match(comment, /1 个意外失败/);
@@ -123,9 +123,9 @@ test('publisher compares the two specific runs and renders partial results from 
     await publishQualityComment(github, context, log);
     assert.equal(calls.length, 1);
     assert.match(calls[0].body, /actions\/runs\/20/);
-    assert.match(calls[0].body, /80\.00% \| 70\.00% \| 🔻 -10\.00 个百分点/);
+    assert.match(calls[0].body, /80\.00% \| 70\.00% \| 🔻 \|/);
     assert.match(calls[0].body, /1 个意外失败/);
-    assert.match(calls[0].body, /\| 折线图 \| — \| — \| 80\.00% \| 70\.00% \| 🔻 -10\.00 个百分点 \|/);
+    assert.match(calls[0].body, /\| 折线图 \| — \| — \| 80\.00% \| 70\.00% \| 🔻 \|/);
 
     const { repository, workflow_run: run } = context.payload;
     const [pr] = await github.rest.pulls.list();
@@ -157,7 +157,7 @@ test('publisher compares the two specific runs and renders partial results from 
     await publishQualityComment(github, context, log);
     assert.equal(calls.length, 1);
     assert.match(calls[0].body, /覆盖率 · 本 PR.*actions\/runs\/20\/attempts\/3/);
-    assert.match(calls[0].body, /80\.00% \| 70\.00% \| 🔻 -10\.00 个百分点/);
+    assert.match(calls[0].body, /80\.00% \| 70\.00% \| 🔻 \|/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -217,18 +217,19 @@ test('default view combines component performance and coverage and folds unchang
   assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 缩放重绘 \|$/m);
   assert.deepEqual(summary.match(/^\| (?:仪表盘|拓扑图|柱状图|折线图)(?:<br>[^|]+)? \|/gm),
     ['| 拓扑图<br>Canvas 绘制 ❌ |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
-  assert.match(summary, /\| 折线图 \| 🏆 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 🔻 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| 80\.00% \| 85\.00% \| 🏆 \+5\.00 个百分点 \|/);
-  assert.match(summary, /\| 拓扑图<br>Canvas 绘制 ❌ \| ➖ 80\.00 ms \| — \| 76\.00% \| 75\.00% \| 🔻 -1\.00 个百分点 \|/);
-  assert.match(summary, /\| 柱状图 \| .* \| — \| 94\.00% \| 94\.00% \| ➖ 持平 \|/);
-  assert.match(summary, /\| `component\/visualMap` \| — \| — \| 90\.00% \| 91\.00% \| 🏆 \+1\.00 个百分点 \|/);
-  assert.match(summary, /\| 仪表盘 \| ❌ 场景失败 \| — \|/);
+  assert.match(summary, /\| 折线图 \| 🏆 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 🔻 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| 80\.00% \| 85\.00% \| 🏆 \|/);
+  assert.match(summary, /\| 拓扑图<br>Canvas 绘制 ❌ \| ➖ 80\.00 ms \| — \| 76\.00% \| 75\.00% \| 🔻 \|/);
+  assert.match(summary, /\| 柱状图 \| .* \| — \| 94\.00% \| 94\.00% \| ➖ \|/);
+  assert.match(summary, /\| `component\/visualMap` \| — \| — \| 90\.00% \| 91\.00% \| 🏆 \|/);
+  assert.match(summary, /\| 仪表盘 \| ❌ 场景失败 \| — \| — \| — \| ℹ️ \|/);
   assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 🏆 9600\.00 → 9376\.30 ms（↓ 223\.70 ms \/ 2\.33%） \| ➖ 4080\.40 ms \|/);
   assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|饼图|雷达图|-- line/);
   assert.doesNotMatch(comment, /\| (?:差异|趋势|检查) \|/);
+  assert.match(summary, /^> .*➖ 持平.*ℹ️ 无可比数据/m);
   assert.doesNotMatch(tables, /<details open/);
-  assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| ➖ 持平/);
-  assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| 🔻 -1\.00 个百分点/);
-  assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| ℹ️ 无可比数据/);
+  assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| ➖ \|/);
+  assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| 🔻 \|/);
+  assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| ℹ️ \|/);
   assert.match(tables, /pie-basic` \| Canvas 绘制 \| 4\.00 ms \| 5\.00 ms \| 🔻 ↑ 1\.00 ms \/ 25\.00%/);
   assert.match(tables, /radar-basic` \| 首次绘制 \| — \| 18\.00 ms \| ℹ️ 无可比数据/);
 });
