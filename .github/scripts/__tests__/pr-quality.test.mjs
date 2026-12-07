@@ -27,7 +27,7 @@ test('failure still shows measurements, comparison, gaps and skipped stress', ()
     statuses, meta,
   });
   assert.match(comment, /80\.00% \| 70\.00% \| -10\.00 pp/);
-  assert.match(comment, /100\.00 ms \| 120\.00 ms \| \+20\.00% \| ❌/);
+  assert.match(comment, /100\.00 ms \| 120\.00 ms \| \+20\.00% \| 🔻 \| ❌/);
   assert.match(comment, /1 个意外失败/);
   assert.match(comment, /本次未运行/);
 });
@@ -193,10 +193,13 @@ test('default view uses separate summary tables and folds unchanged or secondary
   const stress = { profile, scenarios: {
     'line-1000000-unsampled': { median: { firstDrawMs: 9376.30, interactionMs: 4080.40 } },
   } };
+  const previousStress = { profile, scenarios: {
+    'line-1000000-unsampled': { median: { firstDrawMs: 9600, interactionMs: 4080.40 } },
+  } };
 
   const comment = renderQualityComment({
     current: { coverage: currentCoverage, representative: currentPerformance, stress },
-    previous: { coverage: previousCoverage, representative: previousPerformance },
+    previous: { coverage: previousCoverage, representative: previousPerformance, stress: previousStress },
     statuses: { ...statuses, stress: 'success' }, meta,
   });
   const start = comment.indexOf('<details>');
@@ -205,22 +208,22 @@ test('default view uses separate summary tables and folds unchanged or secondary
 
   assert.deepEqual(summary.match(/^### .+/gm), ['### 测试覆盖率', '### 浏览器性能']);
   assert.match(summary, /```diff/);
-  assert.match(summary, /^\+\+ 全仓行覆盖率  80\.00% → 85\.00% \(\+5\.00 pp\)$/m);
-  assert.match(summary, /^-- widget\/chartTopo  76\.00% → 75\.00% \(-1\.00 pp\)$/m);
-  assert.match(summary, /^\| 组件 \| 首次绘制 \| 缩放重绘 \| 结果 \|$/m);
-  assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 缩放重绘 \| 结果 \|$/m);
+  assert.match(summary, /^\+\+ 全仓行覆盖率  80\.00% → 85\.00% \(\+5\.00 pp\) 🏆$/m);
+  assert.match(summary, /^-- widget\/chartTopo  76\.00% → 75\.00% \(-1\.00 pp\) 🔻$/m);
+  assert.match(summary, /^\| 组件 \| 首次绘制 \| 缩放重绘 \| 检查 \|$/m);
+  assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 缩放重绘 \| 检查 \|$/m);
   assert.deepEqual(summary.match(/^\| (?:仪表盘|拓扑图|柱状图|折线图) \|/gm), ['| 拓扑图 |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
-  assert.match(summary, /\| 折线图 \| 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| ✅ \|/);
-  assert.match(summary, /\| 拓扑图 \| 80\.00 ms \| — \| ❌ \|/);
+  assert.match(summary, /\| 折线图 \| 🏆 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 🔻 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| ✅ \|/);
+  assert.match(summary, /\| 拓扑图 \| ➖ 80\.00 ms \| — \| ❌ \|/);
   assert.match(summary, /\| 仪表盘 \| 场景失败 \| — \| ❌ \|/);
-  assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 9376\.30 ms \| 4080\.40 ms \| ℹ️ \|/);
+  assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 🏆 9600\.00 → 9376\.30 ms（↓ 223\.70 ms \/ 2\.33%） \| ➖ 4080\.40 ms \| — \|/);
   assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|饼图|雷达图|Canvas 绘制|-- line/);
   assert.doesNotMatch(tables, /<details open/);
-  assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| 0\.00 pp \| ✅/);
-  assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| -1\.00 pp \| ❌/);
-  assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| — \| ✅/);
-  assert.match(tables, /pie-basic` \| Canvas 绘制 \| 4\.00 ms \| 5\.00 ms \| \+25\.00%/);
-  assert.match(tables, /radar-basic` \| 首次绘制 \| — \| 18\.00 ms \| — \| ℹ️/);
+  assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| 0\.00 pp \| ➖/);
+  assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| -1\.00 pp \| 🔻/);
+  assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| — \| ℹ️/);
+  assert.match(tables, /pie-basic` \| Canvas 绘制 \| 4\.00 ms \| 5\.00 ms \| \+25\.00% \| 🔻 \| —/);
+  assert.match(tables, /radar-basic` \| 首次绘制 \| — \| 18\.00 ms \| — \| ℹ️ \| —/);
 });
 
 test('both performance tables distinguish checked metrics from observations and errors', () => {
@@ -236,9 +239,9 @@ test('both performance tables distinguish checked metrics from observations and 
   });
   for (const name of ['各组件性能明细', '浏览器压测明细']) {
     const table = comment.split(`<details><summary>${name}</summary>`)[1].split('</details>')[0];
-    assert.match(table, /首次绘制 \| — \| 75\.00 ms \| — \| ✅/);
-    assert.match(table, /Canvas 绘制 \| — \| 2\.00 ms \| — \| ℹ️/);
-    assert.match(table, /准备数据 \| — \| 20\.00 ms \| — \| ℹ️/);
-    assert.match(table, /场景失败 \| — \| — \| — \| ❌/);
+    assert.match(table, /首次绘制 \| — \| 75\.00 ms \| — \| ℹ️ \| ✅/);
+    assert.match(table, /Canvas 绘制 \| — \| 2\.00 ms \| — \| ℹ️ \| —/);
+    assert.match(table, /准备数据 \| — \| 20\.00 ms \| — \| ℹ️ \| —/);
+    assert.match(table, /场景失败 \| — \| — \| — \| — \| ❌/);
   }
 });

@@ -59,6 +59,12 @@ function comparison(label, previous, current, unit, deltaUnit = ' pp') {
   };
 }
 
+function trend(change, lowerIsBetter = false) {
+  if (change === null) return 'ℹ️';
+  if (change === 0) return '➖';
+  return (change < 0) === lowerIsBetter ? '🏆' : '🔻';
+}
+
 function changes(lines, rows) {
   const changed = rows.filter(row => row.delta !== null && row.delta !== 0);
   if (!changed.length) {
@@ -67,7 +73,7 @@ function changes(lines, rows) {
   }
   lines.push('```diff');
   for (const row of changed) {
-    lines.push(`${row.delta > 0 ? '++' : '--'} ${row.label}  ${row.previous} → ${row.current} (${row.difference})`);
+    lines.push(`${row.delta > 0 ? '++' : '--'} ${row.label}  ${row.previous} → ${row.current} (${row.difference}) ${trend(row.change)}`);
   }
   lines.push('```', '');
 }
@@ -79,12 +85,11 @@ function table(headers, rows) {
   ];
 }
 
-function foldedTable(details, title, headers, rows, legend = '') {
+function foldedTable(details, title, headers, rows) {
   if (!rows.length) return;
   details.push(
     `<details><summary>${title}</summary>`, '',
     ...table(headers, rows),
-    ...(legend ? ['', legend] : []),
     '', '</details>', '',
   );
 }
@@ -109,27 +114,25 @@ function coverageSection(lines, details, current, before, status) {
     .filter(row => typeof row?.component === 'string' && /^(?:widget|component)\/[a-z\d_-]{1,64}$/i.test(row.component))
     .slice(0, 100).map(row => {
       const prior = previousRows.find(item => item?.component === row.component);
-      return {
-        ...comparison(row.component, percentage(prior?.['line coverage']), percentage(row['line coverage']), '%'),
-        goal: row.status === 'met' ? '✅' : row.status === 'open' ? '❌' : '—',
-      };
+      return comparison(row.component, percentage(prior?.['line coverage']), percentage(row['line coverage']), '%');
     });
 
   changes(lines, [...overall, ...components]);
-  const columns = ['上次覆盖率', '本次覆盖率', '差异'];
+  const columns = ['上次覆盖率', '本次覆盖率', '差异', '趋势'];
   foldedTable(details, '全仓覆盖率', ['指标', ...columns],
-    overall.map(row => [row.label, row.previous, row.current, row.difference]));
-  foldedTable(details, '各组件行覆盖率', ['组件', ...columns, '目标'],
-    components.map(row => [`\`${row.label}\``, row.previous, row.current, row.difference, row.goal]));
+    overall.map(row => [row.label, row.previous, row.current, row.difference, trend(row.change)]));
+  foldedTable(details, '各组件行覆盖率', ['组件', ...columns],
+    components.map(row => [`\`${row.label}\``, row.previous, row.current, row.difference, trend(row.change)]));
 }
 
 function performanceCell(row) {
   if (!row) return '—';
-  if (!row.change) return row.current;
+  const icon = trend(row.change, true);
+  if (!row.change) return `${icon} ${row.current}`;
   const direction = row.change > 0 ? '↑' : '↓';
   const difference = format(Math.abs(row.change), ' ms');
   const relative = row.relative ? ` / ${format(Math.abs(row.delta), '%')}` : '';
-  return `${row.previous.replace(/ ms$/, '')} → ${row.current}（${direction} ${difference}${relative}）`;
+  return `${icon} ${row.previous.replace(/ ms$/, '')} → ${row.current}（${direction} ${difference}${relative}）`;
 }
 
 function performanceSection(lines, details, title, current, before, status) {
@@ -144,7 +147,7 @@ function performanceSection(lines, details, title, current, before, status) {
   }
   const prior = compatiblePerformance(before, current) ? before : null;
   if (!prior) lines.push('没有同采样配置和浏览器环境的历史通过数据。', '');
-  if (!current.baselineAt) lines.push('尚未配置此环境的固定基准，本次仅观察耗时。', '');
+  if (!current.baselineAt) lines.push('本次没有匹配的固定基准。', '');
 
   const rows = [];
   const summary = [];
@@ -153,7 +156,7 @@ function performanceSection(lines, details, title, current, before, status) {
     if (!validKey(scenario)) continue;
     const label = Object.hasOwn(scenarioLabels, scenario) ? scenarioLabels[scenario] : `\`${scenario}\``;
     if (sample?.error) {
-      rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', difference: '—', result: '❌' });
+      rows.push({ scenario, metric: '场景失败', previous: '—', current: '—', difference: '—', trendIcon: '—', result: '❌' });
       summary.push({ label, failed: true, error: true });
       continue;
     }
@@ -165,14 +168,14 @@ function performanceSection(lines, details, title, current, before, status) {
       const checked = Array.isArray(sample?.checked) && sample.checked.includes(key);
       metrics[key] = {
         ...comparison(`${scenario} · ${metric}`, number(prior?.scenarios?.[scenario]?.median?.[key]), now, ' ms', ' ms'),
-        scenario, metric, result: regressed ? '❌' : checked ? '✅' : 'ℹ️',
+        scenario, metric, result: regressed ? '❌' : checked ? '✅' : '—',
       };
     }
     const entries = Object.values(metrics);
     if (!entries.length) continue;
     rows.push(...entries);
     const failed = entries.some(row => row.result === '❌');
-    const result = failed ? '❌' : entries.some(row => row.result === '✅') ? '✅' : 'ℹ️';
+    const result = failed ? '❌' : entries.some(row => row.result === '✅') ? '✅' : '—';
     const { firstDrawMs: first, interactionMs: zoom } = metrics;
     if (stress || failed || first?.change || zoom?.change) summary.push({ label, first, zoom, failed, result });
   }
@@ -182,7 +185,7 @@ function performanceSection(lines, details, title, current, before, status) {
   }
   if (summary.length) {
     lines.push(...table(
-      [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘', '结果'],
+      [stress ? '压测场景' : '组件', '首次绘制', '缩放重绘', '检查'],
       summary.map(row => row.error ? [row.label, '场景失败', '—', '❌']
         : [row.label, performanceCell(row.first), performanceCell(row.zoom), row.result]),
     ), '');
@@ -193,9 +196,9 @@ function performanceSection(lines, details, title, current, before, status) {
     lines.push('没有可展示的采样，请查看运行日志。', '');
   }
   foldedTable(details, stress ? '浏览器压测明细' : '各组件性能明细',
-    ['场景', '指标', '上次', '本次', '差异', '结果'],
-    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, row.difference, row.result]),
-    '✅ 通过门槛 · ❌ 回退或场景失败 · ℹ️ 仅记录');
+    ['场景', '指标', '上次', '本次', '差异', '趋势', '检查'],
+    rows.map(row => [`\`${row.scenario}\``, row.metric, row.previous, row.current, row.difference,
+      row.trendIcon ?? trend(row.change, true), row.result]));
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
@@ -215,5 +218,6 @@ export function renderQualityComment({ current, previous, statuses: jobStatuses,
   lines.push('### 浏览器性能', '');
   performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative);
   performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
+  lines.push('🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ✅ 通过固定基准 · ❌ 回退或场景失败', '');
   return lines.concat(details).join('\n');
 }
