@@ -1,3 +1,4 @@
+import { coordinateZoomReady } from './interaction-ready.mjs';
 import { createOptions as bar } from '../../site/src/demos/bar/group-bar/options';
 import { createOptions as funnel } from '../../site/src/demos/funnel/basic-funnel/options';
 import { createOptions as gauge } from '../../site/src/demos/gauge/basic-gauge/options';
@@ -23,6 +24,7 @@ function zoomedDemo(type, options, valueAxis = false) {
       chart.changeProgress(valueAxis ? 0 : 0.25, valueAxis ? 1 : 0.75, 0.25, 0.75);
       return previous;
     },
+    isInteractionReady: coordinateZoomReady,
     verifyInteraction: (chart, previous) => {
       const coordinate = chart.coordinateControl.coordinate;
       if (valueAxis) {
@@ -60,6 +62,7 @@ function line(points, sampling, interact = false) {
       if (!series) throw new Error(`未加载完整的 ${points} 个折线点`);
     },
     interact: interact ? chart => chart.changeProgress(0.25, 0.60) : undefined,
+    isInteractionReady: coordinateZoomReady,
     verifyInteraction: chart => {
       const { startIndex, endIndex } = chart.optionManager.getIndexRange();
       const expectedStart = Math.round((points - 1) * 0.25);

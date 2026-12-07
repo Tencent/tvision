@@ -55,6 +55,8 @@ export async function diagnoseLine(browser, context, url, scenario = 'line-10000
   const { id: browserPid } = processInfo.find(item => item.type === 'browser');
   await cdp.detach();
   log('environment', {
+    scenario, warmups: scenario === 'line-10000' ? 2 : 0,
+    samples: scenario === 'line-10000' ? 7 : 1,
     cpu: cpus()[0]?.model, logicalCpus: availableParallelism(), ramBytes: totalmem(),
     kernel: release(), chrome: browser.version(), browserPid,
     cpuQuota: (await readOptional('/sys/fs/cgroup/cpu.max')).trim(),
@@ -104,7 +106,7 @@ export async function diagnoseLine(browser, context, url, scenario = 'line-10000
       page.evaluate(async count => {
         const samples = [];
         for (let index = 0; index < count; index++) samples.push(await window.runRenderDiagnostic());
-        return samples;
+        return count === 1 ? samples[0] : samples;
       }, scenario === 'line-10000' ? 9 : 1),
       delay(Number(process.env.PERF_DIAGNOSTIC_TIMEOUT_MS ?? 90_000), null, { signal: timer.signal }).then(() => {
         timedOut = true;

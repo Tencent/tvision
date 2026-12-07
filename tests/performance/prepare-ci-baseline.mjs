@@ -15,7 +15,8 @@ for (const suite of ['representative', 'stress']) {
     if (diagnostic.error) throw diagnostic.error;
   }
   if (suite === 'representative' && first?.scenarios['line-10000']
-    && (process.env.PERF_DIAGNOSE_LINE_ZOOM === '1' || first.scenarios['line-10000'].regressions?.includes('interactionMs'))) {
+    && (first.scenarios['line-10000'].regressions?.includes('interactionMs')
+      || first.baselineMissing?.includes('line-10000/interactionMs'))) {
     const diagnostic = spawnSync(process.execPath, [runner, '--diagnose', '--scenario', 'line-10000'], {
       stdio: 'inherit',
       env: {

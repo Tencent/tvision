@@ -115,7 +115,12 @@ async function run() {
     samples,
     suite,
     scenarios: [...(values.scenario ?? [])].sort(),
-    fixtures: hash(JSON.stringify([entrySource, demoOptions, await readFile(path.join(folder, 'browser.mjs'), 'utf8')])),
+    fixtures: hash(JSON.stringify([
+      entrySource,
+      demoOptions,
+      await readFile(path.join(folder, 'browser.mjs'), 'utf8'),
+      await readFile(path.join(folder, 'interaction-ready.mjs'), 'utf8'),
+    ])),
   };
   const key = profileKey(profile);
   const results = path.resolve(process.env.PERF_RESULTS_DIR || path.join(folder, 'results'), key);

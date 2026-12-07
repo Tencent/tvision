@@ -17,7 +17,7 @@ function hasChartPixels(canvas) {
   return false;
 }
 
-async function measureDraw(chart, action, verifyPixels) {
+async function measureDraw(chart, action, verifyPixels, isReady = () => true) {
   const originalDraw = chart.draw;
   let measurement;
   let drawMs = 0;
@@ -31,7 +31,7 @@ async function measureDraw(chart, action, verifyPixels) {
     if (!dirty || measurement) return result;
     const afterDraw = performance.now();
     drawMs += afterDraw - beforeDraw;
-    if (!verifyPixels || hasChartPixels(chart.middleCanvas)) {
+    if (isReady() && (!verifyPixels || hasChartPixels(chart.middleCanvas))) {
       measurement = { drawMs, firstDrawMs: afterDraw - start };
     }
     return result;
@@ -81,7 +81,12 @@ window.runRenderBenchmark = async id => {
         await nextFrame();
       }
       let interaction;
-      const update = await measureDraw(chart, () => { interaction = scenario.interact(chart); }, true);
+      const update = await measureDraw(
+        chart,
+        () => { interaction = scenario.interact(chart); },
+        true,
+        () => scenario.isInteractionReady?.(chart) ?? true,
+      );
       scenario.verifyInteraction?.(chart, interaction);
       metrics.interactionMs = update.firstDrawMs;
     }

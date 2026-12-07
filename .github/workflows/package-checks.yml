@@ -66,7 +66,6 @@ jobs:
     env:
       PERF_BASELINE_DIR: ${{ github.workspace }}/tests/performance/ci-baselines
       PERF_REQUIRE_BASELINE: '1'
-      PERF_DIAGNOSE_LINE_ZOOM: '1'
     steps:
       - uses: actions/checkout@v7
         with:
