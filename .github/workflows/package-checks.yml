@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: '22'
       - run: pnpm install --frozen-lockfile
+      - name: Test report and performance helpers
+        run: node --test .github/scripts/__tests__/*.test.mjs tests/performance/__tests__/*.test.mjs
       - run: pnpm lint
       - run: pnpm test:lint
 
