@@ -108,3 +108,5 @@ EPYC 7763 的同机诊断显示，百万点无采样场景在缩放前发生了�
 Linux 可运行 `pnpm test:perf --diagnose --scenario line-10000`。诊断保留两次预热和七次采样，timeline.jsonl 记录每一帧的矩阵是否匹配、可见索引、待处理事件以及绘制时间。诊断插桩只用于解释阶段，正式报告里的采样仍用于基准判定。
 
 坐标矩阵完成判定修复后的夹具版本为 `df5080282a7b`。EPYC 9V74 的固定基准追加到代表场景目录 `representative-cb7e87a53953` 和压测目录 `stress-55c2c672ade4`，覆盖 18 个代表场景和 5 个压测场景。基准使用同一 runner 的两轮完整采样，每个指标取两轮中位数中的较大值，万点折线缩放重绘基准为 73.90 ms。[采集来源](https://github.com/Tencent/tvision/actions/runs/47820264469)
+
+同一夹具 `df5080282a7b` 的 EPYC 7763 固定基准追加到 `representative-df251425424d` 和 `stress-14811e14ffcf`，同样来自一台 runner 的两轮完整采样。该 CPU 的万点折线缩放完成基准为 89.90 ms，单独与本 CPU 的后续结果比较。[采集来源](https://github.com/Tencent/tvision/actions/runs/47822364954)
