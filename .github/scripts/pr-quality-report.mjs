@@ -84,10 +84,7 @@ function performanceChangeCell(row) {
 
 function changes(lines, rows) {
   const changed = rows.filter(row => row.delta !== null && row.delta !== 0);
-  if (!changed.length) {
-    lines.push('没有可比的变化。', '');
-    return;
-  }
+  if (!changed.length) return;
   lines.push('```diff');
   for (const row of changed) {
     lines.push(`${row.delta > 0 ? '++' : '--'} ${row.label}  ${row.previous} → ${row.current} (${row.difference}) ${trend(row.change)}`);
@@ -118,12 +115,11 @@ function coverageCell(row) {
 }
 
 function coverageSection(lines, details, current, before, status) {
-  lines.push('### 测试覆盖率', '', `**${statuses[status] ?? '无结果'}**`);
+  const summary = [`**测试${statuses[status] ?? '无结果'}**`];
   const tests = current?.tests;
-  if (number(tests?.total) !== null && number(tests?.passed) !== null && number(tests?.failed) !== null) {
-    lines.push(`${tests.total} 个用例 · ${tests.passed} 个通过状态（含符合预期的失败） · ${tests.failed} 个意外失败`);
-  }
-  lines.push('');
+  if (number(tests?.total) !== null) summary.push(`${tests.total} 个用例`);
+  if (number(tests?.failed) > 0) summary.push(`${tests.failed} 个意外失败`);
+  lines.push(summary.join(' · '), '');
   if (!current?.coverage?.overall) {
     lines.push('本次未生成可读覆盖率，请查看运行日志。', '');
     return [];
@@ -160,14 +156,12 @@ function performanceSection(lines, details, title, current, before, status, cove
   const stress = coverageRows === undefined;
   const hasReport = status !== 'skipped' && current?.scenarios && typeof current.scenarios === 'object';
   const prior = hasReport && compatiblePerformance(before, current) ? before : null;
-  lines.push(`**${title} · ${statuses[status] ?? '无结果'}**`, '');
-  if (status === 'skipped') {
-    lines.push('本次未运行。请查看 CI 步骤的状态和日志。', '');
-  } else if (!hasReport) {
-    lines.push('本次未生成可读性能数据，请查看运行日志。', '');
-  } else {
+  lines.push(`### ${title} · ${statuses[status] ?? '无结果'}`, '');
+  if (hasReport) {
     if (!prior) lines.push('没有同采样配置和浏览器环境的历史通过数据。', '');
     if (!current.baselineAt) lines.push('本次没有匹配的固定基准。', '');
+  } else if (status !== 'skipped') {
+    lines.push('本次未生成可读性能数据，请查看运行日志。', '');
   }
 
   const rows = [];
@@ -242,22 +236,27 @@ function performanceSection(lines, details, title, current, before, status, cove
 }
 
 export function renderQualityComment({ current, previous, statuses: jobStatuses, meta }) {
-  const sources = Object.entries(previous.sources ?? {}).map(([kind, source]) =>
-    `[${sourceLabels[kind]} · ${source.event === 'push' ? '目标分支' : '本 PR'}](${source.url})`);
+  const byRun = new Map();
+  for (const [kind, source] of Object.entries(previous.sources ?? {})) {
+    if (!byRun.has(source.url)) {
+      byRun.set(source.url, [source.event === 'push' ? '目标分支' : '本 PR']);
+    }
+    byRun.get(source.url).push(sourceLabels[kind]);
+  }
+  const sources = [...byRun].map(([url, [branch, ...labels]]) => `[${branch} · ${labels.join('、')}](${url})`);
   const lines = [
     marker,
     `<!-- quality-run:${meta.runNumber}:${meta.attempt} -->`,
     '## TVision 测试与性能报告',
     '',
-    `提交 \`${meta.sha.slice(0, 12)}\` · [本次运行与报告附件](${meta.runUrl})`,
-    sources.length ? `历史成功结果 ${sources.join(' · ')}` : '暂无可比的历史成功报告。',
+    `提交 \`${meta.sha.slice(0, 12)}\` · [CI 与报告](${meta.runUrl})`,
+    sources.length ? `对比来源 ${sources.join(' · ')}` : '暂无历史对比',
     '',
   ];
   const details = [];
   const coverageRows = coverageSection(lines, details, current.coverage, previous.coverage, jobStatuses.coverage);
-  lines.push('### 浏览器性能', '');
   performanceSection(lines, details, '代表场景', current.representative, previous.representative, jobStatuses.representative, coverageRows);
-  performanceSection(lines, details, '浏览器压测', current.stress, previous.stress, jobStatuses.stress);
+  performanceSection(lines, details, '完整压测', current.stress, previous.stress, jobStatuses.stress);
   lines.push('> 🏆 优化 · 🔻 下降 · ➖ 持平 · ℹ️ 无可比数据 · ❌ 固定基准超限或场景失败', '');
   return lines.concat(details).join('\n');
 }

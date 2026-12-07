@@ -29,8 +29,8 @@ test('failure still shows measurements, comparison, gaps and skipped stress', ()
   assert.match(comment, /80\.00% \| 70\.00% \| 🔻 \|/);
   assert.match(comment, /100\.00 ms \| 120\.00 ms \| 🔻 \+20\.00 ms \/ \+20\.00% ❌/);
   assert.match(comment, /100\.00 ms → 120\.00 ms（\+20\.00 ms \/ \+20\.00%） ❌ \| — \|/);
-  assert.match(comment, /1 个意外失败/);
-  assert.match(comment, /本次未运行/);
+  assert.match(comment, /^\*\*测试失败\*\* · 3 个用例 · 1 个意外失败$/m);
+  assert.match(comment, /^### 完整压测 · 未运行$/m);
 });
 
 test('missing reports and incompatible browser profiles show no fabricated comparison', () => {
@@ -156,7 +156,7 @@ test('publisher compares the two specific runs and renders partial results from 
     };
     await publishQualityComment(github, context, log);
     assert.equal(calls.length, 1);
-    assert.match(calls[0].body, /覆盖率 · 本 PR.*actions\/runs\/20\/attempts\/3/);
+    assert.match(calls[0].body, /本 PR · 覆盖率.*actions\/runs\/20\/attempts\/3/);
     assert.match(calls[0].body, /80\.00% \| 70\.00% \| 🔻 \|/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -164,7 +164,7 @@ test('publisher compares the two specific runs and renders partial results from 
 });
 
 test('default view combines component performance and coverage and folds unchanged or secondary metrics', () => {
-  const currentCoverage = coverage(85);
+  const currentCoverage = { ...coverage(85), tests: { total: 3, passed: 3, failed: 0 } };
   const previousCoverage = coverage(80);
   currentCoverage.coverage.rows[0].status = 'met';
   for (const [input, rows] of [
@@ -203,14 +203,24 @@ test('default view combines component performance and coverage and folds unchang
 
   const comment = renderQualityComment({
     current: { coverage: currentCoverage, representative: currentPerformance, stress },
-    previous: { coverage: previousCoverage, representative: previousPerformance, stress: previousStress },
-    statuses: { ...statuses, stress: 'success' }, meta,
+    previous: {
+      coverage: previousCoverage, representative: previousPerformance, stress: previousStress,
+      sources: {
+        coverage: { event: 'pull_request', url: 'https://github.com/Tencent/tvision/actions/runs/20' },
+        representative: { event: 'pull_request', url: 'https://github.com/Tencent/tvision/actions/runs/20' },
+        stress: { event: 'push', url: 'https://github.com/Tencent/tvision/actions/runs/19' },
+      },
+    },
+    statuses: { ...statuses, coverage: 'success', stress: 'success' }, meta,
   });
   const start = comment.indexOf('<details>');
   const summary = comment.slice(0, start);
   const tables = comment.slice(start);
 
-  assert.deepEqual(summary.match(/^### .+/gm), ['### 测试覆盖率', '### 浏览器性能']);
+  assert.deepEqual(summary.match(/^### .+/gm), ['### 代表场景 · 失败', '### 完整压测 · 通过']);
+  assert.match(summary, /^\*\*测试通过\*\* · 3 个用例$/m);
+  assert.match(summary, /对比来源 \[本 PR · 覆盖率、代表场景\]\([^)]*\/20\) · \[目标分支 · 完整压测\]\([^)]*\/19\)/);
+  assert.doesNotMatch(summary, /0 个意外失败|没有可比的变化/);
   assert.match(summary, /```diff/);
   assert.match(summary, /^\+\+ 全仓行覆盖率  80\.00% → 85\.00% \(\+5\.00 pp\) 🏆$/m);
   assert.match(summary, /^\| 组件 \| 首次绘制 \| 缩放重绘 \| 覆盖率 \|$/m);
