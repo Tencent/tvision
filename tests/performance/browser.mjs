@@ -76,8 +76,11 @@ window.runRenderBenchmark = async id => {
 
     const metrics = { dataMs, actionMs: first.actionMs, firstDrawMs: first.firstDrawMs, drawMs: first.drawMs };
     if (scenario.interact) {
-      const update = await measureDraw(chart, () => scenario.interact(chart), false);
-      scenario.verifyInteraction?.(chart);
+      await nextFrame();
+      await nextFrame();
+      let interaction;
+      const update = await measureDraw(chart, () => { interaction = scenario.interact(chart); }, true);
+      scenario.verifyInteraction?.(chart, interaction);
       metrics.interactionMs = update.firstDrawMs;
     }
     return metrics;
@@ -88,3 +91,13 @@ window.runRenderBenchmark = async id => {
 };
 
 window.renderBenchmarkScenarios = { representative: Object.keys(representative), stress: Object.keys(stress) };
+
+window.renderBenchmarkInteractions = Object.fromEntries(Object.entries(scenarios).map(([id, scenario]) => [
+  id,
+  {
+    applicable: typeof scenario.interact === 'function',
+    reason: scenario.interact ? undefined : id === 'scatter-points'
+      ? '双数值轴散点图当前不支持 dataZoom'
+      : '当前组件没有适用的缩放接口',
+  },
+]));

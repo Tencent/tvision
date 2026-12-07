@@ -11,6 +11,37 @@ import { createOptions as wordcloud } from '../../site/src/demos/wordcloud/basic
 
 const demo = (type, options) => ({ type, options });
 
+function zoomedDemo(type, options, valueAxis = false) {
+  return {
+    type,
+    options: () => ({ ...options(), dataZoom: { start: 0, end: 1 } }),
+    interact: chart => {
+      const coordinate = chart.coordinateControl.coordinate;
+      const previous = valueAxis
+        ? coordinate.getHorizontalAxisByIndex(0).getScaleInfo()
+        : chart.optionManager.getIndexRange();
+      chart.changeProgress(valueAxis ? 0 : 0.25, valueAxis ? 1 : 0.75, 0.25, 0.75);
+      return previous;
+    },
+    verifyInteraction: (chart, previous) => {
+      const coordinate = chart.coordinateControl.coordinate;
+      if (valueAxis) {
+        const current = coordinate.getHorizontalAxisByIndex(0).getScaleInfo();
+        if (coordinate.getBottomPercent() !== 0.25 || coordinate.getTopPercent() !== 0.75
+          || !(current.minSupport > previous.minSupport && current.maxSupport < previous.maxSupport)) {
+          throw new Error('数值轴缩放后未缩小绘制范围');
+        }
+      } else {
+        const current = chart.optionManager.getIndexRange();
+        if (chart.progressBar.getLeftBtnValue() !== 0.25 || chart.progressBar.getRightBtnValue() !== 0.75
+          || !(current.startIndex > previous.startIndex || current.endIndex < previous.endIndex)) {
+          throw new Error('类目缩放后未缩小绘制范围');
+        }
+      }
+    },
+  };
+}
+
 function line(points, sampling, interact = false) {
   return {
     type: 'line',
@@ -83,7 +114,7 @@ const mapName = 'benchmark-regions';
 
 export const representative = {
   'line-10000': line(10_000, false, true),
-  'bar-group': demo('bar', bar),
+  'bar-group': zoomedDemo('bar', bar, true),
   'flame-stack': demo('flame', () => ({
     series: [{ type: 'flame', data: { name: '入口', value: 100, children: [
       { name: '解析', value: 75, fillColor: '#0052d9', children: [{ name: '解码', value: 40 }] },
@@ -93,7 +124,7 @@ export const representative = {
   'funnel-basic': demo('funnel', funnel),
   'gauge-basic': demo('gauge', gauge),
   'hbar-basic': demo('HBar', hbar),
-  'heatmap-basic': demo('heatMap', heatMap),
+  'heatmap-basic': zoomedDemo('heatMap', heatMap),
   'liquidfill-basic': demo('liquidFill', liquidFill),
   'pie-basic': demo('pie', pie),
   'radar-basic': demo('radar', radar),
@@ -126,11 +157,33 @@ export const representative = {
   })),
   'map-regions': {
     ...demo('map', () => ({
+      geo: { roam: true },
       series: [{ type: 'map', name: '请求数', mapType: mapName,
         itemStyle: { areaColor: '#0052d9' },
         data: [{ name: '西区', value: 20 }, { name: '东区', value: 35 }],
       }],
     })),
+    interact: chart => {
+      const manager = chart.dataContainer.getPipelines().find(pipe => pipe.getChartMapManager)?.getChartMapManager();
+      if (!manager) throw new Error('地图未创建缩放管理器');
+      const before = { ...manager.getRectForMap() };
+      manager.onMouseWheel({
+        offsetX: before.x + before.width / 2,
+        offsetY: before.y + before.height / 2,
+        wheelDelta: 120,
+        preventDefault() {},
+        stopPropagation() {},
+      });
+      return { manager, before };
+    },
+    verifyInteraction: (_chart, { manager, before }) => {
+      const after = manager.getRectForMap();
+      const center = rect => [rect.x + rect.width / 2, rect.y + rect.height / 2];
+      if (!(after.width > before.width && after.height > before.height)
+        || center(after).some((value, index) => Math.abs(value - center(before)[index]) > 0.01)) {
+        throw new Error(`地图缩放未放大区域或偏离缩放中心 ${JSON.stringify({ before, after })}`);
+      }
+    },
     register: Chart => Chart.registerMap(mapName, {
       type: 'FeatureCollection',
       features: ['西区', '东区'].map((name, i) => {

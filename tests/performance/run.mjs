@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { gate, hash, profileKey, readJson, summarize, writeJson } from './measurements.mjs';
 
 const { values } = parseArgs({
@@ -134,10 +134,13 @@ async function run() {
   const baseline = await readJson(process.env.PERF_BASELINE_DIR
     ? path.resolve(process.env.PERF_BASELINE_DIR, key, 'baseline.json')
     : baselineFile);
+  if (baseline && !isDeepStrictEqual(baseline.profile, profile)) throw new Error('固定基准与运行环境不一致');
   const previous = await readJson(previousFile);
+  const requireBaseline = process.env.PERF_REQUIRE_BASELINE === '1';
   const report = {
     at: new Date().toISOString(), profile, thresholds: threshold,
-    baselineAt: baseline?.at ?? null, previousAt: previous?.at ?? null, scenarios: {},
+    baselineAt: baseline?.at ?? null, previousAt: previous?.at ?? null,
+    baselineRequired: requireBaseline, baselineMissing: [], scenarios: {},
   };
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   await context.route('**/*', async route => {
@@ -155,6 +158,7 @@ async function run() {
   await catalogPage.goto(url);
   await catalogPage.waitForFunction(() => window.renderBenchmarkScenarios);
   const available = await catalogPage.evaluate(profileName => window.renderBenchmarkScenarios[profileName], suite);
+  const interactions = await catalogPage.evaluate(() => window.renderBenchmarkInteractions);
   await catalogPage.close();
   report.expectedScenarios = available;
   const ids = values.scenario ?? available;
@@ -168,6 +172,10 @@ async function run() {
       await page.goto(url);
       await page.waitForFunction(() => window.runRenderBenchmark);
       let result = await measureScenario(page, id);
+      const interaction = interactions[id];
+      if (interaction.applicable && !Number.isFinite(result.median.interactionMs)) {
+        throw new Error('缩放场景没有生成重绘耗时');
+      }
       const fixed = baseline?.scenarios[id]?.median;
       let failed = regressions(fixed, result.median);
       if (failed.length) {
@@ -177,7 +185,10 @@ async function run() {
       }
       if (errors.length) throw new Error(errors.join('; '));
       const checked = Object.keys(result.median).filter(key => gate.has(key) && Number.isFinite(fixed?.[key]));
-      report.scenarios[id] = { ...result, checked, regressions: failed };
+      for (const metric of Object.keys(result.median).filter(key => gate.has(key))) {
+        if (!Number.isFinite(fixed?.[metric])) report.baselineMissing.push(`${id}/${metric}`);
+      }
+      report.scenarios[id] = { ...result, interaction, checked, regressions: failed };
       process.stdout.write(`${id}: ${formatMs(result.median.firstDrawMs)}${failed.length ? ' (回退)' : ''}\n`);
     } catch (error) {
       const message = [...new Set([error.message, ...errors])].join(' / ');
@@ -187,7 +198,11 @@ async function run() {
       await page.close();
     }
   }
-  const failed = Object.values(report.scenarios).some(item => item.error || item.regressions.length);
+  const failed = Object.values(report.scenarios).some(item => item.error || item.regressions.length)
+    || (requireBaseline && report.baselineMissing.length > 0);
+  if (requireBaseline && report.baselineMissing.length) {
+    process.stderr.write(`固定基准缺失，检查失败。配置 ${key}，缺少 ${report.baselineMissing.length} 个指标。\n`);
+  }
   if (!failed) {
     if (!baseline && !process.env.PERF_BASELINE_DIR) await writeJson(baselineFile, report);
     await writeJson(previousFile, report);

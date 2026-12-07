@@ -318,3 +318,22 @@ test('partial reruns retain reused coverage and never reuse a rerun job’s old 
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test('missing mandatory baselines fail visibly and unsupported zoom is explicit', () => {
+  const comment = renderQualityComment({
+    current: {
+      representative: {
+        profile, baselineRequired: true, baselineMissing: ['bar-group/interactionMs'],
+        scenarios: {
+          'bar-group': { median: { firstDrawMs: 20, interactionMs: 8 }, interaction: { applicable: true }, regressions: [] },
+          'scatter-points': { median: { firstDrawMs: 10 }, interaction: { applicable: false }, regressions: [] },
+        },
+      },
+    },
+    previous: {}, statuses, meta,
+  });
+  const main = comment.split('<details>')[0];
+  assert.match(main, /❌ 固定基准缺失或指标不完整/);
+  assert.match(main, /柱状图 \| ℹ️ 20\.00 ms \| ℹ️ 8\.00 ms/);
+  assert.match(main, /散点图 \| ℹ️ 10\.00 ms \| 不适用/);
+});

@@ -159,7 +159,11 @@ function performanceSection(lines, details, title, current, before, status, cove
   lines.push(`### ${title} · ${statuses[status] ?? '无结果'}`, '');
   if (hasReport) {
     if (!prior) lines.push('没有同采样配置和浏览器环境的历史通过数据。', '');
-    if (!current.baselineAt) lines.push('本次没有匹配的固定基准。', '');
+    if (current.baselineRequired && current.baselineMissing?.length) {
+      lines.push('❌ 固定基准缺失或指标不完整，本次检查失败。需要复测后提交此环境的基准。', '');
+    } else if (!current.baselineAt) {
+      lines.push('本次没有匹配的固定基准。', '');
+    }
   } else if (status !== 'skipped') {
     lines.push('本次未生成可读性能数据，请查看运行日志。', '');
   }
@@ -192,7 +196,7 @@ function performanceSection(lines, details, title, current, before, status, cove
     const { firstDrawMs: first, interactionMs: zoom, ...secondary } = metrics;
     const secondaryFailures = Object.values(secondary).filter(row => row.regressed).map(row => `${row.metric} ❌`);
     const failed = Boolean(first?.regressed || zoom?.regressed || secondaryFailures.length);
-    scenarios.set(component, { label, first, zoom, failed, secondaryFailures });
+    scenarios.set(component, { label, first, zoom, interaction: sample.interaction, failed, secondaryFailures });
   }
 
   for (const coverage of coverageRows ?? []) {
@@ -208,7 +212,7 @@ function performanceSection(lines, details, title, current, before, status, cove
   }
 
   const summary = [...scenarios.values()].filter(row =>
-    stress || row.failed || row.first?.change || row.zoom?.change || row.coverage?.change);
+    stress || !prior || (current?.baselineRequired && current?.baselineMissing?.length) || row.failed || row.first?.change || row.zoom?.change || row.coverage?.change);
   if (!stress) {
     const sortChange = row => row.first?.change || row.zoom?.change || 0;
     summary.sort((a, b) => Number(Boolean(b.failed)) - Number(Boolean(a.failed)) || sortChange(b) - sortChange(a));
@@ -221,7 +225,7 @@ function performanceSection(lines, details, title, current, before, status, cove
       const cells = [
         [row.label, ...(row.secondaryFailures ?? [])].join('<br>'),
         row.error ? '❌ 场景失败' : performanceCell(row.first),
-        performanceCell(row.zoom),
+        row.interaction?.applicable === false ? '不适用' : performanceCell(row.zoom),
       ];
       if (!stress) cells.push(coverageCell(coverage));
       return cells;
