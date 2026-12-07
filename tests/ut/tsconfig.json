@@ -2,9 +2,10 @@
   "extends": "../../packages/tvision-charts/tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "src/*": ["./src/*"],
-      "tvision-charts": ["./src/index"],
-      "tvision-charts/dist/types/export/*": ["./src/export/*"]
+      "packages/*": ["packages/*"],
+      "src/*": ["packages/tvision-charts/src/*"],
+      "tvision-charts": ["packages/tvision-charts/src/index"],
+      "tvision-charts/dist/types/export/*": ["packages/tvision-charts/src/export/*"]
     }
   }
 }
