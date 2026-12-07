@@ -34,5 +34,5 @@ jobs:
           script: |
             const { pathToFileURL } = require('node:url');
             const { resolve } = require('node:path');
-            const { publishQualityComment } = await import(pathToFileURL(resolve('.github/scripts/publish-pr-quality.mjs')).href);
+            const { publishQualityComment } = await import(pathToFileURL(resolve('scripts/testing/pr-quality/publish.mjs')).href);
             await publishQualityComment(github, context, core);

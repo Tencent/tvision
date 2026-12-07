@@ -14,6 +14,25 @@
 
 单测文件名使用 `<源码文件名>.test.ts`，保留源码文件名的大小写。跨组件测试按流程命名，例如 `chartLifecycle.test.ts`。跨文件共享的静态数据和辅助代码放在所属项目的 `tests/fixtures/` 与 `tests/support/`。单个用例文件独用的辅助逻辑保留在该文件内。
 
+测试工具集中放在根目录 `scripts/testing/`，本地与 CI 共用同一实现：
+
+```text
+scripts/testing/
+├── run-report.mjs
+├── coverage/
+│   ├── report.mjs
+│   └── write-ci-summary.mjs
+└── pr-quality/
+    ├── report.mjs
+    ├── publish.mjs
+    └── __tests__/
+        └── pr-quality.test.mjs
+```
+
+`run-report.mjs` 编排本地合并报告；`coverage/report.mjs` 汇总组件覆盖率，`coverage/write-ci-summary.mjs` 写入 CI 摘要；`pr-quality/report.mjs` 渲染评论，`pr-quality/publish.mjs` 读取历史报告并更新原评论。工具自身的测试放在相邻的 `__tests__/`。CI 和本地可运行 `node --test scripts/testing/pr-quality/__tests__/*.test.mjs tests/performance/__tests__/*.test.mjs` 检查评论发布和性能辅助逻辑。
+
+浏览器性能测试、计时与诊断脚本、基准管理及固定基准继续整体保留在 `tests/performance/`。发布脚本保留在 `scripts/release/`，各包构建脚本保留在所属包的 `scripts/`。所有现有 `pnpm test:*` 命令及报告输出位置不变。
+
 ## 运行测试
 
 在仓库根目录使用 Node.js 22.12+ 和 pnpm。

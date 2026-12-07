@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const sourceRoot = fileURLToPath(new URL('../packages/tvision-charts/src/', import.meta.url));
-const reportUrl = new URL('../coverage/coverage-final.json', import.meta.url);
+const sourceRoot = fileURLToPath(new URL('../../../packages/tvision-charts/src/', import.meta.url));
+const reportUrl = new URL('../../../coverage/coverage-final.json', import.meta.url);
 const chartLineTarget = 90;
 const sharedComponentLineTarget = 95;
 const percent = (hits, total) => (total ? `${(100 * hits / total).toFixed(2)}%` : '—');

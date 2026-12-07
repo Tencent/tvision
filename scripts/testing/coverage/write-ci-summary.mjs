@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { summarizeCoverage } from './report-component-coverage.mjs';
+import { summarizeCoverage } from './report.mjs';
 
 async function readReport(path) {
   try {

@@ -22,7 +22,7 @@ jobs:
           node-version: '22'
       - run: pnpm install --frozen-lockfile
       - name: Test report and performance helpers
-        run: node --test .github/scripts/__tests__/*.test.mjs tests/performance/__tests__/*.test.mjs
+        run: node --test scripts/testing/pr-quality/__tests__/*.test.mjs tests/performance/__tests__/*.test.mjs
       - run: pnpm lint
       - run: pnpm test:lint
 
@@ -45,7 +45,7 @@ jobs:
           pnpm test:coverage --coverage.reportOnFailure --reporter=default --reporter=json --outputFile.json=test-results/ci/vitest.json
       - name: Summarize available coverage
         if: ${{ !cancelled() }}
-        run: node tests/write-ci-coverage.mjs
+        run: node scripts/testing/coverage/write-ci-summary.mjs
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -188,5 +188,5 @@ jobs:
           script: |
             const { pathToFileURL } = require('node:url');
             const { resolve } = require('node:path');
-            const { publishCurrentQualityComment } = await import(pathToFileURL(resolve('.github/scripts/publish-pr-quality.mjs')).href);
+            const { publishCurrentQualityComment } = await import(pathToFileURL(resolve('scripts/testing/pr-quality/publish.mjs')).href);
             await publishCurrentQualityComment(github, context, core);

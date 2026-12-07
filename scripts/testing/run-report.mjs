@@ -4,9 +4,9 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { finished } from 'node:stream/promises';
-import { summarizeCoverage } from './report-component-coverage.mjs';
+import { summarizeCoverage } from './coverage/report.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = path.join(root, 'test-results');
 const timestamp = new Date().toISOString();
 const runsFolder = path.join(output, 'runs');

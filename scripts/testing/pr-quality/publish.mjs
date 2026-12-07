@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { compatiblePerformance, marker, renderQualityComment } from './pr-quality-report.mjs';
+import { compatiblePerformance, marker, renderQualityComment } from './report.mjs';
 
 const unzip = promisify(execFile);
 const maxBytes = 1024 * 1024;

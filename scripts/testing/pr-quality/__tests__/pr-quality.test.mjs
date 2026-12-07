@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compatiblePerformance, marker, renderQualityComment } from '../pr-quality-report.mjs';
-import { publishQualityComment } from '../publish-pr-quality.mjs';
+import { compatiblePerformance, marker, renderQualityComment } from '../report.mjs';
+import { publishQualityComment } from '../publish.mjs';
 
 const profile = { chrome: 'test', arch: 'arm64' };
 const meta = { sha: 'a'.repeat(40), runNumber: 7, attempt: 1, runUrl: 'https://github.com/Tencent/tvision/actions/runs/22' };
