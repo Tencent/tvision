@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
-import { gate, hash, profileKey, readJson, summarize, writeJson } from './measurements.mjs';
+import { gate, hash, profileKey, readJson, regressions, summarize, writeJson } from './measurements.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -24,14 +24,6 @@ const folder = path.join(root, 'tests/performance');
 const viewport = { width: 960, height: 540 };
 const url = 'http://127.0.0.1:48764';
 const threshold = { ratio: 0.15, milliseconds: 5 };
-
-function regressions(baseline, current) {
-  if (!baseline) return [];
-  return Object.entries(current).filter(([key, ms]) => {
-    const before = baseline[key];
-    return gate.has(key) && Number.isFinite(before) && ms > before * (1 + threshold.ratio) && ms - before > threshold.milliseconds;
-  }).map(([key]) => key);
-}
 
 const metricLabels = {
   dataMs: '准备数据', actionMs: '配置或添加调用', firstDrawMs: '到首次有效绘制', drawMs: 'Canvas 绘制', interactionMs: '缩放重绘',
@@ -177,11 +169,11 @@ async function run() {
         throw new Error('缩放场景没有生成重绘耗时');
       }
       const fixed = baseline?.scenarios[id]?.median;
-      let failed = regressions(fixed, result.median);
+      let failed = regressions(fixed, result.median, threshold);
       if (failed.length) {
         const retry = await measureScenario(page, id);
         result = { ...retry, initial: result };
-        failed = regressions(fixed, retry.median);
+        failed = regressions(fixed, retry.median, threshold, result.initial.median);
       }
       if (errors.length) throw new Error(errors.join('; '));
       const checked = Object.keys(result.median).filter(key => gate.has(key) && Number.isFinite(fixed?.[key]));
