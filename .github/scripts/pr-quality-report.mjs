@@ -69,10 +69,9 @@ function trend(change, lowerIsBetter = false) {
 }
 
 function performanceDifference(row) {
-  const direction = row.change > 0 ? '↑' : '↓';
-  const difference = format(Math.abs(row.change), ' ms');
-  const relative = row.relative ? ` / ${format(Math.abs(row.delta), '%')}` : '';
-  return `${direction} ${difference}${relative}`;
+  const sign = row.change > 0 ? '+' : '-';
+  const difference = `${sign}${format(Math.abs(row.change), ' ms')}`;
+  return row.relative ? `${difference} / ${sign}${format(Math.abs(row.delta), '%')}` : difference;
 }
 
 function performanceChangeCell(row) {
@@ -149,7 +148,7 @@ function performanceCell(row) {
   const icon = trend(row.change, true);
   const warning = row.regressed ? ' ❌' : '';
   if (!row.change) return `${icon} ${row.current}${warning}`;
-  return `${icon} ${row.previous.replace(/ ms$/, '')} → ${row.current}（${performanceDifference(row)}）${warning}`;
+  return `${icon} ${row.previous} → ${row.current}（${performanceDifference(row)}）${warning}`;
 }
 
 function performanceSection(lines, details, title, current, before, status, coverageRows) {

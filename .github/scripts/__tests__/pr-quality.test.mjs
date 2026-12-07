@@ -27,8 +27,8 @@ test('failure still shows measurements, comparison, gaps and skipped stress', ()
     statuses, meta,
   });
   assert.match(comment, /80\.00% \| 70\.00% \| 🔻 \|/);
-  assert.match(comment, /100\.00 ms \| 120\.00 ms \| 🔻 ↑ 20\.00 ms \/ 20\.00% ❌/);
-  assert.match(comment, /100\.00 → 120\.00 ms（↑ 20\.00 ms \/ 20\.00%） ❌ \| — \|/);
+  assert.match(comment, /100\.00 ms \| 120\.00 ms \| 🔻 \+20\.00 ms \/ \+20\.00% ❌/);
+  assert.match(comment, /100\.00 ms → 120\.00 ms（\+20\.00 ms \/ \+20\.00%） ❌ \| — \|/);
   assert.match(comment, /1 个意外失败/);
   assert.match(comment, /本次未运行/);
 });
@@ -182,7 +182,7 @@ test('default view combines component performance and coverage and folds unchang
   ]) input.coverage.rows.push(...rows);
   const currentPerformance = { profile, scenarios: {
     'line-10000': { median: { firstDrawMs: 90, interactionMs: 25 }, checked: ['firstDrawMs'] },
-    'bar-group': { median: { firstDrawMs: 30 } },
+    'bar-group': { median: { firstDrawMs: 30, interactionMs: 1 } },
     'pie-basic': { median: { firstDrawMs: 15, drawMs: 5 } },
     'radar-basic': { median: { firstDrawMs: 18 } },
     'topo-grid-1024': { median: { firstDrawMs: 80, drawMs: 30 }, regressions: ['drawMs'] },
@@ -190,7 +190,7 @@ test('default view combines component performance and coverage and folds unchang
   } };
   const previousPerformance = { profile, scenarios: {
     'line-10000': { median: { firstDrawMs: 100, interactionMs: 20 } },
-    'bar-group': { median: { firstDrawMs: 20 } },
+    'bar-group': { median: { firstDrawMs: 20, interactionMs: 0 } },
     'pie-basic': { median: { firstDrawMs: 15, drawMs: 4 } },
     'topo-grid-1024': { median: { firstDrawMs: 80, drawMs: 15 } },
   } };
@@ -217,12 +217,12 @@ test('default view combines component performance and coverage and folds unchang
   assert.match(summary, /^\| 压测场景 \| 首次绘制 \| 缩放重绘 \|$/m);
   assert.deepEqual(summary.match(/^\| (?:仪表盘|拓扑图|柱状图|折线图)(?:<br>[^|]+)? \|/gm),
     ['| 拓扑图<br>Canvas 绘制 ❌ |', '| 仪表盘 |', '| 柱状图 |', '| 折线图 |']);
-  assert.match(summary, /\| 折线图 \| 🏆 100\.00 → 90\.00 ms（↓ 10\.00 ms \/ 10\.00%） \| 🔻 20\.00 → 25\.00 ms（↑ 5\.00 ms \/ 25\.00%） \| 80\.00% \| 85\.00% \| 🏆 \|/);
+  assert.match(summary, /\| 折线图 \| 🏆 100\.00 ms → 90\.00 ms（-10\.00 ms \/ -10\.00%） \| 🔻 20\.00 ms → 25\.00 ms（\+5\.00 ms \/ \+25\.00%） \| 80\.00% \| 85\.00% \| 🏆 \|/);
   assert.match(summary, /\| 拓扑图<br>Canvas 绘制 ❌ \| ➖ 80\.00 ms \| — \| 76\.00% \| 75\.00% \| 🔻 \|/);
-  assert.match(summary, /\| 柱状图 \| .* \| — \| 94\.00% \| 94\.00% \| ➖ \|/);
+  assert.match(summary, /\| 柱状图 \| .* \| 🔻 0\.00 ms → 1\.00 ms（\+1\.00 ms） \| 94\.00% \| 94\.00% \| ➖ \|/);
   assert.match(summary, /\| `component\/visualMap` \| — \| — \| 90\.00% \| 91\.00% \| 🏆 \|/);
   assert.match(summary, /\| 仪表盘 \| ❌ 场景失败 \| — \| — \| — \| ℹ️ \|/);
-  assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 🏆 9600\.00 → 9376\.30 ms（↓ 223\.70 ms \/ 2\.33%） \| ➖ 4080\.40 ms \|/);
+  assert.match(summary, /\| 折线图 · 百万点 · 无采样 \| 🏆 9600\.00 ms → 9376\.30 ms（-223\.70 ms \/ -2\.33%） \| ➖ 4080\.40 ms \|/);
   assert.doesNotMatch(summary, /widget\/chartBar|widget\/chartRadar|饼图|雷达图|-- line/);
   assert.doesNotMatch(comment, /\| (?:差异|趋势|检查) \|/);
   assert.match(summary, /^> .*➖ 持平.*ℹ️ 无可比数据/m);
@@ -230,7 +230,7 @@ test('default view combines component performance and coverage and folds unchang
   assert.match(tables, /widget\/chartBar` \| 94\.00% \| 94\.00% \| ➖ \|/);
   assert.match(tables, /widget\/chartTopo` \| 76\.00% \| 75\.00% \| 🔻 \|/);
   assert.match(tables, /widget\/chartRadar` \| — \| 92\.00% \| ℹ️ \|/);
-  assert.match(tables, /pie-basic` \| Canvas 绘制 \| 4\.00 ms \| 5\.00 ms \| 🔻 ↑ 1\.00 ms \/ 25\.00%/);
+  assert.match(tables, /pie-basic` \| Canvas 绘制 \| 4\.00 ms \| 5\.00 ms \| 🔻 \+1\.00 ms \/ \+25\.00%/);
   assert.match(tables, /radar-basic` \| 首次绘制 \| — \| 18\.00 ms \| ℹ️ 无可比数据/);
 });
 
