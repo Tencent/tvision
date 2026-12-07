@@ -9,29 +9,53 @@ permissions:
 
 jobs:
   compare:
+    name: EPYC 9V45 candidate ${{ matrix.runner }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6]
     steps:
+      - name: Match the CPU and kernel of the failed run
+        id: host
+        shell: bash
+        run: |
+          set -euo pipefail
+          cpu=$(awk -F': ' '/^model name/ { print $2; exit }' /proc/cpuinfo)
+          kernel=$(uname -r)
+          printf 'CPU=%s\nKernel=%s\n' "$cpu" "$kernel" | tee "$RUNNER_TEMP/topo-zoom-host.txt"
+          if [[ "$cpu" == "AMD EPYC 9V45 96-Core Processor" && "$kernel" == "7.0.0-1020-azure" ]]; then
+            echo "matched=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
+        if: steps.host.outputs.matched == 'true'
         with:
           ref: ab279e9104e36d90311e2daa506a7a4e47dff90b
           persist-credentials: false
       - uses: actions/checkout@v7
+        if: steps.host.outputs.matched == 'true'
         with:
           ref: 8831faa5c45988f34be4b41da2d844a2874d63b2
           path: baseline-src
           persist-credentials: false
       - uses: pnpm/action-setup@v6
+        if: steps.host.outputs.matched == 'true'
       - uses: actions/setup-node@v7
+        if: steps.host.outputs.matched == 'true'
         with:
           node-version: '22'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir baseline-src install --frozen-lockfile
+      - if: steps.host.outputs.matched == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.host.outputs.matched == 'true'
+        run: pnpm --dir baseline-src install --frozen-lockfile
       - name: Install the locked Chromium build
+        if: steps.host.outputs.matched == 'true'
         run: |
           pnpm exec playwright-core install --with-deps chromium
           echo "PERF_CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
       - name: Alternate baseline and current commits on this runner
+        if: steps.host.outputs.matched == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -53,9 +77,14 @@ jobs:
               done
             done
           done
+      - name: Save the runner fingerprint
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p test-results/topo-zoom
+          cp "$RUNNER_TEMP/topo-zoom-host.txt" test-results/topo-zoom/runner.txt
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: topology-zoom-same-runner
+          name: topology-zoom-9v45-${{ matrix.runner }}
           path: test-results/topo-zoom/
           if-no-files-found: error
