@@ -39,7 +39,6 @@ function limitTocByFooter (host) {
 export default define({
   tag: 'tvision-footer',
   platform: 'web',
-  mode: 'default',
   footerLinks: {
     value: (_host, value) => value || getFooterConfig(),
     connect: (host) => {
@@ -67,7 +66,7 @@ export default define({
   },
   render: (host) => {
     return html`
-      <footer class="TDesign-doc-footer ${host.mode === 'site' ? 'TDesign-doc-footer--site' : ''}">
+      <footer class="TDesign-doc-footer">
         <div class="TDesign-doc-footer__inner">
           <section class="TDesign-doc-footer__main">
             <div class="TDesign-doc-footer__brand">
@@ -77,7 +76,7 @@ export default define({
             <nav class="TDesign-doc-footer__links" aria-label="${locale.navigationLabel}">
               ${host.footerLinks.map(
                 (item) => html`
-                  <div class="TDesign-doc-footer__links-group ${item.desktopOnly ? 'is-desktop-only' : ''}">
+                  <div class="TDesign-doc-footer__links-group">
                     <p class="title">${item.title}</p>
                     <div class="links">
                       ${item.links.map(

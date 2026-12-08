@@ -94,7 +94,6 @@ const frameworks = [
 ]
 
 const siteTheme = inject('siteTheme')
-const themeData = inject('themeData', { light: 'tvision', dark: 'tvision.dark' })
 const codeId = useId()
 const framework = ref('native')
 const requestedFramework = ref(framework.value)
@@ -103,7 +102,7 @@ const source = ref(null)
 const sourceError = ref(false)
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
-const chartTheme = computed(() => themeData[siteTheme.value])
+const chartTheme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
 const highlightedCode = computed(() => {
   const { language } = frameworks.find(tab => tab.value === framework.value)
   return Prism.highlight(source.value || '', Prism.languages[language], language)

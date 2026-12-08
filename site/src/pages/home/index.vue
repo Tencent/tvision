@@ -72,19 +72,19 @@
       </div>
     </section>
     <td-backtop />
-    <tvision-footer :style="footerStyle" />
+    <tvision-footer />
   </section>
 </template>
 
 <script lang="jsx">
 import TVisionIcon from './assets/TVision.svg'
 import GitIcon from './assets/git.svg'
-import performance from './assets/01.png'
-import moreTech from './assets/02.png'
-import moreChart from './assets/03.png'
-import professional from './assets/04.png'
-import guide from './assets/05.png'
-import resource from './assets/06.png'
+import performance from './assets/performance.png'
+import moreTech from './assets/more-tech.png'
+import moreChart from './assets/more-chart.png'
+import professional from './assets/professional.png'
+import guide from './assets/guide.png'
+import resource from './assets/resource.png'
 import { ChevronRightIcon } from 'tdesign-icons-vue-next'
 
 export default {
@@ -152,7 +152,7 @@ export default {
             },
             {
               title: '高效的图表资源',
-              smallTitle: '提供桌面图表 Sketch/Figma 等多种格式的设计资源， 提升可视化设计效率。',
+              smallTitle: '提供桌面图表的 Figma 和即时设计资源，提升可视化设计效率。',
               btns: [
                 { text: '图表资源', link: '/source' }
               ],
@@ -165,21 +165,6 @@ export default {
     }
   },
 
-  computed: {
-    footerStyle () {
-      return {
-        '--content-padding-right': '0',
-        '--content-max-width': '1440px',
-        '--content-padding-left-right': '48px',
-        '--footer-inner-position': 'relative',
-        '--footer-logo-position': 'unset'
-      }
-    }
-  },
-
-  watch: {
-
-  },
   methods: {
     goTo (path) {
       if (!path) return

@@ -36,69 +36,32 @@
             v-for="item in sourceList"
             :key="item.title"
             @click="handleSourceClick(item)"
-            :disabled="item.status === -1"
           >
             <div class="tdesign-source-content__list-item-inner">
               <div :class="['mask', [item.icon]]"></div>
-              <span class="source-tag new" v-if="item.status === 1">最新</span>
-              <span class="source-tag doing" v-else-if="item.status === 2">更新中</span>
-              <span class="source-tag todo" v-else-if="item.status === -1">待上线</span>
+              <span class="source-tag">最新</span>
               <img :src="iconMap[item.icon]" class="source-icon" width="32" />
               <h3 class="source-title">{{ item.title }}</h3>
               <div class="source-detail">
-                <span class="source-detail-watch" v-if="item.watch">
-                  <t-icon name="browse" size="16px" />
-                  {{ item.watch }}
-                </span>
                 <span class="source-detail-description">{{ item.description }}</span>
-                <t-icon
-                  class="source-detail-action"
-                  name="download"
-                  size="16px"
-                  v-if="item.actionType === 'download'"
-                />
-                <t-icon class="source-detail-action" name="jump" size="16px" v-else-if="item.actionType === 'jump'" />
+                <t-icon class="source-detail-action" name="jump" size="16px" />
               </div>
             </div>
           </li>
         </ul>
       </div>
 
-      <div class="tdesign-source-content-box">
-        <!-- <h2 class="tdesign-source-content__title">贡献者</h2>
-        <a class="contributor-link" href="" target="_blank">怎样参与 Tvision 设计资源开源共建？</a> -->
-        <div class="contributor-list">
-          <!-- <a
-            class="contributor-avatar"
-            :href="'https://github.com/' + user"
-            target="_blank"
-            v-for="user in designContributor"
-            :key="user"
-          >
-            <t-tooltip :content="user">
-              <img :src="'https://avatars.githubusercontent.com/' + user" width="56" />
-            </t-tooltip>
-          </a> -->
-        </div>
-      </div>
     </div>
-    <tvision-footer :style="footerStyle" />
+    <tvision-footer />
   </div>
 </template>
 
 <script>
 import figmaIcon from './assets/source/figma-logo.svg'
-import xdIcon from './assets/source/xd-logo.svg'
-import axureIcon from './assets/source/axure-logo.svg'
-import codesignIcon from './assets/source/codesign-logo.svg'
 import jssjIcon from './assets/source/jssj-logo.svg'
-import pixsoIcon from './assets/source/pixso-logo.svg'
-import mdIcon from './assets/source/md-logo.svg'
-import mastergoIcon from './assets/source/mastergo-logo.svg'
 
 import FigmaGallery from '@/components/figma-gallery.vue'
 import { CDN_BASE, figmaWebUrl, webSourceList } from '@/consts'
-import { webChartDesignContributor } from '@/contributor'
 
 export default {
   components: { FigmaGallery },
@@ -107,26 +70,13 @@ export default {
       chartGalleryManifestUrl: `${CDN_BASE}/design-source/figma/charts/manifest.json`,
       figmaWebUrl,
       webSourceList,
-      webChartDesignContributor,
       iconMap: {
         figma: figmaIcon,
-        xd: xdIcon,
-        axure: axureIcon,
-        codesign: codesignIcon,
-        jssj: jssjIcon,
-        pixso: pixsoIcon,
-        md: mdIcon,
-        mastergo: mastergoIcon
+        jssj: jssjIcon
       }
     }
   },
   computed: {
-    designContributor () {
-      const map = {
-        'web-chart': this.webChartDesignContributor
-      }
-      return map[this.tab]
-    },
     sourceList () {
       const map = {
         web: this.webSourceList
@@ -134,22 +84,8 @@ export default {
 
       return map[this.tab]
     },
-    tab: {
-      get () {
-        return this.$route.query.tab || 'web'
-      },
-      set (v) {
-        if (this.$route.query.tab !== v) this.$router.push({ query: { tab: v } })
-      }
-    },
-    footerStyle () {
-      return {
-        '--content-padding-right': '0',
-        '--content-max-width': '1440px',
-        '--content-padding-left-right': '48px',
-        '--footer-inner-position': 'relative',
-        '--footer-logo-position': 'unset'
-      }
+    tab () {
+      return this.$route.query.tab || 'web'
     }
   },
 
@@ -164,7 +100,7 @@ export default {
 
   methods: {
     handleSourceClick (item) {
-      if (item.status === -1 || !item.actionUrl) return
+      if (!item.actionUrl) return
 
       if (window._horizon) {
         window._horizon.send('资源下载', 'click', item.eventLabel, item.actionUrl)
@@ -252,10 +188,6 @@ export default {
         padding: 1px;
         border-radius: 10px;
 
-        &[disabled] {
-          cursor: no-drop;
-        }
-
         &::after {
           content: '';
           width: 100%;
@@ -311,44 +243,9 @@ export default {
             animation: maskRun1 20s linear infinite;
           }
 
-          &.sketch {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(253, 173, 0, 0.1) 0%, rgba(253, 173, 0, 0) 100%);
-            animation: maskRun2 20s linear infinite;
-          }
-
-          &.axure {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(246, 94, 199, 0.1) 0%, rgba(246, 94, 199, 0) 100%);
-            animation: maskRun3 20s linear infinite;
-          }
-
-          &.xd {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(255, 97, 246, 0.1) 0%, rgba(255, 97, 246, 0) 100%);
-            animation: maskRun1 20s linear infinite;
-          }
-
-          &.codesign {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(0, 199, 248, 0.1) 0%, rgba(0, 199, 248, 0) 100%);
-            animation: maskRun2 20s linear infinite;
-          }
-
           &.jssj {
             background: radial-gradient(50% 50% at 50% 50%, rgba(253, 173, 0, 0.1) 0%, rgba(253, 173, 0, 0) 100%);
             animation: maskRun3 20s linear infinite;
-          }
-
-          &.pixso {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(246, 94, 199, 0.1) 0%, rgba(246, 94, 199, 0) 100%);
-            animation: maskRun3 20s linear infinite;
-          }
-
-          &.md {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(255, 51, 51, 0.1) 0%, rgba(255, 51, 51, 0) 100%);
-            animation: maskRun1 20s linear infinite;
-          }
-
-          &.mastergo {
-            background: radial-gradient(50% 50% at 50% 50%, rgba(57, 112, 227, 0.1) 0%, rgba(57, 112, 227, 0) 100%);
-            animation: maskRun2 20s linear infinite;
           }
         }
 
@@ -359,21 +256,8 @@ export default {
           border-top-left-radius: 9px;
           border-bottom-right-radius: 9px;
           padding: 6px 16px;
-
-          &.new {
-            color: var(--success-main);
-            background: var(--success-main-light);
-          }
-
-          &.doing {
-            color: var(--warning-main);
-            background: var(--warning-main-light);
-          }
-
-          &.todo {
-            color: var(--text-secondary);
-            background: var(--bg-color-tag);
-          }
+          color: var(--success-main);
+          background: var(--success-main-light);
         }
       }
 
@@ -393,12 +277,6 @@ export default {
         gap: 16px;
         color: var(--text-placeholder);
 
-        &-watch {
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-        }
-
         &-description {
           padding-right: 24px;
         }
@@ -415,30 +293,5 @@ export default {
     }
   }
 
-  .contributor-link {
-    margin: 16px 0 24px;
-    display: block;
-    text-decoration: none;
-  }
-
-  .contributor-list {
-    margin-top: 24px;
-    margin-bottom: 80px;
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 16px;
-    padding-left: 10px;
-
-    .contributor-avatar {
-      margin-left: -10px;
-
-      img {
-        width: 56px;
-        height: 56px;
-        border-radius: 50%;
-        border: 4px solid var(--bg-color-container);
-      }
-    }
-  }
 }
 </style>

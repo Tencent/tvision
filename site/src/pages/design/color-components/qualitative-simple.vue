@@ -25,7 +25,6 @@ export default {
   name: 'qualitative',
   data() {
     return {
-      hidden: true,
       chartColorCount: 6
     }
   },

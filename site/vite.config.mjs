@@ -24,10 +24,8 @@ export default ({ command }) => {
 
   return defineConfig({
     base: '/',
-    assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.mov'],
     define: {
-      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
-      __LEGACY_BASE__: JSON.stringify(process.env.LEGACY_BASE)
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false
     },
     resolve: {
       dedupe: ['vue', 'react', 'react-dom'],
@@ -36,9 +34,6 @@ export default ({ command }) => {
         // Use the local core without changing published package manifests.
         { find: /^tvision-charts$/, replacement: path.resolve(siteDir, '../packages/tvision-charts/dist/esm/index.js') },
         { find: '@', replacement: path.resolve(siteDir, './src') },
-        { find: '@docs', replacement: path.resolve(siteDir, './src/docs') },
-        { find: '@consts', replacement: path.resolve(siteDir, './src/consts') },
-        { find: '@components', replacement: path.resolve(siteDir, './src/components') },
         { find: '@tvision', replacement: path.resolve(siteDir, './docs') },
         { find: '@tchart-demo', replacement: path.resolve(siteDir, './src/pages/tchart/examples') }
       ]
@@ -48,7 +43,6 @@ export default ({ command }) => {
       rollupOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),
-          contributor: path.resolve(siteDir, 'contributor.html'),
           ...(includeLegacy && {
             legacyReact: path.resolve(siteDir, 'legacy/react/index.html'),
             legacyVue: path.resolve(siteDir, 'legacy/vue/index.html'),

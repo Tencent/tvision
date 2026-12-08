@@ -17,23 +17,6 @@ const { docs: tchartExamples } = JSON.parse(JSON.stringify(getExampleRoutes(TCHA
 export default {
   mixins: [pageLoadMixin],
 
-  provide () {
-    return {
-      changeTheme: this.changeTheme,
-      themeData: this.themeData
-    }
-  },
-
-  data () {
-    return {
-      themeData: {
-        light: 'tvision',
-        dark: 'tvision.dark',
-        current: 'light'
-      }
-    }
-  },
-
   computed: {
     asideList () {
       if (!this.$route.meta.quickStart) return tchartExamples
@@ -60,17 +43,6 @@ export default {
       this.loaded = false
       this.$router.push({ path: detail })
       window.scrollTo(0, 0)
-    }
-  },
-  methods: {
-    changeTheme ({
-      light,
-      dark,
-      current
-    }) {
-      if (light) this.themeData.light = light
-      if (dark) this.themeData.dark = dark
-      if (current) this.themeData.current = current
     }
   }
 }

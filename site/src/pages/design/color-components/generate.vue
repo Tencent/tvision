@@ -23,13 +23,6 @@
     </div>
     <div class="generate-line"></div>
     <div class="generate-wrapper">
-      <!-- <t-radio-group variant="default-filled" v-model="overrideTab">
-        <t-radio-button value="Hex">Hex</t-radio-button>
-        <t-radio-button value="RGB">RGB</t-radio-button>
-        <t-radio-button value="HSL">HSL</t-radio-button>
-        <t-radio-button value="Less">Less</t-radio-button>
-        <t-radio-button value="HCT">HCT</t-radio-button>
-      </t-radio-group> -->
       <div class="color-generate-wrapper">
         <div class="color-item scale-transition" v-for="item in primaryColor" :key="item"
           :style="{ background: item }"
@@ -52,7 +45,6 @@ export default {
     return {
       neutralColor: '#0052D9',
       colorCount: 8,
-      overrideTab: 'Hex',
     }
   },
   computed: {

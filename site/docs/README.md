@@ -3,7 +3,6 @@
 目录结构和放置的内容如下
 - about
   - 关于我们 `introduce.md`
-  - 后续计划 `roadmap.md`
   - 如何贡献 `contributing.md`
   - 联系我们 `contact.md`
 
