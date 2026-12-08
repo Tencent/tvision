@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import Tooltip, {
   createTooltipContainer,
 } from "../tooltip";
@@ -18,8 +18,15 @@ import { getDefaultTCloudFormatter } from "../../../theme/default";
 const TS = 1587959414;
 const formatTs = (axisValueLabel: string) => `formatted:${axisValueLabel}`;
 
+const tipContainers: HTMLElement[] = [];
+
+afterEach(() => {
+  for (const container of tipContainers.splice(0)) container.remove();
+});
+
 const createChart = (): any => {
-  const tipContainer: any = createTooltipContainer(document.body);
+  const tipContainer = createTooltipContainer(document.body);
+  tipContainers.push(tipContainer);
   const container = document.createElement("div");
   container.style.width = "200px";
   container.style.height = "200px";

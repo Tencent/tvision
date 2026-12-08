@@ -187,40 +187,19 @@ const getCanvasContext = (): MockContext => ({
   lineDashOffset: 0,
 });
 
-const expectContext = (ctx: MockContext, expections: ContextExpection) => {
-  const expectRs = Object.keys(ctx).reduce((s, k) => {
-    if (typeof ctx[k] === "function") {
-      const calls = (ctx[k] as ReturnType<typeof vi.fn>).mock.calls;
-      if (calls.length > 5) {
-        s[k] = calls.length;
-      } else if (calls.length) {
-        s[k] = calls;
-      }
-    } else if (ctx[k]) {
-      s[k] = ctx[k];
-    }
-    return s;
-  }, {});
-
-  if (!Object.keys(expections).length) {
-    console.dir(expectRs, { depth: null });
-  }
-
-  Object.keys(expections).forEach((key) => {
+const expectContext = (ctx: MockContext, expectations: ContextExpection) => {
+  Object.entries(expectations).forEach(([key, expected]) => {
     if (typeof ctx[key] === "function") {
-      if (Array.isArray(expections[key])) {
-        expections[key].forEach((expectCase) => {
-          expect(ctx[key]).toHaveBeenCalledWith(...expectCase);
-        });
-      } else {
-        expect(ctx[key]).toHaveBeenCalledTimes(expections[key]);
+      if (Array.isArray(expected)) {
+        expected.forEach((args) => expect(ctx[key]).toHaveBeenCalledWith(...args));
+      } else if (typeof expected === "number") {
+        expect(ctx[key]).toHaveBeenCalledTimes(expected);
       }
     } else {
-      expect(ctx[key] === expections[key]);
+      expect(ctx[key]).toBe(expected);
     }
   });
 };
-
 
 type CanvasContextStub = Omit<Partial<CanvasRenderingContext2D>, "getImageData" | "measureText"> & {
   getImageData?: (...args: Parameters<CanvasRenderingContext2D["getImageData"]>) => Pick<ImageData, "data">;
@@ -254,7 +233,7 @@ describe("#drawLine", () => {
     ctx = getCanvasContext();
   });
 
-  test("drawLine 是否调用了正确的参数", () => {
+  test("drawLine 在 Canvas 不支持 setLineDash 时绘制虚线", () => {
     ctx.setLineDash = null;
     drawLine(ctx, { x: 10, y: 10 }, { x: 20, y: 20 }, "#999", 1, [5, 5], 2);
     expectContext(ctx, {
@@ -262,7 +241,7 @@ describe("#drawLine", () => {
       lineTo: [[20, 20]],
       strokeStyle: "#999",
       lineWidth: 1,
-      lineDashOffset: 2,
+      lineDashOffset: 0,
     });
   });
 
@@ -2690,45 +2669,37 @@ describe("#removeEventListenerWrapper", () => {
 
   test("removeEventListenerWrapper should do nothing if element does not have removeEventListener method", () => {
     const mockElement = {};
-    removeEventListenerWrapper(mockElement as any, "click", vi.fn());
-
-    // Should not throw error or do anything
-    expect(true).toBe(true);
+    expect(() => removeEventListenerWrapper(mockElement as any, "click", vi.fn())).not.toThrow();
   });
 
-  test("removeEventListenerWrapper should pass through config if it is a boolean", () => {
+  test("removeEventListenerWrapper uses a boolean config as the capture option", () => {
     const mockRemoveEventListener = vi.fn();
     const mockElement = {
       removeEventListener: mockRemoveEventListener,
     };
     const mockCallback = vi.fn();
-    removeEventListenerWrapper(mockElement, "click", mockCallback);
+    removeEventListenerWrapper(mockElement, "click", mockCallback, true);
 
     expect(mockRemoveEventListener.mock.calls[0][1]).toBe(mockCallback);
     expect(mockRemoveEventListener.mock.calls[0][2]).toMatchObject({
+      capture: true,
+      passive: false,
+    });
+  });
+
+  test("removeEventListenerWrapper uses a non-passive listener option", () => {
+    const removeEventListener = vi.fn();
+    const callback = vi.fn();
+
+    removeEventListenerWrapper({ removeEventListener }, "click", callback);
+
+    expect(removeEventListener).toHaveBeenCalledWith("click", callback, {
       capture: false,
       passive: false,
     });
   });
 
-  test("removeEventListenerWrapper should set passive to true if browser supports passive events", () => {
-    // Save original value of window.addEventListener
-    const addEventListenerOriginal = window.addEventListener;
-    // Set mock value of window.addEventListener
-    window.addEventListener = vi.fn((name, callback, options: any) => {
-      expect(options.passive).toBe(true);
-    });
-    // Set mock value of window.removeEventListener
-    const mockRemoveEventListener = vi.fn();
-    const mockElement = {
-      removeEventListener: mockRemoveEventListener,
-    };
-    removeEventListenerWrapper(mockElement, "click", vi.fn());
-    // Clean up
-    window.addEventListener = addEventListenerOriginal;
-  });
-
-  test("removeEventListenerWrapper should use capture and passive config values from config object", () => {
+  test("removeEventListenerWrapper uses its default listener options for an object config", () => {
     const mockRemoveEventListener = vi.fn();
     const mockElement = {
       removeEventListener: mockRemoveEventListener,
@@ -2737,8 +2708,10 @@ describe("#removeEventListenerWrapper", () => {
     const mockConfig = { capture: true, passive: true };
     removeEventListenerWrapper(mockElement, "click", mockCallback, mockConfig);
 
-    expect(mockRemoveEventListener.mock.calls[0][0]).toBe("click");
-    expect(mockRemoveEventListener.mock.calls[0][1]).toBe(mockCallback);
+    expect(mockRemoveEventListener).toHaveBeenCalledWith("click", mockCallback, {
+      capture: false,
+      passive: false,
+    });
   });
 });
 

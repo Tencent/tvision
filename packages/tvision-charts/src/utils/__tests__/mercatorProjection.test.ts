@@ -6,7 +6,7 @@ import {
   projectRange,
 } from '../mercatorProjection';
 
-/** 取自 tests/fixtures/china-map.json 的真实经纬度范围 */
+/** 取自 tests/fixtures/china-bounds.json 的真实经纬度范围 */
 const CHINA_RANGE = {
   longitude: { min: 73.502355, max: 135.09567 },
   latitude: { min: 18.143589, max: 53.563269 },

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from 'vitest';
-import chinaMap from '../../../../../../site/legacy/static/native/demo/data/china_map_geojson.202007211628.json';
+import chinaMap from '../../../../tests/fixtures/china-bounds.json';
 import ChartMapManager from '../chartMapManage';
 import UserEvent from '../../../event/userEvent';
 import { geoMercator } from '../../../utils/mercatorProjection';
@@ -17,6 +17,7 @@ function createManager(key: string, windowRect = { x: 0, y: 0, width: 800, heigh
 }
 
 beforeAll(() => {
+  // 仅保留原始 GeoJSON 的四个极值点，这组测试只依赖经纬度包围盒。
   TCharts.registerMap('china', chinaMap);
   // 使用固定的负经度边界，避免依赖未注册的外部地图数据。
   TCharts.registerMap('negative-longitude-fixture', {

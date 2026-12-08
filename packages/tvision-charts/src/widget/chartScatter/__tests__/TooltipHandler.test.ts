@@ -104,6 +104,20 @@ describe("ChartScatter tooltip", () => {
     expect(calls).toHaveLength(0);
   });
 
+  test('覆盖层取消命中和主动隐藏都清理散点提示', () => {
+    const point = { x: 10, y: 20 };
+    const scatter = buildScatter([[10, 20]], '样本');
+    const clearTopCanvasRect = vi.fn();
+    const handleTooltip = vi.fn();
+    const handler = new TooltipHandler();
+    handler.showTooltip([scatter], { point, coordinateControl, clearTopCanvasRect, handleTooltip, isCancel: true });
+    expect(handleTooltip).not.toHaveBeenCalled();
+    expect(clearTopCanvasRect).toHaveBeenCalledTimes(1);
+    handler.hideTooltip([scatter], { clearTopCanvasRect });
+    expect(clearTopCanvasRect).toHaveBeenCalledTimes(2);
+    expect(() => handler.hideTooltip([], undefined)).not.toThrow();
+  });
+
   test("dataIndex 指向用户传入的原始下标", () => {
     const scatter = buildScatter([null, [10, 20]], "样本");
     const calls = callShowTooltip([scatter], { x: 10, y: 20 });
