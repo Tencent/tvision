@@ -23,20 +23,21 @@
         <div class="overview-chart-count"><div>{{ item.images.length }}</div></div>
         <!-- eslint-disable-next-line vue/require-v-for-key -->
         <div class="overview-container">
-          <defer-render
-            class="overview-item"
-            v-for="(name, index) in item.images"
-            :key="index"
+          <a
+            v-for="name in item.images"
+            :key="name"
+            class="overview-item overview-container__demo"
+            :href="`/tchart/${item.type}#${name}`"
           >
-            <a class="overview-container__demo"
-              :href="`/tchart/${item.type}#${name}`"
-            >
-              <div class="overview-container__image">
-                <img :src="`/examples/${item.type}/images/${name}.png`" alt="" />
-              </div>
-              <div class="overview-container__title">{{ name }}</div>
-            </a>
-          </defer-render>
+            <Card hover-shadow>
+              <template #cover>
+                <defer-render class="overview-container__image">
+                  <img :src="`/examples/${item.type}/images/${name}.png`" alt="" />
+                </defer-render>
+              </template>
+              {{ name }}
+            </Card>
+          </a>
         </div>
       </template>
     </div>
@@ -45,6 +46,7 @@
 </template>
 
 <script>
+import { Card } from 'tdesign-vue-next'
 import DeferRender from '../../../components/defer-render.vue'
 import anchorMixin from '../../mixins/anchor'
 import config from '../examples/config.mjs'
@@ -67,6 +69,7 @@ export default {
   mixins: [anchorMixin],
 
   components: {
+    Card,
     DeferRender
   },
 
@@ -129,40 +132,30 @@ export default {
   gap: 16px;
   grid-template-columns: repeat(1,minmax(0,1fr));
   margin-bottom: 48px;
+
   &__demo {
     display: block;
-    width: 100%;
-    height: 100%;
-    padding: 4px;
-    background: #F3F3F3;
-    border-radius: 3px;
+    color: inherit;
     text-decoration: none;
-    .overview-container__image {
-      transition: all .2s;
-      background: #fff;
-      img {
-        object-fit: contain;
-        margin: 0 auto !important;
-        display: block;
-      }
-      &:hover {
-        transform: scale(1.04);
-      }
-    }
-    .overview-container__title {
-      font-weight: 400;
-      font-size: 14px;
-      line-height: 22px;
-      color: rgba(0, 0, 0, 0.9);
-      opacity: 0.77;
-      padding-left: 10px;
-      padding-top: 8px;
+
+    &:focus-visible {
+      outline: 2px solid var(--td-brand-color);
+      outline-offset: 2px;
     }
   }
-}
 
-.overview-item {
-  min-height: 200px;
+  &__image {
+    aspect-ratio: 624 / 324;
+    overflow: hidden;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      margin: 0;
+    }
+  }
 }
 
 @media (min-width: 688px) {
@@ -178,9 +171,6 @@ export default {
 @media (min-width: 1600px) {
   .overview-container {
     grid-template-columns: repeat(4,minmax(0,1fr));
-  }
-  .overview-item {
-    min-height: 175px;
   }
 }
 </style>
