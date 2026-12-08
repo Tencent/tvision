@@ -147,12 +147,16 @@ export default {
       outline: 2px solid var(--td-brand-color);
       outline-offset: 2px;
     }
+
+    .t-card__body {
+      padding-block: 8px 20px;
+    }
   }
 
   &__image {
     box-sizing: border-box;
-    aspect-ratio: 2 / 1;
-    padding: 12px 16px;
+    aspect-ratio: 19 / 10;
+    padding: 12px 16px 6px;
     overflow: hidden;
 
     img {
@@ -160,6 +164,7 @@ export default {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      object-position: center bottom;
       margin: 0;
     }
   }
@@ -168,10 +173,6 @@ export default {
 @media (min-width: 688px) {
   .overview-container {
     grid-template-columns: repeat(2,minmax(0,1fr));
-
-    &__image {
-      aspect-ratio: 16 / 9;
-    }
   }
 }
 @media (min-width: 1440px) {
@@ -182,10 +183,6 @@ export default {
 @media (min-width: 1600px) {
   .overview-container {
     grid-template-columns: repeat(4,minmax(0,1fr));
-
-    &__image {
-      aspect-ratio: 5 / 4;
-    }
   }
 }
 </style>
