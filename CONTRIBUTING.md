@@ -14,7 +14,7 @@ title: 如何贡献
 
 ## 进行开发
 
-请使用 Node.js 18.12.0 及以上版本与 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
+请使用 Node.js 22.x（最低 22.22.3）和 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
 
 TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点。多数情况下，参与贡献只需要关注 `packages/tvision-charts` 与 `site` 的相关代码。
 
@@ -28,26 +28,21 @@ pnpm install --frozen-lockfile
 
 如果从旧的 npm 安装环境迁移且遇到依赖布局问题，请先清理旧的 `node_modules`，再重新安装。不要随意修改锁文件；确需调整依赖时，请同步提交 `pnpm-lock.yaml`。
 
-### 2. 构建图表包
-
-站点通过各包的构建产物预览图表，首次启动站点前需先构建依赖包：
-
-```bash
-pnpm build
-```
-
-该命令按 `packages/*` 逐包构建，产出各自的 `dist`。
-
-### 3. 本地运行站点
+### 2. 本地运行站点
 
 ```bash
 pnpm dev:site
 ```
 
-该命令会先构建站点依赖，再启动站点开发服务。完成后访问终端输出的本地地址，默认端口为 `10000`。
+该命令会先构建图表包，再启动站点开发服务。完成后访问终端输出的本地地址，默认端口为 `10000`。修改图表包源码后，重新运行 `pnpm build` 并刷新页面。
 
-### 4. 单独构建或预览示例
+### 3. 查看或构建示例
 
+启动站点后，打开 `/tchart/demos` 按类别浏览图表示例，点击示例名称进入编辑器。示例源码位于 `site/src/demos/<分类>/<示例名>/`，原生、Vue 3 和 React 入口共用同目录的 `options.ts`。新增示例和在官网展示的方法见[图表示例说明](https://github.com/Tencent/tvision/blob/develop/site/README.md#%E5%9B%BE%E8%A1%A8%E7%A4%BA%E4%BE%8B)。
+
+- `pnpm build:site` 构建正式站点，只包含官网文档引用的示例。
+- `SITE_MODE=preview pnpm build:site` 构建预览站点，同时包含独立调试示例。
+- 本地开发可打开 `/tchart/demos/legacy` 浏览历史示例。需要把历史示例打包到站点时，使用 `SITE_INCLUDE_LEGACY=1 pnpm build:site`。详见[历史示例说明](https://github.com/Tencent/tvision/blob/develop/site/README.md#%E5%8E%86%E5%8F%B2%E7%A4%BA%E4%BE%8B)。
 
 ## 目录结构
 
@@ -59,8 +54,10 @@ pnpm dev:site
 │   ├── tvision-charts-vue-next // Vue 封装
 │   └── tvision-charts-component// 图表组件相关代码
 ├── site                        // 站点、文档与图表示例
-│   ├── src/pages/tchart        // 图表示例页面与设计文档
+│   ├── src/demos               // 图表示例源码
+│   ├── src/pages/tchart        // 图表页面、示例目录和设计文档
 │   ├── docs                    // 文档内容（Markdown）
+│   ├── legacy                  // 历史示例及其资源
 │   ├── public                  // 静态资源（含示例与设计图）
 │   └── plugin-tdoc             // 文档渲染插件
 ├── tests/ut                    // 单元测试
@@ -70,28 +67,23 @@ pnpm dev:site
 
 ## 本地开发与验证
 
-根据修改范围，运行相应的检查，并在提交说明中写明验证结果：
+根据修改范围运行相应的检查：
 
 ```bash
+# 检查图表包源码
+pnpm lint
+
 # 运行所有已配置的测试
 pnpm test
 
 # 构建所有图表包与站点
 pnpm build:site
 
-# 一次运行测试和全部构建
+# 一次运行测试并构建站点及其依赖
 pnpm check
-
-# 构建站点依赖并启动站点
-pnpm dev:site
-
-# 构建站点及其依赖
-pnpm build:site
 ```
 
-`pnpm test` 运行根目录配置的核心单元测试。
-
-修改图表、示例或交互时，请检查受影响的页面；修改构建或包入口时，还应检查对应包的构建产物。官网图表使用本地构建的 Vue 封装预览，通过示例代码标签打开相应框架的编辑页，或在 `/tchart/demos` 按类别查找示例。新增示例的目录结构和官网展示方式见 [站点文档](site/README.md#图表示例)。本地开发时可以在 `/tchart/demos/legacy` 访问历史示例。需要发布历史示例时，按[站点文档](site/README.md#历史示例)开启。
+修改图表、示例或交互时，请检查受影响的页面。修改构建或包入口时，还应检查对应包的构建产物。
 
 ### 命令命名
 
@@ -133,19 +125,19 @@ docs: 更新快速开始
 
 常用类型包括 `feat`、`fix`、`docs`、`style`、`refactor`、`test` 和 `chore`。项目通过 commitlint 检查提交信息，可使用 `pnpm commit` 辅助生成规范化的提交说明。
 
-提交 Pull Request 时，请描述问题、修改内容和验证结果，并关联相关问题。提交后关注评审意见和检查结果，与维护者一起完成修改。
+向 `develop` 提交 Pull Request 时，请填写 [PR 模板](https://github.com/Tencent/tvision/blob/develop/.github/PULL_REQUEST_TEMPLATE.md)，关联相关 Issue，并说明需求和解决方案。涉及 UI 或交互变化时，按模板附截图或 GIF。提交后关注评审意见和检查结果，与维护者一起完成修改。
 
 ## 文档与更新日志
 
 站点「如何贡献」页面与仓库根目录使用同一份贡献指南；需要更新时，请修改根目录的 `CONTRIBUTING.md`。
 
-涉及用户可见的行为变化时，请在提交说明中清楚描述，方便维护者整理更新日志。
+涉及用户可见的行为变化时，请在 PR 模板的「更新日志」里按受影响的包填写条目，每条一行，格式为 `type(scope): message`。无需发布日志的改动可勾选「本条 PR 不需要纳入 Changelog」。
 
 ## 版本管理
 
-维护者先修改根目录 `package.json` 的 `version`，再运行 `pnpm version:async`，核对目标版本并输入 `y` 同步。使用 `-y` 可跳过交互确认。同步后运行 `pnpm version:check` 校验根版本和所有子包版本。仅在依赖声明有变更时更新锁文件。完整发布流程见 [发版与更新日志指南](PUBLISH.md)。
+维护者先修改根目录 `package.json` 的 `version`，再运行 `pnpm version:async`，核对目标版本并输入 `y` 同步。使用 `-y` 可跳过交互确认。同步后运行 `pnpm version:check` 校验根版本和所有子包版本。仅在依赖声明有变更时更新锁文件。
 
-选择版本号前应核对 npm 上各包的已发布版本。完成版本更新后，运行 `pnpm build` 并检查产物。逐包发布时，先确认 `tvision-charts` 的目标版本已可从目标 npm registry 查询，再依次发布 React、Vue 和通用组件包。
+版本发布由 release PR 合并后的 GitHub Actions 完成。完整流程见[发版与更新日志指南](https://github.com/Tencent/tvision/blob/develop/PUBLISH.md)。
 
 ## 开发规范
 
