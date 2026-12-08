@@ -34,6 +34,8 @@ CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-c
 - 显式从 `vitest` 导入测试 API。默认使用 Node，需要 DOM 或依赖在加载时访问浏览器全局对象时，在文件首行添加 `// @vitest-environment jsdom`。
 - 顶层 `describe` 写组件或模块名。组件测试按需用配置（`options`）、事件（`events`）、公开方法（`instanceFunctions`）和综合场景（`scenarios`）组织，按具体行为细分标线、缩放和悬停等场景。测试用「场景 + 预期行为」命名。优先断言公开输出、事件和生命周期。多个输入共享同一行为时用 `it.each`，浮点断言显式指定精度。
 - 每个用例独立创建自己的状态和 DOM 容器，在钩子中卸载组件、销毁实例并恢复 spy。按需用 `vi.useFakeTimers()` 推进计时，在清理阶段调用 `vi.useRealTimers()`。
+- 框架封装的 mock 契约测试需检查构造类型、实际容器、ready/updated 回调实例，并分别验证 options 与 theme 更新。真实 Chart 集成测试保留真实选项解析和系列管线，只替换 Canvas、字体与容器尺寸，覆盖数据更新、主题切换和卸载清理。类型切换的已知缺陷以 `test.fails` 单独复现。
+- 绘图 mock 应检查调用参数和实际状态值；每个 `expect` 都必须调用 matcher，避免只有 `expect(value)` 的空断言。
 - Canvas mock 只实现当前测试需要的 API。需要验证像素、字体度量、DPR 或真实浏览器布局时，使用 Vitest Browser Mode 与 Playwright。
 - 修复 bug 时，补一条能够复现问题的用例。异步操作应等待可观察的结果，例如 Vue 的 `nextTick()` 或可控计时器。
 

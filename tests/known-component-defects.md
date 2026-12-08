@@ -73,3 +73,12 @@
 | `topo-link-label-keeps-dark-color` | 链路标签切换到深色主题文字色后，再切回未设置 `link.textStyle` 的浅色主题，重绘仍使用深色主题的白色标签。 | 切回浅色主题时，清除链路缓存的深色标签样式并恢复默认颜色。 |
 | `wordcloud-shape-temp-context-pending` | 临时 Canvas 的 `getContext('2d')` 返回 `null` 时，布局提前返回，渐进任务始终报告未完成且没有输出。 | 无临时画布时结束布局，返回空结果。 |
 | `wordcloud-shape-image-context-progressive-error` | 图片已加载但遮罩 Canvas 没有 2D 上下文时，渐进任务仍将该画布传给分区，抛出缺少像素数据的异常。 | 结束任务并返回空结果，不提交无效遮罩。 |
+
+## 框架封装的类型切换缺陷
+
+以下问题由 React/Vue 封装与真实 Chart 的集成用例复现，仅替换 Canvas、字体测量和容器尺寸；组件源码保持不变。修复后应移除对应的 `test.fails`。
+
+| 标识 | 触发条件和现象 | 预期 | 复现用例 |
+| --- | --- | --- | --- |
+| `react-type-switch-loses-options` | 只把 `chartType` 从 line 改为 bar，options 和 theme 引用保持不变。React 重建了 Chart，但没有再调用更新，新实例没有系列数据。 | 重建实例后应用原有 options 和 theme。 | `packages/tvision-charts-react/tests/integration/chartWrapperRealChart.test.ts` |
+| `vue-type-switch-retains-old-chart` | 把 `chartType` 从 line 改为 bar 后，watch 只调用 updateChart，ready 实例仍是原 line 图表。 | 销毁旧实例，创建匹配类型的新实例并应用现有 options。 | `packages/tvision-charts-vue-next/tests/integration/chartWrapperRealChart.test.ts` |

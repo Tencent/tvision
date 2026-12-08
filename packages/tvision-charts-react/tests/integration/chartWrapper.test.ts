@@ -12,7 +12,10 @@ vi.mock('tvision-charts', () => ({
 const MockChart = vi.mocked(Chart);
 
 function createChartMock() {
-  return { setOption: vi.fn(), destroy: vi.fn() };
+  return {
+    setOption: vi.fn<Chart['setOption']>(),
+    destroy: vi.fn<Chart['destroy']>(),
+  } satisfies Pick<Chart, 'setOption' | 'destroy'>;
 }
 
 describe('框架图表封装', () => {
@@ -54,15 +57,27 @@ describe('框架图表封装', () => {
 
     render(options, 'tvision');
     expect(MockChart).toHaveBeenCalledTimes(1);
+    expect(MockChart).toHaveBeenCalledWith('line', container.firstElementChild);
     expect(ready).toHaveBeenCalledTimes(1);
+    expect(ready).toHaveBeenCalledWith(chart);
+    expect(updated).not.toHaveBeenCalled();
     expect(chart.setOption).toHaveBeenLastCalledWith(options, 'tvision');
+
+    render(updatedOptions, 'tvision');
+    expect(chart.setOption).toHaveBeenLastCalledWith(updatedOptions, 'tvision');
+    expect(updated).toHaveBeenCalledTimes(1);
+    expect(updated).toHaveBeenLastCalledWith(chart);
 
     render(updatedOptions, 'tvision.dark');
     expect(chart.setOption).toHaveBeenLastCalledWith(updatedOptions, 'tvision.dark');
-    expect(updated).toHaveBeenCalledTimes(1);
+    expect(updated).toHaveBeenCalledTimes(2);
+    expect(updated).toHaveBeenLastCalledWith(chart);
+    expect(chart.setOption).toHaveBeenCalledTimes(3);
+    expect(MockChart).toHaveBeenCalledTimes(1);
 
     ReactDOM.unmountComponentAtNode(container);
     expect(chart.destroy).toHaveBeenCalledTimes(1);
     expect(destroyed).toHaveBeenCalledTimes(1);
+    expect(destroyed).toHaveBeenCalledWith();
   });
 });
