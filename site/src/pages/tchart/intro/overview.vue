@@ -51,7 +51,9 @@ import config from '../examples/config.mjs'
 import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 // 根据菜单顺序，调整配置文件顺序
-const menuList = getExampleRoutes(TCHART_ROUTE_PREFIX).docs[1].children.slice(1)
+const menuList = getExampleRoutes(TCHART_ROUTE_PREFIX).docs
+  .flatMap(group => group.children)
+  .filter(route => route.meta?.chartExample)
 const targetList = []
 menuList.forEach(e => {
   const categary = e.path.split('/').pop()
