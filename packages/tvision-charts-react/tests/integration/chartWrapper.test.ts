@@ -58,8 +58,10 @@ describe('框架图表封装', () => {
     render(options, 'tvision');
     expect(MockChart).toHaveBeenCalledTimes(1);
     expect(MockChart).toHaveBeenCalledWith('line', container.firstElementChild);
+    expect(MockChart.mock.calls[0][1]).toBe(container.firstElementChild);
     expect(ready).toHaveBeenCalledTimes(1);
     expect(ready).toHaveBeenCalledWith(chart);
+    expect(ready.mock.calls[0][0]).toBe(chart);
     expect(updated).not.toHaveBeenCalled();
     expect(chart.setOption).toHaveBeenLastCalledWith(options, 'tvision');
 
@@ -67,11 +69,13 @@ describe('框架图表封装', () => {
     expect(chart.setOption).toHaveBeenLastCalledWith(updatedOptions, 'tvision');
     expect(updated).toHaveBeenCalledTimes(1);
     expect(updated).toHaveBeenLastCalledWith(chart);
+    expect(updated.mock.lastCall?.[0]).toBe(chart);
 
     render(updatedOptions, 'tvision.dark');
     expect(chart.setOption).toHaveBeenLastCalledWith(updatedOptions, 'tvision.dark');
     expect(updated).toHaveBeenCalledTimes(2);
     expect(updated).toHaveBeenLastCalledWith(chart);
+    expect(updated.mock.lastCall?.[0]).toBe(chart);
     expect(chart.setOption).toHaveBeenCalledTimes(3);
     expect(MockChart).toHaveBeenCalledTimes(1);
 
