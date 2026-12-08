@@ -63,7 +63,7 @@ pnpm dev:site
 │   ├── tvision-document        // 文档内容（Markdown）
 │   ├── public                  // 静态资源（含示例与设计图）
 │   └── plugin-tdoc             // 文档渲染插件
-├── tests/ut                    // 单元测试
+├── tests/README.md             // 测试规范
 ├── common                      // 公共构建配置
 └── scripts                     // 版本发布等脚本
 ```
@@ -89,7 +89,7 @@ pnpm dev:site
 pnpm build:site
 ```
 
-`pnpm test` 运行根目录配置的核心单元测试。
+`pnpm test` 运行各子项目的 Vitest 测试。各项目的测试目录、Node.js 要求和覆盖率命令见[测试规范](tests/README.md)。
 
 修改图表、示例或交互时，请检查受影响的页面；修改构建或包入口时，还应检查对应包的构建产物。官网图表使用本地构建的 Vue 封装预览，通过示例代码标签打开相应框架的编辑页，或在 `/tchart/demos` 按类别查找示例。新增示例的目录结构和官网展示方式见 [站点文档](site/README.md#图表示例)。本地开发时可以在 `/tchart/demos/legacy` 访问历史示例。需要发布历史示例时，按[站点文档](site/README.md#历史示例)开启。
 
