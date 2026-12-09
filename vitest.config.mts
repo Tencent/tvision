@@ -2,10 +2,10 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const projectRoots = {
-  'tvision-charts': './packages/tvision-charts/',
-  'tvision-charts-react': './packages/tvision-charts-react/',
-  'tvision-charts-vue-next': './packages/tvision-charts-vue-next/',
-  'tvision-site': './site/',
+  '@tvision-charts': './packages/tvision-charts/',
+  '@tvision-charts-react': './packages/tvision-charts-react/',
+  '@tvision-charts-vue-next': './packages/tvision-charts-vue-next/',
+  '@tvision-site': './site/',
 };
 
 export default defineConfig({

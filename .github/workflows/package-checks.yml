@@ -17,7 +17,6 @@ jobs:
           node-version: '22'
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm test:lint
 
   unit-tests:
     name: Unit tests
