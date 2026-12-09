@@ -20,7 +20,7 @@ import { INetwork, ITopoNode, ISvgPath, IAttribute, IAlign } from '../../export/
 import { addIfAbsent, clone, convertToNum, getByPath, isNum, isPercent, quicklyForEach, setByPath, unionRect } from '../../utils/commonUtil';
 import { AnimationManager } from '../../animation/animationManager';
 import { EventNameEnum } from '../../utils/constant';
-import { Dependency } from 'src/utils/dependency';
+import { Dependency } from '../../utils/dependency';
 
 function isBoolean(val) {
   return val === true || val === false;

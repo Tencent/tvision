@@ -9,10 +9,10 @@ import TooltipHandler from './TooltipHandler';
 import { ChartTypeEnum } from '../../utils/constant';
 import BasicConvertor from '../../interface/basicConvertor';
 import ChartTreemapGroup from './chartTreemapGroup';
-import { OptionManager } from 'src/option/optionManager';
-import Pipeline from 'src/interface/pipeline';
-import { getColorByIndex } from '../../../src/utils/colorUtil';
-import { ChartCore } from 'src/chart-core';
+import { OptionManager } from '../../option/optionManager';
+import Pipeline from '../../interface/pipeline';
+import { getColorByIndex } from '../../utils/colorUtil';
+import { ChartCore } from '../../chart-core';
 
 /**
  * ChartFlameComponent

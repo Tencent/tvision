@@ -2,7 +2,7 @@ import { GraphTooltipFormatterParam } from '../../export/tooltip';
 import { getDefaultTooltipMarker } from '../../component/tooltip/tooltipFormatter';
 import { ChartRadar } from './chartRadar';
 import Animation from '../../animation/animation';
-import { SymbolPoint } from 'src/interface/symbolPoint';
+import { SymbolPoint } from '../../interface/symbolPoint';
 import { Radar } from './radar';
 
 export default class TooltipHandler {

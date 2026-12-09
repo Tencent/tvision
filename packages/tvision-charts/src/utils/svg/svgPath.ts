@@ -6,7 +6,7 @@ import { checkPoint, cloneArray, convertToNum, quicklyForEach, simpleFilter } fr
 import { getRotate, pointMultiplyMatrix, getTranslateMatrix, matrixMultiply } from '../matrixUtil';
 import PrimitivePoint from '../../interface/PrimitivePoint';
 import getEllipseParam from './arcPathUtil';
-import { SvgDesciption } from 'src/interface/svgDescription';
+import { SvgDesciption } from '../../interface/svgDescription';
 /**
 M = moveto
 L = lineto

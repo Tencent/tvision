@@ -10,7 +10,7 @@ import BasicRenderItem from './BasicRenderItem';
 import { computeBorderRadius, computeCSSize, cssSizeHasValue, getPadding, mergerPadding, computeTargetStyle, setTargetComputedStyle, queryTargetStyle, getImageUrl, getBackgroundImagePosData, getTargetComputedStyle } from '../utils/styleMergeUtil';
 import { buildCSSShadowStyle, computeRectOfShadow, setCanvasShadow } from '../utils/drawCanvasShadow';
 import { ImageStatus, drawImage, imageManagerInstance } from '../utils/imageManager';
-import EventHandler from 'src/event/EventHandler';
+import EventHandler from '../event/EventHandler';
 
 interface Size {
   // 尺寸
