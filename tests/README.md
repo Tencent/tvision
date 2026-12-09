@@ -24,3 +24,9 @@ CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-c
 - 每个用例独立创建自己的状态和 DOM 容器，在钩子中卸载组件、销毁实例并恢复 spy。按需用 `vi.useFakeTimers()` 推进计时，在清理阶段调用 `vi.useRealTimers()`。
 - Canvas mock 只实现当前测试需要的 API。需要验证像素、字体度量、DPR 或真实浏览器布局时，使用 Vitest Browser Mode 与 Playwright。
 - 修复 bug 时，补一条能够复现问题的用例。异步操作应等待可观察的结果，例如 Vue 的 `nextTick()` 或可控计时器。
+
+## 迁移范围与后续断言修复
+
+本次迁移保留 develop 的测试目标和用例名称，并调整 Vitest 所需的夹具、清理及少量断言。OptionManager 每个用例使用新实例；清空配置后的读取用例保留 `destroy()` 准备步骤，主题与默认色用例显式初始化配置，不依赖其他用例执行。
+
+历史绘制测试的 `expectContext` 属性分支缺少 matcher，以及 `removeEventListenerWrapper` 空对象场景的恒真断言，继续由 [PR #35](https://github.com/Tencent/tvision/pull/35) 处理。本 PR 不修改这些断言；用例执行通过不代表这些历史断言已经有效。
