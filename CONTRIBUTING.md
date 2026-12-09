@@ -14,7 +14,7 @@ title: 如何贡献
 
 ## 进行开发
 
-请使用 Node.js 22.x（最低 22.22.3）和 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
+请使用 Node.js 22.x（最低 22.12.0）和 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
 
 TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点。多数情况下，参与贡献只需要关注 `packages/tvision-charts` 与 `site` 的相关代码。
 
@@ -60,7 +60,7 @@ pnpm dev:site
 │   ├── legacy                  // 历史示例及其资源
 │   ├── public                  // 静态资源（含示例与设计图）
 │   └── plugin-tdoc             // 文档渲染插件
-├── tests/ut                    // 单元测试
+├── CONTRIBUTING.md             // 贡献指南与测试规范
 ├── common                      // 公共构建配置
 └── scripts                     // 版本发布等脚本
 ```
@@ -70,10 +70,10 @@ pnpm dev:site
 根据修改范围运行相应的检查：
 
 ```bash
-# 检查图表包源码
+# 检查源码和测试代码
 pnpm lint
 
-# 运行所有已配置的测试
+# 本地运行测试
 pnpm test
 
 # 构建所有图表包与站点
@@ -83,11 +83,33 @@ pnpm build:site
 pnpm check
 ```
 
+单次运行、按子项目运行和覆盖率命令见下方[测试](#测试)。
+
 修改图表、示例或交互时，请检查受影响的页面。修改构建或包入口时，还应检查对应包的构建产物。
 
 ### 命令命名
 
 在子项目中，`dev` 启动开发服务，`build` 生成项目的主要产物，额外的构建使用 `build:<目标>`。`typecheck` 只检查类型，`build:types` 生成类型声明。
+
+## 测试
+
+单元测试放在对应源码旁的 `__tests__/`，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。React、Vue 等跨组件生命周期测试放在各子项目的 `tests/integration/`。站点导航测试放在 `site/src/components/config/__tests__/`。共享数据保留在所属包的 `tests/fixtures/`，共享辅助代码放在 `tests/support/`。
+
+### 运行测试
+
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm test --run` | 单次运行全部测试并退出。日常开发用 `pnpm test`，在本地交互终端中会监听文件变化 |
+| `pnpm test --project @tvision-charts-react` | 只运行指定子项目，可替换为 `@tvision-charts`、`@tvision-charts-vue-next` 或 `@tvision-site` |
+| `pnpm test:typecheck` | 检查测试、配置和导入源码的类型 |
+| `pnpm test:lint` | 仅检查测试代码，按需使用 |
+| `pnpm test:coverage` | 运行全部用例并在根目录 `coverage/` 生成覆盖率报告 |
+
+### 编写用例
+
+- 从 `vitest` 导入测试 API。默认使用 Node，依赖浏览器 DOM 的用例在首行添加 `// @vitest-environment jsdom`。
+- 优先断言公开行为。修复 bug 时补充回归用例，异步测试等待可观察的结果。
+- 每个用例独立准备和清理状态，按需恢复组件、spy 和计时器。涉及 Canvas 像素或真实布局时，使用真实浏览器验证。
 
 ## 分支规范
 

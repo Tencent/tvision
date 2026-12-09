@@ -28,7 +28,9 @@ jobs:
         with:
           node-version: '22'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test --runInBand
+      - run: pnpm test:typecheck
+      - name: Run tests with Istanbul coverage
+        run: pnpm test:coverage
 
   core:
     name: Build (tvision-charts)
