@@ -1,8 +1,18 @@
 <template>
   <DemoViewport class="chart-doc-demo">
-    <DeferRender class="chart-doc-demo__preview" data-preview-framework="vue">
-      <slot :theme="chartTheme" />
-    </DeferRender>
+    <div ref="previewContainer" class="chart-doc-demo__preview" data-preview-framework="vue">
+      <DeferRender root-margin="600px 0px" @show="loadPreview">
+        <component :is="preview" v-if="preview" :theme="chartTheme" @vue:mounted="scheduleNativeSource" />
+        <template #loading><span></span></template>
+      </DeferRender>
+      <Loading
+        v-if="loadingPreview"
+        class="chart-doc-demo__preview-loading"
+        size="small"
+        role="status"
+        aria-label="正在加载图表"
+      />
+    </div>
 
     <div class="chart-doc-demo__actions" role="group" aria-label="示例操作">
       <t-tooltip content="在新窗口打开" placement="top">
@@ -74,9 +84,10 @@
 
 <script setup>
 /* global defineProps */
-import { computed, inject, ref, useId, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
-import { MessagePlugin } from 'tdesign-vue-next'
+import { Loading, MessagePlugin } from 'tdesign-vue-next'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import DemoEditorLink from './demo-editor-link.vue'
@@ -84,7 +95,8 @@ import DeferRender from './defer-render.vue'
 import DemoViewport from './demo-viewport.vue'
 
 const props = defineProps({
-  demo: { type: Object, required: true }
+  demo: { type: Object, required: true },
+  anchor: { type: String, default: '' }
 })
 
 const frameworks = [
@@ -94,18 +106,97 @@ const frameworks = [
 ]
 
 const siteTheme = inject('siteTheme')
+const route = useRoute()
 const codeId = useId()
+const preview = shallowRef(null)
+const previewContainer = ref(null)
+const loadingPreview = ref(false)
 const framework = ref('native')
 const requestedFramework = ref(framework.value)
 const showCode = ref(false)
 const source = ref(null)
 const sourceError = ref(false)
+let cancelSourcePrefetch
+let unmounted = false
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
+const prioritizePreview = computed(() =>
+  props.anchor !== '' && route.hash === '#' + props.anchor && route.query.tab !== 'design'
+)
 const highlightedCode = computed(() => {
   const { language } = frameworks.find(tab => tab.value === framework.value)
   return Prism.highlight(source.value || '', Prism.languages[language], language)
+})
+
+async function loadPreview () {
+  if (preview.value || loadingPreview.value) return
+
+  loadingPreview.value = true
+  try {
+    preview.value = (await props.demo.entries.vue())?.default
+  } catch {
+    // Keep import failures scoped to the individual demo.
+  } finally {
+    loadingPreview.value = false
+  }
+}
+
+watch(prioritizePreview, prioritized => {
+  if (prioritized) loadPreview()
+}, { immediate: true })
+
+function scheduleNativeSource () {
+  const container = previewContainer.value
+  if (container.querySelector('canvas')) {
+    queueNativeSourceAfterPaint()
+    return
+  }
+
+  // Some demos mount their chart only after loading data.
+  const observer = new MutationObserver(() => {
+    if (!container.querySelector('canvas')) return
+    observer.disconnect()
+    queueNativeSourceAfterPaint()
+  })
+  observer.observe(container, { childList: true, subtree: true })
+  cancelSourcePrefetch = () => observer.disconnect()
+}
+
+function queueNativeSourceAfterPaint () {
+  // Allow the chart to draw and paint before requesting source text.
+  const frame = requestAnimationFrame(() => {
+    const nextFrame = requestAnimationFrame(() => {
+      if (window.requestIdleCallback) {
+        const idle = window.requestIdleCallback(prefetchNativeSource, { timeout: 1200 })
+        cancelSourcePrefetch = () => window.cancelIdleCallback(idle)
+      } else {
+        prefetchNativeSource()
+      }
+    })
+    cancelSourcePrefetch = () => cancelAnimationFrame(nextFrame)
+  })
+  cancelSourcePrefetch = () => cancelAnimationFrame(frame)
+}
+
+async function prefetchNativeSource () {
+  cancelSourcePrefetch = undefined
+  if (source.value !== null || requestedFramework.value !== 'native') return
+
+  try {
+    const code = await props.demo.loadSource('native')
+    if (!unmounted && source.value === null && requestedFramework.value === 'native') {
+      source.value = code
+      sourceError.value = false
+    }
+  } catch {
+    // Opening the code panel can request the source again.
+  }
+}
+
+onBeforeUnmount(() => {
+  unmounted = true
+  cancelSourcePrefetch?.()
 })
 
 function navigateTabs (event, index) {
@@ -173,8 +264,18 @@ async function copyCode () {
 
 .chart-doc-demo__preview {
   box-sizing: border-box;
+  display: grid;
   min-height: calc(350px + 32px);
   padding: 16px;
+}
+
+.chart-doc-demo__preview > * {
+  grid-area: 1 / 1;
+}
+
+.chart-doc-demo__preview-loading {
+  place-self: center;
+  pointer-events: none;
 }
 
 .chart-doc-demo__actions {
