@@ -17,7 +17,7 @@ export interface ExtraOption {
   // visualMap: VisualMapOption;
 }
 
-export const getDefaultMarkLine = (): MarkLineOption => ({
+export const getDefaultMarkLine = (): MarkLineOption & { bubble: { fontColor: string } } => ({
   bubble: {
     fontColor: MARKLINE_LABEL_COLOR,
   },

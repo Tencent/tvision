@@ -47,13 +47,6 @@ type MarkLineData = MarkLineMaxTypeData | MarkLineValueTypeData;
  * 图表标线
  */
 export interface MarkLineOption {
-  /** 标线气泡样式 */
-  bubble?: {
-    strokeStyle?: string;
-    fillStyle?: string;
-    /** 气泡文字颜色 */
-    fontColor?: string;
-  };
   /** 标线端点类型 */
   symbol?: MarkLineSymbol;
   lineStyle?: {
