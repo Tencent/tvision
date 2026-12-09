@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "pnpm -w dev:site --open /legacy/native/demo/index.html",
     "build": "rimraf ./dist && webpack --config ./webpack/webpack.prod.js && tsc --p tsconfig.json --declaration --emitDeclarationOnly && tsc -p tsconfig.export.json",
-    "lint": "eslint --ignore-pattern \"**/__tests__/**\" \"src/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
   },
   "repository": {
