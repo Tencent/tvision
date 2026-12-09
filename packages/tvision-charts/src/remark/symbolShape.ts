@@ -1,3 +1,4 @@
+import { MARKLINE_LABEL_COLOR } from 'tvision-token';
 import { BubblePosition, Direction, HorizontalAlign, VerticalAlign } from '../utils/constant';
 import Rect from '../interface/Rect';
 import { buildPath, calculateRect, drawArc, drawLine, drawTriangle, extendRect, getBubblePosition, getTrianglePoints, mergeRect, validateRect } from '../utils/drawUtil';
@@ -156,7 +157,7 @@ export class BubbleTextShape extends SymbolShape {
     super(param);
     this.maxPointLabel = param.maxPointLabel;
     this.label = param.label;
-    this.fontColor = param.fontColor ?? '#525559';
+    this.fontColor = param.fontColor ?? MARKLINE_LABEL_COLOR;
     this.viewRect = param.viewRect;
     this.advancedFormatter = param.advancedFormatter;
     this.strokeStyle = param.strokeStyle;
