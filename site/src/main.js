@@ -14,6 +14,7 @@ import 'tdesign-vue-next/es/style/index.css';
 // import site webcomponents
 import '@tdesign/site-components/lib/site.es.js';
 import './components/td-footer';
+import './components/td-contributors';
 import './components/td-logo';
 import './components/td-header';
 import './components/td-header/td-collapse-menu';

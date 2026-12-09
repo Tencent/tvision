@@ -62,11 +62,9 @@ function generateComponentSfc (options, mdSegment) {
 
         <div v-show="tab === 'demo'">
           <div name="DEMO">${mdSegment.demoMd}</div>
-          <td-contributors
-            platform="web"
-            framework="vue"
-            component-name="${mdSegment.componentName}"
-          ></td-contributors>
+          <tvision-contributors
+            :componentName.prop="'${mdSegment.componentName}'"
+          ></tvision-contributors>
         </div>
         <div v-show="tab === 'design'" name="DESIGN">${mdSegment.designMd}</div>
         <div style="margin-top: 48px;">
