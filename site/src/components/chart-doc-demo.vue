@@ -1,8 +1,8 @@
 <template>
   <DemoViewport class="chart-doc-demo">
-    <div class="chart-doc-demo__preview" data-preview-framework="vue">
+    <div ref="previewContainer" class="chart-doc-demo__preview" data-preview-framework="vue">
       <DeferRender root-margin="600px 0px" @show="loadPreview">
-        <component :is="preview" v-if="preview" :theme="chartTheme" />
+        <component :is="preview" v-if="preview" :theme="chartTheme" @vue:mounted="scheduleNativeSource" />
         <template #loading><span></span></template>
       </DeferRender>
       <Loading
@@ -84,7 +84,7 @@
 
 <script setup>
 /* global defineProps */
-import { computed, inject, ref, shallowRef, useId, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
 import { Loading, MessagePlugin } from 'tdesign-vue-next'
@@ -109,12 +109,15 @@ const siteTheme = inject('siteTheme')
 const route = useRoute()
 const codeId = useId()
 const preview = shallowRef(null)
+const previewContainer = ref(null)
 const loadingPreview = ref(false)
 const framework = ref('native')
 const requestedFramework = ref(framework.value)
 const showCode = ref(false)
 const source = ref(null)
 const sourceError = ref(false)
+let cancelSourcePrefetch
+let unmounted = false
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
@@ -142,6 +145,59 @@ async function loadPreview () {
 watch(prioritizePreview, prioritized => {
   if (prioritized) loadPreview()
 }, { immediate: true })
+
+function scheduleNativeSource () {
+  const container = previewContainer.value
+  if (container.querySelector('canvas')) {
+    queueNativeSourceAfterPaint()
+    return
+  }
+
+  // Some demos mount their chart only after loading data.
+  const observer = new MutationObserver(() => {
+    if (!container.querySelector('canvas')) return
+    observer.disconnect()
+    queueNativeSourceAfterPaint()
+  })
+  observer.observe(container, { childList: true, subtree: true })
+  cancelSourcePrefetch = () => observer.disconnect()
+}
+
+function queueNativeSourceAfterPaint () {
+  // Allow the chart to draw and paint before requesting source text.
+  const frame = requestAnimationFrame(() => {
+    const nextFrame = requestAnimationFrame(() => {
+      if (window.requestIdleCallback) {
+        const idle = window.requestIdleCallback(prefetchNativeSource, { timeout: 1200 })
+        cancelSourcePrefetch = () => window.cancelIdleCallback(idle)
+      } else {
+        prefetchNativeSource()
+      }
+    })
+    cancelSourcePrefetch = () => cancelAnimationFrame(nextFrame)
+  })
+  cancelSourcePrefetch = () => cancelAnimationFrame(frame)
+}
+
+async function prefetchNativeSource () {
+  cancelSourcePrefetch = undefined
+  if (source.value !== null || requestedFramework.value !== 'native') return
+
+  try {
+    const code = await props.demo.loadSource('native')
+    if (!unmounted && source.value === null && requestedFramework.value === 'native') {
+      source.value = code
+      sourceError.value = false
+    }
+  } catch {
+    // Opening the code panel can request the source again.
+  }
+}
+
+onBeforeUnmount(() => {
+  unmounted = true
+  cancelSourcePrefetch?.()
+})
 
 function navigateTabs (event, index) {
   const last = frameworks.length - 1
