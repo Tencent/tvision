@@ -1,7 +1,7 @@
 import { Dependency } from '../utils/dependency';
 import BasicRenderItem from '../render/BasicRenderItem';
 import { validateRect } from '../utils/drawUtil';
-import { RectSize } from 'src/interface/Rect';
+import { RectSize } from '../interface/Rect';
 
 export default class BGImageControl extends BasicRenderItem {
   // 宽
