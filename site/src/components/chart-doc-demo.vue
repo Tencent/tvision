@@ -1,8 +1,18 @@
 <template>
   <DemoViewport class="chart-doc-demo">
-    <DeferRender class="chart-doc-demo__preview" data-preview-framework="vue">
-      <slot :theme="chartTheme" />
-    </DeferRender>
+    <div class="chart-doc-demo__preview" data-preview-framework="vue">
+      <DeferRender root-margin="600px 0px" @show="loadPreview">
+        <component :is="preview" v-if="preview" :theme="chartTheme" />
+        <template #loading><span></span></template>
+      </DeferRender>
+      <Loading
+        v-if="loadingPreview"
+        class="chart-doc-demo__preview-loading"
+        size="small"
+        role="status"
+        aria-label="正在加载图表"
+      />
+    </div>
 
     <div class="chart-doc-demo__actions" role="group" aria-label="示例操作">
       <t-tooltip content="在新窗口打开" placement="top">
@@ -74,9 +84,10 @@
 
 <script setup>
 /* global defineProps */
-import { computed, inject, ref, useId, watch } from 'vue'
+import { computed, inject, ref, shallowRef, useId, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
-import { MessagePlugin } from 'tdesign-vue-next'
+import { Loading, MessagePlugin } from 'tdesign-vue-next'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import DemoEditorLink from './demo-editor-link.vue'
@@ -84,7 +95,8 @@ import DeferRender from './defer-render.vue'
 import DemoViewport from './demo-viewport.vue'
 
 const props = defineProps({
-  demo: { type: Object, required: true }
+  demo: { type: Object, required: true },
+  anchor: { type: String, default: '' }
 })
 
 const frameworks = [
@@ -94,7 +106,10 @@ const frameworks = [
 ]
 
 const siteTheme = inject('siteTheme')
+const route = useRoute()
 const codeId = useId()
+const preview = shallowRef(null)
+const loadingPreview = ref(false)
 const framework = ref('native')
 const requestedFramework = ref(framework.value)
 const showCode = ref(false)
@@ -103,10 +118,30 @@ const sourceError = ref(false)
 
 const codeLabel = computed(() => showCode.value ? '收起代码' : '查看代码')
 const chartTheme = computed(() => siteTheme.value === 'dark' ? 'tvision.dark' : 'tvision')
+const prioritizePreview = computed(() =>
+  props.anchor !== '' && route.hash === '#' + props.anchor && route.query.tab !== 'design'
+)
 const highlightedCode = computed(() => {
   const { language } = frameworks.find(tab => tab.value === framework.value)
   return Prism.highlight(source.value || '', Prism.languages[language], language)
 })
+
+async function loadPreview () {
+  if (preview.value || loadingPreview.value) return
+
+  loadingPreview.value = true
+  try {
+    preview.value = (await props.demo.entries.vue())?.default
+  } catch {
+    // Keep import failures scoped to the individual demo.
+  } finally {
+    loadingPreview.value = false
+  }
+}
+
+watch(prioritizePreview, prioritized => {
+  if (prioritized) loadPreview()
+}, { immediate: true })
 
 function navigateTabs (event, index) {
   const last = frameworks.length - 1
@@ -173,8 +208,18 @@ async function copyCode () {
 
 .chart-doc-demo__preview {
   box-sizing: border-box;
+  display: grid;
   min-height: calc(350px + 32px);
   padding: 16px;
+}
+
+.chart-doc-demo__preview > * {
+  grid-area: 1 / 1;
+}
+
+.chart-doc-demo__preview-loading {
+  place-self: center;
+  pointer-events: none;
 }
 
 .chart-doc-demo__actions {
