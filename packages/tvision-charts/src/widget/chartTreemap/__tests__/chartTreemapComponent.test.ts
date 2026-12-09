@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import { createChartHarness, mockChartTextHeight } from '../../../../tests/support/chartHarness';
 import { ChartTreemap } from '../chartTreemap';
 import ChartTreemapGroup from '../chartTreemapGroup';
@@ -87,9 +87,24 @@ describe('矩形树图布局和交互', () => {
     expect(tooltip).toHaveBeenCalledOnce();
   });
 
-  test.fails('[treemap-zero-total-percentage] 零总量叶节点的提示百分比为 0', () => {
-    const { group } = setupTree([{ name: '空', value: 0 }]);
-    const [leaf] = group.getChildren() as ChartTreemap[];
-    expect(leaf.buildTooltipInfo().percent).toBe(0);
+  describe('[treemap-zero-total-percentage] 零总量叶节点的提示百分比为 0', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { group } = setupTree([{ name: '空', value: 0 }]);
+      const [leaf] = group.getChildren() as ChartTreemap[];
+      const observed = leaf.buildTooltipInfo().percent;
+      verifyDefect = () => {
+        expect(observed).toBe(0);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

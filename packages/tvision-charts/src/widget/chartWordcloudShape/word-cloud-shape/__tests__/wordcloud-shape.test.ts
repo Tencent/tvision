@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import Animation, { AnimationCore } from '../../../../animation/animation';
 import EventHandler from '../../../../event/EventHandler';
 import RotateTextRender from '../../../../render/rotateTextRender';
@@ -158,13 +158,31 @@ describe('异形词云布局输出', () => {
     expect(handleTooltip).toHaveBeenCalledOnce();
   });
 
-  test.fails('[wordcloud-shape-hidden-word-drawn] 放置失败的词不应绘制', () => {
-    const data = [{ name: '过宽', value: 8, visible: true }, { name: '可见', value: 4, visible: false }];
-    const { context } = renderWords(data);
-    expect(data[0].visible).toBe(false);
-    expect(data[1].visible).toBe(true);
-    expect(context.fillText).toHaveBeenCalledWith('可见', expect.any(Number), expect.any(Number));
-    expect(context.fillText).not.toHaveBeenCalledWith('过宽', expect.any(Number), expect.any(Number));
+  describe('[wordcloud-shape-hidden-word-drawn] 放置失败的词不应绘制', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const data = [
+        { name: '过宽', value: 8, visible: true },
+        { name: '可见', value: 4, visible: false },
+      ];
+      const { context } = renderWords(data);
+      expect(data[0].visible).toBe(false);
+      expect(data[1].visible).toBe(true);
+      expect(context.fillText).toHaveBeenCalledWith('可见', expect.any(Number), expect.any(Number));
+      const observed = context.fillText;
+      verifyDefect = () => {
+        expect(observed).not.toHaveBeenCalledWith('过宽', expect.any(Number), expect.any(Number));
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('图片遮罩在加载完毕后渐进生成布局，释放后清除输出', async () => {
@@ -220,10 +238,25 @@ describe('异形词云布局输出', () => {
     expect(b.fontSize).toBeGreaterThan(a.fontSize);
   });
 
-  test.fails('[wordcloud-shape-auto-font-minimum] 缺省字号时按遮罩计算字号', () => {
-    const { a, b } = layoutColoredWords(false);
-    expect(b.fontSize).toBe(a.fontSize);
-    expect(a.fontSize).toBeGreaterThan(2);
+  describe('[wordcloud-shape-auto-font-minimum] 缺省字号时按遮罩计算字号', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { a, b } = layoutColoredWords(false);
+      expect(b.fontSize).toBe(a.fontSize);
+      const observed = a.fontSize;
+      verifyDefect = () => {
+        expect(observed).toBeGreaterThan(2);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('线性色阶给核心词插值，独立的单色填充调色板对所有填充词生效', () => {
@@ -383,28 +416,51 @@ describe('异形词云布局输出', () => {
     }
   });
 
-  test.fails('[wordcloud-shape-cropped-mask-redrawn] 图片裁边后用裁好的宽高和像素生成布局遮罩', async () => {
-    installRasterCanvas((x, y) => x >= 4 && x < 12 && y >= 2 && y < 6);
-    const image = new Image(16, 12);
-    vi.stubGlobal('Image', function () { return image; });
-    try {
-      const onUpdateMaskCanvas = vi.fn();
-      const task = transform({
-        size: [32, 32], shape: 'https://example.invalid/with-border.png', removeWhiteBorder: true,
-        text: { field: 'name' }, onUpdateMaskCanvas,
-      }, [{ name: 'A' }]);
-      if (Array.isArray(task)) throw new Error('需等待图片遮罩加载');
-      image.dispatchEvent(new Event('load'));
-      await Promise.resolve();
-      expect(onUpdateMaskCanvas).toHaveBeenCalledOnce();
-      const mask = onUpdateMaskCanvas.mock.calls[0][0] as HTMLCanvasElement;
-      const ctx = mask.getContext('2d');
-      expect(ctx.putImageData).toHaveBeenCalledWith(expect.objectContaining({ width: 8, height: 4 }), 0, 0);
-      expect([mask.width, mask.height]).toEqual([32, 32]);
-      expect(vi.mocked(ctx.drawImage).mock.lastCall.slice(-4)).toEqual([0, 8, 32, 16]);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  describe('[wordcloud-shape-cropped-mask-redrawn] 图片裁边后用裁好的宽高和像素生成布局遮罩', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(async () => {
+      installRasterCanvas((x, y) => x >= 4 && x < 12 && y >= 2 && y < 6);
+      const image = new Image(16, 12);
+      vi.stubGlobal('Image', function () {
+        return image;
+      });
+      try {
+        const onUpdateMaskCanvas = vi.fn();
+        const task = transform(
+          {
+            size: [32, 32],
+            shape: 'https://example.invalid/with-border.png',
+            removeWhiteBorder: true,
+            text: { field: 'name' },
+            onUpdateMaskCanvas,
+          },
+          [{ name: 'A' }],
+        );
+        if (Array.isArray(task)) throw new Error('需等待图片遮罩加载');
+        image.dispatchEvent(new Event('load'));
+        await Promise.resolve();
+        expect(onUpdateMaskCanvas).toHaveBeenCalledOnce();
+        const mask = onUpdateMaskCanvas.mock.calls[0][0] as HTMLCanvasElement;
+        const ctx = mask.getContext('2d');
+        expect(ctx.putImageData).toHaveBeenCalledWith(expect.objectContaining({ width: 8, height: 4 }), 0, 0);
+        const observed = [mask.width, mask.height];
+        verifyDefect = () => {
+          expect(observed).toEqual([32, 32]);
+          expect(vi.mocked(ctx.drawImage).mock.lastCall.slice(-4)).toEqual([0, 8, 32, 16]);
+        };
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('图片遮罩未就绪时只排队一个绘制任务，加载后通过连续帧发布词语', async () => {
@@ -463,12 +519,27 @@ describe('异形词云布局输出', () => {
     ]);
   });
 
-  test.fails('[wordcloud-shape-rotation-not-painted] 核心词绘制沿用布局计算的旋转角度', () => {
-    const data = [{ name: '旋转', value: 8 }];
-    const { context } = renderWords(data, { rotateList: [90] });
-    expect(data[0]).toMatchObject({ visible: true, angle: Math.PI / 2 });
-    expect(context.fillText).toHaveBeenCalledWith('旋转', expect.any(Number), expect.any(Number));
-    expect(context.rotate).toHaveBeenCalledWith(Math.PI / 2);
+  describe('[wordcloud-shape-rotation-not-painted] 核心词绘制沿用布局计算的旋转角度', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const data = [{ name: '旋转', value: 8 }];
+      const { context } = renderWords(data, { rotateList: [90] });
+      expect(data[0]).toMatchObject({ visible: true, angle: Math.PI / 2 });
+      expect(context.fillText).toHaveBeenCalledWith('旋转', expect.any(Number), expect.any(Number));
+      const observed = context.rotate;
+      verifyDefect = () => {
+        expect(observed).toHaveBeenCalledWith(Math.PI / 2);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('动画按进度绘制字号，重新开始时取消上一轮且最终恢复布局字号', () => {
@@ -502,47 +573,101 @@ describe('异形词云布局输出', () => {
     expect(currentFont()).toBe(fontBefore);
   });
 
-  test.fails('[wordcloud-shape-temp-context-pending] 临时 Canvas 无法提供 2D 上下文时结束布局', () => {
-    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    const onUpdateMaskCanvas = vi.fn();
-    const task = transform({
-      size: [32, 24], shape: { type: 'geometric', shape: 'circle' }, text: { field: 'name' }, onUpdateMaskCanvas,
-    }, [{ name: '无画布' }]);
-    expect(getContext).toHaveBeenCalledOnce();
-    expect(onUpdateMaskCanvas).not.toHaveBeenCalled();
-    if (!Array.isArray(task)) {
+  describe('[wordcloud-shape-temp-context-pending] 临时 Canvas 无法提供 2D 上下文时结束布局', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+      const onUpdateMaskCanvas = vi.fn();
+      const task = transform(
+        {
+          size: [32, 24],
+          shape: { type: 'geometric', shape: 'circle' },
+          text: { field: 'name' },
+          onUpdateMaskCanvas,
+        },
+        [{ name: '无画布' }],
+      );
+      expect(getContext).toHaveBeenCalledOnce();
+      expect(onUpdateMaskCanvas).not.toHaveBeenCalled();
+      expect(Array.isArray(task)).toBe(false);
+      if (Array.isArray(task)) throw new Error('预期渐进布局任务');
       task.progressiveRun();
       expect(task.output()).toEqual([]);
-      expect(task.unfinished()).toBe(false);
-    } else {
-      expect(task).toEqual([]);
-    }
+      const observed = task.unfinished();
+      verifyDefect = () => {
+        expect(observed).toBe(false);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[wordcloud-shape-image-context-progressive-error] 图片遮罩的 2D 上下文不可用时安全结束任务', async () => {
-    installRasterCanvas();
-    const mock = vi.mocked(HTMLCanvasElement.prototype.getContext);
-    const image = new Image(16, 16);
-    const onUpdateMaskCanvas = vi.fn();
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubGlobal('Image', function () { return image; });
-    try {
-      const task = transform({
-        size: [32, 24], shape: 'https://example.invalid/unavailable.png',
-        text: { field: 'name' }, onUpdateMaskCanvas,
-      }, [{ name: '无画布' }]);
-      if (Array.isArray(task)) throw new Error('需等待图片遮罩加载');
-      expect(task.unfinished()).toBe(true);
-      mock.mockReturnValue(null);
-      image.dispatchEvent(new Event('load'));
-      await Promise.resolve();
-      expect(log).toHaveBeenCalledWith('DASHBOARD', 'wordcloud-shape layout maskCanvas.ctx is undefined');
-      expect(onUpdateMaskCanvas).not.toHaveBeenCalled();
-      expect(() => task.progressiveRun()).not.toThrow();
-      expect(task.unfinished()).toBe(false);
-      expect(task.output()).toEqual([]);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  describe('[wordcloud-shape-image-context-progressive-error] 图片遮罩的 2D 上下文不可用时安全结束任务', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
+
+    beforeEach(async () => {
+      installRasterCanvas();
+      const mock = vi.mocked(HTMLCanvasElement.prototype.getContext);
+      const image = new Image(16, 16);
+      const onUpdateMaskCanvas = vi.fn();
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.stubGlobal('Image', function () {
+        return image;
+      });
+      try {
+        const task = transform(
+          {
+            size: [32, 24],
+            shape: 'https://example.invalid/unavailable.png',
+            text: { field: 'name' },
+            onUpdateMaskCanvas,
+          },
+          [{ name: '无画布' }],
+        );
+        if (Array.isArray(task)) throw new Error('需等待图片遮罩加载');
+        expect(task.unfinished()).toBe(true);
+        mock.mockReturnValue(null);
+        image.dispatchEvent(new Event('load'));
+        await Promise.resolve();
+        expect(log).toHaveBeenCalledWith('DASHBOARD', 'wordcloud-shape layout maskCanvas.ctx is undefined');
+        expect(onUpdateMaskCanvas).not.toHaveBeenCalled();
+        let failure: unknown;
+        try {
+          task.progressiveRun();
+        } catch (error) {
+          failure = error;
+        }
+        verifyNormal = () => {
+          expect(failure).toBeInstanceOf(Error);
+          expect(failure).toHaveProperty(
+            'message',
+            'DASHBOARD word-cloud-shape segmentation imageData is undefined',
+          );
+        };
+        verifyDefect = () => {
+          expect(failure).toBeUndefined();
+          expect(task.unfinished()).toBe(false);
+          expect(task.output()).toEqual([]);
+        };
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

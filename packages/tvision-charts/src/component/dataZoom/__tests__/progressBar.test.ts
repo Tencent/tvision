@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import ProgressBar from '../progressBar';
 import { OptionManager } from '../../../option/optionManager';
 
@@ -148,8 +148,23 @@ describe('DataZoom ProgressBar', () => {
     expect(onValueChange).toHaveBeenCalledOnce();
   });
 
-  test.fails('[data-zoom-zero-end] 初始化时保留显式零值作为右端点', () => {
-    const { bar } = createProgressBar([0, 0]);
-    expect(bar.getRightBtnValue()).toBe(0);
+  describe('[data-zoom-zero-end] 初始化时保留显式零值作为右端点', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { bar } = createProgressBar([0, 0]);
+      const observed = bar.getRightBtnValue();
+      verifyDefect = () => {
+        expect(observed).toBe(0);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

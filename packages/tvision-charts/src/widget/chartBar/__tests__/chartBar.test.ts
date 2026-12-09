@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import PointInfo from '../../../interface/pointInfo';
 import { getScaleMatrix, Matrix } from '../../../utils/matrixUtil';
 import { normalizeThresholds } from '../../../utils/thresholdUtil';
@@ -196,12 +196,27 @@ describe('柱状图绘制插件', () => {
     expect(ctx.stroke).toHaveBeenCalledTimes(1);
   });
 
-  test.fails('[bar-min-max-group-offset] 区间柱的连线与两个端点同向偏移', () => {
-    const { ctx, canvas } = createPluginCanvas();
-    new MinMaxBarPlugin().draw(canvas, { ...config, data: { min: 0, max: 6 } });
+  describe('[bar-min-max-group-offset] 区间柱的连线与两个端点同向偏移', () => {
+    let verifyDefect: () => void;
 
-    expect(ctx.moveTo.mock.calls[2]).toEqual([13, -8]);
-    expect(ctx.lineTo.mock.calls[2]).toEqual([13, 4]);
+    beforeEach(() => {
+      const { ctx, canvas } = createPluginCanvas();
+      new MinMaxBarPlugin().draw(canvas, { ...config, data: { min: 0, max: 6 } });
+
+      const observed = ctx.moveTo.mock.calls[2];
+      verifyDefect = () => {
+        expect(observed).toEqual([13, -8]);
+        expect(ctx.lineTo.mock.calls[2]).toEqual([13, 4]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('竖向 LCD 用轴域对齐背景条纹，从零线向上填充并轮换系列颜色', () => {
@@ -267,13 +282,31 @@ describe('柱状图绘制插件', () => {
     expect(ctx.restore).toHaveBeenCalledTimes(1);
   });
 
-  test.fails('[bar-retro-negative-baseline] LCD 负值从同一个零基线向下绘制', () => {
-    const { ctx, canvas } = createPluginCanvas();
-    const plugin = new RetroLCDBarPlugin();
-    plugin.setAxisMax(10);
-    plugin.setConfig({ stripeHeight: 4, stripeGap: 1, borderRadius: 0, showBackground: false });
-    plugin.draw(canvas, { ...config, data: -5, offset: { x: 0, y: 0 } });
+  describe('[bar-retro-negative-baseline] LCD 负值从同一个零基线向下绘制', () => {
+    let verifyDefect: () => void;
 
-    expect(ctx.rect.mock.calls).toEqual([[8, 0, 4, 4], [8, 5, 4, 4]]);
+    beforeEach(() => {
+      const { ctx, canvas } = createPluginCanvas();
+      const plugin = new RetroLCDBarPlugin();
+      plugin.setAxisMax(10);
+      plugin.setConfig({ stripeHeight: 4, stripeGap: 1, borderRadius: 0, showBackground: false });
+      plugin.draw(canvas, { ...config, data: -5, offset: { x: 0, y: 0 } });
+
+      const observed = ctx.rect.mock.calls;
+      verifyDefect = () => {
+        expect(observed).toEqual([
+          [8, 0, 4, 4],
+          [8, 5, 4, 4],
+        ]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import Tooltip, {
   createTooltipContainer,
 } from "../tooltip";
@@ -216,16 +216,31 @@ describe("Tooltip", () => {
     expect(arrows[0].style.left).toBe('50px');
   });
 
-  test.fails('[tooltip-sort-other-chart] 点击第二张图的表头只改变该图的排序', () => {
-    const first = showSortableTooltip();
-    const second = showSortableTooltip();
-    expect(first.values()).toEqual(['9GB', '2GB']);
-    expect(second.values()).toEqual(['9GB', '2GB']);
+  describe('[tooltip-sort-other-chart] 点击第二张图的表头只改变该图的排序', () => {
+    let verifyDefect: () => void;
 
-    second.container.querySelector<HTMLElement>('#sortButton').click();
+    beforeEach(() => {
+      const first = showSortableTooltip();
+      const second = showSortableTooltip();
+      expect(first.values()).toEqual(['9GB', '2GB']);
+      expect(second.values()).toEqual(['9GB', '2GB']);
 
-    expect(first.values()).toEqual(['9GB', '2GB']);
-    expect(second.values()).toEqual(['2GB', '9GB']);
+      second.container.querySelector<HTMLElement>('#sortButton').click();
+
+      expect(first.values()).toEqual(['9GB', '2GB']);
+      const observed = second.values();
+      verifyDefect = () => {
+        expect(observed).toEqual(['2GB', '9GB']);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('自定义渲染禁用内置箭头，并在销毁时卸载', () => {

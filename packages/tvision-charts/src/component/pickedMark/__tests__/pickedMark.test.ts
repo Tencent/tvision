@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import PickMark from '../pickedMark';
 import { getTranslateMatrix } from '../../../utils/matrixUtil';
 
@@ -78,13 +78,40 @@ describe('PickMark', () => {
     expect(ctx.save).not.toHaveBeenCalled();
   });
 
-  test.fails('[picked-mark-default-style] 未设置样式时使用默认填充', () => {
-    const mark = createMark();
-    const ctx = createContext();
+  describe('[picked-mark-default-style] 未设置样式时使用默认填充', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
 
-    mark.draw(ctx);
+    beforeEach(() => {
+      const mark = createMark();
+      const ctx = createContext();
 
-    expect(ctx.fill).toHaveBeenCalledOnce();
-    expect(ctx).toMatchObject({ fillStyle: '#E5E5E5', globalAlpha: 0.5 });
+      let failure: unknown;
+      try {
+        mark.draw(ctx);
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty(
+          'message',
+          "Cannot read properties of undefined (reading 'shadowColor')",
+        );
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(ctx.fill).toHaveBeenCalledOnce();
+        expect(ctx).toMatchObject({ fillStyle: '#E5E5E5', globalAlpha: 0.5 });
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

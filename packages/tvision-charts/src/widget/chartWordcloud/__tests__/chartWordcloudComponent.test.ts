@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import Animation from '../../../animation/animation';
 import { isIntersect } from '../../../utils/drawUtil';
 import { createChartHarness, mockChartTextHeight } from '../../../../tests/support/chartHarness';
@@ -104,18 +104,33 @@ describe('词云布局、提示和动画', () => {
     }
   });
 
-  test.fails('[wordcloud-tooltip-duplicate] 一个词语只产生一条提示数据', () => {
-    const metrics = mockChartTextHeight();
-    try {
-      const { cloud, context } = renderCloud();
-      cloud.draw(context);
-      const word = cloud.data[0];
-      const handleTooltip = vi.fn();
-      new TooltipHandler().showTooltip([cloud], { point: { x: word.x + 1, y: word.y + 1 }, handleTooltip });
-      expect(handleTooltip).toHaveBeenCalledOnce();
-      expect(handleTooltip.mock.lastCall[1]).toHaveLength(1);
-    } finally {
-      metrics.mockRestore();
-    }
+  describe('[wordcloud-tooltip-duplicate] 一个词语只产生一条提示数据', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const metrics = mockChartTextHeight();
+      try {
+        const { cloud, context } = renderCloud();
+        cloud.draw(context);
+        const word = cloud.data[0];
+        const handleTooltip = vi.fn();
+        new TooltipHandler().showTooltip([cloud], { point: { x: word.x + 1, y: word.y + 1 }, handleTooltip });
+        expect(handleTooltip).toHaveBeenCalledOnce();
+        const observed = handleTooltip.mock.lastCall[1];
+        verifyDefect = () => {
+          expect(observed).toHaveLength(1);
+        };
+      } finally {
+        metrics.mockRestore();
+      }
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

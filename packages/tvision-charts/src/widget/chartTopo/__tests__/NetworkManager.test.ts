@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 /**
  * 拓扑图分组折叠/展开 的 bundleLink 迁移与恢复逻辑回归测试。
  * 用真实 TopoNode/TopoGroup 原型 + Object.create 跳过重构造函数，调用
@@ -458,19 +458,34 @@ describe('拓扑图节点和链路生命周期', () => {
     expect(network.updateAttachmentStatus('入口', '延迟', 'normal')).toBe(false);
   });
 
-  test.fails('[topo-link-hidden-target] 新链路的目标节点隐藏时不绘制链路', () => {
-    const { network, chart, edge } = createNetwork();
-    network.remove('请求');
-    chart.eventHandler.batchRun();
-    const target = network.getElementById('缓存') as TopoNode;
-    target.setVisible(false);
-    expect(target.isVisible()).toBe(false);
-    const newLink: ITopoLink = { ...edge, data: { ...edge.data, id: '隐藏目标' } };
-    // @ts-expect-error [topo-add-link-type] network.add 运行时接受链路。
-    network.add(newLink);
-    const link = network.getElementById('隐藏目标');
-    expect(link).toBeInstanceOf(TopoLink);
-    expect(link.isVisible()).toBe(false);
+  describe('[topo-link-hidden-target] 新链路的目标节点隐藏时不绘制链路', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { network, chart, edge } = createNetwork();
+      network.remove('请求');
+      chart.eventHandler.batchRun();
+      const target = network.getElementById('缓存') as TopoNode;
+      target.setVisible(false);
+      expect(target.isVisible()).toBe(false);
+      const newLink: ITopoLink = { ...edge, data: { ...edge.data, id: '隐藏目标' } };
+      // @ts-expect-error [topo-add-link-type] network.add 运行时接受链路。
+      network.add(newLink);
+      const link = network.getElementById('隐藏目标');
+      expect(link).toBeInstanceOf(TopoLink);
+      const observed = link.isVisible();
+      verifyDefect = () => {
+        expect(observed).toBe(false);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('真实分组展开时包围子节点，折叠后迁移链路端点，展开时恢复', () => {
@@ -983,17 +998,32 @@ describe('拓扑图节点和链路生命周期', () => {
     expect(complete).toHaveBeenCalledOnce();
   });
 
-  test.fails('[topo-rectangle-node-vertical-offset] 非正方形矩形节点的绘制边框与命中区域重合', () => {
-    const { network, chart, context, node } = createNetwork();
-    const rectangle = node('矩形', 200, 140);
-    const style = { ...rectangle.style, width: 64, height: 20, shape: 'rectangle' };
-    network.add({ ...rectangle, style });
-    chart.eventHandler.batchRun();
-    const pipeline = network.getElementById('矩形') as TopoNode;
-    const { x, y, width, height } = pipeline.getNodeRect();
-    context.rect.mockClear();
-    pipeline.draw(context);
-    expect(context.rect).toHaveBeenCalledWith(x, y, width, height);
+  describe('[topo-rectangle-node-vertical-offset] 非正方形矩形节点的绘制边框与命中区域重合', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { network, chart, context, node } = createNetwork();
+      const rectangle = node('矩形', 200, 140);
+      const style = { ...rectangle.style, width: 64, height: 20, shape: 'rectangle' };
+      network.add({ ...rectangle, style });
+      chart.eventHandler.batchRun();
+      const pipeline = network.getElementById('矩形') as TopoNode;
+      const { x, y, width, height } = pipeline.getNodeRect();
+      context.rect.mockClear();
+      pipeline.draw(context);
+      const observed = context.rect;
+      verifyDefect = () => {
+        expect(observed).toHaveBeenCalledWith(x, y, width, height);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('Dagre 默认布局支持从右向左，并在固定视口时保留当前缩放', () => {
@@ -1008,13 +1038,28 @@ describe('拓扑图节点和链路生命周期', () => {
     expect(complete).toHaveBeenCalledOnce();
   });
 
-  test.fails('[topo-compact-reverse-rankdir] Dagre 紧凑布局保留从右向左的层级顺序', () => {
-    const { network } = createNetwork();
-    const onLayoutEnd = vi.fn();
-    const align = { alignHCenter: true, alignVCenter: false, compactTree: true, onLayoutEnd };
-    network.layout('dagre', { rankdir: 'RL' }, align);
-    expect(onLayoutEnd).toHaveBeenCalledOnce();
-    expect(network.getElementById('入口').location.x).toBeGreaterThan(network.getElementById('缓存').location.x);
+  describe('[topo-compact-reverse-rankdir] Dagre 紧凑布局保留从右向左的层级顺序', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { network } = createNetwork();
+      const onLayoutEnd = vi.fn();
+      const align = { alignHCenter: true, alignVCenter: false, compactTree: true, onLayoutEnd };
+      network.layout('dagre', { rankdir: 'RL' }, align);
+      expect(onLayoutEnd).toHaveBeenCalledOnce();
+      const observed = network.getElementById('入口').location.x;
+      verifyDefect = () => {
+        expect(observed).toBeGreaterThan(network.getElementById('缓存').location.x);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('内联 SVG 附件按各自方位贴在非正方形节点外侧', () => {
@@ -1278,27 +1323,44 @@ describe('拓扑图节点和链路生命周期', () => {
     }
   });
 
-  test.fails('[topo-expanded-group-child-move] 移动展开分组的成员后，边框覆盖新位置', () => {
-    const { chart, network, node, context } = createNetwork();
-    const groupInput = {
-      group: 'groups', data: { id: '移动组', name: '移动组', collapsed: false },
-      position: { x: 100, y: 100 }, style: { width: 24, height: 24 },
-    };
-    // @ts-expect-error [topo-add-link-type] network.add 运行时支持分组。
-    network.add(groupInput);
-    const child = node('移动成员', 130, 150);
-    const memberOption = { ...child, data: { ...child.data, parentId: '移动组' } };
-    network.add(memberOption);
-    chart.eventHandler.batchRun();
-    const group = network.getElementById('移动组') as TopoGroup;
-    const member = network.getElementById('移动成员') as TopoNode;
-    group.draw(context);
-    expect(group.getGroupRect()).toEqual(member.getRect());
-    member.setLocation({ x: 270, y: 160 });
-    chart.eventHandler.batchRun();
-    chart.draw();
-    expect(member.getRect().x).toBeGreaterThan(200);
-    expect(group.getGroupRect()).toEqual(member.getRect());
+  describe('[topo-expanded-group-child-move] 移动展开分组的成员后，边框覆盖新位置', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, network, node, context } = createNetwork();
+      const groupInput = {
+        group: 'groups',
+        data: { id: '移动组', name: '移动组', collapsed: false },
+        position: { x: 100, y: 100 },
+        style: { width: 24, height: 24 },
+      };
+      // @ts-expect-error [topo-add-link-type] network.add 运行时支持分组。
+      network.add(groupInput);
+      const child = node('移动成员', 130, 150);
+      const memberOption = { ...child, data: { ...child.data, parentId: '移动组' } };
+      network.add(memberOption);
+      chart.eventHandler.batchRun();
+      const group = network.getElementById('移动组') as TopoGroup;
+      const member = network.getElementById('移动成员') as TopoNode;
+      group.draw(context);
+      expect(group.getGroupRect()).toEqual(member.getRect());
+      member.setLocation({ x: 270, y: 160 });
+      chart.eventHandler.batchRun();
+      chart.draw();
+      expect(member.getRect().x).toBeGreaterThan(200);
+      const observed = group.getGroupRect();
+      verifyDefect = () => {
+        expect(observed).toEqual(member.getRect());
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test.each([
@@ -1397,16 +1459,31 @@ describe('拓扑图节点和链路生命周期', () => {
     }
   });
 
-  test.fails('[topo-link-label-update-stale] 局部换名在常规重绘中替换已计算的链路标签', () => {
-    const { network, chart, context } = createNetwork();
-    expect(context.fillText.mock.calls.map(([text]) => text)).toContain('请求链路');
-    network.updateLink([{ data: { id: '请求', name: '完成' } }]);
-    chart.eventHandler.batchRun();
-    const link = network.getElementById('请求') as TopoLink;
-    expect(link.label).toBe('完成');
-    context.fillText.mockClear();
-    link.draw(context);
-    expect(context.fillText.mock.calls.map(([text]) => text)).toEqual(['完成']);
+  describe('[topo-link-label-update-stale] 局部换名在常规重绘中替换已计算的链路标签', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { network, chart, context } = createNetwork();
+      expect(context.fillText.mock.calls.map(([text]) => text)).toContain('请求链路');
+      network.updateLink([{ data: { id: '请求', name: '完成' } }]);
+      chart.eventHandler.batchRun();
+      const link = network.getElementById('请求') as TopoLink;
+      expect(link.label).toBe('完成');
+      context.fillText.mockClear();
+      link.draw(context);
+      const observed = context.fillText.mock.calls.map(([text]) => text);
+      verifyDefect = () => {
+        expect(observed).toEqual(['完成']);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('直线的点击容差可命中线旁的像素，禁用链路拒绝进入选中态', () => {
@@ -1441,16 +1518,31 @@ describe('拓扑图节点和链路生命周期', () => {
     }
   });
 
-  test.fails('[topo-link-selectable-true] 显式允许交互的链路支持选中', () => {
-    const { network, chart, edge } = createNetwork();
-    const input = { ...edge, data: { ...edge.data, id: '可选', selectable: true } };
-    // @ts-expect-error [topo-add-link-type] network.add 运行时支持链路。
-    network.add(input);
-    chart.eventHandler.batchRun();
-    const link = network.getElementById('可选') as TopoLink;
-    expect(link.isSelectable()).toBe(true);
-    link.setSelected(true);
-    expect(link.getSelected()).toBe(true);
+  describe('[topo-link-selectable-true] 显式允许交互的链路支持选中', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { network, chart, edge } = createNetwork();
+      const input = { ...edge, data: { ...edge.data, id: '可选', selectable: true } };
+      // @ts-expect-error [topo-add-link-type] network.add 运行时支持链路。
+      network.add(input);
+      chart.eventHandler.batchRun();
+      const link = network.getElementById('可选') as TopoLink;
+      expect(link.isSelectable()).toBe(true);
+      link.setSelected(true);
+      const observed = link.getSelected();
+      verifyDefect = () => {
+        expect(observed).toBe(true);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test.each([
@@ -1525,31 +1617,46 @@ describe('拓扑图节点和链路生命周期', () => {
     expect(fills).toEqual(['rgba(255, 255, 255, 0.90)']);
   });
 
-  test.fails('[topo-link-label-keeps-dark-color] 切回浅色主题后链路标签恢复浅色主题文字色', () => {
-    const { chart, network, context } = createNetwork();
-    const option = { animation: false, type: 'topo', sync: true, hideScroll: true, series: [] };
-    const link = network.getElementById('请求') as TopoLink;
-    const styleContext = context as typeof context & { fillStyle: string };
-    const fills: string[] = [];
-    context.fillText.mockImplementation((label: string) => {
-      if (label === '请求链路') fills.push(styleContext.fillStyle);
+  describe('[topo-link-label-keeps-dark-color] 切回浅色主题后链路标签恢复浅色主题文字色', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, network, context } = createNetwork();
+      const option = { animation: false, type: 'topo', sync: true, hideScroll: true, series: [] };
+      const link = network.getElementById('请求') as TopoLink;
+      const styleContext = context as typeof context & { fillStyle: string };
+      const fills: string[] = [];
+      context.fillText.mockImplementation((label: string) => {
+        if (label === '请求链路') fills.push(styleContext.fillStyle);
+      });
+      link.draw(context);
+      expect(fills).toEqual(['#000']);
+
+      chart.setOption(option, 'dark');
+      chart.eventHandler.batchRun();
+      fills.length = 0;
+      link.draw(context);
+      expect(fills).toEqual(['rgba(255, 255, 255, 0.90)']);
+
+      chart.setOption(option, 'tvision');
+      chart.eventHandler.batchRun();
+      expect(chart.optionManager.isDarkTheme()).toBe(false);
+      expect(chart.optionManager.getFromOption('link.textStyle.color')).toBeUndefined();
+      fills.length = 0;
+      link.draw(context);
+      const observed = fills;
+      verifyDefect = () => {
+        expect(observed).toEqual(['#000']);
+      };
     });
-    link.draw(context);
-    expect(fills).toEqual(['#000']);
 
-    chart.setOption(option, 'dark');
-    chart.eventHandler.batchRun();
-    fills.length = 0;
-    link.draw(context);
-    expect(fills).toEqual(['rgba(255, 255, 255, 0.90)']);
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
 
-    chart.setOption(option, 'tvision');
-    chart.eventHandler.batchRun();
-    expect(chart.optionManager.isDarkTheme()).toBe(false);
-    expect(chart.optionManager.getFromOption('link.textStyle.color')).toBeUndefined();
-    fills.length = 0;
-    link.draw(context);
-    expect(fills).toEqual(['#000']);
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test.each([true, false])('极近内容节点的 Visio 链路仍使用对应的边中点（反向 %s）', (reverse) => {

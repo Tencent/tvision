@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import type { PieSeriesOption } from '../../../export/series/pie';
 import { createChartHarness, mockChartTextHeight } from '../../../../tests/support/chartHarness';
 import Animation from '../../../animation/animation';
@@ -96,9 +96,29 @@ describe('饼图扇区、标签和数据提示', () => {
     expect(group.getHover(320, 150, [])).toBeNull();
   });
 
-  test.fails('[pie-zero-total-percentage] 总值为零时扇区百分比为零', () => {
-    const { pies } = renderPie({ data: [{ name: '读取', value: 0 }, { name: '写入', value: 0 }] });
-    expect(pies.map(pie => pie.buildTooltipInfo().percent)).toEqual([0, 0]);
+  describe('[pie-zero-total-percentage] 总值为零时扇区百分比为零', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { pies } = renderPie({
+        data: [
+          { name: '读取', value: 0 },
+          { name: '写入', value: 0 },
+        ],
+      });
+      const observed = pies.map((pie) => pie.buildTooltipInfo().percent);
+      verifyDefect = () => {
+        expect(observed).toEqual([0, 0]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('点击命中扇区时发送系列数据，点击环心不发送', () => {

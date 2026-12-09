@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import { filling } from '../filling';
 import type { CloudWordType, LayoutConfigType, SegmentationOutputType } from '../interface';
 import { isCollideWithBoard, layout, layoutGlobalShrink, layoutSelfEnlarge, measureSprite, placeWordOnBoard } from '../wordle';
@@ -159,14 +159,29 @@ describe('异形词云位图碰撞与填充', () => {
     expect(config.board[13] >>> 0).toBe(0x00ffffff);
   });
 
-  test.fails('[wordcloud-shape-right-edge-wrap] 右边界外的字形像素不能绕回下一行', () => {
-    const { config, segmentation } = setup();
-    const candidate = word('越界', false);
-    config.textLayoutTimes = 0;
-    segmentation.segmentation.regions = [{ words: [candidate], center: [63, 6], maxR: 0.001, ratio: 1 }];
-    layout([candidate], config, segmentation);
-    expect(candidate.hasText).toBe(true);
-    expect({ placed: candidate.hasPlaced, nextRow: config.board[14] }).toEqual({ placed: false, nextRow: 0 });
+  describe('[wordcloud-shape-right-edge-wrap] 右边界外的字形像素不能绕回下一行', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { config, segmentation } = setup();
+      const candidate = word('越界', false);
+      config.textLayoutTimes = 0;
+      segmentation.segmentation.regions = [{ words: [candidate], center: [63, 6], maxR: 0.001, ratio: 1 }];
+      layout([candidate], config, segmentation);
+      expect(candidate.hasText).toBe(true);
+      const observed = { placed: candidate.hasPlaced, nextRow: config.board[14] };
+      verifyDefect = () => {
+        expect(observed).toEqual({ placed: false, nextRow: 0 });
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('位图补齐到 32 像素倍数时，补齐位保持占用且不接受字形', () => {

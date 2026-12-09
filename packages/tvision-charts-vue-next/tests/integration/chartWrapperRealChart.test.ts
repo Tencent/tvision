@@ -71,15 +71,30 @@ describe('Vue 封装与真实 Chart', () => {
     expect(getLineValues(chart)).toEqual([1, 2]);
   });
 
-  test.fails('vue-type-switch-retains-old-chart：切换类型时应重建匹配的实例', async () => {
-    const state = reactive({ options: createLineOptions(), theme: 'tvision', chartType: 'line' });
-    const previous = await mount(state);
-    expect(getLineValues(previous)).toEqual([1, 2]);
-    state.chartType = 'bar';
-    await nextTick();
-    const current = getChart();
-    expect(current.type).toBe('bar');
-    expect(current).not.toBe(previous);
-    expect(current.optionManager.getOption()?.series?.[0]?.data).toEqual([1, 2]);
+  describe('vue-type-switch-retains-old-chart：切换类型时应重建匹配的实例', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(async () => {
+      const state = reactive({ options: createLineOptions(), theme: 'tvision', chartType: 'line' });
+      const previous = await mount(state);
+      expect(getLineValues(previous)).toEqual([1, 2]);
+      state.chartType = 'bar';
+      await nextTick();
+      const current = getChart();
+      expect(current.optionManager.getOption()?.series?.[0]?.data).toEqual([1, 2]);
+      const observed = current.type;
+      verifyDefect = () => {
+        expect(observed).toBe('bar');
+        expect(current).not.toBe(previous);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

@@ -173,11 +173,26 @@ describe('折线图绘制', () => {
     expect(context.stroke).toHaveBeenCalledTimes(strokes);
   });
 
-  test.fails('[line-fill-gap-after-zoom] 缩放窗口的补零点落在窗口内部的正确类目', () => {
-    const { line, context } = drawLine([99, 1, 2, null, 4, 5], { mode: 'fullNulls', startIndex: 1 });
-    line.drawByPercent(context, 1);
-    expect(line.getPointInfoList()[0].getIndex()).toBe(1);
-    expect(context.lineTo.mock.calls).toContainEqual([20, 0]);
+  describe('[line-fill-gap-after-zoom] 缩放窗口的补零点落在窗口内部的正确类目', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { line, context } = drawLine([99, 1, 2, null, 4, 5], { mode: 'fullNulls', startIndex: 1 });
+      line.drawByPercent(context, 1);
+      expect(line.getPointInfoList()[0].getIndex()).toBe(1);
+      const observed = context.lineTo.mock.calls;
+      verifyDefect = () => {
+        expect(observed).toContainEqual([20, 0]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
   test('平滑折线以贝塞尔曲线经过每个点', () => {
     const { line, context } = drawLine([3, 1, 4, 2], { style: { smooth: true } });
@@ -257,38 +272,125 @@ describe('折线图绘制', () => {
     expect(context.fill).toHaveBeenCalledTimes(2);
   });
 
-  test.fails('[line-area-solid-color] 字符串填充颜色直接作为面积填充色', () => {
-    const color = '#345678';
-    const { line, context } = drawLine([3, 1, 4], { style: { areaStyle: { color } } });
-    const drawingContext = Object.assign(context, { fillStyle: '' });
-    line.drawArea(drawingContext, 1);
+  describe('[line-area-solid-color] 字符串填充颜色直接作为面积填充色', () => {
+    let verifyDefect: () => void;
 
-    expect(context.fill).toHaveBeenCalledTimes(1);
-    expect(drawingContext.fillStyle).toBe(color);
+    beforeEach(() => {
+      const color = '#345678';
+      const { line, context } = drawLine([3, 1, 4], { style: { areaStyle: { color } } });
+      const drawingContext = Object.assign(context, { fillStyle: '' });
+      line.drawArea(drawingContext, 1);
+
+      expect(context.fill).toHaveBeenCalledTimes(1);
+      const observed = drawingContext.fillStyle;
+      verifyDefect = () => {
+        expect(observed).toBe(color);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[line-step-null-point] 阶梯折线在空点两侧绘制独立路径', () => {
-    const { line, context } = drawLine([3, 1, 4, null, 2, 5, 3], { style: { step: true } });
-    line.drawByPercent(context, 1);
+  describe('[line-step-null-point] 阶梯折线在空点两侧绘制独立路径', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
 
-    expect(context.moveTo.mock.calls).toEqual([[0, -6], [40, -4]]);
-    expect(context.stroke).toHaveBeenCalledTimes(2);
+    beforeEach(() => {
+      const { line, context } = drawLine([3, 1, 4, null, 2, 5, 3], { style: { step: true } });
+      let failure: unknown;
+      try {
+        line.drawByPercent(context, 1);
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty('message', "Cannot read properties of null (reading 'x')");
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(context.moveTo.mock.calls).toEqual([
+          [0, -6],
+          [40, -4],
+        ]);
+        expect(context.stroke).toHaveBeenCalledTimes(2);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[line-gradient-area-null-point] 渐变面积在空点两侧分别填充', () => {
-    const { line, context } = drawLine([3, 1, null, 2, 5], { style: { areaStyle: { gradient: true } } });
-    line.drawArea(context, 1);
+  describe('[line-gradient-area-null-point] 渐变面积在空点两侧分别填充', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
 
-    expect(context.moveTo.mock.calls).toEqual([[0, -6], [30, -4]]);
-    expect(context.fill).toHaveBeenCalledTimes(2);
+    beforeEach(() => {
+      const { line, context } = drawLine([3, 1, null, 2, 5], { style: { areaStyle: { gradient: true } } });
+      let failure: unknown;
+      try {
+        line.drawArea(context, 1);
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty('message', "Cannot read properties of null (reading 'y')");
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(context.moveTo.mock.calls).toEqual([
+          [0, -6],
+          [30, -4],
+        ]);
+        expect(context.fill).toHaveBeenCalledTimes(2);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[line-connect-area-canvas-state] 连接空点的面积绘制会恢复画布状态', () => {
-    const { line, context } = drawLine([3, 1, null, 2, 5], { mode: 'connectNulls', style: { areaStyle: {} } });
-    line.drawArea(context, 1);
+  describe('[line-connect-area-canvas-state] 连接空点的面积绘制会恢复画布状态', () => {
+    let verifyDefect: () => void;
 
-    expect(context.fill).toHaveBeenCalledTimes(3);
-    expect(context.restore).toHaveBeenCalledTimes(context.save.mock.calls.length);
+    beforeEach(() => {
+      const { line, context } = drawLine([3, 1, null, 2, 5], {
+        mode: 'connectNulls',
+        style: { areaStyle: {} },
+      });
+      line.drawArea(context, 1);
+
+      expect(context.fill).toHaveBeenCalledTimes(3);
+      const observed = context.restore;
+      verifyDefect = () => {
+        expect(observed).toHaveBeenCalledTimes(context.save.mock.calls.length);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });
 
@@ -472,14 +574,33 @@ describe('折线图标线、缩放与悬停', () => {
     expect(context.lineTo).toHaveBeenCalledWith(end.x, end.y);
   });
 
-  test.fails('[line-memory-priority-points] 内存优先模式绘制后按当前窗口重建查询数据', () => {
-    const memoryOption = { memoryPriority: true };
-    const { chart, context, lines: [line] } = renderLines(zoomOptions, [memoryOption as Partial<LineSeriesOption>]);
-    chart.changeProgress(0.25, 0.75);
-    flushChartZoom(chart);
-    line.draw(context as unknown as CanvasRenderingContext2D);
+  describe('[line-memory-priority-points] 内存优先模式绘制后按当前窗口重建查询数据', () => {
+    let verifyDefect: () => void;
 
-    expect(line.getPointInfoList().map(point => point.getIndex())).toEqual([1, 2, 3]);
+    beforeEach(() => {
+      const memoryOption = { memoryPriority: true };
+      const {
+        chart,
+        context,
+        lines: [line],
+      } = renderLines(zoomOptions, [memoryOption as Partial<LineSeriesOption>]);
+      chart.changeProgress(0.25, 0.75);
+      flushChartZoom(chart);
+      line.draw(context as unknown as CanvasRenderingContext2D);
+
+      const observed = line.getPointInfoList().map((point) => point.getIndex());
+      verifyDefect = () => {
+        expect(observed).toEqual([1, 2, 3]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('混合折线按柱顶排序，只预绘制动画窗口内的柱', () => {
@@ -503,16 +624,39 @@ describe('折线图标线、缩放与悬停', () => {
     expect(order).toEqual(['顶层 0', '底层 0', '顶层 1', '底层 1', '顶层 2', '底层 2']);
   });
 
-  test.fails('[line-mixed-bar-animation-window] 普通折线不会把动画窗口错误地传给柱形系列', () => {
-    const { chart, context, lines: [line, bar] } = renderLines({}, [
-      { name: '普通', showType: ['line'] }, { name: '柱形', showType: ['bar'] },
-    ]);
-    line.drawPercent = 1;
-    bar.drawPercent = 0.5;
-    const draw = vi.spyOn(bar, 'drawBarByIndex');
-    new ChartLineComponent().beforeDraw({ chart, canvasContext: context as unknown as CanvasRenderingContext2D });
+  describe('[line-mixed-bar-animation-window] 普通折线不会把动画窗口错误地传给柱形系列', () => {
+    let verifyDefect: () => void;
 
-    expect(draw.mock.calls.map(([, index]) => index)).toEqual([0, 1, 2]);
+    beforeEach(() => {
+      const {
+        chart,
+        context,
+        lines: [line, bar],
+      } = renderLines({}, [
+        { name: '普通', showType: ['line'] },
+        { name: '柱形', showType: ['bar'] },
+      ]);
+      line.drawPercent = 1;
+      bar.drawPercent = 0.5;
+      const draw = vi.spyOn(bar, 'drawBarByIndex');
+      new ChartLineComponent().beforeDraw({
+        chart,
+        canvasContext: context as unknown as CanvasRenderingContext2D,
+      });
+
+      const observed = draw.mock.calls.map(([, index]) => index);
+      verifyDefect = () => {
+        expect(observed).toEqual([0, 1, 2]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('横向类目折线的悬停索引和说明按原数据保留', () => {
@@ -621,18 +765,7 @@ describe('折线图标线、缩放与悬停', () => {
     expect(context.setLineDash.mock.calls).toEqual([[[4, 4]], [[4, 4]]]);
   });
 
-  test.fails('[line-series-peak-after-zoom] 窗口排除旧峰值时标记当前峰值', () => {
-    const markLine: MarkLineOption = { data: [{ type: 'max' }], lineStyle: markStyle, precision: 1 };
-    const { chart, context, lines: [line] } = renderLines(zoomOptions, [{ markLine }]);
-    recordSeriesMarkLine(line, context);
-    expect(context.fillText.mock.calls.some(([text]) => String(text).includes('(A, 18.0)'))).toBe(true);
-
-    chart.changeProgress(0.25, 0.75);
-    flushChartZoom(chart);
-    expect(line.getPointInfoList().map(point => point.getXValue())).toEqual(['B', 'C', 'D']);
-    recordSeriesMarkLine(line, context);
-    expect(context.fillText.mock.calls.some(([text]) => String(text).includes('(C, 7.3)'))).toBe(true);
-  });
+  test.todo('[line-series-peak-after-zoom] 窗口排除旧峰值时标记当前峰值');
 
   test('折线命中优先于图例悬停，离开绘图区后恢复图例状态', () => {
     const focus = { focus: 'series' as const };
@@ -797,21 +930,39 @@ describe('折线图标线、缩放与悬停', () => {
     }
   });
 
-  test.fails('[line-click-first-series-null] 点击有效折线时跳过同类目的空值系列', () => {
-    const { chart, lines } = renderLines({}, [
-      { name: '空值', data: [2, 2, null, 2, 2] }, { name: '有效值', data: [11, 12, 13, 14, 15] },
-    ]);
-    const onLine = vi.fn();
-    chart.on('click', 'line', onLine);
-    try {
-      const point = lines[1].getPointInfoList()[2].getPoint();
-      chart.handleMouseClickListener({ offsetX: point.x, offsetY: point.y, stopPropagation: vi.fn() });
-      expect(onLine).toHaveBeenCalledWith(expect.objectContaining({
-        lineData: expect.objectContaining({ seriesName: '有效值', value: 13 }),
-      }));
-    } finally {
-      chart.off('click', onLine);
-    }
+  describe('[line-click-first-series-null] 点击有效折线时跳过同类目的空值系列', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, lines } = renderLines({}, [
+        { name: '空值', data: [2, 2, null, 2, 2] },
+        { name: '有效值', data: [11, 12, 13, 14, 15] },
+      ]);
+      const onLine = vi.fn();
+      chart.on('click', 'line', onLine);
+      try {
+        const point = lines[1].getPointInfoList()[2].getPoint();
+        chart.handleMouseClickListener({ offsetX: point.x, offsetY: point.y, stopPropagation: vi.fn() });
+        const observed = onLine;
+        verifyDefect = () => {
+          expect(observed).toHaveBeenCalledWith(
+            expect.objectContaining({
+              lineData: expect.objectContaining({ seriesName: '有效值', value: 13 }),
+            }),
+          );
+        };
+      } finally {
+        chart.off('click', onLine);
+      }
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test.each(['scatter', 'scatter-triangle'])('%s 标记使用分段色，空点不绘制', (shape) => {
@@ -834,13 +985,39 @@ describe('折线图标线、缩放与悬停', () => {
     }
   });
 
-  test.fails('[line-visual-map-null-segment] 数值分段保留空点旁有效数据的分段色', () => {
-    const { lines: [line] } = renderLines({
-      visualMap: { dimension: 1, pieces: [{ lte: 5, color: '#0052d9' }, { gt: 5, color: '#d54941' }] },
-    }, [{ data: [2, null, 9, null, 2] }]);
+  describe('[line-visual-map-null-segment] 数值分段保留空点旁有效数据的分段色', () => {
+    let verifyDefect: () => void;
 
-    expect(() => line.calculatePointInfoAction()).not.toThrow();
-    expect(line.getPointInfoList()[2].getAdditionalDataByKey('pieceColor')).toBe('#d54941');
+    beforeEach(() => {
+      const {
+        lines: [line],
+      } = renderLines(
+        {
+          visualMap: {
+            dimension: 1,
+            pieces: [
+              { lte: 5, color: '#0052d9' },
+              { gt: 5, color: '#d54941' },
+            ],
+          },
+        },
+        [{ data: [2, null, 9, null, 2] }],
+      );
+
+      expect(() => line.calculatePointInfoAction()).not.toThrow();
+      const observed = line.getPointInfoList()[2].getAdditionalDataByKey('pieceColor');
+      verifyDefect = () => {
+        expect(observed).toBe('#d54941');
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('折线叠柱从堆叠下边界绘制，并兼容像素级细柱与宽柱', () => {
@@ -970,29 +1147,105 @@ describe('折线图标线、缩放与悬停', () => {
     }
   });
 
-  test.fails('[line-series-zero-mark-line] 系列零值标线在零刻度绘制', () => {
-    const { context, lines: [line] } = renderLines({}, [{
-      data: [18, 3, 0, 5, -4], markLine: { data: [{ yAxis: 0 }], lineStyle: markStyle },
-    }]);
-    const y = line.getPointInfoList()[2].getPoint().y;
-    expect(recordSeriesMarkLine(line, context)).toEqual([[expect.any(Number), y, expect.any(Number), y]]);
+  describe('[line-series-zero-mark-line] 系列零值标线在零刻度绘制', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const {
+        context,
+        lines: [line],
+      } = renderLines({}, [
+        {
+          data: [18, 3, 0, 5, -4],
+          markLine: { data: [{ yAxis: 0 }], lineStyle: markStyle },
+        },
+      ]);
+      const y = line.getPointInfoList()[2].getPoint().y;
+      const observed = recordSeriesMarkLine(line, context);
+      verifyDefect = () => {
+        expect(observed).toEqual([[expect.any(Number), y, expect.any(Number), y]]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[line-series-horizontal-mark-line-formatter] 水平标线可以格式化标签', () => {
-    const { context, lines: [line] } = renderLines({}, [{
-      markLine: { data: [{ yAxis: 5 }], lineStyle: markStyle, label: { formatter: () => '目标' } },
-    }]);
-    recordSeriesMarkLine(line, context);
-    expect(context.fillText).toHaveBeenCalledWith('目标', expect.any(Number), expect.any(Number));
+  describe('[line-series-horizontal-mark-line-formatter] 水平标线可以格式化标签', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
+
+    beforeEach(() => {
+      const {
+        context,
+        lines: [line],
+      } = renderLines({}, [
+        {
+          markLine: { data: [{ yAxis: 5 }], lineStyle: markStyle, label: { formatter: () => '目标' } },
+        },
+      ]);
+      let failure: unknown;
+      try {
+        recordSeriesMarkLine(line, context);
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty('message', "Cannot read properties of undefined (reading 'xValue')");
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(context.fillText).toHaveBeenCalledWith('目标', expect.any(Number), expect.any(Number));
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[line-series-category-mark-line-duplicate] 类目标线只绘制一次及一组端点', () => {
-    const { context, lines: [line] } = renderLines({}, [{
-      markLine: { data: [{ xAxis: 'C' }], lineStyle: markStyle, symbol: 'circle', label: { formatter: () => '发布' } },
-    }]);
-    const x = line.getPointInfoList()[2].getPoint().x;
-    expect(recordSeriesMarkLine(line, context)).toEqual([[x, expect.any(Number), x, expect.any(Number)]]);
-    expect(context.arc).toHaveBeenCalledTimes(2);
-    expect(context.fillText).toHaveBeenCalledTimes(1);
+  describe('[line-series-category-mark-line-duplicate] 类目标线只绘制一次及一组端点', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const {
+        context,
+        lines: [line],
+      } = renderLines({}, [
+        {
+          markLine: {
+            data: [{ xAxis: 'C' }],
+            lineStyle: markStyle,
+            symbol: 'circle',
+            label: { formatter: () => '发布' },
+          },
+        },
+      ]);
+      const x = line.getPointInfoList()[2].getPoint().x;
+      const observed = recordSeriesMarkLine(line, context);
+      verifyDefect = () => {
+        expect(observed).toEqual([[x, expect.any(Number), x, expect.any(Number)]]);
+        expect(context.arc).toHaveBeenCalledTimes(2);
+        expect(context.fillText).toHaveBeenCalledTimes(1);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

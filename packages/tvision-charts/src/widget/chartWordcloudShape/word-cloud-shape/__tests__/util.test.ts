@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import { createCanvasContext } from '../../../../../tests/support/chartHarness';
 import { generateIsEmptyPixel, generateMaskCanvas, getShapeFunction, loadImage } from '../util';
 
@@ -83,15 +83,30 @@ describe('异形词云的几何与文字遮罩', () => {
     expect(ctx.fillStyle).toBe('#0052d9');
   });
 
-  test.fails('[wordcloud-shape-text-mask-scale-order] 斜体文本过宽时先缩放，再绘制遮罩文字', () => {
-    const ctx = mockCanvas();
-    const text = '很长的斜体文字遮罩';
-    generateMaskCanvas({ type: 'text', text, fontStyle: 'italic', fontVariant: 'normal' }, 24, 16);
-    expect(ctx.scale).toHaveBeenCalledOnce();
-    const [horizontal, vertical] = ctx.scale.mock.calls[0];
-    expect(horizontal).toBeLessThan(1);
-    expect(vertical).toBe(horizontal);
-    expect(ctx.scale.mock.invocationCallOrder[0]).toBeLessThan(ctx.fillText.mock.invocationCallOrder[0]);
+  describe('[wordcloud-shape-text-mask-scale-order] 斜体文本过宽时先缩放，再绘制遮罩文字', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const ctx = mockCanvas();
+      const text = '很长的斜体文字遮罩';
+      generateMaskCanvas({ type: 'text', text, fontStyle: 'italic', fontVariant: 'normal' }, 24, 16);
+      expect(ctx.scale).toHaveBeenCalledOnce();
+      const [horizontal, vertical] = ctx.scale.mock.calls[0];
+      expect(horizontal).toBeLessThan(1);
+      expect(vertical).toBe(horizontal);
+      const observed = ctx.scale.mock.invocationCallOrder[0];
+      verifyDefect = () => {
+        expect(observed).toBeLessThan(ctx.fillText.mock.invocationCallOrder[0]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('图片源无效时直接返回，实际加载失败时转交错误事件', async () => {

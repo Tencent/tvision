@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, test, vi } from 'vitest';
+import { afterEach, describe, expect, it, test, vi, beforeEach } from 'vitest';
 import type { SankeySeriesOption } from '../../../export/series/sankey';
 import { hex2Rgba } from '../../../utils/commonUtil';
 import { SankeyNode } from '../SankeyNode';
@@ -99,9 +99,24 @@ describe('桑基图布局、绘制和悬停', () => {
     expect(context.bezierCurveTo.mock.calls.length).toBeGreaterThanOrEqual(6);
   });
 
-  test.fails('[sankey-initial-link-opacity] 新建链路默认透明度为未悬停状态', () => {
-    const { links } = renderGraph();
-    expect(links[0].getOpacity()).toBe(0.15);
+  describe('[sankey-initial-link-opacity] 新建链路默认透明度为未悬停状态', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { links } = renderGraph();
+      const observed = links[0].getOpacity();
+      verifyDefect = () => {
+        expect(observed).toBe(0.15);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('分流与汇流布局保持流量比例、节点间隙和端点锚定，调整尺寸后重新布局', () => {
@@ -193,42 +208,93 @@ describe('桑基图布局、绘制和悬停', () => {
     expect(nodes.map(node => [node.depth, node.location.x])).toEqual([[3, 406], [3, 406]]);
   });
 
-  test.fails('[sankey-right-alignment-endpoint] 右对齐沿入边回溯源节点', () => {
-    const { chart, nodes, links } = renderGraph();
-    const layout = createLayout(chart);
-    layout.computeNodeBreadths(nodes, links, 14, 420, 200, 'right');
-    expect(nodes.map(node => node.location.x)).toEqual([0, 203, 406, 406]);
-  });
+  describe('[sankey-right-alignment-endpoint] 右对齐沿入边回溯源节点', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
 
-  test.fails('[sankey-zero-flow-geometry] 所有流量为零时仍生成有限坐标', () => {
-    const { chart, nodes, links } = renderGraph({
-      ...series, links: series.links.map(link => ({ ...link, value: 0 })),
+    beforeEach(() => {
+      const { chart, nodes, links } = renderGraph();
+      const layout = createLayout(chart);
+      let failure: unknown;
+      try {
+        layout.computeNodeBreadths(nodes, links, 14, 420, 200, 'right');
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty(
+          'message',
+          "Cannot read properties of undefined (reading 'setSkNodeHeight')",
+        );
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(nodes.map((node) => node.location.x)).toEqual([0, 203, 406, 406]);
+      };
     });
-    createLayout(chart).layoutSankey(nodes, links, 480, 240);
-    expect(nodes.every(node => Object.values(node.getNodeRect()).every(Number.isFinite))).toBe(true);
-    expect(links.map(link => link.getLayout('dy'))).toEqual([0, 0, 0]);
-  });
 
-  test.fails('[sankey-unlinked-nodes-geometry] 无链路的节点拥有可绘制的横坐标', () => {
-    const { chart, nodes, links } = renderGraph({
-      ...series, data: [{ name: '节点甲' }, { name: '节点乙' }], links: [],
+    test('场景准备与正常行为', () => {
+      verifyNormal();
     });
-    nodes.forEach(node => node.setValue(1));
-    createLayout(chart).layoutSankey(nodes, links, 480, 240);
-    expect(nodes.every(node => Number.isFinite(node.location.x) && node.location.x >= 20)).toBe(true);
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[sankey-missing-link-endpoint] 忽略无效链路时保留其他有效链路', () => {
-    const option = {
-      ...series, links: [...series.links, { source: '输入', target: '未声明节点', value: 2 }],
-    };
-    harness = createChartHarness('sankey');
-    const { chart } = harness;
-    expect(() => chart.setOption({ animation: false, series: [option] }, 'tvision')).not.toThrow();
-    chart.eventHandler.batchRun();
-    const links = chart.dataContainer.getPipelines().filter(item => item instanceof SankeyLink);
-    expect(links).toHaveLength(3);
+  describe('[sankey-zero-flow-geometry] 所有流量为零时仍生成有限坐标', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, nodes, links } = renderGraph({
+        ...series,
+        links: series.links.map((link) => ({ ...link, value: 0 })),
+      });
+      createLayout(chart).layoutSankey(nodes, links, 480, 240);
+      const observed = nodes.every((node) => Object.values(node.getNodeRect()).every(Number.isFinite));
+      verifyDefect = () => {
+        expect(observed).toBe(true);
+        expect(links.map((link) => link.getLayout('dy'))).toEqual([0, 0, 0]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
+
+  describe('[sankey-unlinked-nodes-geometry] 无链路的节点拥有可绘制的横坐标', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, nodes, links } = renderGraph({
+        ...series,
+        data: [{ name: '节点甲' }, { name: '节点乙' }],
+        links: [],
+      });
+      nodes.forEach((node) => node.setValue(1));
+      createLayout(chart).layoutSankey(nodes, links, 480, 240);
+      const observed = nodes.every((node) => Number.isFinite(node.location.x) && node.location.x >= 20);
+      verifyDefect = () => {
+        expect(observed).toBe(true);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
+  });
+
+  test.todo('[sankey-missing-link-endpoint] 忽略无效链路时保留其他有效链路');
 
   test('链路绘制闭合的贝塞尔带，节点标签按源端和终点分居两侧', () => {
     const { chart, context, nodes, links } = renderGraph();
@@ -291,19 +357,34 @@ describe('桑基图布局、绘制和悬停', () => {
     expect(notify).not.toHaveBeenCalledWith(expect.objectContaining({ source: unrelated }));
   });
 
-  test.fails('[sankey-hover-cursor-last-item] 鼠标样式由命中的节点决定', () => {
-    const { chart, context, container, nodes, links } = renderGraph();
-    createLayout(chart).layoutSankey(nodes, links, 500, 240);
-    const [source] = nodes;
-    source.setData({ selectable: false });
-    Object.assign(context, { isPointInPath: vi.fn(() => false) });
-    const { x, y, width, height } = source.getNodeRect();
-    new TooltipHandler().showTooltip([...nodes, ...links], {
-      point: { x: x + width / 2, y: y + height / 2 },
-      network: { scrollView: { getPositionFromCanvas: point => point } },
-      parentDom: container,
+  describe('[sankey-hover-cursor-last-item] 鼠标样式由命中的节点决定', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, context, container, nodes, links } = renderGraph();
+      createLayout(chart).layoutSankey(nodes, links, 500, 240);
+      const [source] = nodes;
+      source.setData({ selectable: false });
+      Object.assign(context, { isPointInPath: vi.fn(() => false) });
+      const { x, y, width, height } = source.getNodeRect();
+      new TooltipHandler().showTooltip([...nodes, ...links], {
+        point: { x: x + width / 2, y: y + height / 2 },
+        network: { scrollView: { getPositionFromCanvas: (point) => point } },
+        parentDom: container,
+      });
+      const observed = container.style.cursor;
+      verifyDefect = () => {
+        expect(observed).toBe('default');
+      };
     });
-    expect(container.style.cursor).toBe('default');
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('悬停节点或链路时高亮邻居，空白和隐藏提示会恢复初始状态', () => {

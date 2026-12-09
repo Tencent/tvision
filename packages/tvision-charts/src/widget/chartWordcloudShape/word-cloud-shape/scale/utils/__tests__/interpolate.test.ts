@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, beforeEach } from 'vitest';
 import { Color, interpolate, RGB } from '../interpolate';
 
 describe('异形词云色阶插值', () => {
@@ -44,10 +44,25 @@ describe('异形词云色阶插值', () => {
     expect(Color.parseColorString('not-a-color')).toBeNull();
   });
 
-  test.fails('[wordcloud-shape-css-color-interpolation] RGB 和 HSL 颜色端点生成有效的中间色', () => {
-    expect([
-      interpolate('#00000000', 'rgba(100,150,200,0.5)')(0.5),
-      interpolate('hsl(120,100%,50%)', 'hsla(240,100%,50%,0.5)')(0.5),
-    ]).toEqual(['rgba(50,75,100,0.25)', 'rgba(0,128,128,0.75)']);
+  describe('[wordcloud-shape-css-color-interpolation] RGB 和 HSL 颜色端点生成有效的中间色', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const observed = [
+        interpolate('#00000000', 'rgba(100,150,200,0.5)')(0.5),
+        interpolate('hsl(120,100%,50%)', 'hsla(240,100%,50%,0.5)')(0.5),
+      ];
+      verifyDefect = () => {
+        expect(observed).toEqual(['rgba(50,75,100,0.25)', 'rgba(0,128,128,0.75)']);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

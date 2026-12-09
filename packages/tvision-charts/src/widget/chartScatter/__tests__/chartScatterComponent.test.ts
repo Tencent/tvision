@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import type { ChartCore } from '../../../chart-core';
 import ChartScatterComponent from '../chartScatterComponent';
 import { getTranslateMatrix } from '../../../utils/matrixUtil';
@@ -64,20 +64,35 @@ describe('ChartScatterComponent', () => {
     expect(ctx.clip).not.toHaveBeenCalled();
   });
 
-  test.fails('[scatter-plot-clipping] 有坐标轴绘图区时先裁剪再绘制散点', () => {
-    const component = new ChartScatterComponent();
-    const pipeline = component.createChart(null, series, null, { color: 'red' });
-    pipeline.calculatePointInfo();
-    const ctx = createContext();
-    const chart = { coordinateControl: { coordinate: { getCoordinateRect: () => coordinateRect } } };
+  describe('[scatter-plot-clipping] 有坐标轴绘图区时先裁剪再绘制散点', () => {
+    let verifyDefect: () => void;
 
-    component.drawOneChart({
-      pipeline,
-      canvasContext: ctx as unknown as CanvasRenderingContext2D,
-      chart: chart as unknown as ChartCore,
+    beforeEach(() => {
+      const component = new ChartScatterComponent();
+      const pipeline = component.createChart(null, series, null, { color: 'red' });
+      pipeline.calculatePointInfo();
+      const ctx = createContext();
+      const chart = { coordinateControl: { coordinate: { getCoordinateRect: () => coordinateRect } } };
+
+      component.drawOneChart({
+        pipeline,
+        canvasContext: ctx as unknown as CanvasRenderingContext2D,
+        chart: chart as unknown as ChartCore,
+      });
+
+      expect(ctx.arc).toHaveBeenCalledOnce();
+      const observed = ctx.clip;
+      verifyDefect = () => {
+        expect(observed).toHaveBeenCalledBefore(ctx.arc);
+      };
     });
 
-    expect(ctx.arc).toHaveBeenCalledOnce();
-    expect(ctx.clip).toHaveBeenCalledBefore(ctx.arc);
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import { createChartHarness, mockChartTextHeight } from '../../../../tests/support/chartHarness';
 import Chart from '../../../chart';
 import { pointMultiplyMatrix } from '../../../utils/matrixUtil';
@@ -138,9 +138,27 @@ describe('地图区域、名称映射和提示', () => {
     expect(west.isInPolygon(project(15, 35))).toBe(true);
   });
 
-  test.fails('[map-multipolygon-interior-ring] 多面区域的内环留空且不参与命中', () => {
-    const { regions: [, islands], project } = renderMap();
-    expect(islands.isInPolygon(project(32, 37))).toBe(false);
+  describe('[map-multipolygon-interior-ring] 多面区域的内环留空且不参与命中', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const {
+        regions: [, islands],
+        project,
+      } = renderMap();
+      const observed = islands.isInPolygon(project(32, 37));
+      verifyDefect = () => {
+        expect(observed).toBe(false);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('经纬度气泡随地图拖动，像素气泡保持原位，流向线沿新端点重绘', () => {
@@ -333,13 +351,37 @@ describe('地图区域、名称映射和提示', () => {
     }
   });
 
-  test.fails('[map-initial-bubble-visual-map] 分段色在首帧同步应用到区域和同值气泡', () => {
-    const { chart, regions: [west] } = renderMap(undefined, {
-      pieces: [{ gte: 10, color: '#d54941' }],
-    }, true);
-    expect(west.getVisualMapColor()).toBe('#d54941');
-    const bubble = chart.topLayer.list.data.find((item): item is Scatter => item instanceof Scatter && item.getId() === 'west');
-    expect(bubble).toBeDefined();
-    expect(bubble.visualMapColor).toBe(west.getVisualMapColor());
+  describe('[map-initial-bubble-visual-map] 分段色在首帧同步应用到区域和同值气泡', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const {
+        chart,
+        regions: [west],
+      } = renderMap(
+        undefined,
+        {
+          pieces: [{ gte: 10, color: '#d54941' }],
+        },
+        true,
+      );
+      expect(west.getVisualMapColor()).toBe('#d54941');
+      const bubble = chart.topLayer.list.data.find(
+        (item): item is Scatter => item instanceof Scatter && item.getId() === 'west',
+      );
+      expect(bubble).toBeDefined();
+      const observed = bubble.visualMapColor;
+      verifyDefect = () => {
+        expect(observed).toBe(west.getVisualMapColor());
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

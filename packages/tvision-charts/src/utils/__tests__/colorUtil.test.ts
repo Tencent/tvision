@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, beforeEach } from 'vitest';
 import {
   convertHexToRgb,
   getColorByIndex,
@@ -32,12 +32,42 @@ describe('颜色工具', () => {
     expect(getRandomColorByMajor(0, '')).toBe(majorColor);
   });
 
-  test.fails('[treemap-palette-cycle] 同色系索引达到色板长度时回到首色', () => {
-    const majorColor = getColorByIndex(0);
-    expect(getRandomColorByMajor(11, majorColor)).toBe(majorColor);
+  describe('[treemap-palette-cycle] 同色系索引达到色板长度时回到首色', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const majorColor = getColorByIndex(0);
+      const observed = getRandomColorByMajor(11, majorColor);
+      verifyDefect = () => {
+        expect(observed).toBe(majorColor);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[hex-mixed-length] 拒绝七位十六进制 RGB 输入', () => {
-    expect(convertHexToRgb('#1234567')).toEqual([0, 0, 0]);
+  describe('[hex-mixed-length] 拒绝七位十六进制 RGB 输入', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const observed = convertHexToRgb('#1234567');
+      verifyDefect = () => {
+        expect(observed).toEqual([0, 0, 0]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

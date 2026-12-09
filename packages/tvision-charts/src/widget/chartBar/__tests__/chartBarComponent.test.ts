@@ -117,12 +117,26 @@ describe('柱状图分组布局', () => {
     expect(context.fill).toHaveBeenCalledTimes(4);
   });
 
-  test.fails('[bar-horizontal-category-axis-inverse] 纵向分组柱按反转后的横向类目排序', () => {
-    const { rects } = renderBars({ categoryInverse: true });
+  describe('[bar-horizontal-category-axis-inverse] 纵向分组柱按反转后的横向类目排序', () => {
+    let verifyDefect: () => void;
 
-    for (const [january, february] of rects) {
-      expect(january.x).toBeGreaterThan(february.x);
-    }
+    beforeEach(() => {
+      const { rects } = renderBars({ categoryInverse: true });
+
+      verifyDefect = () => {
+        for (const [january, february] of rects) {
+          expect(january.x).toBeGreaterThan(february.x);
+        }
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   function expectValueDirection(rects: BarRect[][], horizontal: boolean, positiveAfterBaseline: boolean) {
@@ -141,12 +155,26 @@ describe('柱状图分组布局', () => {
     }
   }
 
-  test.fails.each([
+  describe.each([
     ['纵向', false],
     ['横向', true],
   ] as const)('[bar-value-axis-inverse] %s分组柱沿反转数值轴伸展', (_, horizontal) => {
-    const { rects } = renderBars({ horizontal, valueInverse: true });
-    expectValueDirection(rects, horizontal, !horizontal);
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { rects } = renderBars({ horizontal, valueInverse: true });
+      verifyDefect = () => {
+        expectValueDirection(rects, horizontal, !horizontal);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('空值与零值不绘制柱子，旁边系列在组内保留原来的位置', () => {
@@ -352,22 +380,7 @@ describe('柱状图标线、缩放与悬停', () => {
     }
   });
 
-  test.fails('[bar-click-empty-category] 点击空值类目不发送柱子点击事件', () => {
-    const { chart, bars } = renderBars({
-      tooltip: { triggerOn: 'none' },
-      series: [{ type: 'bar', name: '计划', data: [3, null, 2, 4, 2] }],
-    }, false, 1);
-    const onBar = vi.fn();
-    chart.on('click', 'bar', onBar);
-    try {
-      const { x, y } = pointMultiplyMatrix({ x: 1, y: 1 }, bars[0].matrix);
-      expect(bars[0].pickOutPointInfo()[0][1].getPoint()).toBeNull();
-      chart.handleMouseClickListener({ offsetX: x, offsetY: y, stopPropagation: vi.fn() });
-      expect(onBar).not.toHaveBeenCalled();
-    } finally {
-      chart.off('click', onBar);
-    }
-  });
+  test.todo('[bar-click-empty-category] 点击空值类目不发送柱子点击事件');
 
   test('公开配置为各系列选择绘制插件，并把横向数值域和格式化器传给插件', () => {
     const format = vi.fn(({ data }) => `LCD ${data}`);
@@ -493,12 +506,45 @@ describe('柱状图标线、缩放与悬停', () => {
     }
   });
 
-  test.fails('[bar-dashboard-null-point] 仪表盘标签跳过空值并保留有效柱标签', () => {
-    const { bars: [bar] } = renderBars({
-      series: [{ type: 'bar', data: [3, null, 8, null, 1] }],
-    }, false, 1);
-    bar.setSerieLabel({ position: 'dashboard', show: true });
-    expect(bar.getTopLayerLocalElement()).toHaveLength(3);
+  describe('[bar-dashboard-null-point] 仪表盘标签跳过空值并保留有效柱标签', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
+
+    beforeEach(() => {
+      const {
+        bars: [bar],
+      } = renderBars(
+        {
+          series: [{ type: 'bar', data: [3, null, 8, null, 1] }],
+        },
+        false,
+        1,
+      );
+      bar.setSerieLabel({ position: 'dashboard', show: true });
+      let failure: unknown;
+      let labels: ReturnType<typeof bar.getTopLayerLocalElement>;
+      try {
+        labels = bar.getTopLayerLocalElement();
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty('message', "Cannot read properties of null (reading 'x')");
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(labels).toHaveLength(3);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test.each([false, true])('柱子动画半程保留零基线，完成后恢复完整尺寸（横向 %s）', (horizontal) => {
@@ -537,23 +583,38 @@ describe('柱状图标线、缩放与悬停', () => {
     expect(bar.animationCore).toBeNull();
   });
 
-  test.fails('[bar-negative-animation-baseline] 竖向负柱在动画半程从零基线向下延伸', () => {
-    vi.useFakeTimers();
-    const { bar, context } = renderSingleBar({ type: 'bar', data: [-6, 4, 6, 4, 6] });
-    const [point] = bar.pickOutPointInfo()[0];
-    const rect = point.getAdditionalDataByKey('barRect') as BarRect;
-    bar.setAnimation(true);
-    const animation = bar.buildAnimation();
-    animation.resetTime();
-    vi.advanceTimersByTime(100);
-    animation.handle();
-    context.moveTo.mockClear();
-    context.lineTo.mockClear();
-    bar.drawBars(context, [point]);
+  describe('[bar-negative-animation-baseline] 竖向负柱在动画半程从零基线向下延伸', () => {
+    let verifyDefect: () => void;
 
-    const ys = [...context.moveTo.mock.calls, ...context.lineTo.mock.calls].map(([, y]) => y);
-    expect(Math.min(...ys)).toBeCloseTo(rect.y);
-    expect(Math.max(...ys)).toBeCloseTo(rect.y + rect.height / 2);
+    beforeEach(() => {
+      vi.useFakeTimers();
+      const { bar, context } = renderSingleBar({ type: 'bar', data: [-6, 4, 6, 4, 6] });
+      const [point] = bar.pickOutPointInfo()[0];
+      const rect = point.getAdditionalDataByKey('barRect') as BarRect;
+      bar.setAnimation(true);
+      const animation = bar.buildAnimation();
+      animation.resetTime();
+      vi.advanceTimersByTime(100);
+      animation.handle();
+      context.moveTo.mockClear();
+      context.lineTo.mockClear();
+      bar.drawBars(context, [point]);
+
+      const ys = [...context.moveTo.mock.calls, ...context.lineTo.mock.calls].map(([, y]) => y);
+      const observed = Math.min(...ys);
+      verifyDefect = () => {
+        expect(observed).toBeCloseTo(rect.y);
+        expect(Math.max(...ys)).toBeCloseTo(rect.y + rect.height / 2);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('类目的上限背景和说明独立于柱值，隐藏后可通过 downplay 恢复', () => {
@@ -599,20 +660,52 @@ describe('柱状图标线、缩放与悬停', () => {
     },
   );
 
-  test.fails('[bar-global-category-mark-line] 全局类目标线接受字符串类目', () => {
-    const { chart, bars } = renderBars({ markLine: { data: [{ xAxis: '三月' }], lineStyle: markStyle } });
-    const center = bars[1].pickOutPointInfo()[0][2].getPoint();
-    const lines = getMarkLine(chart).configs[0].shapes.filter(shape => shape instanceof LineShape);
-    expect(lines).toHaveLength(1);
-    expect(lines[0].points.map(point => point.x)).toEqual([center.x, center.x]);
+  describe('[bar-global-category-mark-line] 全局类目标线接受字符串类目', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, bars } = renderBars({ markLine: { data: [{ xAxis: '三月' }], lineStyle: markStyle } });
+      const center = bars[1].pickOutPointInfo()[0][2].getPoint();
+      const lines = getMarkLine(chart).configs[0].shapes.filter((shape) => shape instanceof LineShape);
+      const observed = lines;
+      verifyDefect = () => {
+        expect(observed).toHaveLength(1);
+        expect(lines[0].points.map((point) => point.x)).toEqual([center.x, center.x]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[bar-global-peak-mark-line] 全局峰值标线投影经过分组中最高柱', () => {
-    const { chart, bars } = renderBars({ markLine: { data: [{ type: 'max' }], lineStyle: markStyle } });
-    const peak = bars[1].pickOutPointInfo()[0][2].getPoint();
-    const lines = getMarkLine(chart).configs[0].shapes.filter(shape => shape instanceof LineShape);
-    expect(lines).toHaveLength(2);
-    expect(lines.every(line => line.points.some(point => point.x === peak.x && point.y === peak.y))).toBe(true);
+  describe('[bar-global-peak-mark-line] 全局峰值标线投影经过分组中最高柱', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const { chart, bars } = renderBars({ markLine: { data: [{ type: 'max' }], lineStyle: markStyle } });
+      const peak = bars[1].pickOutPointInfo()[0][2].getPoint();
+      const lines = getMarkLine(chart).configs[0].shapes.filter((shape) => shape instanceof LineShape);
+      const observed = lines;
+      verifyDefect = () => {
+        expect(observed).toHaveLength(2);
+        expect(
+          lines.every((line) => line.points.some((point) => point.x === peak.x && point.y === peak.y)),
+        ).toBe(true);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });
 

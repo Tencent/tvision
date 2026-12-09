@@ -56,13 +56,28 @@ describe('React 封装与真实 Chart', () => {
     expect(getLineValues(chart)).toEqual([1, 2]);
   });
 
-  test.fails('react-type-switch-loses-options：仅切换类型时新实例应接收原 options', () => {
-    const options = createLineOptions();
-    const previous = render(options);
-    expect(getLineValues(previous)).toEqual([1, 2]);
-    const current = render(options, 'tvision', 'bar');
-    expect(current).not.toBe(previous);
-    expect(current.type).toBe('bar');
-    expect(current.optionManager.getOption()?.series?.[0]?.data).toEqual([1, 2]);
+  describe('react-type-switch-loses-options：仅切换类型时新实例应接收原 options', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const options = createLineOptions();
+      const previous = render(options);
+      expect(getLineValues(previous)).toEqual([1, 2]);
+      const current = render(options, 'tvision', 'bar');
+      expect(current).not.toBe(previous);
+      expect(current.type).toBe('bar');
+      const observed = current.optionManager.getOption()?.series?.[0]?.data;
+      verifyDefect = () => {
+        expect(observed).toEqual([1, 2]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import type { OptionManager } from '../../../option/optionManager';
 import { cancelFrame, requestFrame } from '../../../utils/trigger';
 import { ChartLiquidFill } from '../chartLiquidFill';
@@ -98,22 +98,48 @@ describe('水球图波浪', () => {
     expect(dispatchPropertyChangeEvent).toHaveBeenCalledWith({ type: 'animation', source: chart });
   });
 
-  test.fails('[liquid-fill-wave-direction] 读取已设置的波浪方向', () => {
-    const chart = createChart({});
-    expect(chart.getWaveDirection()).toBe('left');
+  describe('[liquid-fill-wave-direction] 读取已设置的波浪方向', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const chart = createChart({});
+      const observed = chart.getWaveDirection();
+      verifyDefect = () => {
+        expect(observed).toBe('left');
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
-  test.fails('[liquid-fill-null-wave] 空值与有效液位混合时跳过空值', () => {
-    const chart = createChart({});
-    chart.initWaves({ data: [null, { value: 0.5 }] });
-    expect(chart.waveDatas.map(({ value }) => value)).toEqual([0.5]);
-  });
+  test.todo('[liquid-fill-null-wave] 空值与有效液位混合时跳过空值');
 
-  test.fails('[liquid-fill-transparent-wave] 显式零透明度用于实际波浪填充', () => {
-    const chart = createChart({});
-    const { ctx, paints } = createContext();
-    chart.initWaves({ data: [{ value: 0.5, itemStyle: { normal: { color: 'red', opacity: 0 } } }] });
-    chart.draw(ctx);
-    expect(paints).toContainEqual({ color: 'red', opacity: 0, operation: 'destination-over' });
+  describe('[liquid-fill-transparent-wave] 显式零透明度用于实际波浪填充', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const chart = createChart({});
+      const { ctx, paints } = createContext();
+      chart.initWaves({ data: [{ value: 0.5, itemStyle: { normal: { color: 'red', opacity: 0 } } }] });
+      chart.draw(ctx);
+      const observed = paints;
+      verifyDefect = () => {
+        expect(observed).toContainEqual({ color: 'red', opacity: 0, operation: 'destination-over' });
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });

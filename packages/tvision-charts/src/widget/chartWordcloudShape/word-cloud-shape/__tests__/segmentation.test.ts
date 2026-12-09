@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 import type { CloudWordType, SegmentationInputType } from '../interface';
 import { allocateWords, removeBorder, scaleAndMiddleShape, segmentation } from '../segmentation';
 import { generateIsEmptyPixel, getWordInfo } from '../util';
@@ -109,17 +109,44 @@ describe('异形词云遮罩分区与命中', () => {
     }
   });
 
-  test.fails('[wordcloud-shape-empty-image-crop] 全透明图片裁边时不读取空的像素矩形', () => {
-    const image = { width: 4, height: 3 };
-    const context = {
-      clearRect: vi.fn(), drawImage: vi.fn(), putImageData: vi.fn(),
-      getImageData: vi.fn((_x: number, _y: number, width: number, height: number) => {
-        if (width === 0 || height === 0) throw new DOMException('Empty crop', 'IndexSizeError');
-        return { width, height, data: new Uint8ClampedArray(width * height * 4) };
-      }),
-    };
-    const canvas = { width: 0, height: 0, getContext: () => context };
-    expect(() => removeBorder(image, canvas, generateIsEmptyPixel())).not.toThrow();
+  describe('[wordcloud-shape-empty-image-crop] 全透明图片裁边时不读取空的像素矩形', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
+
+    beforeEach(() => {
+      const image = { width: 4, height: 3 };
+      const context = {
+        clearRect: vi.fn(),
+        drawImage: vi.fn(),
+        putImageData: vi.fn(),
+        getImageData: vi.fn((_x: number, _y: number, width: number, height: number) => {
+          if (width === 0 || height === 0) throw new DOMException('Empty crop', 'IndexSizeError');
+          return { width, height, data: new Uint8ClampedArray(width * height * 4) };
+        }),
+      };
+      const canvas = { width: 0, height: 0, getContext: () => context };
+      let failure: unknown;
+      try {
+        removeBorder(image, canvas, generateIsEmptyPixel());
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(DOMException);
+        expect(failure).toHaveProperty('message', 'Empty crop');
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('窄区域装不下高权重词时回落最大区域，低权重词仍能分到窄区域', () => {

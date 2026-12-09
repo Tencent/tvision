@@ -1,6 +1,6 @@
 # 组件测试发现的缺陷
 
-下列用例断言预期行为。运行时缺陷用 `test.fails` 复现，类型缺陷用 `@ts-expect-error` 记录。修复后相应检查会提示移除标记。
+下列用例断言预期行为。运行时缺陷使用成对的普通测试和 `test.fails` 复现：普通测试负责准备、正常行为以及错误种类检查，预期失败只保留目标断言。类型缺陷用 `@ts-expect-error` 记录。修复后移除对应标记。接口语义未确定的 5 例已移至[待确认行为](pending-component-behaviors.md)，不计入已确认缺陷。
 
 | 标识 | 触发条件和现象 | 预期 |
 | --- | --- | --- |
@@ -12,7 +12,6 @@
 | `tooltip-sort-other-chart` | 页面上同时展示两个可排序 Tooltip，点击第二个的值列无效。排序监听使用全局 ID 选择器，两个表头使用同一个 ID。 | 点击只切换所属 Tooltip 的排序。 |
 | `tooltip-formatter-mutates-row` | 默认格式化函数用 `pop()` 读取末列。同一份 `[['延迟', '12ms']]` 连续格式化两次时，第二次丢失 `12ms`。 | 格式化应保留传入的行数据，重复调用得到相同结果。 |
 | `liquid-fill-wave-direction` | 调用 `setWaveDirection('left')` 后，`getWaveDirection()` 返回波浪样式对象。 | 返回 `'left'`。 |
-| `liquid-fill-null-wave` | 波浪数组包含 `null` 时，初始化读取 `null.value` 并抛出 TypeError。 | 跳过空项，仍绘制有效液位。 |
 | `liquid-fill-transparent-wave` | 波浪配置 `opacity: 0` 时，填充仍使用画布当前透明度（默认 1）。 | 波浪填充应用传入的 0。 |
 | `line-fill-gap-after-zoom` | 折线使用 `fullNulls` 且缩放窗口起始下标大于 0 时，补零点使用原始数组下标换算横坐标。复现中画到了 x=30，正确位置是 x=20。 | 补零点使用当前窗口内的相对下标。 |
 | `line-null-mode-types` | 折线配置的 `connectNulls` 和 `fullNulls` 运行时支持 `true`，公开 TypeScript 类型只接受字面量 `false`。 | 类型接受布尔值。 |
@@ -22,13 +21,11 @@
 | `line-connect-area-canvas-state` | `connectNulls: true` 时，首段面积在尚无前一段可连接的情况下多调用一次 Canvas `save()`。 | 每次绘制结束后，`save()` 和 `restore()` 配对。 |
 | `bar-horizontal-category-axis-inverse` | 纵向分组柱将横向类目轴设为 `inverse: true` 后，柱子仍按原类目顺序排列。 | 柱子按反转后的类目顺序排列。 |
 | `bar-value-axis-inverse` | 柱状图的数值轴设为 `inverse: true` 后，纵向正值仍向上、横向正值仍向右，负值也保留原有方向。 | 以零线为基准，正负柱的伸展方向随数值轴反转。 |
-| `line-series-peak-after-zoom` | 系列 `type: 'max'` 标线在缩放排除旧最大值后消失。缩放前峰值为 A 的 18，缩放到 B–D 后 C 的 7.25 没有标记。 | 在当前可见窗口重新取峰值并绘制标线。 |
 | `line-series-zero-mark-line` | 折线系列 `markLine.data: [{ yAxis: 0 }]` 未绘制线段，因为数值 0 未通过存在性判断。 | 在零刻度绘制水平标线。 |
 | `line-series-horizontal-mark-line-formatter` | 水平标线配置 `label.formatter` 时，绘制读取不存在的类目点 `xValue` 并抛出 TypeError。 | 可以格式化并绘制水平标线标签。 |
 | `line-series-category-mark-line-duplicate` | 折线系列为类目 C 配置一条标线时，同一个横坐标被绘制两次，第二条线还伸到绘图区外。 | 只绘制一条标线、一组端点和一个标签。 |
 | `bar-global-category-mark-line` | 柱图全局标线的 `xAxis: '三月'` 与实际类目匹配，但没有生成绘制线段。 | 字符串类目与数值类目一样能定位全局标线。 |
 | `bar-global-peak-mark-line` | 分组柱配置全局 `markLine.data: [{ type: 'max' }]` 后未生成峰值投影线。 | 选择所有可见系列中的最大值，并绘制到坐标轴的投影线。 |
-| `bar-click-empty-category` | 点击只有空值的柱图类目时，`click('bar')` 仍发送一次事件，回调中的柱点和矩形均为空。 | 该点击可通知类目监听器，柱子监听器只收到存在柱子的点击。 |
 | `bar-min-max-group-offset` | `min_max` 插件在分组柱中偏移两条端线，但中间连线使用偏移前的坐标。 | 两条端线和中间连线使用同一个分组偏移。 |
 | `bar-retro-negative-baseline` | 竖向 Retro LCD 柱为负值时，条纹从矩形底边向上排列。测试中条纹出现在 y=6、y=1，零基线位于 y=0。 | 条纹从零基线开始沿负值方向排列。 |
 | `bar-retro-stripe-count-type` | Retro LCD 运行时支持 `plugin.config.stripeCount`，公开的 `RetroLCDPluginConfig` 缺少该字段。 | 调用方能直接在类型检查通过的配置中指定条纹数。 |
@@ -42,11 +39,9 @@
 | `sankey-right-alignment-endpoint` | 调用桑基布局的右对齐分支，沿入边读取不存在的 `node1`，下一层回溯时抛出 TypeError。 | 沿入边的源节点回溯并计算右对齐层级。 |
 | `sankey-zero-flow-geometry` | 所有链路值为 0 时，纵向缩放因子失效，节点几何出现非有限值。 | 节点坐标保持有限，零流量链路宽度为 0。 |
 | `sankey-unlinked-nodes-geometry` | 图中只有无链路节点时，横向布局按零层级差计算比例，产生非有限的横坐标。 | 将节点布局到一列并生成有限坐标。 |
-| `sankey-missing-link-endpoint` | 只要一条链路指向未声明节点，`setOption` 读取该节点的 ID 时抛出 TypeError，其他有效链路也无法建立。 | 跳过无效链路，保留有效链路和节点。 |
 | `sankey-hover-cursor-last-item` | 鼠标命中不可选节点时，最后遍历的可选链路覆盖命中结果，光标仍为 `pointer`。 | 根据实际命中元素的可选状态决定光标。 |
 | `treemap-series-option-type` | 矩形树图注册并处理了 `type: 'treemap'`，但 `setOption` 接收的公开系列联合类型缺少该类型。 | TypeScript 允许传入合法的矩形树图系列。 |
 | `treemap-zero-total-percentage` | 矩形树图总值为 0 时，零值叶节点的提示百分比返回 `NaN`。 | 提示百分比为 0。 |
-| `gauge-zero-span-angle` | 仪表盘的最小值、最大值和当前值都为 10 时，进度角度为非有限值。 | 绘制使用有限角度。 |
 | `wordcloud-tooltip-duplicate` | 悬停单个词语时，一次提示回调收到了两组相同词语的数据。 | 每个命中的词语产生一条提示数据。 |
 | `swim-lane-series-option-type` | 泳道图运行时接受含时间、泳道标签和状态的三项数据，但 `setOption` 的公开系列类型不接受该数据格式。 | 类型定义接受运行时支持的泳道图配置。 |
 | `pie-zero-total-percentage` | 饼图所有扇区值为 0 时，直接构建提示数据会让各扇区的百分比返回 `NaN`。 | 各扇区的百分比为 0。 |

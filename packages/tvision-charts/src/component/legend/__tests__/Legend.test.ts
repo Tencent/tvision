@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import { createCanvasContext, mockChartTextHeight } from '../../../../tests/support/chartHarness';
 import EventHandler from '../../../event/EventHandler';
 import { OptionManager } from '../../../option/optionManager';
@@ -57,13 +57,40 @@ describe('图例排布与分页交互', () => {
     expect(context.fillText).not.toHaveBeenCalled();
   });
 
-  test.fails('[legend-right-alignment-hit] 右对齐换行后，指针仍能命中对应图例', () => {
-    const { items, legend } = setup(['读取', '写入', '查询'], 100);
-    legend.setAlign('right');
-    legend.addLegends(items);
-    expect(new Set(items.map(item => item.y)).size).toBeGreaterThan(1);
-    const { x, y, width, height } = items[0].getRect();
-    expect(legend.getLegendItemByPos(x + width / 2, y + height / 2)).toBe(items[0]);
+  describe('[legend-right-alignment-hit] 右对齐换行后，指针仍能命中对应图例', () => {
+    let verifyDefect: () => void;
+    let verifyNormal: () => void;
+
+    beforeEach(() => {
+      const { items, legend } = setup(['读取', '写入', '查询'], 100);
+      legend.setAlign('right');
+      legend.addLegends(items);
+      expect(new Set(items.map((item) => item.y)).size).toBeGreaterThan(1);
+      const { x, y, width, height } = items[0].getRect();
+      let failure: unknown;
+      let picked: ReturnType<typeof legend.getLegendItemByPos>;
+      try {
+        picked = legend.getLegendItemByPos(x + width / 2, y + height / 2);
+      } catch (error) {
+        failure = error;
+      }
+      verifyNormal = () => {
+        expect(failure).toBeInstanceOf(TypeError);
+        expect(failure).toHaveProperty('message', 'this.legendLines.forEach is not a function');
+      };
+      verifyDefect = () => {
+        expect(failure).toBeUndefined();
+        expect(picked).toBe(items[0]);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      verifyNormal();
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 
   test('分页按钮滚动到下一页，返回后恢复图例命中和点击坐标', () => {

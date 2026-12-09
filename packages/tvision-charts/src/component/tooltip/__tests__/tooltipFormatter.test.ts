@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, beforeEach } from 'vitest';
 import {
   getDefaultLightTooltipFormatter,
   getDefaultTooltipMarker,
@@ -31,10 +31,25 @@ describe('Tooltip 格式化', () => {
     expect(getDefaultTooltipMarker({ seriesType: 'line', color: 'red; blue' })).toBe('');
   });
 
-  test.fails('[tooltip-formatter-mutates-row] 同一批数据重复格式化时保留行和值', () => {
-    const data = { list: [['延迟', '12ms']] };
-    const first = getDefaultLightTooltipFormatter(data);
-    expect(first).toContain('12ms');
-    expect(getDefaultLightTooltipFormatter(data)).toBe(first);
+  describe('[tooltip-formatter-mutates-row] 同一批数据重复格式化时保留行和值', () => {
+    let verifyDefect: () => void;
+
+    beforeEach(() => {
+      const data = { list: [['延迟', '12ms']] };
+      const first = getDefaultLightTooltipFormatter(data);
+      expect(first).toContain('12ms');
+      const observed = getDefaultLightTooltipFormatter(data);
+      verifyDefect = () => {
+        expect(observed).toBe(first);
+      };
+    });
+
+    test('场景准备与正常行为', () => {
+      expect(verifyDefect).toThrowError(expect.objectContaining({ name: 'AssertionError' }));
+    });
+
+    test.fails('目标缺陷断言', () => {
+      verifyDefect();
+    });
   });
 });
