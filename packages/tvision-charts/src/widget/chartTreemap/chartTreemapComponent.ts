@@ -11,7 +11,7 @@ import BasicConvertor from '../../interface/basicConvertor';
 import ChartTreemapGroup from './chartTreemapGroup';
 import { OptionManager } from '../../option/optionManager';
 import Pipeline from '../../interface/pipeline';
-import { getColorByIndex } from '../../../src/utils/colorUtil';
+import { getColorByIndex } from '../../utils/colorUtil';
 import { ChartCore } from '../../chart-core';
 
 /**
