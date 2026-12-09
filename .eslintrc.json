@@ -6,7 +6,6 @@
     "dist/",
     "webpack/",
     "scripts/",
-    "tests/",
     "site/**/snapshot*",
     "site/legacy/",
     "site/**/dist",
@@ -29,13 +28,13 @@
       ],
       "excludedFiles": [
         "packages/*/src/**/*.{js,jsx,ts,tsx}",
-        "site/**/*"
+        "site/**/*",
+        "packages/*/tests/**/*.ts"
       ],
       "extends": "eslint-config-tencent",
       "env": {
         "browser": true,
-        "node": true,
-        "jest": true
+        "node": true
       },
       "parserOptions": {
         "ecmaVersion": 2019,
@@ -106,8 +105,29 @@
     },
     {
       "files": [
+        "packages/*/src/**/__tests__/**/*.ts",
+        "packages/*/tests/**/*.ts",
+        "site/src/**/__tests__/**/*.ts",
+        "site/tests/**/*.ts"
+      ],
+      "parser": "@typescript-eslint/parser",
+      "env": {
+        "browser": true,
+        "node": true,
+        "es2021": true
+      },
+      "rules": {
+        "no-debugger": "error",
+        "no-dupe-else-if": "error",
+        "no-unreachable": "error",
+        "valid-typeof": "error"
+      }
+    },
+    {
+      "files": [
         "site/**/*"
       ],
+      "excludedFiles": ["site/src/**/__tests__/**/*.ts", "site/tests/**/*.ts"],
       "env": {
         "browser": true,
         "es2021": true
