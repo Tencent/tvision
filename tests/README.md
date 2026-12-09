@@ -45,3 +45,9 @@ CI 运行测试 lint、类型检查，并用 Istanbul 统计 `packages/tvision-c
 - 共享夹具只保留断言需要的数据。地图边界夹具保存历史 GeoJSON 的四个极值点，适用于投影和外接矩形测试。
 - 已确认的运行时缺陷按标识建立独立 `describe`，准备、绘制和结果读取放在 `beforeEach`，并配一个普通测试验证正常行为；`test.fails` 只执行目标断言。Vitest 会将钩子异常也算作预期失败，因此不可只移动准备步骤而省略普通测试。普通测试检查目标只产生断言差异；已知崩溃则明确检查异常类型和消息，避免其他错误被吞掉。修复后去掉 `.fails`，将目标断言改为普通测试，并更新[已知缺陷清单](known-component-defects.md)。
 - 接口约定未明确的场景记入[待确认行为](pending-component-behaviors.md)，测试中用 `test.todo` 保留入口；不得仅为了 CI 通过就标成已确认缺陷。
+
+## 基础迁移与断言修复
+
+已同步 PR34 的测试隔离修复：OptionManager 每个用例创建新实例，清空配置后的读取用例保留 `destroy()` 准备步骤，主题和默认色显式初始化；测试 tsconfig 继承根配置的 `rootDir`。
+
+PR35 已将 `expectContext` 的 Canvas 属性比较改为 `.toBe(expected)`，将 `removeEventListenerWrapper` 空对象场景的恒真断言改为对真实调用的 `.not.toThrow()`。前者验证实际属性值，后者执行被测函数并检查异常。

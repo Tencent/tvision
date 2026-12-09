@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { OptionManager } from '../optionManager';
 
 describe('OptionManager', () => {
-  const optionManager = new OptionManager();
+  let optionManager: OptionManager;
 
   beforeEach(() => {
+    optionManager = new OptionManager();
     optionManager.destroy();
   });
 
@@ -37,6 +38,7 @@ describe('OptionManager', () => {
     expect(OptionManager.isCategory({ type: 'value' })).toBeFalsy();
   });
   test('theme', () => {
+    optionManager.setOption({});
     expect(optionManager.getTheme()).toEqual('default');
     optionManager.setTheme('dark');
     expect(optionManager.getTheme()).toEqual('dark');
@@ -162,6 +164,7 @@ describe('OptionManager', () => {
     expect(optionManager.getValuesArray()[0].length).toEqual(3);
   });
   test('color', () => {
+    optionManager.setOption({});
     expect(optionManager.getColorByIndex(0)).toEqual('#0052D9');
     expect(optionManager.getPieColorByIndex(0)).toEqual('#0052D9');
     optionManager.setOption({ color: ['red'] });

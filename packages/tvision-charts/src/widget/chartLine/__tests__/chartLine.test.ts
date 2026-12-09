@@ -487,7 +487,9 @@ describe('折线图标线、缩放与悬停', () => {
     const reset = chart.dataContainer.getAttachments().find((item): item is BtnNode => item instanceof BtnNode);
     expect(reset.isVisible()).toBe(true);
     const { x, y, width, height } = reset.getRect();
-    chart.handleMouseClickListener({ offsetX: x + width / 2, offsetY: y + height / 2 });
+    chart.handleMouseClickListener({
+      offsetX: x + width / 2, offsetY: y + height / 2, stopPropagation: vi.fn(),
+    });
     flushChartZoom(chart);
 
     expect(reset.isVisible()).toBe(false);
