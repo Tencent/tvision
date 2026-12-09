@@ -1,10 +1,10 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import ChartScatter, {
   DEFAULT_SYMBOL_SIZE,
   parseScatterData,
   parseScatterItem,
 } from "../chartScatter";
-import { Matrix } from "../../../utils/matrixUtil";
+import { Matrix, getTranslateMatrix } from "../../../utils/matrixUtil";
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 
@@ -242,5 +242,52 @@ describe("ChartScatter 静态注册信息", () => {
 
   test("customs 把横轴默认类型翻转为 value", () => {
     expect(ChartScatter.customs.xAxis.type).toBe("value");
+  });
+});
+
+describe('ChartScatter 数据更新与渲染', () => {
+  test('替换数据后按当前变换重新计算点和范围', () => {
+    const scatter = createScatterWithPoints([[10, 20]]);
+    expect(scatter.isNeedCalculate()).toBe(false);
+    scatter.setValues([[2, 3], null, [-2, -3]]);
+    expect(scatter.isNeedCalculate()).toBe(true);
+    expect(scatter.getValues()).toHaveLength(3);
+    scatter.setIndexRange(0, 0);
+    scatter.setMatrix(getTranslateMatrix(20, 30), true);
+    scatter.calculatePointInfo();
+
+    expect(scatter.isNeedCalculate()).toBe(false);
+    expect(scatter.getPointInfoList().map((point) => point.getPoint())).toEqual([
+      { x: 22, y: 33 }, null, { x: 18, y: 27 },
+    ]);
+    expect(scatter.getXValueRange()).toEqual({ min: -2, max: 2, validate: true });
+  });
+
+  test('绘制忽略无效点，保留样式中的零透明度和原画布状态', () => {
+    const scatter = createScatter({
+      data: [null, [10, 12]],
+      symbolSize: 8,
+      itemStyle: { color: 'red', borderColor: 'blue', borderWidth: '2', opacity: 0 },
+    });
+    scatter.calculatePointInfo();
+    const ctx = {
+      globalAlpha: 0.8,
+      save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
+      closePath: vi.fn(), arc: vi.fn(), stroke: vi.fn(), fill: vi.fn(),
+    };
+    ctx.fill.mockImplementation(() => {
+      expect(ctx).toMatchObject({ globalAlpha: 0, fillStyle: 'red' });
+    });
+
+    scatter.draw(ctx as unknown as CanvasRenderingContext2D);
+
+    expect(ctx.arc).toHaveBeenCalledExactlyOnceWith(10, 12, 4, 0, 2 * Math.PI);
+    expect(ctx.fill).toHaveBeenCalledOnce();
+    expect(ctx.stroke).toHaveBeenCalledOnce();
+    expect(ctx).toMatchObject({ strokeStyle: 'blue', lineWidth: 2, globalAlpha: 0.8 });
+
+    scatter.setVisible(false);
+    scatter.draw(ctx as unknown as CanvasRenderingContext2D);
+    expect(ctx.arc).toHaveBeenCalledOnce();
   });
 });
