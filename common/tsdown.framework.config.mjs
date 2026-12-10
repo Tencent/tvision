@@ -97,6 +97,9 @@ export default function getFrameworkConfig(framework, packageName) {
         dtsOnly: true,
         generator: 'tsc',
         resolver: 'tsc',
+        tsc: {
+          parallel: true,
+        },
         tsconfig: './tsconfig.build.json',
       },
     },

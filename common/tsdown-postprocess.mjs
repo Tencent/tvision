@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { transform } from '@swc/core';
-import { minify } from 'terser';
+import { transform as swcTransform } from '@swc/core';
+import { transform as esbuildTransform } from 'esbuild';
 
 async function minifyBundle(format, file) {
   const code = await readFile(file, 'utf8');
@@ -14,10 +14,8 @@ async function minifyBundle(format, file) {
   }
 
   const filename = path.basename(file);
-  const transformed = await transform(code, {
+  const transformed = await swcTransform(code, {
     filename,
-    sourceMaps: Boolean(sourceMap),
-    inputSourceMap: sourceMap,
     module: format === 'esm' ? { type: 'es6' } : undefined,
     jsc: {
       target: 'es5',
@@ -26,27 +24,13 @@ async function minifyBundle(format, file) {
       },
     },
   });
-  const result = await minify({ [filename]: transformed.code }, {
-    ecma: 5,
-    module: format === 'esm',
-    compress: true,
-    mangle: true,
-    format: {
-      ecma: 5,
-      comments: false,
-    },
-    sourceMap: transformed.map
-      ? {
-        content: transformed.map,
-        filename,
-        url: `${filename}.map`,
-      }
-      : false,
+  const result = await esbuildTransform(transformed.code, {
+    minify: true,
+    target: 'es5',
+    legalComments: 'none',
+    sourcefile: filename,
+    sourcemap: Boolean(sourceMap),
   });
-
-  if (!result.code) {
-    throw new Error(`Terser did not produce output for ${file}`);
-  }
 
   await writeFile(file, result.code);
   if (result.map) {
@@ -55,7 +39,7 @@ async function minifyBundle(format, file) {
 }
 
 /**
- * 等所有 tsdown 配置构建完成后，再统一做 SWC 降级和 Terser 压缩。
+ * 等所有 tsdown 配置构建完成后，再统一做 SWC 降级和 esbuild 压缩。
  * 这样各包 build 脚本只需要执行 tsdown。
  */
 export function addPostprocess(configs, bundles) {

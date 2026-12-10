@@ -115,12 +115,15 @@ const configs = [
       dtsOnly: true,
       generator: 'tsc',
       resolver: 'tsc',
+      tsc: {
+        parallel: true,
+      },
       tsconfig: 'tsconfig.json',
     },
   },
   {
     ...sharedConfig,
-    entry: 'src/export/**/*.ts',
+    entry: ['src/export/**/*.ts', '!src/export/index.ts'],
     root: 'src',
     outDir: 'dist/types',
     plugins: [stripDagreReference],
@@ -128,7 +131,10 @@ const configs = [
       dtsOnly: true,
       generator: 'tsc',
       resolver: 'tsc',
-      tsconfig: 'tsconfig.json',
+      tsc: {
+        parallel: true,
+      },
+      tsconfig: 'tsconfig.export.json',
     },
   },
 ];
