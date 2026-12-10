@@ -28,9 +28,6 @@ export default function getFrameworkConfig(framework, packageName) {
     fixedExtension: false,
     outExtensions: () => ({ js: '.js', dts: '.d.ts' }),
     dts: false,
-    alias: {
-      'tvision-charts': coreEntry,
-    },
     plugins: [
       babel({
         presets,
@@ -47,8 +44,10 @@ export default function getFrameworkConfig(framework, packageName) {
     ],
     deps: {
       onlyBundle: false,
-      neverBundle: [new RegExp(`^${framework}(?:/|$)`)],
-      alwaysBundle: ['tvision-charts'],
+      neverBundle: [
+        new RegExp(`^${framework}(?:/|$)`),
+        /^tvision-charts(?:\/|$)/,
+      ],
     },
     inputOptions: {
       platform: 'browser',
@@ -60,6 +59,9 @@ export default function getFrameworkConfig(framework, packageName) {
     format: 'umd',
     outDir: 'dist',
     globalName: 'TvisionCharts',
+    alias: {
+      'tvision-charts': coreEntry,
+    },
     deps: {
       onlyBundle: false,
       neverBundle: [new RegExp(`^${framework}(?:/|$)`)],
