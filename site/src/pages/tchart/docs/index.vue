@@ -28,9 +28,6 @@ let {
 tchartOption = tchartOption.filter(item => !item.redirect)
 tchartApi = tchartApi.filter(item => !item.redirect)
 
-const optionSelectData = tchartOption.map(v => ({ label: v.title, value: v.path }))
-const apiSelectData = tchartApi.map(v => ({ label: v.title, value: v.path }))
-
 export default {
   mixins: [pageLoadMixin],
   computed: {
@@ -40,11 +37,6 @@ export default {
     asideList () {
       if (this.$route.path.includes('/tchart/docs/api')) return tchartApi
       return tchartOption
-    },
-    selectOptions () {
-      return this.$route.path.includes('/tchart/docs/api')
-        ? apiSelectData
-        : optionSelectData
     }
   },
   watch: {

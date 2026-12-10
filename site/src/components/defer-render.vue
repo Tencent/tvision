@@ -13,7 +13,10 @@
 
 <script>
 export default {
-  props: ['auto'],
+  props: {
+    auto: null,
+    rootMargin: { type: String, default: '0px' }
+  },
 
   data () {
     return {
@@ -34,7 +37,7 @@ export default {
           return
         }
         this.show()
-      })
+      }, { rootMargin: this.rootMargin })
       this.intersectionObserver.observe(box)
     }
     if (this.auto && window.requestIdleCallback) {

@@ -15,15 +15,8 @@ const { docs: designDocs } = JSON.parse(JSON.stringify(siteConfig.design).replac
 export default {
   mixins: [pageLoadMixin],
 
-  computed: {
-    asideList () {
-      if (this.$route.path.includes('/design')) return designDocs
-      return designDocs
-    }
-  },
-
   mounted () {
-    this.$refs.tdDocAside.routerList = this.asideList
+    this.$refs.tdDocAside.routerList = designDocs
     this.$refs.tdDocAside.onchange = ({ detail }) => {
       if (this.$route.path === detail) return
       this.$router.push(detail)

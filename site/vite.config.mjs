@@ -30,10 +30,8 @@ export default ({ command }) => {
 
   return defineConfig({
     base: '/',
-    assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.mov'],
     define: {
-      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
-      __LEGACY_BASE__: JSON.stringify(process.env.LEGACY_BASE)
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false
     },
     resolve: {
       dedupe: ['vue', 'react', 'react-dom'],
@@ -57,7 +55,6 @@ export default ({ command }) => {
       rollupOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),
-          contributor: path.resolve(siteDir, 'contributor.html'),
           ...(includeLegacy && {
             legacyReact: path.resolve(siteDir, 'legacy/react/index.html'),
             legacyVue: path.resolve(siteDir, 'legacy/vue/index.html'),
@@ -80,7 +77,7 @@ export default ({ command }) => {
         include: /(\.md|\.vue)$/,
         template: {
           compilerOptions: {
-            isCustomElement: tag => tag.startsWith('td-') || (tag.startsWith('tvision-') && !['tvision-footer', 'tvision-charts'].includes(tag))
+            isCustomElement: tag => tag.startsWith('td-') || (tag.startsWith('tvision-') && tag !== 'tvision-charts')
           }
         }
       }),

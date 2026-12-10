@@ -209,51 +209,6 @@ export default {
           rightTxt: '#181818',
           alpha: 90
         }
-      ],
-
-      listNeutralRight: [
-        {
-          color: 'White',
-          icon: '',
-          column: [
-            {
-              roundBg: 'rgba(0, 0, 0, 0.9)',
-              font: 'Font Gy1',
-              fontColor: '#000000 90%',
-              text: 'Text',
-              size: 'AAA 17.5'
-            },
-            { roundBg: 'rgba(0, 0, 0, 0.6)', font: 'Font Gy2', fontColor: '#000000 60%', text: 'Text', size: 'AA 5.7' }
-          ]
-        },
-        {
-          color: 'Gray1',
-          icon: '',
-          column: [
-            {
-              roundBg: 'rgba(0, 0, 0, 0.9)',
-              font: 'Font Gy1',
-              fontColor: '#000000 90%',
-              text: 'Text',
-              size: 'AAA 15.8'
-            },
-            { roundBg: 'rgba(0, 0, 0, 0.6)', font: 'Font Gy2', fontColor: '#000000 60%', text: 'Text', size: 'AA 5.1' }
-          ]
-        },
-        {
-          color: 'Gray2',
-          icon: '',
-          column: [
-            {
-              roundBg: 'rgba(0, 0, 0, 0.9)',
-              font: 'Font Gy1',
-              fontColor: '#000000 90%',
-              text: 'Text',
-              size: 'AAA 15.1'
-            },
-            { roundBg: 'rgba(0, 0, 0, 0.6)', font: 'Font Gy2', fontColor: '#000000 60%', text: 'Text', size: 'AA 4.9' }
-          ]
-        }
       ]
     }
   }

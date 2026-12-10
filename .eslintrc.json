@@ -133,7 +133,7 @@
         "es2021": true
       },
       "extends": [
-        "plugin:vue/essential",
+        "plugin:vue/vue3-essential",
         "standard"
       ],
       "parserOptions": {
@@ -154,7 +154,17 @@
           "error",
           2
         ],
-        "vue/multi-word-component-names": 0
+        "no-use-before-define": "off",
+        "@typescript-eslint/no-use-before-define": [
+          "error",
+          {
+            "functions": false,
+            "classes": false,
+            "variables": false
+          }
+        ],
+        "vue/multi-word-component-names": 0,
+        "vue/no-deprecated-slot-attribute": "off"
       }
     }
   ]

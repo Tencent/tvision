@@ -62,11 +62,9 @@ function generateComponentSfc (options, mdSegment) {
 
         <div v-show="tab === 'demo'">
           <div name="DEMO">${mdSegment.demoMd}</div>
-          <td-contributors
-            platform="web"
-            framework="vue"
-            component-name="${mdSegment.componentName}"
-          ></td-contributors>
+          <tvision-contributors
+            :componentName.prop="'${mdSegment.componentName}'"
+          ></tvision-contributors>
         </div>
         <div v-show="tab === 'design'" name="DESIGN">${mdSegment.designMd}</div>
         <div style="margin-top: 48px;">
@@ -225,25 +223,21 @@ function generateDocSfc (options, mdSegment) {
   return sfc
 }
 
-function demoScript ({ demoDefsStr, demoCodeEntries }) {
-  if (!demoDefsStr) return "import Prismjs from 'prismjs';"
+function demoScript ({ hasDemos }) {
+  if (!hasDemos) return "import Prismjs from 'prismjs';"
   return `
-    import { defineAsyncComponent } from 'vue';
     import { getDemo } from '@/demos/registry';
-    ${demoDefsStr}
     import ChartDocDemo from '@/components/chart-doc-demo.vue';
     import Prismjs from 'prismjs';
-
-    const demoSources = { ${demoCodeEntries} };
   `
 }
 
-function demoBindings ({ demoInstallStr }) {
-  if (!demoInstallStr) return ''
+function demoBindings ({ hasDemos }) {
+  if (!hasDemos) return ''
   return `
-    components: { ChartDocDemo, ${demoInstallStr} },
+    components: { ChartDocDemo },
     setup() {
-      return { demoSources };
+      return { getDemo };
     },
   `
 }

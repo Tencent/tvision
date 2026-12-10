@@ -2,11 +2,10 @@
 import { createApp, defineAsyncComponent } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import {
-  Button, Col, ColorPicker, Divider, Drawer, Form, FormItem, Icon, InputNumber,
-  MessagePlugin, Popup, RadioButton, RadioGroup, Row, Slider, Switch, Tooltip,
+  Button, ColorPicker, Form, FormItem, Icon, InputNumber, MessagePlugin,
+  RadioButton, RadioGroup, Slider, Switch, Tooltip,
 } from 'tdesign-vue-next';
 import routes from './routes';
-// import routes from './old-routes';
 import App from './App.vue';
 import '@/style/index.less';
 
@@ -14,21 +13,21 @@ import 'tdesign-vue-next/es/style/index.css';
 
 // import site webcomponents
 import '@tdesign/site-components/lib/site.es.js';
-import TVisionFooter from './tvision-site-components/footer';
-import './tvision-site-components/td-logo';
-import './tvision-site-components/td-header';
-import './tvision-site-components/td-header/td-collapse-menu';
+import './components/td-footer';
+import './components/td-contributors';
+import './components/td-logo';
+import './components/td-header';
+import './components/td-header/td-collapse-menu';
 import '@tdesign/site-components/lib/styles/style.css';
 import '@tdesign/site-components/lib/styles/prism-theme.less';
 import '@tdesign/site-components/lib/styles/prism-theme-dark.less';
-import './style/style.css'; // override some td style
+import './style/style.css';
 
 const app = createApp(App);
-app.component('tvision-footer', TVisionFooter);
 app.component('TvisionCharts', defineAsyncComponent(() => import('tvision-charts-vue-next')));
 [
-  Button, Col, ColorPicker, Divider, Drawer, Form, FormItem, Icon, InputNumber,
-  Popup, RadioButton, RadioGroup, Row, Slider, Switch, Tooltip,
+  Button, ColorPicker, Form, FormItem, Icon, InputNumber,
+  RadioButton, RadioGroup, Slider, Switch, Tooltip,
 ].forEach(component => app.use(component));
 app.config.globalProperties.$message = MessagePlugin;
 const router = createRouter({
@@ -54,7 +53,6 @@ router.beforeEach((to, from) => {
 
 router.afterEach(() => {
   window.NProgress && NProgress.done?.();
-  document.querySelector('td-stats')?.track?.();
 });
 
 app.mount('#app');

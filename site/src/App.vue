@@ -7,8 +7,8 @@
 
 <script>
 import { onBeforeUnmount, provide, ref } from 'vue'
-import { watchHtmlMode } from './tvision-site-components/utils'
-import { addMeta } from './utils/meta'
+import { watchHtmlMode } from './components/utils'
+
 export default {
   setup () {
     const saved = localStorage.getItem('--tdesign-theme')
@@ -25,7 +25,7 @@ export default {
   computed: {
     headerStyle () {
       const { name } = this.$route
-      const fixedHeaderList = ['home', 'source', 'trade', 'ai', 'result', 'tcolor']
+      const fixedHeaderList = ['home', 'source']
       if (fixedHeaderList.includes(name)) {
         return {
           position: 'fixed',
@@ -46,13 +46,7 @@ export default {
     $route: {
       immediate: true,
       handler (route) {
-        if (route.meta) {
-          document.title = route.meta.documentTitle || 'TVision'
-          if (route.meta?.noIndex) {
-            // debugger
-            addMeta('robots', 'noindex')
-          }
-        }
+        document.title = route.meta.documentTitle || 'TVision'
       }
     }
   }
