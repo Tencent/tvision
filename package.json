@@ -10,7 +10,7 @@
     "version:async": "node scripts/release/version-release.mjs",
     "version:check": "node scripts/release/version-check.mjs",
     "test": "vitest",
-    "build": "pnpm -r --filter \"./packages/*\" --workspace-concurrency=1 run build",
+    "build": "pnpm -r --filter \"./packages/*\" run build",
     "check": "pnpm test --run && pnpm build:site",
     "dev:site": "pnpm -C site dev",
     "build:site": "pnpm -C site build",
