@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm dev:site
 ```
 
-开发站点通过 Vite alias 直接使用 workspace 中的图表包源码，无需先运行 `pnpm build`；站点和 Demo 源码支持 Vite 热更新。需要检查图表包产物时，再单独运行 `pnpm build`。构建站点时仍会先构建 workspace 图表包。
+开发和构建站点都通过 Vite alias 直接使用 workspace 中的图表包源码，无需先运行 `pnpm build`。站点和 Demo 源码支持 Vite 热更新；需要检查图表包产物时，再单独运行 `pnpm build`。
 
 预览和正式站点通过 `SITE_MODE` 选择站点内容，共用 `pnpm build:site`、同一份 Vite 配置和默认生产模式。两种构建都输出到 `site/_site/`。
 
@@ -54,7 +54,7 @@ pnpm test --runTestsByPath tests/ut/site/chartNavigation.test.ts
 SITE_INCLUDE_LEGACY=1 pnpm build:site
 ```
 
-- `site/legacy/static/` 存放原生 HTML、UMD 验证页和相对路径资源。开启归档时，静态文件原样复制到产物的 `legacy/`，并使用 workspace 构建的 UMD 文件。
+- `site/legacy/static/` 存放原生 HTML、UMD 验证页和相对路径资源。开启归档时，静态文件原样复制到产物的 `legacy/`，并使用 workspace 构建的 UMD 文件；首次打包归档前先运行 `pnpm build`。
 - `site/legacy/{react,vue,component}/index.html` 是 Vite 入口，对应源码位于 `site/legacy/src/`。开发和归档构建使用相同的 `/legacy/…` 地址。
 - 通用组件的单个示例可通过 `/legacy/component/index.html?example=basicLine/Basic` 访问。原 Markdown 片段也可在历史示例页打开。
 - 各包的 `pnpm dev` 转发到站点，并打开该包对应的入口。

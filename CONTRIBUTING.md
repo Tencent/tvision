@@ -73,20 +73,20 @@ pnpm dev:site
 根据修改范围，运行相应的检查，并在提交说明中写明验证结果：
 
 ```bash
+# 构建各图表包产物
+pnpm build
+
+# 构建站点
+pnpm build:site
+
 # 运行所有已配置的测试
 pnpm test --run
 
-# 构建所有图表包与站点
-pnpm build:site
-
-# 一次运行测试和全部构建
+# 运行测试并构建站点
 pnpm check
 
 # 启动站点（无需预先构建图表包）
 pnpm dev:site
-
-# 构建站点及其依赖
-pnpm build:site
 ```
 
 `pnpm test` 运行各子项目的 Vitest 测试并在本地交互终端中监听变化，`pnpm test --run` 单次运行后退出。各项目的测试目录、Node.js 要求和覆盖率命令见下方[测试规范](#测试)。
