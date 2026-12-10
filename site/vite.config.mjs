@@ -46,7 +46,7 @@ export default ({ command }) => {
         '@docs': resolvePath('./src/docs'),
         '@consts': resolvePath('./src/consts'),
         '@components': resolvePath('./src/components'),
-        '@tvision': resolvePath('./tvision-document'),
+        '@tvision': resolvePath('./docs'),
         '@tchart-demo': resolvePath('./src/pages/tchart/examples')
       }
     },
