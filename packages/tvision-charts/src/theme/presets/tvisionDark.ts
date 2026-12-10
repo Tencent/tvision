@@ -15,6 +15,7 @@ import {
   CHART_FONT_FAMILY,
   LABEL_BORDER_COLOR,
   LABEL_COLOR,
+  MARKLINE_LABEL_COLOR,
   LABEL_FONT_SIZE,
   LABEL_LINEHEIGHT,
   LEGEND_COLOR,
@@ -241,6 +242,11 @@ export const tvisionDarkTheme = {
     // 颜色板
     color: getDefaultColors(),
     tooltip: getDefaultTooltip(),
+    markLine: {
+      bubble: {
+        fontColor: MARKLINE_LABEL_COLOR,
+      },
+    },
     // x轴配置
     xAxis: getDefaultAxis(true),
     // y轴配置

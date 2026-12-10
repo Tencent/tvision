@@ -3,7 +3,7 @@
  * 用户配置了才会合并
  */
 
-import { MARKLINE_COLOR, MARKLINE_WIDTH } from 'tvision-token';
+import { MARKLINE_COLOR, MARKLINE_LABEL_COLOR, MARKLINE_WIDTH } from 'tvision-token';
 import { DataZoomOption } from '../export/datazoom';
 import { MarkLineOption } from '../export/mark-line';
 import { ToolboxOption } from '../export/toolbox';
@@ -17,7 +17,10 @@ export interface ExtraOption {
   // visualMap: VisualMapOption;
 }
 
-export const getDefaultMarkLine = (): MarkLineOption => ({
+export const getDefaultMarkLine = (): MarkLineOption & { bubble: { fontColor: string } } => ({
+  bubble: {
+    fontColor: MARKLINE_LABEL_COLOR,
+  },
   lineStyle: {
     normal: {
       color: MARKLINE_COLOR,
