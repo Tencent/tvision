@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "pnpm -w dev:site --open /legacy/vue/index.html",
-    "build": "pnpm run typecheck && rimraf ./dist && rollup -c scripts/rollup.config.js --environment NODE_ENV:production && tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
+    "build": "pnpm run typecheck && tsdown --config ./tsdown.config.mjs",
     "typecheck": "vue-tsc -p ./tsconfig.build.json --noEmit",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
