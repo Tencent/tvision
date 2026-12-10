@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm dev:site
 ```
 
-开发和构建站点都会先调用仓库的 `pnpm build`，按 workspace 依赖顺序生成图表包产物。站点和 Demo 源码支持 Vite 热更新。修改图表包源码后，在另一个终端运行 `pnpm build` 并刷新页面。
+开发站点通过 Vite alias 直接使用 workspace 中的图表包源码，无需先运行 `pnpm build`；站点和 Demo 源码支持 Vite 热更新。需要检查图表包产物时，再单独运行 `pnpm build`。构建站点时仍会先构建 workspace 图表包。
 
 预览和正式站点通过 `SITE_MODE` 选择站点内容，共用 `pnpm build:site`、同一份 Vite 配置和默认生产模式。两种构建都输出到 `site/_site/`。
 

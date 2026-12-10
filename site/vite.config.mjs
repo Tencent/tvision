@@ -7,9 +7,15 @@ import legacyDemos from './plugin-legacy-demos.mjs'
 import tdocPlugin from './plugin-tdoc/index.js'
 import demoCatalog from './plugin-tdoc/demo-catalog.js'
 
-const reactDemo = /\/(?:src\/demos\/.*\/react\.jsx|legacy\/src\/.*\.[jt]sx)$/
+const reactSourcePatterns = [
+  /\/src\/demos\/.*\/react\.jsx$/,
+  /\/legacy\/src\/.*\.[jt]sx$/,
+  /\/packages\/tvision-charts-(?:react|component)\/src\/.*\.[jt]sx$/
+]
+const isReactSource = id => reactSourcePatterns.some(pattern => pattern.test(id))
 
 const siteDir = fileURLToPath(new URL('.', import.meta.url))
+const resolvePath = relativePath => path.resolve(siteDir, relativePath)
 
 // https://vitejs.dev/config/
 export default ({ command }) => {
@@ -32,16 +38,19 @@ export default ({ command }) => {
     resolve: {
       dedupe: ['vue', 'react', 'react-dom'],
       extensions: ['.js', '.ts', '.mjs', '.vue', '.jsx', '.tsx'],
-      alias: [
-        // Use the local core without changing published package manifests.
-        { find: /^tvision-charts$/, replacement: path.resolve(siteDir, '../packages/tvision-charts/dist/esm/index.js') },
-        { find: '@', replacement: path.resolve(siteDir, './src') },
-        { find: '@docs', replacement: path.resolve(siteDir, './src/docs') },
-        { find: '@consts', replacement: path.resolve(siteDir, './src/consts') },
-        { find: '@components', replacement: path.resolve(siteDir, './src/components') },
-        { find: '@tvision', replacement: path.resolve(siteDir, './tvision-document') },
-        { find: '@tchart-demo', replacement: path.resolve(siteDir, './src/pages/tchart/examples') }
-      ]
+      alias: {
+        'tvision-charts/dist/types/export': resolvePath('../packages/tvision-charts/src/export'),
+        'tvision-charts': resolvePath('../packages/tvision-charts/src'),
+        'tvision-charts-component': resolvePath('../packages/tvision-charts-component/src'),
+        'tvision-charts-react': resolvePath('../packages/tvision-charts-react/src'),
+        'tvision-charts-vue-next': resolvePath('../packages/tvision-charts-vue-next/src'),
+        '@': resolvePath('./src'),
+        '@docs': resolvePath('./src/docs'),
+        '@consts': resolvePath('./src/consts'),
+        '@components': resolvePath('./src/components'),
+        '@tvision': resolvePath('./tvision-document'),
+        '@tchart-demo': resolvePath('./src/pages/tchart/examples')
+      }
     },
     build: {
       outDir: '_site',
@@ -79,11 +88,11 @@ export default ({ command }) => {
         name: 'tvision-react-demos',
         enforce: 'pre',
         transform (source, id) {
-          if (!reactDemo.test(id)) return
+          if (!isReactSource(id)) return
           return transformWithEsbuild(source, id, { loader: id.endsWith('.tsx') ? 'tsx' : 'jsx', jsx: 'transform' })
         }
       },
-      vueJsx({ exclude: reactDemo }),
+      vueJsx({ exclude: reactSourcePatterns }),
       legacyDemos(includeLegacy),
       demoCatalog(siteDir, includeUnlisted),
       tdocPlugin()
