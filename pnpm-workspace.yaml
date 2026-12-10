@@ -8,3 +8,5 @@ allowBuilds:
   core-js-pure: true
   ejs: true
   esbuild: true
+catalog:
+  '@swc/core': ^1.16.30

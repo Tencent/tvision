@@ -39,7 +39,7 @@ const stripDagreReference = {
 
 const sharedConfig = {
   minify: false,
-  sourcemap: true,
+  sourcemap: process.env.SOURCE_MAP === 'true',
   target: 'ie11',
   platform: 'browser',
   clean: false,
