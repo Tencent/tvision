@@ -76,16 +76,13 @@ chart.setOption({
 
 ```bash
 # 安装依赖
-pnpm install --frozen-lockfile
-
-# 构建图表包
-pnpm build
+pnpm install
 
 # 启动站点
 pnpm dev:site
 ```
 
-站点默认运行在 `http://localhost:10000`。完整开发说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+开发站点直接使用图表包源码，无需预先构建。站点默认运行在 `http://localhost:10000`。需要生成包产物时，再单独运行 `pnpm build`。完整开发说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 ## 文档与示例
 

@@ -28,15 +28,23 @@ pnpm install --frozen-lockfile
 
 如果从旧的 npm 安装环境迁移且遇到依赖布局问题，请先清理旧的 `node_modules`，再重新安装。不要随意修改锁文件；确需调整依赖时，请同步提交 `pnpm-lock.yaml`。
 
-### 2. 本地运行站点
+### 2. 按需构建图表包
+
+站点开发直接使用各图表包的源码，启动前无需构建。需要检查包产物时，在仓库根目录运行：
+
+```bash
+pnpm build
+```
+
+该命令按 `packages/*` 逐包构建，产出各自的 `dist`。
+
+### 3. 本地运行站点
 
 ```bash
 pnpm dev:site
 ```
 
-该命令会先构建图表包，再启动站点开发服务。完成后访问终端输出的本地地址，默认端口为 `10000`。修改图表包源码后，重新运行 `pnpm build` 并刷新页面。
-
-### 3. 查看或构建示例
+该命令直接启动站点开发服务。站点通过 Vite alias 加载本地源码，完成后访问终端输出的本地地址，默认端口为 `10000`。
 
 启动站点后，打开 `/tchart/demos` 按类别浏览图表示例，点击示例名称进入编辑器。示例源码位于 `site/src/demos/<分类>/<示例名>/`，原生、Vue 3 和 React 入口共用同目录的 `options.ts`。新增示例和在官网展示的方法见[图表示例说明](https://github.com/Tencent/tvision/blob/develop/site/README.md#%E5%9B%BE%E8%A1%A8%E7%A4%BA%E4%BE%8B)。
 
@@ -70,17 +78,20 @@ pnpm dev:site
 根据修改范围运行相应的检查：
 
 ```bash
-# 检查源码和测试代码
-pnpm lint
+# 构建各图表包产物
+pnpm build
 
-# 本地运行测试
-pnpm test
-
-# 构建所有图表包与站点
+# 构建站点
 pnpm build:site
 
-# 一次运行测试并构建站点及其依赖
+# 运行所有已配置的测试
+pnpm test --run
+
+# 运行测试并构建站点
 pnpm check
+
+# 启动站点（无需预先构建图表包）
+pnpm dev:site
 ```
 
 单次运行、按子项目运行和覆盖率命令见下方[测试](#测试)。
