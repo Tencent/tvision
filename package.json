@@ -31,6 +31,7 @@
     "@babel/preset-typescript": "7.21.4",
     "@commitlint/cli": "^15.0.0",
     "@commitlint/config-conventional": "^15.0.0",
+    "@jridgewell/remapping": "^2.3.5",
     "@rolldown/plugin-babel": "^0.3.2",
     "@swc/core": "catalog:",
     "@types/node": "^22.0.0",

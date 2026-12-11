@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { transform as swcTransform } from '@swc/core';
+import remapping from '@jridgewell/remapping';
 import { transform as esbuildTransform } from 'esbuild';
 
 async function minifyBundle(format, file) {
@@ -13,9 +14,10 @@ async function minifyBundle(format, file) {
     if (error.code !== 'ENOENT') throw error;
   }
 
-  const filename = path.basename(file);
   const transformed = await swcTransform(code, {
-    filename,
+    filename: file,
+    sourceMaps: Boolean(sourceMap),
+    inputSourceMap: sourceMap,
     module: format === 'esm' ? { type: 'es6' } : undefined,
     jsc: {
       target: 'es5',
@@ -24,22 +26,23 @@ async function minifyBundle(format, file) {
       },
     },
   });
-  const result = await esbuildTransform(transformed.code, {
+  const minified = await esbuildTransform(transformed.code, {
     minify: true,
     target: 'es5',
     legalComments: 'none',
-    sourcefile: filename,
-    sourcemap: Boolean(sourceMap),
+    sourcefile: path.basename(file),
+    sourcemap: Boolean(transformed.map),
   });
+  const sourceMapChain = [minified.map, transformed.map].filter(Boolean);
 
-  await writeFile(file, result.code);
-  if (result.map) {
-    await writeFile(`${file}.map`, result.map);
+  await writeFile(file, minified.code);
+  if (sourceMapChain.length) {
+    await writeFile(`${file}.map`, remapping(sourceMapChain, () => null).toString());
   }
 }
 
 /**
- * 等所有 tsdown 配置构建完成后，再统一做 SWC 降级和 esbuild 压缩。
+ * tsdown 构建后由 SWC 降级 ES5、esbuild 压缩，并合并 sourcemap。
  * 这样各包 build 脚本只需要执行 tsdown。
  */
 export function addPostprocess(configs, bundles) {
