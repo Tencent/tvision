@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { createReadStream, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, transformWithEsbuild } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -73,6 +74,22 @@ export default ({ command }) => {
       }
     },
     plugins: [
+      {
+        name: 'local-example-screenshots',
+        apply: 'serve',
+        configureServer (server) {
+          server.middlewares.use('/example-screenshots', (request, response, next) => {
+            const object = (request.url || '').split('?')[0].slice(1)
+            if (!/^[a-z0-9-]+\/(01-light|02-dark)\/[a-f0-9]{64}\.png$/.test(object)) return next()
+            const file = path.resolve(siteDir, '../screenshot-output', object)
+            if (!existsSync(file)) return next()
+            response.setHeader('Content-Type', 'image/png')
+            const stream = createReadStream(file)
+            stream.on('error', error => response.destroy(error))
+            stream.pipe(response)
+          })
+        }
+      },
       vue({
         include: /(\.md|\.vue)$/,
         template: {

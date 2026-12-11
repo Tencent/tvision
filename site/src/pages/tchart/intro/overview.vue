@@ -28,7 +28,7 @@
               <template #cover>
                 <div class="overview-container__image">
                   <defer-render>
-                    <img :src="`/examples/${item.type}/images/${name}.png`" alt="" />
+                    <img :src="imageUrl(item.type, name)" alt="" />
                   </defer-render>
                 </div>
               </template>
@@ -46,6 +46,8 @@
 import { Card } from 'tdesign-vue-next'
 import DeferRender from '../../../components/defer-render.vue'
 import config from '../examples/config.mjs'
+import screenshots from '../../../generated/example-screenshots.json'
+import imageUrls from '../../../generated/example-image-urls.json'
 import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 // 根据菜单顺序，调整配置文件顺序
@@ -63,6 +65,7 @@ menuList.forEach(e => {
 })
 
 export default {
+  inject: ['siteTheme'],
   components: {
     Card,
     DeferRender
@@ -79,6 +82,14 @@ export default {
   },
 
   methods: {
+    imageUrl (category, name) {
+      const image = screenshots.find(group => group.type === category)?.images.find(image => image.title === name)
+      const object = image?.[this.siteTheme === 'dark' ? 'dark' : 'light']
+      const base = (import.meta.env.VITE_EXAMPLE_IMAGE_BASE || (import.meta.env.DEV ? '/example-screenshots' : '')).replace(/\/+$/, '')
+      return imageUrls[object]?.url || imageUrls[object] ||
+        (object && base ? `${base}/${object}` : `/examples/${category}/images/${name}.png`)
+    },
+
     pageInit () {
       const { meta } = this.$route
       this.$refs.tdDocHeader.docInfo = meta
