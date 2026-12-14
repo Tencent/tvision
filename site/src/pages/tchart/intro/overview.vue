@@ -19,20 +19,20 @@
         </h2>
         <div class="overview-container">
           <a
-            v-for="name in item.images"
-            :key="name"
+            v-for="image in item.images"
+            :key="image.slug"
             class="overview-item overview-container__demo"
-            :href="`/tchart/${item.type}#${name}`"
+            :href="`/tchart/${item.type}#${image.title}`"
           >
             <Card hover-shadow>
               <template #cover>
                 <div class="overview-container__image">
                   <defer-render>
-                    <img :src="imageUrl(item.type, name)" alt="" />
+                    <img :src="imageUrl(image)" alt="" />
                   </defer-render>
                 </div>
               </template>
-              {{ name }}
+              {{ image.title }}
             </Card>
           </a>
         </div>
@@ -45,9 +45,7 @@
 <script>
 import { Card } from 'tdesign-vue-next'
 import DeferRender from '../../../components/defer-render.vue'
-import config from '../examples/config.mjs'
 import screenshots from '../../../generated/example-screenshots.json'
-import imageUrls from '../../../generated/example-image-urls.json'
 import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 // 根据菜单顺序，调整配置文件顺序
@@ -57,7 +55,7 @@ const menuList = getExampleRoutes(TCHART_ROUTE_PREFIX).docs
 const targetList = []
 menuList.forEach(e => {
   const categary = e.path.split('/').pop()
-  const target = config.find(v => v.type === categary)
+  const target = screenshots.find(v => v.type === categary)
   if (categary && target) {
     // Keep the fragment addresses previously generated from the headings' DOM positions.
     targetList.push({ ...target, anchorId: `header-${3 + targetList.length * 5}` })
@@ -82,12 +80,10 @@ export default {
   },
 
   methods: {
-    imageUrl (category, name) {
-      const image = screenshots.find(group => group.type === category)?.images.find(image => image.title === name)
-      const object = image?.[this.siteTheme === 'dark' ? 'dark' : 'light']
-      const base = (import.meta.env.VITE_EXAMPLE_IMAGE_BASE || (import.meta.env.DEV ? '/example-screenshots' : '')).replace(/\/+$/, '')
-      return imageUrls[object]?.url || imageUrls[object] ||
-        (object && base ? `${base}/${object}` : `/examples/${category}/images/${name}.png`)
+    imageUrl (image) {
+      const object = image[this.siteTheme === 'dark' ? 'dark' : 'light']
+      const base = import.meta.env.VITE_EXAMPLE_IMAGE_BASE || 'https://tvision.tencent.com/example-screenshots'
+      return `${base.replace(/\/+$/, '')}/${object}`
     },
 
     pageInit () {

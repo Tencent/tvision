@@ -63,6 +63,6 @@ SITE_INCLUDE_LEGACY=1 pnpm build:site
 
 ## 概览图片映射
 
-独立司内工具生成 `site/src/generated/example-screenshots.json`，并将 COS 插件的 FILE_URLS_MAP 解析为 `site/src/generated/example-image-urls.json`。概览按分类、示例和 light/dark 读取对应 URL，跟随现有站点主题切换。
+图表概览使用唯一清单 `site/src/generated/example-screenshots.json`。截图工具从示例文档提取分类、slug 和标题。概览按菜单排序，以 slug 标识示例，标题用于展示和文档锚点，按主题选择 light 或 dark 路径。
 
-本地截图位于仓库根目录 `screenshot-output/`，被 Git 忽略。开发服务器可预览该目录，生产构建使用公开 URL 或 `VITE_EXAMPLE_IMAGE_BASE` 前缀。生成图片位于 public 目录之外。
+默认图片前缀为 `https://tvision.tencent.com/example-screenshots`。本地生成截图后可设置 `VITE_EXAMPLE_IMAGE_BASE=/example-screenshots` 预览仓库根目录 `screenshot-output/` 下的图片。PNG 不提交到 Git。
