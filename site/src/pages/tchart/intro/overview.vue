@@ -96,7 +96,7 @@ export default {
 </script>
 
 <style lang="less">
-// These screenshots already contain the chart's dark theme colors.
+// Override @tdesign/site-components' dark-mode image filter for theme-aware screenshots.
 :root[theme-mode='dark'] .tchart-overview .overview-container__image img {
   filter: none;
 }
