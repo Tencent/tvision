@@ -96,6 +96,10 @@ export default {
 </script>
 
 <style lang="less">
+// Override @tdesign/site-components' dark-mode image filter for theme-aware screenshots.
+:root[theme-mode='dark'] .tchart-overview .overview-container__image img {
+  filter: none;
+}
 .tchart-overview {
   h2 {
     display: inline-flex !important;
