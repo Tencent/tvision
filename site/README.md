@@ -16,7 +16,7 @@ pnpm dev:site
 | PR 预览 | `SITE_MODE=preview pnpm build:site` | 官网示例和独立调试示例 |
 | 正式站点 | `SITE_MODE=production pnpm build:site` | 官网 Markdown 引用的示例 |
 
-`pnpm build:site` 默认使用 `production`。预览图统一存放在 `site/public/examples/<分类>/images/`，开发和构建直接使用这份资源。
+`pnpm build:site` 默认使用 `production`。概览图片通过生成的 URL 映射读取。
 
 ## 站点导航回归测试
 
@@ -60,3 +60,9 @@ SITE_INCLUDE_LEGACY=1 pnpm build:site
 - 各包的 `pnpm dev` 转发到站点，并打开该包对应的入口。
 
 兼容组件地图与核心 HTML 共用 GeoJSON。历史扩展中国地图文件在仓库中缺失，相关示例使用现有中国地图数据。世界地图使用 [Apache ECharts 测试数据](https://github.com/apache/echarts/blob/master/test/data/map/json/world.json)，许可和归属随数据一同保存。
+
+## 概览图片映射
+
+图表概览使用唯一清单 `site/src/generated/example-screenshots.json`。截图工具从示例文档提取分类、slug 和标题。概览按菜单排序，以 slug 标识示例，标题用于展示和文档锚点，按主题选择 light 或 dark 路径。
+
+默认图片前缀为 `https://tvision.tencent.com/example-screenshots`。本地生成截图后可设置 `VITE_EXAMPLE_IMAGE_BASE=/example-screenshots` 预览仓库根目录 `screenshot-output/` 下的图片。PNG 不提交到 Git。

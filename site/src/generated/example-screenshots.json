@@ -1,0 +1,626 @@
+[
+  {
+    "type": "area",
+    "title": "面积图",
+    "images": [
+      {
+        "slug": "basic-area",
+        "title": "基础面积图",
+        "light": "area/01-light/b953be7631f35e6538d9ea0236ed9211251d4b581349cb059c78d527d45961c6.png",
+        "dark": "area/02-dark/c2c3e0719d7bce0d6b07b7f0cb9690034dbd4b35bb9d4fbe64fe159476eaa544.png"
+      },
+      {
+        "slug": "smoothed-area",
+        "title": "平滑面积图",
+        "light": "area/01-light/6ddee4275ea12f9d128402bfe5ec232eb34bad411a8f063a6f83fa372d67b217.png",
+        "dark": "area/02-dark/1cff6773424b3c98fd32b237df950269cfc26aa48e230135098dbf5a0ed0d5b5.png"
+      },
+      {
+        "slug": "group-area",
+        "title": "分组面积图",
+        "light": "area/01-light/a87afe22966d17cf2ff32c508dbce7be091b7ec3511f338f138253518b03fa56.png",
+        "dark": "area/02-dark/4454d5b670c0486204508a3b980660b3b7c0534840cb5a17cf74f6a5b41e8edf.png"
+      },
+      {
+        "slug": "stacked-area",
+        "title": "堆叠面积图",
+        "light": "area/01-light/443dc4206ad0544b3f1bfd4576a4ab71273f4f646c5e237fa62954b21bd25834.png",
+        "dark": "area/02-dark/40befb226719042ca736f09fd18361e6a0e56578286f27d352a536e145f8c0ce.png"
+      },
+      {
+        "slug": "gradient-stacked-area",
+        "title": "带渐变色的面积图",
+        "light": "area/01-light/1a14d3718b84d067f9c2e0cafca06e17cc741c32cae7ddf9bccc7aa0ea623d40.png",
+        "dark": "area/02-dark/024043b9ee375fa8e97afaaea64391912da7a638bcd3ecc924d6b63109f519c3.png"
+      },
+      {
+        "slug": "gradient-step-area",
+        "title": "带渐变色的阶梯面积图",
+        "light": "area/01-light/bcfae0d5f26b9107752bb63b42cefdf857a404aed679aef58c6e528e2e5abc11.png",
+        "dark": "area/02-dark/d2f72d380418e184492402720d1391c54c31f6853b7b5a0f8fdd3ceec786b4d4.png"
+      }
+    ]
+  },
+  {
+    "type": "bar",
+    "title": "条形图",
+    "images": [
+      {
+        "slug": "basic-bar",
+        "title": "基础条形图",
+        "light": "bar/01-light/f40a33cf85489a328452a799717b8362ac32a27df01f40e5f0f8cb49c83d8835.png",
+        "dark": "bar/02-dark/750b22fb6aa2cd0e7d5cf8679282ecfe286921d3f9ebf4cae8980da6d11fb815.png"
+      },
+      {
+        "slug": "group-bar",
+        "title": "分组条形图",
+        "light": "bar/01-light/70f8e13520309a80f92e5a7b078807542bfed5f9db44c0e4c3fbd0b8620c8afc.png",
+        "dark": "bar/02-dark/300cb46aa985e0b93b810e9396311db7e00ee3c0aaec57f889bb5c13122a2c54.png"
+      },
+      {
+        "slug": "stacked-bar",
+        "title": "堆叠条形图",
+        "light": "bar/01-light/ba1d65878b5864120872a15f8fb57a7b212137f726991af310e86f9348f48a67.png",
+        "dark": "bar/02-dark/a82e7ae17e73b72b430a36d66115ffad51ce83fdf30b16135c02f41ea6801d89.png"
+      },
+      {
+        "slug": "percentage-stacked-bar",
+        "title": "百分比堆叠条形图",
+        "light": "bar/01-light/5db4ccd164953e8894adc119b5e9d01973a916318427cf66a180981c5cb0b939.png",
+        "dark": "bar/02-dark/f0ade0b7d81e3c5fb320ffff960cc5e47dac1981cabbd824990510feec41b197.png"
+      }
+    ]
+  },
+  {
+    "type": "column",
+    "title": "柱状图",
+    "images": [
+      {
+        "slug": "basic-column",
+        "title": "基础柱状图",
+        "light": "column/01-light/dc6a108a69b50e3136268f3848b49699c99cccb7dcd727b1e0816c7ce6d1ac21.png",
+        "dark": "column/02-dark/34f8cd3bbaaddeb379a2d247609c61785376556c2fb45dea7bb9cd050fdd89ba.png"
+      },
+      {
+        "slug": "group-column",
+        "title": "分组柱状图",
+        "light": "column/01-light/ebc1caa0b899f28b96cfbbc6e3a45344af0c5464fedbcdb202187c121f9b35b4.png",
+        "dark": "column/02-dark/2d3a5471a40962fd3d8c6cea333e5a57e85d54b1b69f339fdd995afef7dd6149.png"
+      },
+      {
+        "slug": "stacked-column",
+        "title": "堆叠柱状图",
+        "light": "column/01-light/a919ab211f30fdefbb69736290c6a4be0b03020b31a3d4bc4ea564e9cfbb8133.png",
+        "dark": "column/02-dark/e12831298b43b8231ab359f5884afc89b1c44dc32d4c4a5aa773bda5e443151f.png"
+      },
+      {
+        "slug": "percentage-stacked-column",
+        "title": "百分比堆叠柱状图",
+        "light": "column/01-light/374d1173ada74d08160a469a98576e70e4d644be122fcc5fc07648bd421f9b0d.png",
+        "dark": "column/02-dark/bdd7d579dc8869c7e5772f1c09f5efddda2707b343b0429b53a0fe1bd9bbbdef.png"
+      },
+      {
+        "slug": "column-with-negative",
+        "title": "y轴支持负值的柱状图",
+        "light": "column/01-light/e07f43c32231ddefbd1dee3851a67e21f7b25ee0421f084a54eb2be3eddbb315.png",
+        "dark": "column/02-dark/53c6f1ac31f1570f215fc9f694e97f1e157a129bd7d40faeef6f963db3e965dc.png"
+      },
+      {
+        "slug": "fixed-width-column",
+        "title": "固定宽度的柱状图",
+        "light": "column/01-light/87161dd598883ed0bd4f9016963529a95a9a9c6585d0d4a88d0832c38bf584f9.png",
+        "dark": "column/02-dark/e9fb76f5f9b33d8ad634329822c92bb66b079cfaa036b431018487cdb195e9c8.png"
+      },
+      {
+        "slug": "custom-color-column",
+        "title": "自定义单个柱子的颜色",
+        "light": "column/01-light/5ba2689d3e2e099a23bb1dc4bfc63e2ad9bb0c7f12f1af3ee36c36036a8f2724.png",
+        "dark": "column/02-dark/a90b25b6351eb9501b62ce502ece9ba16ec55b4257ee2d917517fc060c3d6422.png"
+      }
+    ]
+  },
+  {
+    "type": "flame",
+    "title": "火焰图",
+    "images": [
+      {
+        "slug": "warm-toned-flame",
+        "title": "暖色调火焰图",
+        "light": "flame/01-light/b389544b4a862809356f28a38549ba780ba581a733eacd9e617a426358db8437.png",
+        "dark": "flame/02-dark/027fd689335c057e87a1ea1ee423d5eb5917d56ad2ffc6cd9680c692475cfb94.png"
+      },
+      {
+        "slug": "cold-toned-flame",
+        "title": "冷色调火焰图",
+        "light": "flame/01-light/7a98a96f9c2b4e7b0cede6e89d0b1579cb062d3764c76075341232cd310091ea.png",
+        "dark": "flame/02-dark/82a7d82843a8883c7cd0dc80eb9d8fba943d9982d6ed99c1f74664f6cfd0f640.png"
+      },
+      {
+        "slug": "custom-height-flame",
+        "title": "自定义高度的火焰图",
+        "light": "flame/01-light/58183fe42229e89c2b49598f35a6b00c695c7fba955dc0f7e8ba89c697930984.png",
+        "dark": "flame/02-dark/f5c41d3ab07c5795e741895c16c8dba882b9518b17433da78b0986e3c9e5db43.png"
+      },
+      {
+        "slug": "custom-fill-color-flame",
+        "title": "自定义填充色的火焰图",
+        "light": "flame/01-light/3d45c2bb0e6930f5d16fd1f79918dcd576e767eee82eafbce02b02e89e9f349c.png",
+        "dark": "flame/02-dark/e2fb53e24f65232ec2e82eddbb5b95926f1eac653ae84112738713f1b7ecdd44.png"
+      },
+      {
+        "slug": "gradient-background-flame",
+        "title": "渐变背景色的火焰图",
+        "light": "flame/01-light/b389544b4a862809356f28a38549ba780ba581a733eacd9e617a426358db8437.png",
+        "dark": "flame/02-dark/027fd689335c057e87a1ea1ee423d5eb5917d56ad2ffc6cd9680c692475cfb94.png"
+      },
+      {
+        "slug": "large-scale-flame",
+        "title": "大量数据的火焰图",
+        "light": "flame/01-light/a93084ec3d0bc3bbfa79f375e3eed38e3650ce3b43823980ac3a043fab4cad50.png",
+        "dark": "flame/02-dark/fcbf16e86952cd675ec9417a18c7aaa59c1b6be2d013ba117a94c8a181b21189.png"
+      }
+    ]
+  },
+  {
+    "type": "funnel",
+    "title": "漏斗图",
+    "images": [
+      {
+        "slug": "basic-funnel",
+        "title": "尖底漏斗图",
+        "light": "funnel/01-light/5de7a338fa45a9dfdecd2b50a28f3c2a0db7bc991943c2875c1962289f73e158.png",
+        "dark": "funnel/02-dark/615a15eb6667a3ead6a1274e89e8473644b7e575253cefec317285e5dd1158bc.png"
+      },
+      {
+        "slug": "funnel-with-gap",
+        "title": "有分隔线的尖底漏斗图",
+        "light": "funnel/01-light/8f690799fcfa501f000b203292b2788259bb71ecb2d495a0a3c3297253e1bbff.png",
+        "dark": "funnel/02-dark/e051a6712d331718c79a5d80e69287f542d587a5d6aaa054a5790865a0bcf294.png"
+      },
+      {
+        "slug": "flat-funnel",
+        "title": "平底漏斗图",
+        "light": "funnel/01-light/6ca54db99dd5a036f61c7430ef19ac5ec7dc2761b04080f4359b2b6beddf055f.png",
+        "dark": "funnel/02-dark/976a418e68429220d19536abb571ee7e16de1ee201f55f11ec21079257e97152.png"
+      },
+      {
+        "slug": "flat-funnel-with-gap",
+        "title": "有分隔线的平底漏斗图",
+        "light": "funnel/01-light/b0e5c3db3182eb517778dbd40f3342a5bee5a7c450de23e838ec1b4357a10be2.png",
+        "dark": "funnel/02-dark/72a4e1f6e2da351ddb11d55daf0078bd881e7680013c0642b4de7a808e781174.png"
+      },
+      {
+        "slug": "conversion-funnel",
+        "title": "转化率漏斗图",
+        "light": "funnel/01-light/f820a6749ed4a1e4c31b09fbcb48fedf5f885d09382bac1391d1577577a4bc1b.png",
+        "dark": "funnel/02-dark/0feff9ae11aa8f6ed943c43fabe3bb9d6b54912fa89ec5b77980c3d5ef1a54ee.png"
+      }
+    ]
+  },
+  {
+    "type": "gauge",
+    "title": "仪表盘",
+    "images": [
+      {
+        "slug": "basic-gauge",
+        "title": "基础数值仪表盘",
+        "light": "gauge/01-light/70150b598cb0ee9b8ea6a947dd58ea72227e5051aaaa235023c3d6f26ebf853c.png",
+        "dark": "gauge/02-dark/6ca0edbb34415d8c268214b6f5434d999dfc46ab9f2fc43042d5e18f33a14f32.png"
+      },
+      {
+        "slug": "threshold-gauge",
+        "title": "阈值数值仪表盘",
+        "light": "gauge/01-light/2921238b844a71b5dd247adc967aec875de0f3bd41e239a17cf6c59c048bca3d.png",
+        "dark": "gauge/02-dark/65672f0a2cfa5ab6647e633a78f7af8158019e30e9829ea85300580288aa78b2.png"
+      },
+      {
+        "slug": "threshold-gauge-with-scale",
+        "title": "带刻度的阈值仪表盘",
+        "light": "gauge/01-light/ba855f4ccd1e8e74338fb7f254048aa12ff76f58b19fa3468b6b7acdbb1703fe.png",
+        "dark": "gauge/02-dark/f7bd360472f9f6bcbc3aaaeaf81d4e5d905e72828116d7159a8be409056b4ab8.png"
+      }
+    ]
+  },
+  {
+    "type": "hbar",
+    "title": "磁盘分区图",
+    "images": [
+      {
+        "slug": "basic-hbar",
+        "title": "单个磁盘分区图",
+        "light": "hbar/01-light/feab9d755e45c5794ed1071a506d21f1211e9f9c26458468be084ed07280f395.png",
+        "dark": "hbar/02-dark/1be8d903e07fabdf4f5ff890e76f5720b43575d0c0a05d73d00130a5af82bc94.png"
+      },
+      {
+        "slug": "multi-hbar",
+        "title": "多个磁盘分区图",
+        "light": "hbar/01-light/495379fd9c43fb6a3fd294b8fb0dd759b536f7ddb3fd096356e853e2820cb5a2.png",
+        "dark": "hbar/02-dark/7778ae971ad177eb5db83108699a0906f0e92ab29f19cb04843c56226f2bd51f.png"
+      }
+    ]
+  },
+  {
+    "type": "heatmap",
+    "title": "热力图",
+    "images": [
+      {
+        "slug": "basic-heat-map",
+        "title": "基础热力图",
+        "light": "heatmap/01-light/b4ada1f4b665a12334d4f868049e63bef7784fdaa1b761a73236e7f23b892323.png",
+        "dark": "heatmap/02-dark/502fa5b03c28b2f0904e5329159e58116415694b124b14dcb1b79e026a04a91f.png"
+      },
+      {
+        "slug": "custom-heat-map",
+        "title": "定制桶的数量和圆角",
+        "light": "heatmap/01-light/afc4c76a96aee09abe9dc66543ca4eca16162513e1d8f85be40559fe45aae464.png",
+        "dark": "heatmap/02-dark/ab44c0d51d7ddced91e242420d481f5c4b864b940b71b64e30aeec06239df40b.png"
+      }
+    ]
+  },
+  {
+    "type": "line",
+    "title": "折线图",
+    "images": [
+      {
+        "slug": "basic-line",
+        "title": "基础折线图",
+        "light": "line/01-light/7bcaf1d11713a30ecdfc98c5bfce39a4008b3b454d2cbbc283ca42b37abc6954.png",
+        "dark": "line/02-dark/2f23b96a726db0a9a226ac297a65efb9b6f298d81f6d4e95c4750bc7ba18796d.png"
+      },
+      {
+        "slug": "smoothed-line",
+        "title": "平滑折线图",
+        "light": "line/01-light/0b5ee1ce1eb56cc76e2a36ba366295d28d4a0b64404ee55ac511eb94d2da15cb.png",
+        "dark": "line/02-dark/27eeae8c6661dfc4634094c101482a3fe36e592588a4c6bda30d084e44332553.png"
+      },
+      {
+        "slug": "group-line",
+        "title": "分组折线图",
+        "light": "line/01-light/568c4deba4ad7aafb037dff524d2c7140094807d390ff22d1eeeb554e0493880.png",
+        "dark": "line/02-dark/533f2e4f1d93f921860b3b1d55636513b088f97b5b41fcb66bb311e728427a87.png"
+      },
+      {
+        "slug": "step-line",
+        "title": "阶梯折线图",
+        "light": "line/01-light/0b3c3213e3170bae47e3ba9b740e63f90a025f2ec5ccc5e3f09ab9efbcd50290.png",
+        "dark": "line/02-dark/9bc38a2490682b0c91efafd8abebc775579bf890b1901391a6e48a197e329c97.png"
+      },
+      {
+        "slug": "double-yaxes",
+        "title": "双轴折线图",
+        "light": "line/01-light/4dea8629e6c559f5ae43ca44424ad3440020f2747b07255e97f1d35edbc5c228.png",
+        "dark": "line/02-dark/31906ed251b1266c3d8aa7abcb358f7cf7b769a9ca033c53f544b6bbeec99dcd.png"
+      },
+      {
+        "slug": "line-with-datazoom",
+        "title": "带缩略轴的折线图",
+        "light": "line/01-light/787bd97fec8701cbc9ea0094e396041232730d23bb1a549a9b790bf79be39c67.png",
+        "dark": "line/02-dark/b132509a88aedd63c708e167c8b08f1b5024b84d790e4348cbaa524c71ab29c1.png"
+      },
+      {
+        "slug": "line-with-mark-line",
+        "title": "带标识线的折线图",
+        "light": "line/01-light/01597ddd276c29cac2e05f74f2bd3c6c35ae3cbbdba2334f51acc6788558e925.png",
+        "dark": "line/02-dark/d4de95e5cf2b2c0fda0f95adb8001653e99efc7032a80104beb756ba6d0e2e8a.png"
+      },
+      {
+        "slug": "line-with-horizontal-auxiliary-line",
+        "title": "带水平参考线的折线图",
+        "light": "line/01-light/37be9685909b5b484b20252e606d0a6e8be533a134c6087cddbc45c8d4eaf57b.png",
+        "dark": "line/02-dark/eeb37b01fd128f99b799b844e2dcf51cc0dacb02b920661628eaae673e1780e0.png"
+      },
+      {
+        "slug": "line-with-vertical-auxiliary-line",
+        "title": "带垂直参考线的折线图",
+        "light": "line/01-light/d69b6eddf75dc47abd8f11bb78a5f8811e687b411ab896ed6b3126ae9030ecbc.png",
+        "dark": "line/02-dark/8d5f17f2fcff95237693b63f401b8a997a395ef17dcf5ea9d4eaf663e12fed89.png"
+      },
+      {
+        "slug": "line-with-horizontal-mark-area",
+        "title": "带水平辅助区域的折线图",
+        "light": "line/01-light/a491a97068da3e89201f5ce7672addeeb224a7cdcd29a5e7b1929119e0b46fdc.png",
+        "dark": "line/02-dark/577ecdbec20bd24f7b657efc297194ffe06f317747a7ed3c1877c80bdbe4a641.png"
+      },
+      {
+        "slug": "line-with-vertical-mark-area",
+        "title": "带垂直辅助区域的折线图",
+        "light": "line/01-light/4cc9cecc87ce9fa1ae01b935022f7c2c68e0a151a857596bc51ed1d21befb1fb.png",
+        "dark": "line/02-dark/3f2bb56821f3455a0e227758a8dfc7a69599581dae7c583e98dbb427d430d952.png"
+      },
+      {
+        "slug": "threshold-line",
+        "title": "告警动态阈值图",
+        "light": "line/01-light/ce89922043d857ce76ed2e33025111dad313ce621c8f743ab50cef9e3b5c0075.png",
+        "dark": "line/02-dark/c77a2ff2ee04198638557a2967771cb76f66fe4c5b67a64ca63161e053c6c088.png"
+      },
+      {
+        "slug": "large-scale-line",
+        "title": "数据密集场景折线图",
+        "light": "line/01-light/861d8e5c81e9719dbdaf8ded4659f16427dceb1915768f9452d4c7b6593ae438.png",
+        "dark": "line/02-dark/312f0113079e8e85293c5e0ff7e2e2e1041c50b3a348d668dc11d7e38f78092a.png"
+      },
+      {
+        "slug": "dashed-line",
+        "title": "带虚线的折线图",
+        "light": "line/01-light/dfc52a839c81a9a972a4bade088514d9dab0313953670ad8458952dae29cfc7a.png",
+        "dark": "line/02-dark/a0565cf3d5bfd4d012e587129aa373ba48ee2aeb5ac450000c8e1b38e2c8a967.png"
+      },
+      {
+        "slug": "custom-color-line",
+        "title": "自定义折线颜色",
+        "light": "line/01-light/cea1f034a1cecb58a8eb7ef92694a901f89f847ae303f82bacf9d614da7a1719.png",
+        "dark": "line/02-dark/aade842b4b023432f74228fc3df5684528e1fa6958b4e3d1b40798163cf01509.png"
+      }
+    ]
+  },
+  {
+    "type": "line-column",
+    "title": "折线柱状图",
+    "images": [
+      {
+        "slug": "basic-line-column",
+        "title": "基础折线柱状图",
+        "light": "line-column/01-light/f404596bfb2825df604abdba5d0d93cd3a56e980c0c04257c866ce128550a05b.png",
+        "dark": "line-column/02-dark/61df653dbc001acc54c33a9c37f7b4af3e3623731dd660644904133979b2fab8.png"
+      },
+      {
+        "slug": "group-line-column",
+        "title": "分组折线柱状图",
+        "light": "line-column/01-light/c1b1a2a5601a408ce3e4f122e3244be8b6b181aaae77aca3131b47e5b905e4c7.png",
+        "dark": "line-column/02-dark/c2fc7aea66f2f2cd9db86cf3a9c7283cfd6a1b5512710413b30b1b7a2bbc6890.png"
+      }
+    ]
+  },
+  {
+    "type": "liquid-fill",
+    "title": "水波图",
+    "images": [
+      {
+        "slug": "basic-liquid-fill",
+        "title": "单层水波图",
+        "light": "liquid-fill/01-light/4e6d5127cce1b8fae50b6108beffa71b41cfb8078501d301e47a2b1a89ba27ef.png",
+        "dark": "liquid-fill/02-dark/1f5a2bd4c9f2ca527049e00fe3a7baa25aa525931928f5c899daab387ba4fac9.png"
+      },
+      {
+        "slug": "multi-liquid-fill",
+        "title": "多层水波图",
+        "light": "liquid-fill/01-light/03f5a5c9c54368e7093d61722795b1b36e957a07e8af39c970793f4a1d66ea5c.png",
+        "dark": "liquid-fill/02-dark/05b902be7d9cb5b4a548a1c10e3bab09573190fb4f992a8857e933bc5164612c.png"
+      },
+      {
+        "slug": "threshold-liquid-fill",
+        "title": "阈值水波图",
+        "light": "liquid-fill/01-light/9215f0fb8091bdd30026d0b21fa16ec042038c53d9a5dea37794e5a5a5a1dd82.png",
+        "dark": "liquid-fill/02-dark/16417e338aef41b644f765286104ed9e9bb31242857c343aeafae66c63adb484.png"
+      }
+    ]
+  },
+  {
+    "type": "pie",
+    "title": "饼图",
+    "images": [
+      {
+        "slug": "basic-pie",
+        "title": "基础饼图",
+        "light": "pie/01-light/fd8a0d998113e58d12ca8f96c4da3c39fb7a0288d86420f634df035ca1f4762c.png",
+        "dark": "pie/02-dark/45dc8d8c2d481e46800c402f4f504632ba936d1e725200d32d98e28cd5f300e4.png"
+      },
+      {
+        "slug": "pie-with-gap",
+        "title": "有分隔线的饼图",
+        "light": "pie/01-light/9d2bc2221e96562ffd1932be121a567fdff1db3e7bf473b27453f5e8a075a0e1.png",
+        "dark": "pie/02-dark/046cd8fed8e7a018f2b5cf0274e0c1e8faca0de3629200b8e0de53a9ad031c0a.png"
+      },
+      {
+        "slug": "large-scale-pie",
+        "title": "数据密集场景饼图",
+        "light": "pie/01-light/b433468ee07176471ee24b7b3ee10b30b57a7fab21e533bb7fa04ecfd0df8754.png",
+        "dark": "pie/02-dark/b3aa09f49997ceb494a8ea54d5823b21fa60ad98289ca0325dc2b40a7c48d23b.png"
+      }
+    ]
+  },
+  {
+    "type": "radar",
+    "title": "雷达图",
+    "images": [
+      {
+        "slug": "basic-radar",
+        "title": "线性雷达图",
+        "light": "radar/01-light/4115261d96350bdc8d7f54df1ef91cb8f67df7d11f3616b9e9fef569a31f4615.png",
+        "dark": "radar/02-dark/3479b2a12256cc86c066979dae432fd3b0d067e070e9c957f7d91747f0341ef8.png"
+      },
+      {
+        "slug": "area-radar",
+        "title": "面积雷达图",
+        "light": "radar/01-light/26b2c5dc8dc769c25349972547f95c6dd9387406eff640b73df8b501c02dc54b.png",
+        "dark": "radar/02-dark/b763cdb9e090b5469ad178f3bc2a17f4a9ed03c2fc3d157f3e952bb9441cf5e2.png"
+      },
+      {
+        "slug": "circle-shape-radar",
+        "title": "圆形坐标雷达图",
+        "light": "radar/01-light/f62740a32f1b6012b8d558ad5c7359737f8c37d719665e18091610021e96bb3c.png",
+        "dark": "radar/02-dark/ad489a6ee85ce4dcc91970c34da7bb6bf3ff00cb55325369536935f5552cb045.png"
+      }
+    ]
+  },
+  {
+    "type": "ring",
+    "title": "环图",
+    "images": [
+      {
+        "slug": "basic-ring",
+        "title": "基础环形图",
+        "light": "ring/01-light/3ee30aac700a33ac23578af82f7bf7d01fefc219a62fa62964ae550da433e764.png",
+        "dark": "ring/02-dark/040c321f779e78dc4e7b96123d4d6d6a5f5622de6ceb2723e71a0282439a34bc.png"
+      },
+      {
+        "slug": "ring-with-gap",
+        "title": "有分隔线环形图",
+        "light": "ring/01-light/3bd3a21791b33e1027fe21882778e653ec3bab104633a5ad75b65f3db9644af6.png",
+        "dark": "ring/02-dark/e8b0f46729531ed7e4500bd3d8c5eb20f9891d8935ce60c08f2fe991dba4b7ca.png"
+      },
+      {
+        "slug": "ring-with-central-text",
+        "title": "带文本的环图",
+        "light": "ring/01-light/c72e5f71e969c06c566cf3d65eefc7737ef7fb4d5413af3aae0696e4e7945851.png",
+        "dark": "ring/02-dark/535d14111b659a7de6f4f30b8926aacfc35cc84ea2ebf401d0c254173ea29653.png"
+      },
+      {
+        "slug": "ring-with-central-figure",
+        "title": "带数值的环图",
+        "light": "ring/01-light/d91167e69cbc1c091b2de16ab8b32d3a3724266e30e915e2a2bd633a1ac189e5.png",
+        "dark": "ring/02-dark/5bea123d65ee4eb3dd3aa8aab21535ba23954736c291b7beb8b1327c091e36ca.png"
+      },
+      {
+        "slug": "large-scale-ring",
+        "title": "数据密集场景环图",
+        "light": "ring/01-light/ccb7fcc402d623e89ebbad1f7d43e328ca40b977c5f0538136b90d0dfcdeebc1.png",
+        "dark": "ring/02-dark/e61a769925a2c46f6cf4701c0dbfee366de5c4bd1f13fca19add98859ab6bbb6.png"
+      }
+    ]
+  },
+  {
+    "type": "rose",
+    "title": "玫瑰图",
+    "images": [
+      {
+        "slug": "basic-rose",
+        "title": "基础玫瑰图",
+        "light": "rose/01-light/269adc85fddd1a817aba7a4aa6c280c26ef136fdd8ee1ef1bab12aa7f138d46f.png",
+        "dark": "rose/02-dark/2459a924e7af017d8044516b2baa24c7a709781590add05c240450362833f520.png"
+      },
+      {
+        "slug": "rose-with-gap",
+        "title": "有分隔线的基础玫瑰图",
+        "light": "rose/01-light/a88a610db94688a3e378b9698c4d24daaf5bb7060d1a7669921e0b0877f0756a.png",
+        "dark": "rose/02-dark/02943c73cf0b48ac10240658659ce82a118b72eebcc1903b34942f5c3dd98dc5.png"
+      },
+      {
+        "slug": "ring-shape-rose",
+        "title": "环形玫瑰图",
+        "light": "rose/01-light/efd0f138d3c9a1991669155e204513368c8d354607adf1524193a1e5954a531c.png",
+        "dark": "rose/02-dark/14754b93231eb029bb44f5056fb963d6620f517ef9d3eac6e5e346aa74f05de8.png"
+      },
+      {
+        "slug": "ring-shape-rose-with-gap",
+        "title": "有分隔线的环形玫瑰图",
+        "light": "rose/01-light/95c84972ae45306d42eccce759542cc8160b0ea7a1cecbefe5eb37e126531561.png",
+        "dark": "rose/02-dark/4d53259eeb4d2b5b6d55ddadca4536818fa6088d9ac01a713ed265b626264493.png"
+      }
+    ]
+  },
+  {
+    "type": "sankey",
+    "title": "桑基图",
+    "images": [
+      {
+        "slug": "basic-sankey",
+        "title": "基础桑基图",
+        "light": "sankey/01-light/bee5ec89d9eb30a6255fa46d5186a037426ce730aaf904d798c0dddd4d258491.png",
+        "dark": "sankey/02-dark/e47af769b3fd9abb1c2fad84fe40f05851c932fafe253049780a255ce4a4715d.png"
+      }
+    ]
+  },
+  {
+    "type": "topo",
+    "title": "拓扑图",
+    "images": [
+      {
+        "slug": "call-chain-topo",
+        "title": "调用链拓扑图",
+        "light": "topo/01-light/4ec1f82f59586f5ba2a7af9c1b9a987023eed0dafeac1b8daf6cf14889c2fc74.png",
+        "dark": "topo/02-dark/a0e01c0478c9aa8c831ab8003f66547c304868cb6673256568a4a6d07b7eddcd.png"
+      },
+      {
+        "slug": "iconless-topo",
+        "title": "不显示图标的拓扑图",
+        "light": "topo/01-light/7cb21653b2b959bc4be09d62d32c0980e69e22f6634cd1af011b4b10b9708379.png",
+        "dark": "topo/02-dark/cc6bc529ab4704c3a57e3dbc1b7253224ea278f5ea523175403e3dd49366b534.png"
+      },
+      {
+        "slug": "subnet-topo",
+        "title": "支持子网和分组的拓扑图",
+        "light": "topo/01-light/35e2b877f20c345e361c60ec4c311e769ca6b674374b0b14e2feb46fdc2e5ef0.png",
+        "dark": "topo/02-dark/aa40dbc00a4bf63b3b8488341ecedc8f844984d672042381b92db064a809987e.png"
+      },
+      {
+        "slug": "visio-topo",
+        "title": "折线/总线型链路的拓扑图",
+        "light": "topo/01-light/161d394bda6563c3c23b20cf02c76e416111e980056f10806d413f8a50c6efd8.png",
+        "dark": "topo/02-dark/7adc10392af3ce8dc54a2b66fd7d14bb0eec83f8705ff362fdb2b02b1409ec77.png"
+      },
+      {
+        "slug": "aerial-view-topo",
+        "title": "鸟瞰图",
+        "light": "topo/01-light/4001a651697eeb8a1811f17c74a86022f3064cc9ffa59a9bcb64f2fdffd81688.png",
+        "dark": "topo/02-dark/091980927d5bddddeaf958f93ecd8b109cbb1855918806f52cebc8e8c714fcb9.png"
+      }
+    ]
+  },
+  {
+    "type": "waterfall",
+    "title": "瀑布图",
+    "images": [
+      {
+        "slug": "vertical-waterfall",
+        "title": "单色垂直瀑布图",
+        "light": "waterfall/01-light/340131e6855a9eac78969a453759e2aa71fb0613e4ff7166537a93ac37750f61.png",
+        "dark": "waterfall/02-dark/629abe15cf85626e9648e448e513152a295bffd6308c3fa2df1e0528e67399e5.png"
+      },
+      {
+        "slug": "colorful-vertical-waterfall",
+        "title": "多色垂直瀑布图",
+        "light": "waterfall/01-light/e4573bf88a92237a727cefa29a121c4b69098a1e037e9b03593ea31e9b50172e.png",
+        "dark": "waterfall/02-dark/1bac9986572e9ba5bd18b882d687c1a43addb42a863d735cb9a40fce8d29cd26.png"
+      },
+      {
+        "slug": "horizontal-waterfall",
+        "title": "单色水平瀑布图",
+        "light": "waterfall/01-light/05f3559019bad770cea0cc94d2adfde8caf407b38c1077cec1fa6cdad2d59f84.png",
+        "dark": "waterfall/02-dark/5bfbce975a34b2baa6c6a8dbd78f2502b09f0f4600f1e7c5279dda8708618418.png"
+      },
+      {
+        "slug": "colorful-horizontal-waterfall",
+        "title": "多色水平瀑布图",
+        "light": "waterfall/01-light/ad7c4ed49b0c160b8fdd48dafbd98b59ff8f9186d19d9d1c66c3196afbce7567.png",
+        "dark": "waterfall/02-dark/78844f30677f3cb3107f67311832805b0a3740f68f1e5894a3a5b3e8f21f6cb1.png"
+      },
+      {
+        "slug": "horizontal-waterfall-with-splited-background",
+        "title": "带斑马纹的水平瀑布图",
+        "light": "waterfall/01-light/8e386fc12b11d8b5dc349e733495e0799809dd5590a7ecd359261f20d6e259aa.png",
+        "dark": "waterfall/02-dark/bd1dd500dc8f1b8be9fc64d180ed1aca6a7438dadea8d83d77f0907dae2beb23.png"
+      }
+    ]
+  },
+  {
+    "type": "wordcloud",
+    "title": "词云",
+    "images": [
+      {
+        "slug": "basic-wordcloud",
+        "title": "多色词云",
+        "light": "wordcloud/01-light/464f1dbf9e3e716588ccc9f52d3a7826f0bf0e9b5818208af1a31ea2735027cc.png",
+        "dark": "wordcloud/02-dark/79bf453a63af02d6cdb8bfbaeb2b56dd6c012ce1e6b57517a34077e8f520578c.png"
+      },
+      {
+        "slug": "single-color-wordcloud",
+        "title": "单色词云",
+        "light": "wordcloud/01-light/1b9cb4e42a12783ca9e2456d8b3a662a73e1ff31ac3f0a98967e72ae42716c3d.png",
+        "dark": "wordcloud/02-dark/999cae0405f39c1b93c85d89e1f33c758a5b79d267319729fdc62a3dddecbeb5.png"
+      },
+      {
+        "slug": "central-layout-wordcloud",
+        "title": "从中心计算位置的词云",
+        "light": "wordcloud/01-light/e097729db8a07bfacc162315da56872337308e3fd0908765d0addb440564e883.png",
+        "dark": "wordcloud/02-dark/c207415381e9e018335653e2784148bd0f627b368cbd82f2f3c397982556bd28.png"
+      },
+      {
+        "slug": "custom-color-wordcloud",
+        "title": "自定义颜色的词云",
+        "light": "wordcloud/01-light/269f13c74217b57a58e89ad9382508e3184e339f118a74acb9d7aed4826d9e9e.png",
+        "dark": "wordcloud/02-dark/6a185312fdf9657ad88400254b46f3fe44eb4e0b49f4355465ad7fda6afce65c.png"
+      }
+    ]
+  }
+]

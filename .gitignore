@@ -24,3 +24,7 @@ coverage/
 # lock文件
 package-lock.json
 yarn.lock
+
+# Local screenshot exports and internal tooling
+/screenshot-output/
+/.pipeline-tools/
