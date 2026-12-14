@@ -96,6 +96,10 @@ export default {
 </script>
 
 <style lang="less">
+// These screenshots already contain the chart's dark theme colors.
+:root[theme-mode='dark'] .tchart-overview .overview-container__image img {
+  filter: none;
+}
 .tchart-overview {
   h2 {
     display: inline-flex !important;
