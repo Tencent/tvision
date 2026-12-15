@@ -213,7 +213,8 @@ const getDefaultAxis = (isXAxis = false): Axis => ({
       align: 'left',
     },
     gap: isXAxis ? AXIS_X_TITLE_MARGIN : AXIS_Y_TITLE_MARGIN,
-    padding: [4, 0, 0, 0],
+    // 避免默认纵轴标题的顶部 padding 与图表主标题间距叠加。
+    padding: [isXAxis ? 4 : 0, 0, 0, 0],
   },
   // 轴线配置
   axisLine: {

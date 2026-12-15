@@ -1,4 +1,4 @@
-
+import { CHART_TITLE_MARGIN } from 'tvision-token';
 import { convertToNum, isNum, checkSize } from '../utils/commonUtil';
 import MultiRotateTextRender, { normalUserParam, filterMultiRotateTextRenderProps } from '../render/multiRotateTextRender';
 import { HorizontalAlign, VerticalAlign } from '../utils/constant';
@@ -15,7 +15,12 @@ export default class TitleLocalElement extends BasicRenderItem {
   private titleConfig;
   private outerDOmConfig;
   private multiRotateRender: MultiRotateTextRender;
-  public paddings: Paddings = { paddingBottom: 2, paddingTop: 2, paddingLeft: 0, paddingRight: 0 };
+  public paddings: Paddings = {
+    paddingBottom: CHART_TITLE_MARGIN,
+    paddingTop: 2,
+    paddingLeft: 0,
+    paddingRight: 0,
+  };
   /**
    * 是否允许被选中
    * @returns
