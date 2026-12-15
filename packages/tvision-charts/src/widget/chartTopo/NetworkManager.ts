@@ -762,7 +762,7 @@ export default class NetworkManager implements INetwork {
         // 链路 label 样式（对齐 v2 68662598「支持定制label样式」：主题 link.textStyle，
         // dark 主题下链路文字默认黑不可读 —— 与节点级 node.textStyle 机制同款）
         const linkLabelStyle = this.optionManager.getFromOption('link.textStyle');
-        linkLabelStyle && link.setLabelStyle(linkLabelStyle);
+        link.setLabelStyle(linkLabelStyle);
         // 数据驱动的高亮蚂蚁线动画（对齐 v2 b3592828「拓扑图支持高亮展示蚂蚁线动画」）：
         // edge 数据带 animation: true 时开启，与节点级 node.showAnimation(data.animation === true) 对齐
         link.showAnimation(element.data?.animation === true);

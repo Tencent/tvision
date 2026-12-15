@@ -137,7 +137,7 @@ export default class TopoGroup extends TopoNode {
     if (validateRect(rect) && this.textRender) {
       this.textRender.setText(this.label);
       const isDark = this.networkManager?.optionManager?.isDarkTheme();
-      this.textRender.setColor(isDark ? FONTGRAY_1_DARK : FONTGRAY_1);
+      this.textRender.setColor(this.labelStyle?.color ?? (isDark ? FONTGRAY_1_DARK : FONTGRAY_1));
       this.textRender.calculateSize();
       const textSize = this.textRender.getSize();
       const allRect = rectAddPaddings(rect, { paddingBottom: textSize.height });

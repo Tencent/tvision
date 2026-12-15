@@ -241,6 +241,13 @@ export const tvisionDarkTheme = {
     },
     // 颜色板
     color: getDefaultColors(),
+    // 拓扑图节点与链路文字
+    node: {
+      textStyle: { color: CHART_TITLE_COLOR },
+    },
+    link: {
+      textStyle: { color: LABEL_COLOR },
+    },
     tooltip: getDefaultTooltip(),
     markLine: {
       bubble: {

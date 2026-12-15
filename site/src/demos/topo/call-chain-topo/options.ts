@@ -88,6 +88,11 @@ export function drawTopology (chart) {
       fillRule: 'evenodd'
     }
   ])
+  const isDark = chart.optionManager.isDarkTheme()
+  const rgb = isDark ? '255, 255, 255' : '0, 0, 0'
+  const labelColor = `rgba(${rgb}, 0.6)`
+  const descriptionColor = `rgba(${rgb}, 0.4)`
+  const linkColor = isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.3)'
   const nodeAndLink = [
     {
       group: 'nodes',
@@ -99,7 +104,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.6)'
+          color: labelColor
         },
         {
           text: 'tdsql',
@@ -107,7 +112,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.4)'
+          color: descriptionColor
         }
       ],
       position: { x: 100, y: 100 },
@@ -133,7 +138,7 @@ export function drawTopology (chart) {
           textStyle: {
             fontSize: '12px'
           },
-          color: 'rgba(0,0,0,0.6)'
+          color: labelColor
         }
       ],
       position: { x: 300, y: 300 },
@@ -159,7 +164,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.6)'
+          color: labelColor
         },
         {
           text: 'rocketMQ',
@@ -167,7 +172,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.4)'
+          color: descriptionColor
         }
       ],
       position: { x: 500, y: 100 },
@@ -191,7 +196,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.6)'
+          color: labelColor
         },
         {
           text: 'MongoDB',
@@ -199,7 +204,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.4)'
+          color: descriptionColor
         }
       ],
       position: { x: 400, y: 400 },
@@ -224,7 +229,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.6)'
+          color: labelColor
         },
         {
           text: 'RUM',
@@ -232,7 +237,7 @@ export function drawTopology (chart) {
             fontSize: '12px',
             fontFamily: 'PingFang SC'
           },
-          color: 'rgba(0,0,0,0.4)'
+          color: descriptionColor
         }
       ],
       position: { x: 300, y: 300 },
@@ -251,27 +256,27 @@ export function drawTopology (chart) {
     {
       group: 'edges',
       data: { id: 'e0', source: 'n0', target: 'n1' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 2 }
+      style: { color: linkColor, width: 2 }
     },
     {
       group: 'edges',
       data: { id: 'e1', name: '', source: 'n1', target: 'n2' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 2 }
+      style: { color: linkColor, width: 2 }
     },
     {
       group: 'edges',
       data: { id: 'e2', name: '', source: 'n1', target: 'n3' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 2 }
+      style: { color: linkColor, width: 2 }
     },
     {
       group: 'edges',
       data: { id: 'e7', source: 'n2', target: 'n6' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e10', source: 'n1', target: 'n9' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     }
   ]
   chart.network.add(nodeAndLink)

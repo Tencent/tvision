@@ -92,7 +92,7 @@ export default class TopoNode extends Pipeline implements ElementUI {
   // 灰色
   private grayColor = '#888888';
   // 文本样式
-  private labelStyle: TextStyle;
+  protected labelStyle: TextStyle;
   // 节点填充色（对齐 v2 3e2170a9：深色模式下不再是白色）
   private fillColor = '#ffffff';
   // 节点 hover 时的鼠标指针样式，对应 CSS cursor 取值（如 'pointer'、'crosshair'、'not-allowed' 等）
@@ -1070,7 +1070,7 @@ export default class TopoNode extends Pipeline implements ElementUI {
         if (this.nameSuffix) {
           const nameSuffixIsString = isString(this.nameSuffix);
           const suffixFont = getByPath(this.nameSuffix, ['textStyle', 'font'], font);
-          const suffixFontColor = getByPath(this.nameSuffix, ['textStyle', 'color']);
+          const suffixFontColor = getByPath(this.nameSuffix, ['textStyle', 'color'], this.labelStyle?.color);
           let nameSuffixSize;
           let nameSuffixText = this.nameSuffix;
           if (!nameSuffixIsString) {
@@ -1137,6 +1137,7 @@ export default class TopoNode extends Pipeline implements ElementUI {
     const nodeRect = this.getNodeRect();
     if (this.shape === nodeShape.ROUNDED_RECTANGLE) {
       this.textRender = this.calucateRoundRectangeleText(nodeRect, font);
+      this.textRender?.setColor(color);
       return;
     }
     this.tableRender = null;
@@ -1175,7 +1176,8 @@ export default class TopoNode extends Pipeline implements ElementUI {
                 if (!span) {
                   span = new LayoutRenderItem();
                 }
-                const textRender = new RotateTextRender(renderProps.text, fontProperty.toString(), renderProps.color);
+                const labelColor = renderProps.color ?? renderProps.textStyle?.color ?? color;
+                const textRender = new RotateTextRender(renderProps.text, fontProperty.toString(), labelColor);
                 textRender.setOnClick(labelObject?.userData?.onClick);
                 textRender.setAdditionalData(labelObject?.userData);
                 textRender.setBackgroundColor(renderProps.background?.color);
