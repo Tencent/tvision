@@ -26,6 +26,21 @@
           <JumpIcon aria-hidden="true" />
         </DemoEditorLink>
       </t-tooltip>
+      <t-tooltip content="在 StackBlitz 中打开" placement="top">
+        <DemoStackblitzLink
+          class="chart-doc-demo__action"
+          aria-label="在 StackBlitz 中打开"
+          :demo="demo"
+          :framework="framework"
+        >
+          <svg class="chart-doc-demo__stackblitz-icon" viewBox="0 0 28 28" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12.747 16.273h-7.46L18.925 1.5l-3.671 10.227h7.46L9.075 26.5l3.671-10.227z"
+            />
+          </svg>
+        </DemoStackblitzLink>
+      </t-tooltip>
       <t-tooltip content="复制代码" placement="top">
         <button type="button" class="chart-doc-demo__action" aria-label="复制代码" @click="copyCode">
           <CopyIcon aria-hidden="true" />
@@ -91,6 +106,7 @@ import { Loading, MessagePlugin } from 'tdesign-vue-next'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import DemoEditorLink from './demo-editor-link.vue'
+import DemoStackblitzLink from './demo-stackblitz-link.vue'
 import DeferRender from './defer-render.vue'
 import DemoViewport from './demo-viewport.vue'
 
@@ -300,6 +316,11 @@ async function copyCode () {
   font-size: 20px;
   text-decoration: none;
   cursor: pointer;
+}
+
+.chart-doc-demo__stackblitz-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .chart-doc-demo__action:is(:hover, :focus-visible, [aria-expanded="true"]) {
