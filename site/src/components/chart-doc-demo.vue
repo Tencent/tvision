@@ -33,12 +33,7 @@
           :demo="demo"
           :framework="framework"
         >
-          <svg class="chart-doc-demo__stackblitz-icon" viewBox="0 0 28 28" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M12.747 16.273h-7.46L18.925 1.5l-3.671 10.227h7.46L9.075 26.5l3.671-10.227z"
-            />
-          </svg>
+          <LogoStackblitzIcon aria-hidden="true" />
         </DemoStackblitzLink>
       </t-tooltip>
       <t-tooltip content="复制代码" placement="top">
@@ -101,7 +96,7 @@
 /* global defineProps */
 import { computed, inject, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { CodeIcon, CopyIcon, JumpIcon } from 'tdesign-icons-vue-next'
+import { CodeIcon, CopyIcon, JumpIcon, LogoStackblitzIcon } from 'tdesign-icons-vue-next'
 import { Loading, MessagePlugin } from 'tdesign-vue-next'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
@@ -316,11 +311,6 @@ async function copyCode () {
   font-size: 20px;
   text-decoration: none;
   cursor: pointer;
-}
-
-.chart-doc-demo__stackblitz-icon {
-  width: 20px;
-  height: 20px;
 }
 
 .chart-doc-demo__action:is(:hover, :focus-visible, [aria-expanded="true"]) {
