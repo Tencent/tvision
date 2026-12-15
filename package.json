@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.0-alpha.0",
+  "version": "3.4.0",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "commit": "git cz",
