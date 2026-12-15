@@ -10,7 +10,7 @@ import {
 import { buildPath, drawLines, extendRect, mergeRect } from '../../utils/drawUtil';
 import { vectorDot } from '../../utils/vectorUtil';
 import { ChartRadar } from './chartRadar';
-import MultiRotateTextRender, { filterMultiRotateTextRenderProps, normalUserParam } from '../../render/multiRotateTextRender';
+import MultiRotateTextRender, { normalUserParam } from '../../render/multiRotateTextRender';
 
 const DEFAULT_NAME_GAP = 8; // 维度名称和坐标轴间的默认间距
 
@@ -146,9 +146,7 @@ export class Radar {
       return;
     }
 
-    // const option = this.optionManager.getOption();
     if (indicator.length) {
-      // const font = `12px ${DEFAULT_FONT_FAMILY}`;
       const angleDelta = (Math.PI * 2) / indicator.length;
       const yMirror = new Matrix(); // new Matrix([[1, 0, 0], [0, -1, 0], [0, 0, 1]]);
       const center = this.computeCenter();
@@ -169,13 +167,7 @@ export class Radar {
       const nameGap = this.getFromRadarPram('nameGap', DEFAULT_NAME_GAP);
       const textPointRadius = radius + nameGap;
       const indicatorLen = indicator.length;
-      // const gTextStyle = get(this.radarPram, 'name.textStyle', {});
-      // const gFontProperty = new FontProperty();
-      // const gColor = gTextStyle.color || 'black';
-      // 没有配置就用全局font Family
-      // gTextStyle.fontFamily = gTextStyle.fontFamily || get(option, 'textStyle.fontFamily');
-      // gFontProperty.setMap(gTextStyle);
-      // const gFont = gFontProperty.toString() || font;
+      const nameColor = get(this.radarPram, 'name.textStyle.color');
       for (let i = 1; i < this.splitCount + 1; i++) {
         const line: any = [];
         for (let j = 0; j < indicatorLen; j++) {
@@ -184,20 +176,11 @@ export class Radar {
             axises[j].push(center);
             const item = indicator[j];
             const { formatter } = item;
-            let props;
-            if (isFun(formatter)) {
-              const multObj = formatter(indicator);
-              props = filterMultiRotateTextRenderProps(normalUserParam(multObj));
-            } else {
-              props = filterMultiRotateTextRenderProps(normalUserParam([{ ...item, text: item.name }]));
-            }
-            // const { textStyle } = item;
-            // const fontProperty = new FontProperty();
-            // const color = getByPath(textStyle, ['color'], gColor);
-            // fontProperty.setMap(textStyle);
-            // FontProperty设置了默认值，不能直接通过toString的值判断
-            // const textFont = textStyle ? fontProperty.toString() : gFont;
-            // const labelRender = new RotateTextRender(item.name || item.text, textFont, color);
+            const label = isFun(formatter) ? formatter(indicator) : [{ ...item, text: item.name }];
+            const props = normalUserParam(label)?.map(row => row.map(({ renderProps }) => ({
+              ...renderProps,
+              textStyle: { color: nameColor, ...renderProps.textStyle },
+            })));
             const labelRender = new MultiRotateTextRender(props);
             const pointMatrix = this.pointMatrixArray[j];
             const textPoint = { x: textPointRadius, y: 0 };
