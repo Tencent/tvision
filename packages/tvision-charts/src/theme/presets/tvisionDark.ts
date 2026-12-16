@@ -15,6 +15,7 @@ import {
   AXIS_Y_LABEL_COLOR,
   AXIS_Y_TITLE_COLOR,
   CHART_FONT_FAMILY,
+  CHART_GAUGE_BAR_BACKGROUND,
   LABEL_BORDER_COLOR,
   LABEL_COLOR,
   MARKLINE_LABEL_COLOR,
@@ -47,7 +48,6 @@ import {
   CHART_RADAR_LINE_WIDTH,
   TOOLTIP_TITLE_COLOR,
   TOOLTIP_TEXT_NUMBER_COLOR,
-  COLOR_NEUTRAL_2,
   CHART_TITLE_COLOR,
   CHART_FUNNEL_CONVERSION_LABEL_COLOR,
   CHART_FUNNEL_CONVERSION_LABELLINE_COLOR,
@@ -282,8 +282,7 @@ export const tvisionDarkTheme = {
     chartSeries: {
       // 仪表盘配置
       gauge: {
-        // background: BaseToken.COLOR.WHITE_OPACITY_5,
-        background: COLOR_NEUTRAL_2,
+        background: CHART_GAUGE_BAR_BACKGROUND,
         axisLabel: {
           // label颜色
           color: LABEL_COLOR,
