@@ -1,6 +1,6 @@
 import { ChartComponent, ChartProps } from '../common/chart';
 import { addMapOption } from '../common/optionsHelp';
-import { ToolTipOptions, GridOptions, ChartRef, Data } from '../_type';
+import { ToolTipOptions, GridOptions, ChartRef, Data, HoverToggleOptions } from '../_type';
 export interface TopoProps {
   /**
    * 图表宽度
@@ -44,6 +44,11 @@ export interface TopoProps {
     setSelect?: (ctx?) => void;
     locationChanged?: (pipelines?) => void;
   };
+  /**
+   * hover 联动配置（hover 节点/链路时高亮关联链路并播放蚂蚁线动画）。
+   * 只接受对象形式，传 `true` 会静默失效，需写 `hoverToggle={{ enable: true }}`
+   */
+  hoverToggle?: HoverToggleOptions;
 
   hideScroll?: boolean;
   /**
