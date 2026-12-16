@@ -16,15 +16,38 @@ const props = defineProps({
   framework: { type: String, required: true },
   chartType: { type: String, required: true },
   options: { type: Object, required: true },
+  draw: { type: Function, default: null },
   theme: { type: String, required: true }
 })
 
 const container = ref()
 const error = ref('')
+
+function runDraw (chart) {
+  if (typeof props.draw !== 'function') return
+  if (chart?.container && !chart.container.isConnected) return
+  try {
+    props.draw(chart)
+  } catch {
+    error.value = '图表数据渲染失败。'
+  }
+}
+
+// Vue / React 封装的 onChartReady 早于首次 setOption，此时拓扑 network 尚未创建
+function scheduleDraw (chart) {
+  queueMicrotask(() => runDraw(chart))
+}
+
+const chartEvents = {
+  onChartReady: scheduleDraw,
+  onChartUpdated: runDraw
+}
+
 const settings = computed(() => ({
   chartType: props.chartType,
   options: props.options,
-  theme: props.theme
+  theme: props.theme,
+  ...chartEvents
 }))
 
 function mountNativeChart (element, type) {
@@ -32,6 +55,7 @@ function mountNativeChart (element, type) {
   return {
     update ({ options, theme }) {
       chart.setOption(options, theme)
+      runDraw(chart)
     },
     destroy () {
       chart.destroy()
@@ -62,8 +86,8 @@ watch([container, () => props.framework, () => props.chartType], async ([element
     }
     stop = watch(settings, value => {
       try {
-        mounted.update(value)
         error.value = ''
+        mounted.update(value)
       } catch {
         error.value = '图表无法渲染此配置。'
       }

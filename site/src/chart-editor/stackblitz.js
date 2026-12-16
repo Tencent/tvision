@@ -2,7 +2,7 @@ import chartsPackage from '../../../packages/tvision-charts/package.json'
 import chartsVuePackage from '../../../packages/tvision-charts-vue-next/package.json'
 import chartsReactPackage from '../../../packages/tvision-charts-react/package.json'
 import sitePackage from '../../package.json'
-import { normalizeFramework } from './chart-framework'
+import { normalizeFramework } from './framework'
 
 const stackblitzDevVersions = {
   vite: '^6.2.0',

@@ -226,8 +226,8 @@ function generateDocSfc (options, mdSegment) {
 function demoScript ({ hasDemos }) {
   if (!hasDemos) return "import Prismjs from 'prismjs';"
   return `
-    import { getDemo } from '@/demos/registry';
-    import ChartDocDemo from '@/components/chart-doc-demo.vue';
+    import { getDemo } from '@/chart-editor';
+    import DemoCard from '@/chart-editor/components/demo-card.vue';
     import Prismjs from 'prismjs';
   `
 }
@@ -235,7 +235,7 @@ function demoScript ({ hasDemos }) {
 function demoBindings ({ hasDemos }) {
   if (!hasDemos) return ''
   return `
-    components: { ChartDocDemo },
+    components: { DemoCard },
     setup() {
       return { getDemo };
     },

@@ -70,7 +70,7 @@ export async function editorSnapshotLocation (router, demo, framework, { options
 async function packDefaultOptions (demo, signal) {
   const [firstCase] = await demo.loadCases()
   if (!firstCase) throw new Error('找不到该示例的默认配置。')
-  const snapshot = await demo.prepareOptions(firstCase.options, signal)
-  if (!snapshot) throw new Error('无法加载示例数据。')
-  return packEditorText(describeOptions(snapshot, 0).text)
+  const replay = await demo.replay(firstCase.options, signal)
+  if (!replay) throw new Error('无法加载示例数据。')
+  return packEditorText(describeOptions(replay.options, 0).text)
 }

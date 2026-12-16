@@ -8,7 +8,7 @@
 /* global defineProps */
 import { onBeforeUnmount, ref } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { loadStackblitzProject, submitStackblitzProject } from '@/utils/stackblitz'
+import { loadStackblitzProject, submitStackblitzProject } from '../stackblitz'
 
 const props = defineProps({
   demo: { type: Object, required: true },

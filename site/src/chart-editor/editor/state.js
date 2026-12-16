@@ -1,6 +1,6 @@
 import { parse } from 'acorn'
 
-import { maxEditorTextBytes } from '@/utils/editor-link'
+import { maxEditorTextBytes } from '../snapshot'
 
 function decodeLiteral (text) {
   return text.replace(/\\u([\da-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
