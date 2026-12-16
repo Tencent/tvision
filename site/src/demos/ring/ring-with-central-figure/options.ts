@@ -1,4 +1,6 @@
-export function createOptions () {
+export function createOptions (theme = 'tvision') {
+  const rgb = theme === 'tvision.dark' ? '255, 255, 255' : '0, 0, 0'
+
   return {
     animation: true,
     title: {
@@ -9,12 +11,12 @@ export function createOptions () {
       y: 'center',
       textStyle: {
         fontSize: 12,
-        color: 'rgba(0, 0, 0, 0.6)',
+        color: `rgba(${rgb}, 0.6)`,
         fontWeight: 400
       },
       subtextStyle: {
         fontSize: 36,
-        color: 'rgba(0, 0, 0, 0.9)',
+        color: `rgba(${rgb}, 0.9)`,
         fontWeight: 700
       }
     },

@@ -7,8 +7,7 @@ export function createOptions () {
       x: 'center',
       y: 'center',
       textStyle: {
-        fontSize: 20,
-        color: 'rgba(0, 0, 0, 0.9)'
+        fontSize: 20
       }
     },
     series: [

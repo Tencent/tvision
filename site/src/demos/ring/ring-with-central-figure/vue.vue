@@ -1,10 +1,12 @@
 <script setup>
+/* global defineProps */
+import { computed } from 'vue'
 import TvisionCharts from 'tvision-charts-vue-next'
 import { createOptions } from './options'
 
-defineProps({ theme: { type: String, default: 'tvision' } })
+const props = defineProps({ theme: { type: String, default: 'tvision' } })
 
-const options = createOptions()
+const options = computed(() => createOptions(props.theme))
 </script>
 
 <template>
