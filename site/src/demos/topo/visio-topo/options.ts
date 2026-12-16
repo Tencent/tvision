@@ -46,6 +46,7 @@ export function drawTopology (chart) {
       height: 32.0
     }
   ])
+  const linkColor = chart.optionManager.isDarkTheme() ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.3)'
   const nodeAndLink = [
     {
       group: 'nodes',
@@ -195,57 +196,57 @@ export function drawTopology (chart) {
     {
       group: 'edges',
       data: { id: 'e0', source: 'n0', target: 'n1', selectable: true },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e1', name: 'e1111111', source: 'n1', target: 'n2' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e2', name: 'e222222', source: 'n1', target: 'n3' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1, curveStyle: 'visio' }
+      style: { color: linkColor, width: 1, curveStyle: 'visio' }
     },
     {
       group: 'edges',
       data: { id: 'e3', source: 'n3', target: 'n4' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e4', source: 'n3', target: 'n5' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e6', source: 'n4', target: 'n5' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e8', source: 'n1', target: 'n7' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e9', source: 'n1', target: 'n8' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e10', source: 'n1', target: 'n9' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e11', source: 'n1', target: 'n10' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     },
     {
       group: 'edges',
       data: { id: 'e8', source: 'n6', target: 'n6' },
-      style: { color: 'rgba(24,24,24,0.3)', width: 1 }
+      style: { color: linkColor, width: 1 }
     } // 回环链路
   ]
   chart.network.add(nodeAndLink)
