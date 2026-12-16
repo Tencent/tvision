@@ -370,6 +370,11 @@ export const tvisionDarkTheme = {
             color: AXIS_Y_LABEL_COLOR,
           },
         },
+        yAxis: {
+          axisLabel: {
+            color: AXIS_X_LABEL_COLOR,
+          },
+        },
         tooltip: {
           formatter(params) {
             const legalSeries = params?.filter?.(({ seriesType }) => seriesType.toLowerCase() === 'hbar') || [];
