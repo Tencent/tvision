@@ -24,9 +24,6 @@ export function createOptions () {
       axisLine: {
         show: true
       },
-      axisLabel: {
-        color: 'rgba(0, 0, 0, 0.6)'
-      },
       axisTick: {
         show: true
       },
@@ -42,8 +39,7 @@ export function createOptions () {
           show: false
         },
         axisLabel: {
-          show: true,
-          color: 'rgba(0, 0, 0, 0.4)'
+          show: true
         },
         axisTick: {
           show: false
