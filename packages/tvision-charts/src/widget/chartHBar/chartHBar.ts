@@ -15,7 +15,7 @@ import {
   AXIS_Y_LABEL_COLOR,
 } from 'tvision-token';
 import { getDefaultLightTooltipFormatter } from '../../component/tooltip/tooltipFormatter';
-import ScrollView, { WheelAction, ScrollbarStyle } from '../../view/scrollView';
+import ScrollView, { WheelAction, resolveScrollbarStyle } from '../../view/scrollView';
 import { EventNameEnum } from '../../utils/constant';
 
 
@@ -602,20 +602,12 @@ export default class ChartHBar extends Pipeline implements ElementUI {
    *
    * 对齐 v2 8e8981e3。master 差异：isDarkTheme() 在 master 的 OptionManager 上已存在
    * （optionManager.ts:137），与 v2 同名同义，无需改写。
+   * 对齐 v2 d4b1d451：取色逻辑抽到 ScrollView 的 resolveScrollbarStyle，与滚动图例共用。
    */
-  private getScrollbarStyle(vsOption): ScrollbarStyle {
+  private getScrollbarStyle(vsOption) {
     const sb = (vsOption && vsOption.scrollbar) || {};
     const isDark = this.optionManager?.isDarkTheme?.() === true;
-    // 深色底（如 #333）与白色半透明对比度低，需提高不透明度才能看清；浅色底黑色半透明本就清晰
-    const defaultColor = isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.2)';
-    const defaultHoverColor = isDark ? 'rgba(255, 255, 255, 0.65)' : 'rgba(0, 0, 0, 0.35)';
-    return {
-      thumbColor: sb.color || defaultColor,
-      thumbHoverColor: sb.hoverColor || defaultHoverColor,
-      barWidth: typeof sb.barWidth === 'number' ? sb.barWidth : 8,
-      // 圆角：显式配置生效，缺省交由 ScrollView 按短边取胶囊圆角
-      radius: typeof sb.radius === 'number' ? sb.radius : undefined,
-    };
+    return resolveScrollbarStyle(sb, isDark);
   }
 
   /**

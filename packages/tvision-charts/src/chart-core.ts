@@ -96,7 +96,7 @@ import { Paddings } from './interface/paddings';
 import SelectManager from './event/selectManager';
 import { buildLayout, getDefaultLayoutConfig } from './utils/layoutUtil';
 import { Convertor } from './interface/convertor';
-import ScrollView from './view/scrollView';
+import ScrollView, { resolveScrollbarStyle } from './view/scrollView';
 import { SymbolPoint } from './interface/symbolPoint';
 import PickMark from './component/pickedMark/pickedMark';
 import { AnimationManager } from './animation/animationManager';
@@ -1096,6 +1096,11 @@ export class ChartCore {
       const maxHeight = convertToNum(this.optionManager.getFromOption('legend.maxHeight'), 100);
       scrollRender.setMaxHeight(maxHeight);
     }
+    // 滚动图例启用轻量滚动条：显式配置 > 跟随主题（对齐 v2 d4b1d451）
+    scrollRender.setScrollbarStyle(resolveScrollbarStyle(
+      legendParam?.scrollbar,
+      this.optionManager.isDarkTheme(),
+    ));
     scrollRender.setLegend(this.legend);
     this.legend.setLocalElement(scrollRender);
     scrollRender.setLegendClick(this.legendClickAction);

@@ -1,12 +1,12 @@
 import { Legend } from './Legend';
 import Pagination from '../../view/pagination';
 import BasicRenderItem from '../../render/BasicRenderItem';
-import ScrollView from '../../view/scrollView';
+import ScrollView, { ScrollbarStyle } from '../../view/scrollView';
 import { clipDrawRect, getPaddings, isInRect, mergeRect, rectMinusPaddings, sizeAddPaddings, validateRect } from '../../utils/drawUtil';
-import { checkPoint, equal, getMax, getMin } from '../../utils/commonUtil';
+import { checkPoint, convertPercent, equal } from '../../utils/commonUtil';
 import EventHandler, { getEventPosition } from '../../event/EventHandler';
 import ViewClip from '../../view/viewClip';
-import Rect, { RectSize } from '../../interface/Rect';
+import Rect from '../../interface/Rect';
 import { Paddings } from '../../interface/paddings';
 import { Dependency } from '../../utils/dependency';
 import { EventNameEnum } from '../../utils/constant';
@@ -272,9 +272,16 @@ export class ScrollLegend extends BasicRenderItem {
   constructor() {
     super();
     this.onMouseDown = this.onMouseDown.bind(this);
+    // 同 PaginationLocalElement：避免覆盖基类 BasicRenderItem 的
+    // onMouseMove(x,y,target,event) / onMouseLeave(x,y,target,event) 命中分发签名
     this.onMouseMoveForHover = this.onMouseMoveForHover.bind(this);
     this.onMouseLeaveForHover = this.onMouseLeaveForHover.bind(this);
+    this.onMouseMoveForScroll = this.onMouseMoveForScroll.bind(this);
+    this.onMouseLeaveForScroll = this.onMouseLeaveForScroll.bind(this);
+    this.onMouseWheel = this.onMouseWheel.bind(this);
     this.scrollView = new ScrollView();
+    // 短轨道上限制最小滑块比例，保证滑块有可拖动距离（对齐 v2 11ad161a）
+    this.scrollView.minScrollThumbRatio = 0.5;
   }
   /**
    * 图例点击回调
@@ -310,8 +317,64 @@ export class ScrollLegend extends BasicRenderItem {
   public onMouseLeaveForHover(): void {
     this.legendHover?.(null);
   }
+
+  /**
+   * 滚动条拖拽 + 滚动条 hover 状态（对齐 v2 d4b1d451）
+   */
+  public onMouseMoveForScroll(event): void {
+    if (!this.scrollView) {
+      return;
+    }
+    this.scrollView.onMouseMove(event);
+    this.scrollView.updateScrollbarHover(getEventPosition(event));
+  }
+
+  /**
+   * 鼠标移出：结束拖拽并清除滚动条 hover 状态
+   */
+  public onMouseLeaveForScroll(): void {
+    this.scrollView?.onMouseUp();
+    this.scrollView?.clearScrollbarHover();
+  }
+
+  /**
+   * 滚轮浏览图例：纵向滚轮滚动纵向溢出，横向溢出时按 shift / deltaX / 仅有横向
+   * 滚动条来决定走横向（对齐 v2 11ad161a）
+   */
+  public onMouseWheel(event: WheelEvent) {
+    const pos = getEventPosition(event);
+    const view = this.scrollView;
+    const rect = view.getRect();
+    if (!this.legend?.isVisible() || !checkPoint(pos) || !validateRect(rect) || !isInRect(rect, pos.x, pos.y)) {
+      return;
+    }
+    const { horizontal, vertical } = view.showScroll();
+    const useHorizontal = horizontal && (event.shiftKey || !vertical || Math.abs(event.deltaX) > Math.abs(event.deltaY));
+    if (!useHorizontal && !vertical) {
+      return;
+    }
+    const delta = (useHorizontal && event.deltaX) || event.deltaY;
+    const clip = view.getDrawedRect();
+    const pageSize = useHorizontal ? clip.width : clip.height;
+    const scale = event.deltaMode === 1 ? 16 : (event.deltaMode === 2 ? pageSize : 1);
+    if (!Number.isFinite(delta) || !delta) {
+      return;
+    }
+    const step = Math.sign(delta) * Math.min(Math.abs(delta * scale), pageSize / 2);
+    event.preventDefault?.();
+    event.stopPropagation?.();
+    view.scrollBy(useHorizontal ? step : 0, useHorizontal ? 0 : step);
+  }
+
   setLegend(legend) {
     this.legend = legend;
+  }
+
+  /**
+   * 设置滚动条滑块样式（对齐 v2 d4b1d451）
+   */
+  setScrollbarStyle(style: ScrollbarStyle) {
+    this.scrollView.setScrollbarStyle(style);
   }
 
   setPaddings(paddings: Paddings) {
@@ -323,18 +386,11 @@ export class ScrollLegend extends BasicRenderItem {
   initEventListener(eventHandler: EventHandler, dependency: Dependency) {
     dependency.effect('ScrollLengend_initEventListener', () => {
       if (this.scrollView) {
-        const { onMouseMove, onMouseUp, onMouseWheel } = this.scrollView;
         eventHandler.registerListener('mousedown', this.onMouseDown);
-
-        if (onMouseMove) {
-          eventHandler.registerListener('mousemove', onMouseMove);
-        }
-        if (onMouseUp) {
-          eventHandler.registerListener('mouseup', onMouseUp);
-        }
-        if (onMouseWheel) {
-          eventHandler.registerListener('mousewheel', onMouseWheel);
-        }
+        eventHandler.registerListener('mousemove', this.onMouseMoveForScroll);
+        eventHandler.registerListener('mouseleave', this.onMouseLeaveForScroll);
+        eventHandler.registerListener('mouseup', this.scrollView.onMouseUp);
+        eventHandler.registerListener('mousewheel', this.onMouseWheel);
       } else if (this.legendClick) {
         eventHandler.registerListener('click', this.legendClick);
       }
@@ -354,16 +410,10 @@ export class ScrollLegend extends BasicRenderItem {
       return () => {
         if (this.scrollView) {
           eventHandler.unRegisterListener('mousedown', this.onMouseDown);
-          const { onMouseMove, onMouseUp, onMouseWheel } = this.scrollView;
-          if (onMouseMove) {
-            eventHandler.unRegisterListener('mousemove', onMouseMove);
-          }
-          if (onMouseUp) {
-            eventHandler.unRegisterListener('mouseup', onMouseUp);
-          }
-          if (onMouseWheel) {
-            eventHandler.unRegisterListener('mousewheel', onMouseWheel);
-          }
+          eventHandler.unRegisterListener('mousemove', this.onMouseMoveForScroll);
+          eventHandler.unRegisterListener('mouseleave', this.onMouseLeaveForScroll);
+          eventHandler.unRegisterListener('mouseup', this.scrollView.onMouseUp);
+          eventHandler.unRegisterListener('mousewheel', this.onMouseWheel);
         } else if (this.legendClick) {
           eventHandler.unRegisterListener('click', this.legendClick);
         }
@@ -426,17 +476,11 @@ export class ScrollLegend extends BasicRenderItem {
   detachEventListener() {
     if (this.eventHandler) {
       if (this.scrollView) {
-        const { onMouseMove, onMouseUp, onMouseWheel } = this.scrollView;
         this.eventHandler.unRegisterListener('mousedown', this.onMouseDown);
-        if (onMouseMove) {
-          this.eventHandler.unRegisterListener('mousemove', onMouseMove);
-        }
-        if (onMouseUp) {
-          this.eventHandler.unRegisterListener('mouseup', onMouseUp);
-        }
-        if (onMouseWheel) {
-          this.eventHandler.unRegisterListener('mousewheel', onMouseWheel);
-        }
+        this.eventHandler.unRegisterListener('mousemove', this.onMouseMoveForScroll);
+        this.eventHandler.unRegisterListener('mouseleave', this.onMouseLeaveForScroll);
+        this.eventHandler.unRegisterListener('mouseup', this.scrollView.onMouseUp);
+        this.eventHandler.unRegisterListener('mousewheel', this.onMouseWheel);
       } else if (this.legendClick) {
         this.eventHandler.unRegisterListener('click', this.legendClick);
       }
@@ -461,90 +505,92 @@ export class ScrollLegend extends BasicRenderItem {
     return this.maxHeight;
   }
   /**
-   * 计算预设尺寸
+   * 计算预设尺寸。
+   * 父级纵向布局会传入可用宽度：只有以实际可用宽度测量，窄容器下才能算出真实行数与高度，
+   * 否则 applySize 先按旧宽度算高、calculateLayout 再按新宽度重排，两边不一致导致图例不可滚动
+   * （对齐 v2 11ad161a）
+   * @param availableWidth 父布局传入的可用宽度，缺省取图例自身宽度
    * @returns
    */
-  public applySize() {
-    if (this.legend?.isVisible?.()) {
-      if (this.getLayoutConfig()) {
-        return this.getLayoutConfig();
-      }
-      this.legend.setPosition(0, 0);
-      this.legend.calculate();
-      const size: RectSize = this.legend.getRect() || { width: 0, height: 0 };
-      let height = size.height;
-      if (height > this.maxHeight) {
-        height = this.maxHeight;
-      }
-
-      const newSize = sizeAddPaddings({
-        width: size.width,
-        height,
-      }, this.paddings);
-      return newSize;
+  public applySize(availableWidth = this.legend?.getWidth()) {
+    if (!this.legend?.isVisible()) {
+      return;
     }
+    const config = this.getLayoutConfig();
+    const width = Math.min(
+      availableWidth,
+      convertPercent(availableWidth, config?.width, availableWidth),
+      convertPercent(availableWidth, config?.maxWidth, availableWidth),
+    );
+    const maxHeight = Number.isFinite(this.maxHeight) ? this.maxHeight : Infinity;
+    const rect = rectMinusPaddings({ x: 0, y: 0, width, height: maxHeight }, this.paddings);
+    const { height } = this.measureLayout(Math.max(0, rect.width), maxHeight);
+    const size = sizeAddPaddings({ width: Math.max(0, rect.width), height }, this.paddings);
+    return { ...size, ...config };
   }
+
+  /**
+   * 以给定宽度测量图例：按需为纵向滚动条预留宽度，并判断是否需要横向滚动条
+   * @param width 内容区宽度
+   * @param maxHeight 最大高度
+   * @returns 滚动条宽度、内容实际宽高与最终高度
+   */
+  private measureLayout(width: number, maxHeight: number) {
+    const configuredWidth = this.scrollView.scrollbarStyle?.barWidth ?? this.scrollView.barWidth;
+    const barWidth = Math.max(0, Math.min(configuredWidth, width - 1, maxHeight - 1));
+    this.legend.setWidth(width);
+    this.legend.calculate();
+
+    let contentWidth = this.legend.getInnerWidth();
+    let contentHeight = this.legend.getHeight();
+    let horizontal = contentWidth > width;
+    const vertical = contentHeight + (horizontal ? barWidth : 0) > maxHeight;
+    if (vertical && barWidth > 0) {
+      this.legend.setWidth(width - barWidth);
+      this.legend.calculate();
+      contentWidth = this.legend.getInnerWidth();
+      contentHeight = this.legend.getHeight();
+      horizontal = contentWidth > width - barWidth;
+    }
+    return {
+      barWidth,
+      contentWidth,
+      contentHeight,
+      height: Math.min(maxHeight, contentHeight + (horizontal ? barWidth : 0)),
+    };
+  }
+
   /**
    * 计算布局
    * @param tempRect
    * @returns
    */
-  public calculateLayout(tempRect: any): void {
+  public calculateLayout(tempRect: Rect): void {
     super.calculateLayout(tempRect);
     if (!validateRect(tempRect)) {
       return;
     }
     const rect = rectMinusPaddings(tempRect, this.paddings);
+    const width = Math.max(0, rect.width);
+    const maxHeight = Math.max(0, Math.min(rect.height, Number.isFinite(this.maxHeight) ? this.maxHeight : Infinity));
+    const view = this.scrollView;
     this.legend.setPosition(rect.x, rect.y);
-    this.legend.setWidth(rect.width);
-    this.legend.calculate();
+    const { barWidth, contentWidth, contentHeight, height } = this.measureLayout(width, maxHeight);
+    // 记录当前滚动位置，重设画布范围后恢复，避免每次重排都跳回顶部
+    const oldX = view.viewLeftTop.x - view.x;
+    const oldY = view.viewLeftTop.y - view.y;
 
-    const innerWidth = this.legend.getInnerWidth();
-    const barWidth = this.scrollView.barWidth;
-    const tempWidth =  innerWidth > rect.width ? rect.width : getMax(innerWidth, rect.width);
-    this.legend.setWidth(tempWidth);
-    this.legend.calculate();
-
-    const legendRect = this.legend.getRect();
-    if (!validateRect(legendRect))  {
-      return;
-    }
-
-    let targetRect = {
-      x: rect.x,
-      y: rect.y,
-      width: legendRect.width,
-      height: legendRect.height,
-    };
-
-    this.scrollView.setOnDirty(() => {
-      this.dirtyItself();
-    });
-    this.scrollView.setEnableMouseWheel(true);
-    this.scrollView.setPosition(rect.x, rect.y);
-    this.scrollView.setViewLeftTop({ x: rect.x, y: rect.y });
-    this.scrollView.setWidth(rect.width);
-    this.scrollView.setRangeRect(targetRect);
-    this.scrollView.resetInnerViewRect();
-
-    const { vertical } = this.scrollView.showScroll();
-    if (vertical) {
-      this.legend.setWidth(tempWidth - barWidth);
-      this.legend.calculate();
-      const legendRect = this.legend.getRect();
-      targetRect = {
-        x: rect.x,
-        y: rect.y,
-        width: legendRect.width,
-        height: legendRect.height,
-      };
-    }
-
-
-    const minHeight = getMin(targetRect.height, rect.height);
-    this.scrollView.setHeight(minHeight);
-    this.scrollView.setRangeRect(targetRect);
-    this.scrollView.resetInnerViewRect();
+    view.setOnDirty(() => this.dirtyItself());
+    view.setPosition(rect.x, rect.y);
+    view.setWidth(width);
+    view.setHeight(height);
+    view.barWidth = barWidth;
+    view.setShowScrollbar(barWidth > 0);
+    view.setRangeRect({ x: rect.x, y: rect.y, width: contentWidth, height: contentHeight });
+    view.setInnerViewRect(null);
+    view.setViewLeftTop({ x: rect.x, y: rect.y });
+    view.resetInnerViewRect();
+    view.scrollBy(oldX || 0, oldY || 0);
   }
 
 

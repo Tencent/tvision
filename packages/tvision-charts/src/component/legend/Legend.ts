@@ -1,6 +1,6 @@
 import eventHandler from '../../event/EventHandler';
 import BasicRenderItem from '../../render/BasicRenderItem';
-import { convertToNum, getMax } from '../../utils/commonUtil';
+import { convertToNum } from '../../utils/commonUtil';
 import { DEFAULT_FONT_FAMILY } from '../../utils/constant';
 import { isInRect, mergeRect, validateRect } from '../../utils/drawUtil';
 import List from '../../utils/list';
@@ -113,13 +113,8 @@ export class Legend {
       // FIX ME
       this.adjustOneLine();
     } else {
-      if (this.align === 'left') {
-        this.alignLeft();
-      } else if (this.align === 'right') {
-        this.alignRight();
-      } else {
-        this.alignMiddle();
-      }
+      // 对齐 v2 11ad161a：换行与对齐统一由 alignWrapped 处理
+      this.alignWrapped(this.align);
     }
   }
   /**
@@ -148,102 +143,62 @@ export class Legend {
         this.renderList.push(legendItem);
       }
     } else {
-      this.alignMiddle();
+      this.alignWrapped('middle');
+      this.innerWidth = lineSize.width;
     }
   }
-  public alignMiddle() {
-    let width = 0;
-    this.renderList = [];
-    let height = 0;
-    const list = new List<LegendLine>();
-    let line: any = new LegendLine();
-    line.setOptionManager(this.optionManager);
-    const itemGap = this.optionManager.getFromOption('legend.itemGap', 0);
-    for (let i = 0; i < this.items.length; i++) {
-      const legendItem = this.items[i];
-      const size = legendItem.getSize();
-      if (!line) {
-        line = new LegendLine();
-        line.setOptionManager(this.optionManager);
-      }
-      if (this.width < width + size.width && this.width > 0) {
-        // 换行
-        if (line.data.size() === 0) {
-          line.data.insert(legendItem);
-          list.insert(line);
-          line = null;
-          width = 0;
-        } else {
-          list.insert(line);
-          line = new LegendLine();
-          line.setOptionManager(this.optionManager);
-          line.data.insert(legendItem);
-          width = size.width;
-        }
-      } else {
-        width += (size.width + itemGap);
-        line.data.insert(legendItem);
-      }
-      this.renderList.push(legendItem);
-    }
-    if (line?.data?.size?.() > 0) {
-      list.insert(line);
-      line = null;
-    }
-    list.forEach((line: LegendLine, index: number) => {
-      const size = line.getInnerSize();
-      line.setSize(this.width, size.height);
-      const adjustX = ((line.data.size() - 1) * itemGap) / 2; // 图例总宽度增加了个数减一的itemGap，需要对此调整x值以保持居中
-      const adjustY = index === list.size() - 1 ? 0 : itemGap / 2; // 多行图例也取itemGap的一半来设置行间距
-      line.setPosition(this.x - adjustX, this.y + height);
-      height += (size.height + adjustY);
-      line.calculate();
-    });
-    this.height = height;
-    this.legendLines = list;
-  }
-  /**
-   * 计算顺序
-   * @returns
-   */
-  public calculateOrder() {
-    // 预先确认每一行的legendItem，上方右对齐，每一行的item索引需要颠倒
-    let height = 0;
-    let width = 0;
-    let maxHeight = 0;
-    const orders: any = [];
-    const order: any = [];
 
-    for (let i = 0; i < this.items.length; i++) {
-      const legendItem = this.items[i];
-      const size = legendItem.getSize();
-      if (size.width > this.width && width <= 0) {
-        height = height + size.height;
-        width = 0;
-        maxHeight = 0;
-        orders.push(i);
-      } else {
-        if (this.width < width + size.width) {
-          height = height + maxHeight;
-          maxHeight = size.height;
-          width = size.width;
-          while (order.length > 0) {
-            // 换行前颠倒索引，后进先出
-            orders.push(order.pop());
-          }
-          order.push(i);
-        } else {
-          width += size.width;
-          maxHeight = maxHeight === 0 || maxHeight < size.height ? size.height : maxHeight;
-          order.push(i);
-        }
+  /**
+   * 折行并按 align 对齐每一行，同时记录内容宽度（最宽一行的右边界到起点的距离）。
+   * 取代原先按对齐方式各写一份的 alignLeft / alignMiddle / alignRight：三者在换行判定、
+   * 行间距与 innerWidth 的处理上互不一致，是窄容器下图例宽度算不准的根源
+   * （对齐 v2 11ad161a）
+   */
+  private alignWrapped(align: string) {
+    const lines = new List<LegendLine>();
+    let line = new LegendLine();
+    let lineWidth = 0;
+    let height = 0;
+    const itemGap = this.optionManager.getFromOption('legend.itemGap', 0);
+    this.innerWidth = 0;
+    this.renderList = [];
+
+    const addLine = () => {
+      const lineHeight = line.getInnerSize().height;
+      const freeWidth = Math.max(0, this.width - lineWidth);
+      const offset = align === 'left' ? 0 : (align === 'right' ? freeWidth : freeWidth / 2);
+      if (lines.size() > 0) {
+        height += itemGap / 2;
       }
+      let x = this.x + offset;
+      const y = this.y + height;
+      line.data.forEach((item) => {
+        item.setPosition(x, y);
+        x += item.getSize().width + itemGap;
+      });
+      line.setPosition(this.x + offset, y);
+      line.setSize(lineWidth, lineHeight);
+      this.innerWidth = Math.max(this.innerWidth, offset + lineWidth);
+      height += lineHeight;
+      lines.insert(line);
+    };
+
+    for (const item of this.items) {
+      const { width } = item.getSize();
+      if (line.data.size() > 0 && lineWidth + itemGap + width > this.width) {
+        addLine();
+        line = new LegendLine();
+        lineWidth = 0;
+      }
+      lineWidth += line.data.size() > 0 ? itemGap + width : width;
+      line.data.insert(item);
+      this.renderList.push(item);
     }
-    while (order.length > 0) {
-      // 最后一行颠索引， 后进先出
-      orders.push(order.pop());
+    if (line.data.size() > 0) {
+      addLine();
     }
-    return orders;
+    this.height = height;
+    this.legendLines = lines;
   }
   /**
    * 返回图例所在的矩形
@@ -263,117 +218,11 @@ export class Legend {
     return { x: this.x - 10, y: this.y - 10, width: this.width + 20, height: this.height + 20 };
   }
   public getInnerWidth() {
-    let width = 0;
-    this.legendLines.forEach((item: LegendLine) => {
-      const size = item.getInnerSize();
-      width = getMax(size?.width, width);
-    });
-    return this.innerWidth || width;
+    return this.innerWidth;
   }
   public getWidth() {
     return this.width;
   }
-  public alignLeft = function () {
-    // 上方左对齐
-    let height = 0;
-    let width = 0;
-    let maxHeight = 0;
-    this.renderList = [];
-    const itemGap = this.optionManager.getFromOption('legend.itemGap', 0);
-    const lines = new List();
-    let line = new LegendLine();
-    for (let i = 0; i < this.items.length; i++) {
-      const legendItem = this.items[i];
-      const size = legendItem.getSize();
-      if (size.width > this.width && width <= 0) {
-        legendItem.setPosition(this.x, this.y + height);
-        height = height + size.height;
-        width = 0;
-        maxHeight = 0;
-        if (line.data.size() > 0) {
-          lines.insert(line);
-        }
-        line = new LegendLine();
-        line.setOptionManager(this.optionManager);
-      } else {
-        if (this.width < width + size.width) {
-          height = height + maxHeight + (itemGap / 2);
-          legendItem.setPosition(this.x, this.y + height);
-          maxHeight = size.height;
-          width = size.width + itemGap;
-          if (line.data.size() > 0) {
-            lines.insert(line);
-          }
-          line = new LegendLine();
-          line.setOptionManager(this.optionManager);
-        } else {
-          legendItem.setPosition(this.x + width, this.y + height);
-          width += (size.width + itemGap);
-          maxHeight = maxHeight === 0 || maxHeight < size.height ? size.height : maxHeight;
-        }
-      }
-      line.data.insert(legendItem);
-      this.renderList.push(legendItem);
-    }
-    if (line.data.size() > 0) {
-      lines.insert(line);
-    }
-    this.height = height + maxHeight;
-    this.legendLines = lines;
-  };
-
-  public alignRight = function () {
-    // 上方右对齐
-    let height = 0;
-    let width = 0;
-    let maxHeight = 0;
-    // 调整绘制顺序
-    this.renderList = [];
-    const orders = this.calculateOrder();
-    const itemGap = this.optionManager.getFromOption('legend.itemGap', 0);
-    const lines = new List();
-    let line = new LegendLine();
-    for (let i = 0; i < orders.length; i++) {
-      const index = orders[i];
-      const legendItem = this.items[index];
-      const size = legendItem.getSize();
-      if (size.width > this.width && width <= 0) {
-        legendItem.setPosition(this.x, this.y + height);
-        height = height + size.height;
-        width = 0;
-        maxHeight = 0;
-        if (line.data.size() > 0) {
-          lines.insert(line);
-        }
-        line = new LegendLine();
-        line.setOptionManager(this.optionManager);
-      } else {
-        if (this.width < width + size.width) {
-          height = height + maxHeight + itemGap / 2;
-          legendItem.setPosition(this.x + this.width - size.width, this.y + height);
-          maxHeight = size.height;
-          width = size.width + itemGap;
-          if (line.data.size() > 0) {
-            lines.insert(line);
-          }
-          line = new LegendLine();
-          line.setOptionManager(this.optionManager);
-        } else {
-          width += size.width;
-          legendItem.setPosition(this.x + this.width - width, this.y + height);
-          maxHeight = maxHeight === 0 || maxHeight < size.height ? size.height : maxHeight;
-          width += itemGap;
-        }
-      }
-      this.renderList.push(legendItem);
-      line.data.insert(legendItem);
-    }
-    this.height = height + maxHeight;
-    if (line.data.size() > 0) {
-      lines.insert(line);
-    }
-    this.legendLines  = line;
-  };
   /**
  * 设置字体
  * @param font
