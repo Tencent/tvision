@@ -11,10 +11,9 @@ export function createOptions () {
         return content
       }
     },
-    option: {
-      node: {
-        maxLabelLen: 80
-      }
+    // 拓扑的 node / link 配置必须放在配置根层级才会生效
+    node: {
+      maxLabelLen: 80
     }
   }
 }
@@ -55,7 +54,7 @@ export function drawTopology (chart) {
       group: 'nodes',
       data: { id: 'n1', name: 'agent', grabbable: false, selectable: false },
       labels: createLabels('agent'),
-      position: { x: 300, y: 300 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -63,42 +62,42 @@ export function drawTopology (chart) {
       group: 'nodes',
       data: { id: 'n2', name: 'agent2' },
       labels: createLabels('agent2'),
-      position: { x: 500, y: 100 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, imageStyle: 'auto', color: '#0052D9' }
     },
     {
       group: 'nodes',
       data: { id: 'n3', name: 'agent3' },
       labels: createLabels('agent3'),
-      position: { x: 300, y: 500 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n4', name: 'agent4', animation: false },
       labels: createLabels('agent4'),
-      position: { x: 200, y: 600 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n5', name: 'agent5', animation: false },
       labels: createLabels('agent5'),
-      position: { x: 400, y: 600 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n6', name: 'agent6', animation: false },
       labels: createLabels('agent6'),
-      position: { x: 400, y: 400 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n7', name: 'agent-v1' },
       labels: createLabels('agent-v1'),
-      position: { x: 300, y: 300 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#029CD4', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -106,7 +105,7 @@ export function drawTopology (chart) {
       group: 'nodes',
       data: { id: 'n8', name: 'agent-v2' },
       labels: createLabels('agent-v2'),
-      position: { x: 300, y: 300 },
+      position: { x: 100, y: 100 },
       style: { width: 20, height: 20, color: '#029CD4', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -114,7 +113,7 @@ export function drawTopology (chart) {
       group: 'nodes',
       data: { id: 'n9', name: 'agent-v3' },
       labels: createLabels('agent-v3'),
-      position: { x: 300, y: 300 },
+      position: { x: 100, y: 100 },
       style: { width: 30, height: 30, color: '#2BA471', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -122,7 +121,7 @@ export function drawTopology (chart) {
       group: 'nodes',
       data: { id: 'n10', name: 'agent-v4' },
       labels: createLabels('agent-v4'),
-      position: { x: 300, y: 300 },
+      position: { x: 100, y: 100 },
       style: { width: 30, height: 30, color: '#2BA471', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -188,7 +187,17 @@ export function drawTopology (chart) {
     } // 回环链路
   ]
   chart.network.add(nodeAndLink)
-  chart.network.layout('FruchtermanLayout')
+  // 层次布局，让无图标的小节点紧凑排列：
+  // - nodeSize 与节点实际尺寸(20)一致，否则布局按默认 40 给节点占位
+  // - ranksep / nodesep 取小值，该布局实际间距约为配置值的 4 倍 / 3 倍
+  chart.network.layout(
+    'dagre',
+    { rankdir: 'LR', ranksep: 40, nodesep: 8, nodeSize: 20 },
+    { alignHCenter: true, alignVCenter: true }
+  )
+  // 画布默认按 500x500 起步，节点区域比它矮时仍会多出可滚动的空白并显示滚动条；
+  // 重置缩放会把画布范围重新收敛到节点包围盒
+  chart.network.zoomReset()
 }
 
 export function renderTopology (chart) {

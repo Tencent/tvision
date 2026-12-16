@@ -11,19 +11,15 @@ export function createOptions () {
         return content
       }
     },
-    option: {
-      node: {
-        maxLabelLen: 130,
-        hideLabel: false
-      },
-      link: {
-        curve: {
-          direction: { x: 0, y: 1 },
-          type: 'bazier'
-        },
-        curveStyle: 'visio'
-      }
-    }
+    // 拓扑的 node / link 配置必须放在配置根层级才会生效
+    node: {
+      maxLabelLen: 130,
+      hideLabel: false
+    },
+    // 拓扑的 node / link 配置必须放在配置根层级才会生效。
+    // 链路样式按每条边的 style.curveStyle / cornerRadius 设置，
+    // 不要配置 link.curve.direction，否则会优先绘制树形关系链路，visio 不生效
+    link: {}
   }
 }
 
@@ -46,7 +42,6 @@ export function drawTopology (chart) {
       height: 32.0
     }
   ])
-  const linkColor = chart.optionManager.isDarkTheme() ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.3)'
   const nodeAndLink = [
     {
       group: 'nodes',
@@ -99,20 +94,6 @@ export function drawTopology (chart) {
         width: 100,
         height: 100,
         image: 'database',
-        color: '#029CD4',
-        border: 2,
-        imageStyle: 'auto',
-        background: {}
-      }
-    },
-    {
-      group: 'nodes',
-      data: { id: 'n4', name: 'skywalk-agent4', animation: false },
-      position: { x: 200, y: 600 },
-      style: {
-        width: 60,
-        height: 60,
-        image: 'application',
         color: '#029CD4',
         border: 2,
         imageStyle: 'auto',
@@ -196,57 +177,47 @@ export function drawTopology (chart) {
     {
       group: 'edges',
       data: { id: 'e0', source: 'n0', target: 'n1', selectable: true },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e1', name: 'e1111111', source: 'n1', target: 'n2' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e2', name: 'e222222', source: 'n1', target: 'n3' },
-      style: { color: linkColor, width: 1, curveStyle: 'visio' }
-    },
-    {
-      group: 'edges',
-      data: { id: 'e3', source: 'n3', target: 'n4' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e4', source: 'n3', target: 'n5' },
-      style: { color: linkColor, width: 1 }
-    },
-    {
-      group: 'edges',
-      data: { id: 'e6', source: 'n4', target: 'n5' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e8', source: 'n1', target: 'n7' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e9', source: 'n1', target: 'n8' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e10', source: 'n1', target: 'n9' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e11', source: 'n1', target: 'n10' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     },
     {
       group: 'edges',
       data: { id: 'e8', source: 'n6', target: 'n6' },
-      style: { color: linkColor, width: 1 }
+      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
     } // 回环链路
   ]
   chart.network.add(nodeAndLink)
