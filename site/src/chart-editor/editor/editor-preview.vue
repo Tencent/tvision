@@ -6,55 +6,48 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* global defineProps */
 import { computed, ref, watch } from 'vue'
 import TvisionCharts from 'tvision-charts-vue-next'
 import { Chart } from 'tvision-charts'
+import type { ChartOption } from 'tvision-charts/dist/types/export/options'
+import type { ChartDemoReplay } from '../replay'
 
-const props = defineProps({
-  framework: { type: String, required: true },
-  chartType: { type: String, required: true },
-  options: { type: Object, required: true },
-  draw: { type: Function, default: null },
-  theme: { type: String, required: true }
-})
+const props = defineProps<ChartDemoReplay & {
+  framework: string
+  chartType: string
+  theme: string
+}>()
 
-const container = ref()
+const container = ref<HTMLElement>()
 const error = ref('')
 
-function runDraw (chart) {
-  if (typeof props.draw !== 'function') return
-  if (chart?.container && !chart.container.isConnected) return
+async function runDraw (chart: Chart) {
+  if (!props.draw) return
+  const current = settings.value
+  error.value = ''
   try {
-    props.draw(chart)
+    await props.draw(chart)
   } catch {
-    error.value = '图表数据渲染失败。'
+    if (current === settings.value) error.value = '图表数据渲染失败。'
   }
-}
-
-// Vue / React 封装的 onChartReady 早于首次 setOption，此时拓扑 network 尚未创建
-function scheduleDraw (chart) {
-  queueMicrotask(() => runDraw(chart))
-}
-
-const chartEvents = {
-  onChartReady: scheduleDraw,
-  onChartUpdated: runDraw
 }
 
 const settings = computed(() => ({
   chartType: props.chartType,
   options: props.options,
   theme: props.theme,
-  ...chartEvents
+  onChartReady: runDraw,
+  onChartUpdated: runDraw
 }))
 
-function mountNativeChart (element, type) {
+function mountNativeChart (element: HTMLElement, type: string) {
   const chart = new Chart(type, element)
   return {
-    update ({ options, theme }) {
-      chart.setOption(options, theme)
+    update ({ options, theme }: typeof settings.value) {
+      // 拓扑图通过 draw 添加数据，配置中可以没有 ChartOption 要求的 series。
+      chart.setOption(options as ChartOption, theme)
       runDraw(chart)
     },
     destroy () {
@@ -66,8 +59,8 @@ function mountNativeChart (element, type) {
 watch([container, () => props.framework, () => props.chartType], async ([element, framework, type], _, onCleanup) => {
   if (!element) return
 
-  let mounted
-  let stop
+  let mounted: ReturnType<typeof mountNativeChart> | undefined
+  let stop: (() => void) | undefined
   let current = true
   onCleanup(() => {
     current = false
@@ -78,16 +71,19 @@ watch([container, () => props.framework, () => props.chartType], async ([element
   error.value = ''
   try {
     if (framework === 'react') {
-      const { default: mount } = await import('./preview-react')
+      const [{ default: ReactChart }, { mountReact }] = await Promise.all([
+        import('tvision-charts-react'),
+        import('../components/mount-react-demo')
+      ])
       if (!current) return
-      mounted = mount(element)
+      mounted = mountReact(ReactChart, element)
     } else {
       mounted = mountNativeChart(element, type)
     }
     stop = watch(settings, value => {
       try {
         error.value = ''
-        mounted.update(value)
+        mounted?.update(value)
       } catch {
         error.value = '图表无法渲染此配置。'
       }

@@ -1,7 +1,6 @@
 import { configs, runtimeEntries, sourceEntries, filenames } from 'virtual:chart-demo-catalog'
 import { createDemoEntryPreview } from './components/demo-entry-preview'
 import { inlineDemoOptions } from './source'
-import { replayDemoModule } from './replay'
 
 const chartTypes = {
   area: 'line',
@@ -48,9 +47,7 @@ for (const [file, loadConfig] of Object.entries(configs)) {
       const { createOptions, createCases } = await loadConfig()
       return createCases ? createCases() : [{ title: '', options: createOptions() }]
     },
-    async replay (options, signal) {
-      return replayDemoModule(await loadConfig(), options, signal)
-    },
+    loadConfig,
     loadSource (framework) {
       if (!sources.has(framework)) {
         const entry = sourceEntries[root + '/' + filenames[framework]]

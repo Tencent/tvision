@@ -32,10 +32,10 @@ pnpm test --runTestsByPath tests/ut/site/chartNavigation.test.ts
 
 示例按图表类别和名称存放，例如 `site/src/demos/line/basic-line/`。
 
-- `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。数据无法写进配置、需要命令式绘制的示例（如拓扑图）导出 `draw(chart)`，三套入口和编辑器都会在配置应用后调用它；编辑器会在每次配置更新时重复调用，`draw` 需要幂等。
+- `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。数据无法写进配置、需要命令式绘制的示例（如拓扑图）导出 `draw(chart)`，Vue 和 React 的首次就绪回调早于 `setOption`，拓扑示例在 `draw` 内等待一个微任务再绘制，并返回 Promise 供编辑器捕获异常。配置更新时会再次调用 `draw`，因此需要保证幂等。
 - `native.js`、`vue.vue` 和 `react.jsx` 是三个框架的运行入口。原生入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。源码面板读取这些入口文件，并内联同目录的 `options.ts`。
 - 示例目录供官网卡片、示例索引和编辑器共用。生产构建根据官网 Markdown 引用生成目录，预览和本地开发按示例目录自动发现。
-- 示例外壳集中在 `site/src/chart-editor/`：`catalog.js` 读取 `virtual:chart-demo-catalog`，`replay.js` 执行 `loadOptions` / `draw`，`snapshot.js` 负责配置快照的压缩与还原，`components/` 和 `editor/` 分别存放示例卡片与编辑器。`site/src/demos/` 只放示例内容，路由页面只做薄包装。
+- 示例外壳集中在 `site/src/chart-editor/`：`catalog.js` 读取 `virtual:chart-demo-catalog`，`replay.ts` 加载配置数据并将 `draw` 交给预览组件，`snapshot.js` 负责配置快照的压缩与还原，`components/` 和 `editor/` 分别存放示例卡片与编辑器。`site/src/demos/` 只放示例内容，编辑器路由直接加载 `editor/chart-editor.vue`。
 
 在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找当前构建中该分类的示例。点击示例名称会打开带配置、数据和源码的编辑器链接。编辑器使用 `/tchart/editor/<分类>/<名称>`，通过 `framework=native|vue|react` 选择框架，省略时使用原生 JS。
 
