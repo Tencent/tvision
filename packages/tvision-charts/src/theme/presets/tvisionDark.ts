@@ -10,8 +10,10 @@ import {
   AXIS_POINTER_SHADOW_COLOR,
   AXIS_X_BORDER_COLOR,
   AXIS_X_LABEL_COLOR,
+  AXIS_X_TITLE_COLOR,
   AXIS_Y_BORDER_COLOR,
   AXIS_Y_LABEL_COLOR,
+  AXIS_Y_TITLE_COLOR,
   CHART_FONT_FAMILY,
   LABEL_BORDER_COLOR,
   LABEL_COLOR,
@@ -174,6 +176,11 @@ const getDefaultAxis = (isXAxis = false) => ({
   show: true,
   // 轴的类型
   type: (isXAxis ? 'category' : 'value') as Axis['type'],
+  title: {
+    textStyle: {
+      color: isXAxis ? AXIS_X_TITLE_COLOR : AXIS_Y_TITLE_COLOR,
+    },
+  },
   // 分隔线
   axisLine: {
     // 线条配置
