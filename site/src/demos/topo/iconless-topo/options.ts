@@ -19,7 +19,7 @@ export function createOptions () {
   }
 }
 
-export function drawTopology (chart) {
+function drawTopology (chart) {
   chart.network.registerImages([
     {
       id: 'application',
@@ -191,7 +191,8 @@ export function drawTopology (chart) {
   chart.network.layout('FruchtermanLayout')
 }
 
-export function renderTopology (chart) {
+// 三套入口和编辑器都会调用；拓扑 network 在首次 setOption 时创建，延迟到微任务再绘制
+export function draw (chart) {
   queueMicrotask(() => {
     if (chart.container?.isConnected && chart.network) drawTopology(chart)
   })
