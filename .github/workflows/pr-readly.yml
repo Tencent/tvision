@@ -1,16 +1,21 @@
+# 仅当 PR 仍开放且审批通过时保留 readly 标签。
 name: pr-readly
 
 on:
+  # pr-review 负责通知审批变动，由本工作流写入标签，兼容只读的 Fork PR。
   workflow_run:
     workflows: [pr-review]
     types: [completed]
+  # 推送新提交、修改目标分支、关闭或合并 PR 时也要重新判断。
   pull_request_target:
     types: [opened, reopened, synchronize, edited, closed]
 
 permissions:
   pull-requests: read
+  # GitHub 通过 Issues API 管理 PR 标签。
   issues: write
 
+# 同一 PR 的同步任务串行执行，避免同时修改标签。
 concurrency:
   group: pr-readly-${{ github.event.pull_request.number || github.event.workflow_run.display_title }}
   cancel-in-progress: false
@@ -23,11 +28,13 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
+            // pr-review 用运行标题传递 PR 编号，使用前先校验。
             const { pull_request, workflow_run } = context.payload;
             const id = pull_request?.number ?? workflow_run.display_title;
             if (!/^[1-9]\d{0,9}$/.test(id)) return core.setFailed('Invalid PR number');
 
             const target = { ...context.repo, issue_number: Number(id) };
+            // 以 GitHub 根据分支规则计算的最新审批结果为准，避免误用已失效的批准。
             const { repository: { pullRequest: pr } } = await github.graphql(`
               query($owner: String!, $repo: String!, $number: Int!) {
                 repository(owner: $owner, name: $repo) {
@@ -38,6 +45,7 @@ jobs:
             const approved = pr.state === 'OPEN' && pr.reviewDecision === 'APPROVED';
             const issues = github.rest.issues;
             const { data } = await issues.get(target);
+            // 标签已符合预期时跳过写入。
             if (data.labels.some(l => l.name === 'readly') === approved) return;
             if (approved) await issues.addLabels({ ...target, labels: ['readly'] });
             else await issues.removeLabel({ ...target, name: 'readly' });
