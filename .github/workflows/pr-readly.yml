@@ -23,32 +23,21 @@ jobs:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
-            // Treat the run title as untrusted. Only GitHub decides approval.
             const { pull_request, workflow_run } = context.payload;
-            const number = pull_request?.number ?? workflow_run.display_title;
-            if (!/^[1-9]\d{0,9}$/.test(number)) return core.setFailed('Invalid PR number');
+            const id = pull_request?.number ?? workflow_run.display_title;
+            if (!/^[1-9]\d{0,9}$/.test(id)) return core.setFailed('Invalid PR number');
 
-            const issues = github.rest.issues;
-            const target = { ...context.repo, issue_number: Number(number) };
-            const name = 'readly';
-            const { repository: { pullRequest: pr, label } } = await github.graphql(`
-              query($owner: String!, $repo: String!, $number: Int!, $name: String!) {
+            const target = { ...context.repo, issue_number: Number(id) };
+            const { repository: { pullRequest: pr } } = await github.graphql(`
+              query($owner: String!, $repo: String!, $number: Int!) {
                 repository(owner: $owner, name: $repo) {
-                  label(name: $name) { id }
                   pullRequest(number: $number) { state reviewDecision }
                 }
-              }`, { ...context.repo, number: target.issue_number, name });
+              }`, { ...context.repo, number: Number(id) });
 
             const approved = pr.state === 'OPEN' && pr.reviewDecision === 'APPROVED';
-            if (!label && !approved) return;
-            if (label) {
-              const { data } = await issues.get(target);
-              if (data.labels.some(l => l.name === name) === approved) return;
-            } else {
-              await issues.createLabel({ ...context.repo, name, color: '2da44e' }).catch(error => {
-                if (!error.response?.data?.errors?.some(e => e.code === 'already_exists')) throw error;
-              });
-            }
-
-            if (approved) await issues.addLabels({ ...target, labels: [name] });
-            else await issues.removeLabel({ ...target, name });
+            const issues = github.rest.issues;
+            const { data } = await issues.get(target);
+            if (data.labels.some(l => l.name === 'readly') === approved) return;
+            if (approved) await issues.addLabels({ ...target, labels: ['readly'] });
+            else await issues.removeLabel({ ...target, name: 'readly' });
