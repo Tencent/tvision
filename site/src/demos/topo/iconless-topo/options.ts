@@ -11,10 +11,9 @@ export function createOptions () {
         return content
       }
     },
-    option: {
-      node: {
-        maxLabelLen: 80
-      }
+    // 拓扑的 node / link 配置必须放在配置根层级才会生效
+    node: {
+      maxLabelLen: 80
     }
   }
 }
@@ -43,6 +42,7 @@ export async function draw (chart) {
     }
   ])
   const isDark = chart.optionManager.isDarkTheme()
+  const primaryColor = isDark ? '#4787FF' : '#0052D9'
   const labelColor = isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(0, 0, 0, 0.6)'
   const linkColor = isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.1)'
   const createLabels = text => [{ text, textStyle: { fontSize: '12px' }, color: labelColor }]
@@ -51,58 +51,50 @@ export async function draw (chart) {
       group: 'nodes',
       data: { id: 'n0', name: 'watch', selectable: true, animation: false },
       labels: createLabels('watch'),
-      position: { x: 100, y: 100 },
-      style: { width: 20, height: 20, color: '#0052D9', borer: 2, imageStyle: 'auto' },
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' },
       property: { type: 'server' }
     },
     {
       group: 'nodes',
       data: { id: 'n1', name: 'agent', grabbable: false, selectable: false },
       labels: createLabels('agent'),
-      position: { x: 300, y: 300 },
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' },
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
     {
       group: 'nodes',
       data: { id: 'n2', name: 'agent2' },
       labels: createLabels('agent2'),
-      position: { x: 500, y: 100 },
-      style: { width: 20, height: 20, imageStyle: 'auto', color: '#0052D9' }
+      style: { width: 20, height: 20, imageStyle: 'auto', color: primaryColor }
     },
     {
       group: 'nodes',
       data: { id: 'n3', name: 'agent3' },
       labels: createLabels('agent3'),
-      position: { x: 300, y: 500 },
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n4', name: 'agent4', animation: false },
       labels: createLabels('agent4'),
-      position: { x: 200, y: 600 },
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n5', name: 'agent5', animation: false },
       labels: createLabels('agent5'),
-      position: { x: 400, y: 600 },
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n6', name: 'agent6', animation: false },
       labels: createLabels('agent6'),
-      position: { x: 400, y: 400 },
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n7', name: 'agent-v1' },
       labels: createLabels('agent-v1'),
-      position: { x: 300, y: 300 },
       style: { width: 20, height: 20, color: '#029CD4', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -110,7 +102,6 @@ export async function draw (chart) {
       group: 'nodes',
       data: { id: 'n8', name: 'agent-v2' },
       labels: createLabels('agent-v2'),
-      position: { x: 300, y: 300 },
       style: { width: 20, height: 20, color: '#029CD4', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -118,7 +109,6 @@ export async function draw (chart) {
       group: 'nodes',
       data: { id: 'n9', name: 'agent-v3' },
       labels: createLabels('agent-v3'),
-      position: { x: 300, y: 300 },
       style: { width: 30, height: 30, color: '#2BA471', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -126,7 +116,6 @@ export async function draw (chart) {
       group: 'nodes',
       data: { id: 'n10', name: 'agent-v4' },
       labels: createLabels('agent-v4'),
-      position: { x: 300, y: 300 },
       style: { width: 30, height: 30, color: '#2BA471', border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
@@ -187,10 +176,20 @@ export async function draw (chart) {
     },
     {
       group: 'edges',
-      data: { id: 'e8', source: 'n6', target: 'n6' },
+      data: { id: 'e12', source: 'n6', target: 'n6' },
       style: { color: linkColor, width: 1 }
     } // 回环链路
   ]
   chart.network.add(nodeAndLink)
-  chart.network.layout('FruchtermanLayout')
+  // 层次布局，让无图标的小节点紧凑排列：
+  // - nodeSize 按多数节点的 20 × 20 尺寸预留布局空间
+  // - ranksep / nodesep 取小值，该布局实际间距约为配置值的 4 倍 / 3 倍
+  chart.network.layout(
+    'dagre',
+    { rankdir: 'LR', ranksep: 40, nodesep: 8, nodeSize: 20 },
+    { alignHCenter: true, alignVCenter: true }
+  )
+  // 画布默认按 500x500 起步，节点区域比它矮时仍会多出可滚动的空白并显示滚动条；
+  // 重置缩放会把画布范围重新收敛到节点包围盒
+  chart.network.zoomReset()
 }
