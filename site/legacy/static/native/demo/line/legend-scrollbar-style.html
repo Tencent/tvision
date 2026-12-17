@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: PingFangSC-Regular, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .nav {
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 2;
+        }
+
+        .nav a {
+            display: inline-block;
+            padding: 3px 10px;
+            margin-right: 6px;
+            border: 1px solid #dcdcdc;
+            border-radius: 3px;
+            color: #0052d9;
+            text-decoration: none;
+        }
+
+        .nav a.active {
+            background: #0052d9;
+            border-color: #0052d9;
+            color: #fff;
+        }
+
+        h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+        }
+
+        .desc {
+            margin: 0 0 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 不要给 .chart 加 padding/border：合成鼠标事件的 offsetX/offsetY 是相对
+           padding box 的，加内边距会让「canvas 坐标」和「offset 坐标」错位 */
+        .chart {
+            height: 420px;
+            width: 900px;
+        }
+
+        .chart.narrow {
+            width: 220px;
+        }
+
+        .tips {
+            font-size: 12px;
+            color: #333;
+            background: #f5f6f7;
+            border-left: 3px solid #0052d9;
+            padding: 10px 12px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        table {
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        /* 只作用于结果表。不要写成全局 th/td ——
+           tooltip 容器挂在 document.body 下，页面级 CSS 会命中 tooltip 里的 <td> */
+        #resultTable th,
+        #resultTable td {
+            border: 1px solid #dcdcdc;
+            padding: 4px 8px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        #resultTable th {
+            background: #f0f2f5;
+            width: 220px;
+        }
+
+        .pass {
+            color: #2ba471;
+        }
+
+        .fail {
+            color: #e34d59;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tips">
+        <b>验证点：滚动图例（<code>legend.type: 'scrollBar'</code>）的滚动条样式</b><br />
+        改前：图例滚动条是 14px 灰轨道 + 灰滑块（<code>#ccc</code> 描边 / <code>#c0c0c0</code> 填充），样式固定。<br />
+        改后：滚动图例启用轻量滚动条（细、圆角、半透明、无轨道），<code>legend.scrollbar</code> 可配
+        <code>color</code> / <code>hoverColor</code> / <code>barWidth</code> / <code>radius</code>；未配置时按主题取默认值。<br />
+        <b>本页一次只渲染一个用例</b>，用上方按钮切换。<br />
+        断言口径 —— 全部基于<b>画布实际像素</b>采样（半透明色画在透明画布上，alpha 会保留）：<br />
+        1. <b>样式生效</b>：在滑块 rect 内取色，与期望的 <code>rgba</code> 比对；<code>barWidth</code> 与配置/默认值比对。<br />
+        2. <b>无轨道</b>：轨道区域（滑块之外）不应有任何非透明像素，也不再出现原样式的 <code>#ccc</code> 描边。<br />
+        3. <b>圆角</b>：缺省为胶囊（滑块左上角像素透明）；<code>radius: 0</code> 为直角（左上角像素不透明）。<br />
+        4. <b>hover / 拖拽变色</b>：鼠标移到滑块上、按住拖拽时，填充色应从 <code>color</code> 切到 <code>hoverColor</code>；移出后还原。<br />
+        5. <b>可滚动</b>：拖拽滑块、滚轮都能改变图例的滚动位置。<br />
+        6. <b>主题分流</b>：深色主题默认用白色半透明、浅色主题用黑色半透明。<br />
+        7. <b>不溢出不出条</b>：图例未超出 <code>maxHeight</code> 时不绘制滚动条。
+    </div>
+
+    <div class="nav" id="nav"></div>
+
+    <h3 id="caseTitle"></h3>
+    <p class="desc" id="caseDesc"></p>
+    <div id="chart" class="chart"></div>
+
+    <h3 style="margin-top:16px;">断言结果（脚本自动跑：采样滑块/轨道像素 → 模拟 hover / 拖拽 / 滚轮 / 移出）</h3>
+    <table id="resultTable"></table>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    // 折线图序列数：足够多，保证图例超出 maxHeight 而出现滚动条
+    var SERIES_OVERFLOW = 60;
+    var SERIES_FIT = 3;
+
+    var CASES = {
+        // 1) 不配置 scrollbar：浅色主题默认色
+        'default': {
+            label: '1. 默认样式（浅色主题）',
+            desc: "legend: { type: 'scrollBar', maxHeight: 60 } → 不配 scrollbar：黑色半透明 rgba(0,0,0,0.2)，滑块宽 8、胶囊圆角、无轨道",
+            theme: 'default', series: SERIES_OVERFLOW, narrow: false,
+            legend: { type: 'scrollBar', maxHeight: 60 },
+            expect: { barWidth: 8, thumb: '0,0,0,51', hover: '0,0,0,89', cornerOpaque: false, overflow: true },
+        },
+        // 2) 显式配置 scrollbar
+        custom: {
+            label: '2. 自定义 scrollbar',
+            desc: "legend.scrollbar: { barWidth: 12, radius: 0, color: '#0052D9', hoverColor: '#FF0000' } → 更粗、直角、品牌蓝",
+            theme: 'default', series: SERIES_OVERFLOW, narrow: false,
+            legend: {
+                type: 'scrollBar', maxHeight: 60,
+                scrollbar: { barWidth: 12, radius: 0, color: '#0052D9', hoverColor: '#FF0000' },
+            },
+            expect: { barWidth: 12, thumb: '0,82,217,255', hover: '255,0,0,255', cornerOpaque: true, overflow: true },
+        },
+        // 3) 深色主题默认色
+        dark: {
+            label: '3. 默认样式（深色主题）',
+            desc: "theme 'cloud3.dark' + 不配 scrollbar → 默认色翻转为白色半透明 rgba(255,255,255,0.45)",
+            theme: 'cloud3.dark', series: SERIES_OVERFLOW, narrow: false,
+            legend: { type: 'scrollBar', maxHeight: 60 },
+            expect: { barWidth: 8, thumb: '255,255,255,115', hover: '255,255,255,166', cornerOpaque: false, overflow: true },
+        },
+        // 4) 窄容器 + 超长图例名：出现横向滚动条
+        horizontal: {
+            label: '4. 窄容器（横向滚动条）',
+            desc: '容器宽 220px + 超长图例名 → 同时出现横向、纵向滚动条，横向滑块样式与纵向一致（同色、同宽、胶囊圆角、无轨道）',
+            theme: 'default', series: SERIES_FIT, narrow: true, longName: true,
+            legend: { type: 'scrollBar', maxHeight: 60 },
+            expect: { barWidth: 8, thumb: '0,0,0,51', hover: '0,0,0,89', cornerOpaque: false, overflow: true },
+        },
+        // 5) 图例不溢出：不应出现滚动条
+        fit: {
+            label: '5. 图例不溢出（回归）',
+            desc: '只有 3 条序列、未超出 maxHeight → 不绘制滚动条',
+            theme: 'default', series: SERIES_FIT, narrow: false,
+            legend: { type: 'scrollBar', maxHeight: 60 },
+            expect: { barWidth: 8, thumb: '-', hover: '-', cornerOpaque: false, overflow: false },
+        },
+    };
+    var CASE_KEYS = ['default', 'custom', 'dark', 'horizontal', 'fit'];
+
+    window.onload = function () {
+        var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+        var caseKey = (/[?&]case=([^&]+)/.exec(location.search) || [])[1];
+        if (!CASES[caseKey]) { caseKey = 'default'; }
+        var current = CASES[caseKey];
+
+        document.getElementById('nav').innerHTML = CASE_KEYS.map(function (k) {
+            return '<a class="' + (k === caseKey ? 'active' : '') + '" href="?case=' + k + '">' + CASES[k].label + '</a>';
+        }).join('');
+        document.getElementById('caseTitle').innerText = current.label;
+        document.getElementById('caseDesc').innerText = current.desc;
+
+        var dom = document.getElementById('chart');
+        if (current.narrow) { dom.className = 'chart narrow'; }
+
+        // 确定性伪随机，保证每次刷新数据一致
+        var seed = 20260716;
+        function rand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+        var axisData = [], seriesList = [];
+        for (var p = 0; p < 30; p++) { axisData.push('10:' + (p < 10 ? '0' : '') + p); }
+        for (var i = 0; i < current.series; i++) {
+            var name = 'ins-demo674-' + i;
+            if (current.longName && i === 0) {
+                name = 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+            }
+            var values = [];
+            for (var j = 0; j < 30; j++) { values.push(+(rand() * 20 + 20).toFixed(2)); }
+            seriesList.push({ name: name, type: 'line', data: values, sampling: true });
+        }
+
+        var chart = new TCharts('line', dom);
+        chart.setOption({
+            animation: false,
+            tooltip: { show: false },
+            xAxis: { type: 'category', boundaryGap: false, data: axisData },
+            yAxis: { type: 'value' },
+            legend: current.legend,
+            series: seriesList,
+        }, current.theme);
+        window.chart = chart;
+        window.caseKey = caseKey;
+        var target = chart.container;
+
+        // 图例的 ScrollView：ScrollLegend 挂在 legend.localElement 上
+        function findScrollView() {
+            var local = chart.legend && chart.legend.localElement;
+            return (local && local.scrollView) || null;
+        }
+
+        var fire = function (type, offsetX, offsetY, extra) {
+            var r = target.getBoundingClientRect();
+            var init = {
+                clientX: r.left + offsetX, clientY: r.top + offsetY,
+                bubbles: true, cancelable: true, view: window,
+            };
+            var ev = type === 'mousewheel' ? new WheelEvent(type, init) : new MouseEvent(type, init);
+            if (extra) {
+                for (var key in extra) { Object.defineProperty(ev, key, { value: extra[key] }); }
+            }
+            Object.defineProperty(ev, 'offsetX', { value: offsetX });
+            Object.defineProperty(ev, 'offsetY', { value: offsetY });
+            target.dispatchEvent(ev);
+        };
+
+        /**
+         * 采样某个 CSS 像素矩形（相对图表容器）内的画布像素。
+         * 返回：不透明像素数（alpha > ALPHA_SOLID）、出现次数最多的颜色（r,g,b,a）
+         */
+        var ALPHA_SOLID = 40;
+
+        function sampleRect(rect) {
+            var out = { solid: 0, hist: {}, dominant: '-' };
+            if (!rect || !(rect.width > 0) || !(rect.height > 0)) { return out; }
+            var canvases = dom.querySelectorAll('canvas');
+            for (var ci = 0; ci < canvases.length; ci++) {
+                var cv = canvases[ci];
+                var box = cv.getBoundingClientRect();
+                if (!cv.width || !cv.height || !box.width) continue;
+                var dpr = cv.width / box.width;
+                var x0 = Math.max(0, Math.floor(rect.x * dpr));
+                var x1 = Math.min(cv.width, Math.ceil((rect.x + rect.width) * dpr));
+                var y0 = Math.max(0, Math.floor(rect.y * dpr));
+                var y1 = Math.min(cv.height, Math.ceil((rect.y + rect.height) * dpr));
+                if (x1 <= x0 || y1 <= y0) continue;
+                var data;
+                try { data = cv.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data; }
+                catch (e) { data = null; }
+                if (!data) continue;
+                for (var p = 0; p < data.length; p += 4) {
+                    if (data[p + 3] === 0) continue;
+                    var key = data[p] + ',' + data[p + 1] + ',' + data[p + 2] + ',' + data[p + 3];
+                    out.hist[key] = (out.hist[key] || 0) + 1;
+                    if (data[p + 3] > ALPHA_SOLID) out.solid++;
+                }
+            }
+            var bestKey = null, bestCnt = 0;
+            for (var k in out.hist) {
+                if (out.hist[k] > bestCnt) { bestCnt = out.hist[k]; bestKey = k; }
+            }
+            out.dominant = bestKey || '-';
+            return out;
+        }
+
+        // 滑块 rect 向内收缩 2px 再取色，避开圆角/抗锯齿的边缘像素
+        function inset(rect, d) {
+            return { x: rect.x + d, y: rect.y + d, width: rect.width - 2 * d, height: rect.height - 2 * d };
+        }
+
+        // 轨道区域 = 可视区靠滚动条一侧的整条条带，挖掉滑块后剩余的部分
+        function trackRects(view, thumb, horizontal) {
+            var barWidth = view.barWidth;
+            if (horizontal) {
+                var trackH = { x: view.x, y: view.y + view.height - barWidth, width: view.width, height: barWidth };
+                return [
+                    { x: trackH.x, y: trackH.y, width: thumb.x - trackH.x, height: trackH.height },
+                    { x: thumb.x + thumb.width, y: trackH.y, width: trackH.x + trackH.width - thumb.x - thumb.width, height: trackH.height },
+                ];
+            }
+            var trackV = { x: view.x + view.width - barWidth, y: view.y, width: barWidth, height: view.height };
+            return [
+                { x: trackV.x, y: trackV.y, width: trackV.width, height: thumb.y - trackV.y },
+                { x: trackV.x, y: thumb.y + thumb.height, width: trackV.width, height: trackV.y + trackV.height - thumb.y - thumb.height },
+            ];
+        }
+
+        /**
+         * 同步重画一轮。
+         *
+         * 滚动条 hover 变色走「onDirty → 帧循环 → refresh → draw」。
+         * 无头浏览器的 --virtual-time-budget 模式下帧循环在首帧之后不再被调度，
+         * 这里显式 refresh + draw 一帧，等价于真实浏览器里帧循环转一圈。
+         */
+        var redraw = function () {
+            chart.dataContainer.dirtyAll();
+            chart.refresh();
+            chart.draw();
+        };
+
+        var run = async function () {
+            var checks = [];
+            var check = function (name, ok, detail) {
+                checks.push({ name: name, ok: !!ok, detail: detail });
+            };
+
+            try {
+                var sv = findScrollView();
+                if (!sv) { throw new Error('未找到图例的 ScrollView'); }
+                redraw();
+                await sleep(100);
+                redraw();
+
+                var show = sv.showScroll();
+                var horizontal = !!show.horizontal;
+                var vertical = !!show.vertical;
+                var overflow = horizontal || vertical;
+                var exp = current.expect;
+
+                check('滚动条出现与否', overflow === exp.overflow,
+                    overflow ? ('出现（横向 ' + horizontal + ' / 纵向 ' + vertical + '）') : '未出现');
+                if (!overflow) {
+                    // 不溢出：滚动条所在的右侧 / 底部条带不应有像素
+                    var v = sv.getRect();
+                    var rightStrip = sampleRect({ x: v.x + v.width - exp.barWidth, y: v.y, width: exp.barWidth, height: v.height });
+                    var bottomStrip = sampleRect({ x: v.x, y: v.y + v.height - exp.barWidth, width: v.width, height: exp.barWidth });
+                    check('滚动条条带内无像素', rightStrip.solid === 0 && bottomStrip.solid === 0,
+                        '右侧 ' + rightStrip.solid + 'px / 底部 ' + bottomStrip.solid + 'px');
+                    renderTable(sv, checks, overflow);
+                    return;
+                }
+
+                var view = sv.getRect();
+                var thumb = horizontal ? sv.getHorizontalScrollRect() : sv.getVerticalScrollRect();
+
+                // ---- 1. 静止态 ----
+                var idle = sampleRect(inset(thumb, 2));
+                check('barWidth', sv.barWidth === exp.barWidth, '期望 ' + exp.barWidth + '，实际 ' + sv.barWidth);
+                check('滑块厚度 = barWidth',
+                    Math.round(horizontal ? thumb.height : thumb.width) === exp.barWidth,
+                    horizontal ? ('高 ' + thumb.height) : ('宽 ' + thumb.width));
+                check('静止填充色', idle.dominant === exp.thumb, '期望 ' + exp.thumb + '，实际 ' + idle.dominant);
+
+                // 轨道（滑块之外）不应有像素
+                var trackSolid = 0;
+                var trackParts = trackRects(view, thumb, horizontal);
+                for (var t = 0; t < trackParts.length; t++) { trackSolid += sampleRect(trackParts[t]).solid; }
+                check('无轨道（滑块之外无像素）', trackSolid === 0, trackSolid + 'px');
+
+                // 圆角：左上角 0.5px 像素
+                var corner = sampleRect({ x: thumb.x, y: thumb.y, width: 0.5, height: 0.5 });
+                check(exp.cornerOpaque ? 'radius: 0 直角（左上角不透明）' : '胶囊圆角（左上角透明）',
+                    (corner.solid > 0) === exp.cornerOpaque, '左上角实心像素 ' + corner.solid);
+
+                // ---- 2. hover 到滑块上 ----
+                var thumbCenterX = thumb.x + thumb.width / 2;
+                var thumbCenterY = thumb.y + thumb.height / 2;
+                fire('mousemove', thumbCenterX, thumbCenterY);
+                await sleep(250);
+                redraw();
+                var hov = sampleRect(inset(thumb, 2));
+                check('hover 填充色', hov.dominant === exp.hover,
+                    '期望 ' + exp.hover + '，实际 ' + hov.dominant + '（thumbHovering=' + sv.thumbHovering + '）');
+
+                // ---- 3. 拖拽滑块 ----
+                var before = { x: sv.viewLeftTop.x, y: sv.viewLeftTop.y };
+                fire('mousedown', thumbCenterX, thumbCenterY);
+                await sleep(50);
+                fire('mousemove', thumbCenterX + (horizontal ? 40 : 0), thumbCenterY + (horizontal ? 0 : 40));
+                await sleep(250);
+                redraw();
+                var after = { x: sv.viewLeftTop.x, y: sv.viewLeftTop.y };
+                var moved = horizontal ? after.x - before.x : after.y - before.y;
+                check('拖拽滑块可滚动', moved > 0, '滚动位置变化 ' + (horizontal ? 'x ' : 'y ') + '+ ' + moved.toFixed(2));
+                var thumbDragging = horizontal ? sv.getHorizontalScrollRect() : sv.getVerticalScrollRect();
+                var drag = sampleRect(inset(thumbDragging, 2));
+                check('拖拽中填充色 = hoverColor', drag.dominant === exp.hover,
+                    '期望 ' + exp.hover + '，实际 ' + drag.dominant);
+                fire('mouseup', thumbCenterX, thumbCenterY);
+                await sleep(50);
+
+                // ---- 4. 滚轮（先回到起点；竖向滚轮优先滚纵向，仅有横向溢出时才滚横向） ----
+                sv.scrollBy(-1e6, -1e6);
+                redraw();
+                var beforeWheel = { x: sv.viewLeftTop.x, y: sv.viewLeftTop.y };
+                var viewCenterX = view.x + view.width / 2;
+                var viewCenterY = view.y + view.height / 2;
+                fire('mousewheel', viewCenterX, viewCenterY, { deltaY: 40 });
+                await sleep(250);
+                redraw();
+                var wheelDX = sv.viewLeftTop.x - beforeWheel.x;
+                var wheelDY = sv.viewLeftTop.y - beforeWheel.y;
+                check('滚轮可滚动', wheelDX > 0 || wheelDY > 0,
+                    '滚动位置变化 x ' + wheelDX.toFixed(2) + ' / y ' + wheelDY.toFixed(2));
+
+                // ---- 5. mouseleave 移出 ----
+                fire('mouseleave', -20, -20);
+                await sleep(250);
+                redraw();
+                var thumbLeft = horizontal ? sv.getHorizontalScrollRect() : sv.getVerticalScrollRect();
+                var left = sampleRect(inset(thumbLeft, 2));
+                check('移出后还原填充色', left.dominant === exp.thumb,
+                    '期望 ' + exp.thumb + '，实际 ' + left.dominant + '（thumbHovering=' + sv.thumbHovering + '）');
+
+                renderTable(sv, checks, overflow, thumb);
+            } catch (e) {
+                checks.push({ name: '执行', ok: false, detail: 'ERROR: ' + String((e && e.message) || e) });
+                renderTable(null, checks);
+            }
+        };
+
+        var renderTable = function (sv, checks, overflow, thumb) {
+            var rows = [];
+            if (sv) {
+                rows.push(['scrollbarStyle', sv.scrollbarStyle ? JSON.stringify(sv.scrollbarStyle) : 'null']);
+                rows.push(['autoHide', String(sv.autoHide)]);
+                if (overflow) {
+                    rows.push(['图例可视区 rect', JSON.stringify(sv.getRect())]);
+                    if (thumb) { rows.push(['滑块 rect', JSON.stringify(thumb)]); }
+                }
+            }
+            var failed = 0;
+            checks.forEach(function (c) {
+                if (!c.ok) failed++;
+                rows.push(['<span class="' + (c.ok ? 'pass' : 'fail') + '">' + (c.ok ? 'PASS' : 'FAIL') + '</span> ' + c.name, c.detail]);
+            });
+            rows.push(['<b>结论</b>', '<b class="' + (failed ? 'fail' : 'pass') + '">'
+                + (failed ? ('FAIL：' + failed + ' 项未通过') : 'PASS') + '</b>']);
+            document.getElementById('resultTable').innerHTML = rows.map(function (r) {
+                return '<tr><th>' + r[0] + '</th><td>' + String(r[1]) + '</td></tr>';
+            }).join('');
+            window.__result = { failed: failed, checks: checks };
+        };
+
+        // 重画是异步的，等首帧画完再开始
+        setTimeout(function () { run(); }, 1200);
+    };
+</script>
+
+</html>

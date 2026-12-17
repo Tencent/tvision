@@ -9,7 +9,7 @@ import {
   pointMultiplyMatrix,
 } from '../utils/matrixUtil';
 import BasicRenderItem from '../render/BasicRenderItem';
-import { checkPoint, checkSize, compareObjByKeys, getRectCenter, unionRect } from '../utils/commonUtil';
+import { checkPoint, compareObjByKeys, getRectCenter, unionRect } from '../utils/commonUtil';
 import { calculatePosition, calculateRect, isInRect, mergeRect, rectMinusPaddings, roundRectPath, transformRect, validateRect } from '../utils/drawUtil';
 
 import { scale, vectorAdd, vectorSub } from '../utils/vectorUtil';
@@ -55,6 +55,36 @@ export interface ScrollbarStyle {
   radius?: number;
 }
 
+export interface ScrollbarOption {
+  // 滑块填充色
+  color?: string;
+  // 滑块 hover / 拖拽时的填充色
+  hoverColor?: string;
+  // 滑块宽度
+  barWidth?: number;
+  // 滑块圆角
+  radius?: number;
+}
+
+/**
+ * 按“显式配置 > 主题默认值”解析轻量滚动条样式
+ */
+export function resolveScrollbarStyle(option: ScrollbarOption | null = {}, isDarkTheme = false): ScrollbarStyle {
+  const scrollbarOption = option || {};
+  // 深色底（如 #333）与白色半透明对比度低，需提高不透明度才能看清；浅色底黑色半透明本就清晰
+  const defaultColor = isDarkTheme ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.2)';
+  const defaultHoverColor = isDarkTheme ? 'rgba(255, 255, 255, 0.65)' : 'rgba(0, 0, 0, 0.35)';
+  return {
+    thumbColor: scrollbarOption.color || defaultColor,
+    thumbHoverColor: scrollbarOption.hoverColor || defaultHoverColor,
+    barWidth: typeof scrollbarOption.barWidth === 'number' && scrollbarOption.barWidth > 0
+      ? scrollbarOption.barWidth
+      : 8,
+    // 圆角：显式配置生效，缺省交由 ScrollView 按短边取胶囊圆角
+    radius: typeof scrollbarOption.radius === 'number' ? scrollbarOption.radius : undefined,
+  };
+}
+
 const granularity = 0.0001;
 export default class ScrollView extends BasicRenderItem {
   matrix: Matrix;
@@ -78,6 +108,8 @@ export default class ScrollView extends BasicRenderItem {
   barWidth = 14;
   // 滚动条滑块最小长度（像素），避免内容过多时滑块过小难以拖拽（对齐 v2 b6a0e452）
   minScrollThumbSize = 30;
+  // 最小滑块占轨道的最大比例，1 表示不随轨道收缩（保持原有尺寸）
+  minScrollThumbRatio = 1;
   clickPos: PrimitivePoint;
   dragDirection: Direction;
   eventHandler: EventHandler;
@@ -162,6 +194,25 @@ export default class ScrollView extends BasicRenderItem {
   setEventHandler(handler: EventHandler) {
     this.eventHandler = handler;
   }
+
+  // 按偏移量滚动视口，越界时收敛到可滚动范围内
+  scrollBy(x: number, y: number): boolean {
+    const { horizontal, vertical } = this.showScroll();
+    const { usefulWidth, usefulHeight } = this.getScrollSizes(horizontal, vertical);
+    const rect = this.getInnerViewRect();
+    const left = horizontal
+      ? clamp(this.viewLeftTop.x + x, rect.x, rect.x + Math.max(0, rect.width - usefulWidth / this.zoom))
+      : rect.x;
+    const top = vertical
+      ? clamp(this.viewLeftTop.y + y, rect.y, rect.y + Math.max(0, rect.height - usefulHeight / this.zoom))
+      : rect.y;
+    if (checkPoint({ x: left, y: top }) && (left !== this.viewLeftTop.x || top !== this.viewLeftTop.y)) {
+      this.viewLeftTop = { x: left, y: top };
+      this.notifyChange();
+      return true;
+    }
+    return false;
+  }
   setShowScrollbar(showScrollbar: boolean) {
     this.showScrollbar = showScrollbar;
   }
@@ -186,7 +237,8 @@ export default class ScrollView extends BasicRenderItem {
     let thumb = false;
     if (checkPoint(pos)) {
       const rect = this.getRect();
-      content = validateRect(rect) && isInRect(rect, pos.x, pos.y);
+      // 常驻滚动条无需跟踪内容区域，只在 autoHide 模式下维护该状态
+      content = this.autoHide && validateRect(rect) && isInRect(rect, pos.x, pos.y);
       thumb = this.inScrollBarRect(pos);
     }
     if (content !== this.contentHovering || thumb !== this.thumbHovering) {
@@ -530,6 +582,15 @@ export default class ScrollView extends BasicRenderItem {
     return obj.horizontalSize;
   }
 
+  // 滑块长度按内容占比计算，并按轨道长度收缩最小长度，
+  // 避免窄轨道上滑块占满整条轨道而没有可拖动距离
+  private calculateThumbLength(trackLength: number, contentLength: number): number {
+    const proportionalLength = trackLength * trackLength / (contentLength * this.zoom);
+    const minimumLength = Math.min(this.minScrollThumbSize, trackLength * this.minScrollThumbRatio);
+    const maximumLength = trackLength - Math.min(1, trackLength / 2);
+    return Math.min(maximumLength, Math.max(proportionalLength, minimumLength));
+  }
+
   getScrollSizes(hasHorizontal, hasVertical) {
     const innerViewRect = this.innerViewRect || this.rangeRect;
     const usefulWidth = Math.max(0, this.width - (hasVertical ? this.barWidth : 0));
@@ -545,10 +606,8 @@ export default class ScrollView extends BasicRenderItem {
       height: this.height,
     };
 
-    if (hasHorizontal) {
-      const percent = (usefulWidth * (1 / this.zoom)) / innerViewRect.width;
-      // 施加最小滑块长度，避免内容过多时滑块过小难以拖拽（对齐 v2 b6a0e452）
-      const width = Math.min(usefulWidth, Math.max(usefulWidth * percent, this.minScrollThumbSize));
+    if (hasHorizontal && usefulWidth > 0) {
+      const width = this.calculateThumbLength(usefulWidth, innerViewRect.width);
       horizontalSize = {
         height: this.barWidth,
         width,
@@ -565,10 +624,8 @@ export default class ScrollView extends BasicRenderItem {
         height: horizontalSize.height,
       };
     }
-    if (hasVertical) {
-      const percent = (usefulHeight * (1 / this.zoom)) / innerViewRect.height;
-      // 施加最小滑块长度，避免内容过多时滑块过小难以拖拽（对齐 v2 b6a0e452）
-      const height = Math.min(usefulHeight, Math.max(percent * usefulHeight, this.minScrollThumbSize));
+    if (hasVertical && usefulHeight > 0) {
+      const height = this.calculateThumbLength(usefulHeight, innerViewRect.height);
       verticalSize = {
         width: this.barWidth,
         height,
@@ -724,6 +781,10 @@ export default class ScrollView extends BasicRenderItem {
       const newViewLeftTop = { x: this.viewLeftTop.x, y: this.viewLeftTop.y };
       const vSize = this.getVerticalScrollSize();
       const remain = obj.usefulHeight - vSize.height;
+      // 短轨道上滑块可能占满（remain 为 0），此时无可拖动距离，跳过
+      if (!Number.isFinite(remain) || remain <= 0 || !Number.isFinite(value)) {
+        return;
+      }
       const percent = value / remain;
       // 鼠标移动offsetY时，innerView移动的y距离
       const vOffset = percent * (innerViewRect.height - (obj.usefulHeight / this.zoom));
@@ -802,66 +863,38 @@ export default class ScrollView extends BasicRenderItem {
       }
     }
   }
+  // 拖拽统一经 scrollBy 收敛到可滚动范围，滑块占满轨道时不产生位移
   onMouseMove(event) {
-    const { horizontal, vertical } = this.showScroll();
-    const obj = this.getScrollSizes(horizontal, vertical);
-    if (checkPoint(this.clickPos)) {
-      const eventPos = getEventPosition(event);
-      const direction = this.getDragDirection();
-      const { x: offsetX, y: offsetY } = vectorSub(eventPos, this.clickPos);
-      const innerViewRect = this.getInnerViewRect();
-      const newViewLeftTop = { x: this.viewLeftTop.x, y: this.viewLeftTop.y };
-      if (direction === Direction.HORIZONTAL) {
-        const hSize = this.getHorizontalScrollSize();
-        if (!checkSize(hSize)) {
-          return;
-        }
-        // 滚动条允许活动的剩余空间
-        const remain = obj.usefulWidth - hSize.width;
-        const percent = offsetX / remain;
-        // 鼠标移动offsetX时，innerView移动的x距离
-        const hOffset = (innerViewRect.width - (obj.usefulWidth) / this.zoom) * percent;
-        // 新的viewLeftTop
-        newViewLeftTop.x = this.tempViewLeftTop.x  + hOffset;
-        // viewLeftTop允许到达的最左端
-        const left = innerViewRect.x;
-        // viewLeftTop允许到达的最右端
-        const right = innerViewRect.x + innerViewRect.width - (obj.usefulWidth / this.zoom);
-        if (left > newViewLeftTop.x) {
-          newViewLeftTop.x = left;
-        } else if (newViewLeftTop.x > right) {
-          newViewLeftTop.x = right;
-        }
-        this.viewLeftTop = newViewLeftTop;
-      } else if (direction === Direction.VERTICAL) {
-        const vSize = this.getVerticalScrollSize();
-        if (!checkSize(vSize)) {
-          return;
-        }
-        const remain = obj.usefulHeight - vSize.height;
-        const percent = offsetY / remain;
-        // 鼠标移动offsetY时，innerView移动的y距离
-        const vOffset = percent * (innerViewRect.height - (obj.usefulHeight / this.zoom));
-        newViewLeftTop.y = this.tempViewLeftTop.y + vOffset;
-        // viewCenter允许到达的最下端
-        const maxY = innerViewRect.y + innerViewRect.height - (obj.usefulHeight / this.zoom);
-        // viewCenter允许到达的最上端
-        const minY = innerViewRect.y;
-        if (newViewLeftTop.y > maxY) {
-          newViewLeftTop.y = maxY;
-        } else if (newViewLeftTop.y < minY) {
-          newViewLeftTop.y = minY;
-        }
-        this.viewLeftTop = newViewLeftTop;
-      } else if (direction === Direction.VIEW) {
-        const matrix = this.getInverseMatrix();
-        const pos = pointMultiplyMatrix(this.clickPos, matrix);
-        const eventPosition = pointMultiplyMatrix(eventPos, matrix);
-        const offset = vectorSub(pos, eventPosition);
-        this.viewLeftTop = vectorAdd(this.tempViewLeftTop, offset);
-      }
+    const eventPos = getEventPosition(event);
+    if (!checkPoint(this.clickPos) || !checkPoint(eventPos)) {
+      return;
+    }
+    const direction = this.getDragDirection();
+    if (direction === Direction.VIEW) {
+      const matrix = this.getInverseMatrix();
+      const pos = pointMultiplyMatrix(this.clickPos, matrix);
+      const eventPosition = pointMultiplyMatrix(eventPos, matrix);
+      this.viewLeftTop = vectorAdd(this.tempViewLeftTop, vectorSub(pos, eventPosition));
       this.innerViewRect = this.computeInnerViewRect();
       this.notifyChange();
+    } else {
+      const { horizontal, vertical } = this.showScroll();
+      const { usefulWidth, usefulHeight, horizontalSize, verticalSize } = this.getScrollSizes(horizontal, vertical);
+      const rect = this.getInnerViewRect();
+      const { x, y } = vectorSub(eventPos, this.clickPos);
+      if (direction === Direction.HORIZONTAL && horizontal) {
+        const travel = usefulWidth - horizontalSize.width;
+        if (Number.isFinite(travel) && travel > 0) {
+          const target = this.tempViewLeftTop.x + (x / travel) * (rect.width - usefulWidth / this.zoom);
+          this.scrollBy(target - this.viewLeftTop.x, 0);
+        }
+      } else if (direction === Direction.VERTICAL && vertical) {
+        const travel = usefulHeight - verticalSize.height;
+        if (Number.isFinite(travel) && travel > 0) {
+          const target = this.tempViewLeftTop.y + (y / travel) * (rect.height - usefulHeight / this.zoom);
+          this.scrollBy(0, target - this.viewLeftTop.y);
+        }
+      }
     }
   }
   onMouseUp() {
@@ -875,7 +908,16 @@ export default class ScrollView extends BasicRenderItem {
   }
 }
 
-function getScrollRect(outerRect, size: { width?: number; height?: number }, type, percent) {
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function getScrollRect(outerRect: Rect | undefined, size: { width?: number; height?: number }, type, percent) {
+  if (!outerRect || !Number.isFinite(percent)) {
+    return;
+  }
+  // 内容未超出视口（或刚重设画布范围）时分母为 0，percent 可能为 NaN/Infinity，这里收敛到 [0, 1]
+  const offset = clamp(percent, 0, 1);
   let newWidth = size.width || 0;
   let newHeight = size.height || 0;
 
@@ -887,8 +929,8 @@ function getScrollRect(outerRect, size: { width?: number; height?: number }, typ
   const widthRemaining = outerRect.width - newWidth;
   const heightRemaining = outerRect.height - newHeight;
   const rect = {
-    x: outerRect.x + widthRemaining * percent,
-    y: outerRect.y + heightRemaining * percent,
+    x: outerRect.x + widthRemaining * offset,
+    y: outerRect.y + heightRemaining * offset,
     width: newWidth,
     height: newHeight,
   };

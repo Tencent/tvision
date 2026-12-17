@@ -663,7 +663,8 @@ export class VerticalFlexLayout extends VirtualFlexLayout {
     // 具有相对定位的父容器
     let relativeParent;
     quicklyForEach(children, (item: IRenderItem, index) => {
-      const aSize = item.applySize();
+      // 把容器可用宽度传给子元素（滚动图例需要据此测量真实高度）
+      const aSize = item.applySize(rect.width);
       if (isAbsolute(item?.getLayoutConfig())) {
         if (!relativeParent) {
           // 向上查找具有relative属性的容器

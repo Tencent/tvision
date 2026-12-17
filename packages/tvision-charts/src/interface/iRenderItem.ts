@@ -48,8 +48,8 @@ export default interface IRenderItem {
   getRelativeParent: Function;
   setLayoutConfig: (config) => void;
   getLayoutConfig: () => LayoutConfig;
-  // 计算size
-  applySize: () => LayoutConfig;
+  // 计算尺寸时可使用父布局传入的可用宽度
+  applySize: (availableWidth?: number) => LayoutConfig;
   // 获取脏矩形
   getDirtyRect: Function;
   // 清除脏矩形

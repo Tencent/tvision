@@ -96,7 +96,7 @@ import { Paddings } from './interface/paddings';
 import SelectManager from './event/selectManager';
 import { buildLayout, getDefaultLayoutConfig } from './utils/layoutUtil';
 import { Convertor } from './interface/convertor';
-import ScrollView from './view/scrollView';
+import ScrollView, { resolveScrollbarStyle } from './view/scrollView';
 import { SymbolPoint } from './interface/symbolPoint';
 import PickMark from './component/pickedMark/pickedMark';
 import { AnimationManager } from './animation/animationManager';
@@ -685,12 +685,7 @@ export class ChartCore {
     // this.layout.add(swimLaneMngElement);
 
     const legendRender = this.calculateLegend();
-    this.dependency.effect('legendRender', () => {
-      if (!legendRender) {
-        return;
-      }
-      legendRender.initEventListener(this.eventHandler, this.dependency);
-    }, [legendRender]);
+    legendRender.initEventListener(this.eventHandler, this.dependency, this.container);
 
     this.progressBar.setWidth(this.width);
     const arr = [
@@ -1096,6 +1091,11 @@ export class ChartCore {
       const maxHeight = convertToNum(this.optionManager.getFromOption('legend.maxHeight'), 100);
       scrollRender.setMaxHeight(maxHeight);
     }
+    // 滚动条样式优先使用显式配置，未指定的颜色跟随主题
+    scrollRender.setScrollbarStyle(resolveScrollbarStyle(
+      legendParam?.scrollbar,
+      this.optionManager.isDarkTheme(),
+    ));
     scrollRender.setLegend(this.legend);
     this.legend.setLocalElement(scrollRender);
     scrollRender.setLegendClick(this.legendClickAction);
