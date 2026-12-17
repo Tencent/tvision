@@ -20,6 +20,7 @@ import { ChartLineComponent,
   ChartWordcloudComponent,
   ChartWordcloudShapeComponent,
   ChartTreemapComponent,
+  ChartCore,
 } from './index';
 
 const win = window as any;
@@ -28,6 +29,12 @@ const win = window as any;
 win.UWChart = Chart; // legacy
 win.UCharts = UserEvent.TCharts; // legacy
 win.TCharts = Chart;
+
+// 保持旧 webpack UMD 将全部命名导出挂到全局的行为
+win.Chart = Chart;
+win.ChartCore = ChartCore;
+win.UserEvent = UserEvent;
+win.getValueAxisLabels = getValueAxisLabels;
 
 win.TCharts.getValueAxisLabels = getValueAxisLabels;
 
@@ -50,4 +57,5 @@ win.ChartWordcloudShapeComponent = ChartWordcloudShapeComponent;
 win.ChartTreemapComponent = ChartTreemapComponent;
 
 // 复用 index.ts 的所有导出
+export default Chart;
 export * from './index';
