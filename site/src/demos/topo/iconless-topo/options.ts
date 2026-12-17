@@ -172,13 +172,13 @@ export function drawTopology (chart) {
     },
     {
       group: 'edges',
-      data: { id: 'e8', source: 'n6', target: 'n6' },
+      data: { id: 'e12', source: 'n6', target: 'n6' },
       style: { color: linkColor, width: 1 }
     } // 回环链路
   ]
   chart.network.add(nodeAndLink)
   // 层次布局，让无图标的小节点紧凑排列：
-  // - nodeSize 与节点实际尺寸(20)一致，否则布局按默认 40 给节点占位
+  // - nodeSize 按多数节点的 20 × 20 尺寸预留布局空间
   // - ranksep / nodesep 取小值，该布局实际间距约为配置值的 4 倍 / 3 倍
   chart.network.layout(
     'dagre',

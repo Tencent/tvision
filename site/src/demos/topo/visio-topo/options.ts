@@ -215,15 +215,10 @@ export function drawTopology (chart) {
       group: 'edges',
       data: { id: 'e11', source: 'n1', target: 'n10' },
       style: { ...linkStyle }
-    },
-    {
-      group: 'edges',
-      data: { id: 'e8', source: 'n6', target: 'n6' },
-      style: { ...linkStyle }
-    } // 回环链路
+    }
   ]
   chart.network.add(nodeAndLink)
-  chart.network.layout('dagre', { rankDir: 'LR' }, { alignHCenter: false, alignVCenter: true })
+  chart.network.layout('dagre', { rankdir: 'LR' }, { alignHCenter: false, alignVCenter: true })
 }
 
 export function renderTopology (chart) {
