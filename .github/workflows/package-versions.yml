@@ -2,6 +2,7 @@ name: Package versions
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened]
     paths:
       - 'package.json'
       - 'packages/**/package.json'
@@ -9,7 +10,51 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: package-versions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
+  version-sync:
+    name: Sync package versions
+    if: |
+      startsWith(github.head_ref, 'release/') &&
+      github.base_ref == 'develop' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm version:async -y
+      - run: pnpm version:check
+
+      - name: Commit and push version changes
+        env:
+          GH_TOKEN: ${{ secrets.TDESIGN_BOT_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git add -- ':(glob)packages/**/package.json'
+          if git diff --cached --quiet; then
+            echo "All package versions are up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          VERSION=$(node -p "require('./package.json').version")
+          git commit -m "chore(release): sync package versions to ${VERSION}"
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/${BRANCH}"
+
   version-check:
     name: Check package versions
     runs-on: ubuntu-latest
