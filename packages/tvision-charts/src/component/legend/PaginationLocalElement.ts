@@ -363,6 +363,8 @@ export class ScrollLegend extends BasicRenderItem {
     if (view.scrollBy(useHorizontal ? step : 0, useHorizontal ? 0 : step)) {
       event.preventDefault?.();
       event.stopPropagation?.();
+      // 滚动时指针可能保持静止，需要按新的视口重新命中图例项。
+      this.onMouseMoveForHover(event);
     }
   }
 
@@ -430,6 +432,9 @@ export class ScrollLegend extends BasicRenderItem {
  * @returns
  */
   public onMouseDown(event) {
+    if (!this.legend?.isVisible()) {
+      return;
+    }
     const pos = getEventPosition(event);
     if (!checkPoint(pos)) {
       return;
@@ -442,8 +447,8 @@ export class ScrollLegend extends BasicRenderItem {
       } else {
         this.scrollView?.onMouseDown(event);
       }
-    } else if (this.legend?.isVisible()) {
-      this.legendClick({ offsetX: pos.x, offsetY: pos.y });
+    } else {
+      this.legendClick?.({ offsetX: pos.x, offsetY: pos.y });
     }
   }
   /**

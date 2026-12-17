@@ -104,3 +104,41 @@ test.each([
   send(10, false);
   send(-10, true);
 });
+
+test.each([
+  { widths: [60, 60, 60, 60], expected: "1" },
+  { widths: [70, 20, 70, 70], expected: null },
+])("updates hover under a stationary pointer after scrolling to $expected", ({ widths, expected }) => {
+  const render = setup(widths);
+  const hover = vi.fn();
+  render.setLegendHover(hover);
+  const event = new WheelEvent("wheel", { clientX: 55, clientY: 10, deltaY: 20 });
+  render.onMouseMoveForHover(event);
+  expect(hover).toHaveBeenLastCalledWith("0");
+  render.onMouseWheel(event);
+  expect(hover).toHaveBeenLastCalledWith(expected);
+  render.onMouseWheel(event);
+  hover.mockClear();
+  render.onMouseWheel(event);
+  expect(hover).not.toHaveBeenCalled();
+});
+
+test("hidden legends ignore item clicks and scrollbar presses until shown again", () => {
+  const render = setup();
+  const click = vi.fn();
+  const press = vi.spyOn(render.scrollView, "onMouseDown");
+  render.setLegendClick(click);
+  const item = { offsetX: 55, offsetY: 10 };
+  const thumb = render.scrollView.getVerticalScrollRect()!;
+  const bar = { offsetX: thumb.x + thumb.width / 2, offsetY: thumb.y + thumb.height / 2 };
+  render.legend.setVisible(false);
+  render.onMouseDown(item);
+  render.onMouseDown(bar);
+  expect(click).not.toHaveBeenCalled();
+  expect(press).not.toHaveBeenCalled();
+  render.legend.setVisible(true);
+  render.onMouseDown(item);
+  render.onMouseDown(bar);
+  expect(click).toHaveBeenCalledTimes(1);
+  expect(press).toHaveBeenCalledTimes(1);
+});
