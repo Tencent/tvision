@@ -2,7 +2,7 @@ import TopoLink from './TopoLink';
 import TopoNode from './TopoNode';
 import TopoGroup from './TopoGroup';
 import Attachment from './Attachment';
-import { isInRect } from '../../utils/drawUtil';
+import { addEventListenerWrapper, isInRect, removeEventListenerWrapper } from '../../utils/drawUtil';
 import { NodeImage } from './NodeImage';
 import ClickEventControl from '../../event/ClickEventControl';
 import TooltipControl from '../../component/tooltip/TooltipControl';
@@ -1299,15 +1299,44 @@ export default class NetworkManager implements INetwork {
       const array: Array<{ eventName: string; listener: any }> = [];
       array.push({ eventName: 'mousedown', listener: this.onMouseDown });
       array.push({ eventName: 'mousemove', listener: this.scrollView.onMouseMove });
+      // 移动端触摸拖拽：touchmove 单独派发，避免走 mousemove 触发 hover/tooltip
+      array.push({ eventName: 'touchmove', listener: this.scrollView.onMouseMove });
       array.push({ eventName: 'mouseup', listener: this.scrollView.onMouseUp });
       array.push({ eventName: 'mousewheel', listener: this.scrollView.onMouseWheel });
       array.forEach((item) => {
         this.eventHandler.registerListener(item.eventName, item.listener);
       });
+      // 移动端触摸事件：touchstart/touchmove 单独派发，拖拽复用 mousedown/mouseup/touchmove 链路
+      const container = this.extendParam?.container;
+      const touchListeners = [
+        { eventName: 'touchstart', listener: this.eventHandler.touchstartListener },
+        { eventName: 'touchmove', listener: this.eventHandler.touchmoveListener },
+        { eventName: 'touchend', listener: this.eventHandler.touchendListener },
+        { eventName: 'touchcancel', listener: this.eventHandler.touchcancelListener },
+      ];
+      const registeredTouchListeners: Array<{ eventName: string; listener: any }> = [];
+      const previousTouchAction = container?.style?.touchAction;
+      if (container) {
+        if (container.style) {
+          container.style.touchAction = 'none';
+        }
+        touchListeners.forEach((item) => {
+          if (typeof item.listener === 'function') {
+            addEventListenerWrapper(container, item.eventName, item.listener);
+            registeredTouchListeners.push(item);
+          }
+        });
+      }
       return () => {
         array.forEach((item) => {
           this.eventHandler.unRegisterListener(item.eventName, item.listener);
         });
+        registeredTouchListeners.forEach((item) => {
+          removeEventListenerWrapper(container, item.eventName, item.listener);
+        });
+        if (container?.style) {
+          container.style.touchAction = previousTouchAction ?? '';
+        }
       };
     }, [this.eventHandler]);
   }
@@ -1332,6 +1361,7 @@ export default class NetworkManager implements INetwork {
     }
     this.eventHandler.unRegisterListener('mouseup', this.onMouseUp);
     this.eventHandler.unRegisterListener('mousemove', this.onMouseMove);
+    this.eventHandler.unRegisterListener('touchmove', this.onMouseMove);
   }
 
   private onMouseMove(event: { offsetX: any; layerX: any; offsetY: any; layerY: any; preventDefault: any }) {
@@ -1358,7 +1388,7 @@ export default class NetworkManager implements INetwork {
       }
     }
   }
-  private onMouseDown(event: { offsetX: any; layerX: any; offsetY: any; layerY: any; preventDefault: any }) {
+  private onMouseDown(event: { offsetX: any; layerX: any; offsetY: any; layerY: any; preventDefault: any; pointerType?: string; type?: string; originalEvent?: { type?: string } }) {
     // 此处不再 preventDefault（对齐 v2 MR!359），已移到 onMouseUp
     const pipelines = this.extendParam.dataContainer.pipelines;
     const { container } = this.extendParam;
@@ -1368,6 +1398,11 @@ export default class NetworkManager implements INetwork {
     const pos = getEventPosition(event);
     const canvasPosition = this.scrollView.getPositionFromCanvas(pos);
     const inScrollbar = this.scrollView.inScrollBarRect(pos);
+    // 触摸拖拽时监听 touchmove，鼠标拖拽仍监听 mousemove
+    const isTouch = event.pointerType === 'touch'
+      || event.type?.startsWith('touch')
+      || event.originalEvent?.type?.startsWith('touch');
+    const moveEventName = isTouch ? 'touchmove' : 'mousemove';
     let count = 0;
     !inScrollbar && pipelines.forEach((els) => {
       if (!(els instanceof TopoNode)) {
@@ -1381,7 +1416,7 @@ export default class NetworkManager implements INetwork {
         this.dragInfo.lastEvtPos = canvasPosition;
         els.setSelected(true);
         this.eventHandler.registerListener('mouseup', this.onMouseUp);
-        this.eventHandler.registerListener('mousemove', this.onMouseMove);
+        this.eventHandler.registerListener(moveEventName, this.onMouseMove);
         count = count + 1;
       } else {
         els.setSelected(false);

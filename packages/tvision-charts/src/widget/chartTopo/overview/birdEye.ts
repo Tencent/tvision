@@ -13,7 +13,7 @@ import TopoLink from '../TopoLink';
 import TopoNode from '../TopoNode';
 import { createCanvas, createOverviewContainer } from './birdEyeHelp';
 import { dragStatus } from '../TopoCommon';
-import { getEventPosition } from '../../../event/EventHandler';
+import { createMouseEventFromTouchEvent, getEventPosition } from '../../../event/EventHandler';
 import { distance } from '../../../utils/vectorUtil';
 const DEFAULT_SIZE = 260;
 export default class BirdEye {
@@ -52,6 +52,9 @@ export default class BirdEye {
     this.handleMouseUp = this.handleMouseUp.bind(this);
     this.handleMouseDown = this.handleMouseDown.bind(this);
     this.handleMouseMove = this.handleMouseMove.bind(this);
+    this.handleTouchStart = this.handleTouchStart.bind(this);
+    this.handleTouchMove = this.handleTouchMove.bind(this);
+    this.handleTouchEnd = this.handleTouchEnd.bind(this);
     this.initOverview();
     this.initListener();
   }
@@ -73,6 +76,7 @@ export default class BirdEye {
     if (this.overviewDom) {
       this.detachEventListener(this.overviewDom);
       this.overviewDom.addEventListener('mousedown', this.handleMouseDown);
+      this.overviewDom.addEventListener('touchstart', this.handleTouchStart, { passive: false });
     }
   }
 
@@ -82,6 +86,10 @@ export default class BirdEye {
       overviewDom.removeEventListener('mousedown', this.handleMouseDown);
       overviewDom.removeEventListener('mousemove', this.handleMouseMove);
       overviewDom.removeEventListener('mouseup', this.handleMouseUp);
+      overviewDom.removeEventListener('touchstart', this.handleTouchStart);
+      overviewDom.removeEventListener('touchmove', this.handleTouchMove);
+      overviewDom.removeEventListener('touchend', this.handleTouchEnd);
+      overviewDom.removeEventListener('touchcancel', this.handleTouchEnd);
     }
   }
 
@@ -126,6 +134,8 @@ export default class BirdEye {
         this.parentDom.appendChild(this.overviewDom);
       }
     }
+    // 移动端触摸拖拽时阻止浏览器默认手势
+    this.overviewDom.style.touchAction = 'none';
   }
 
 
@@ -346,6 +356,35 @@ export default class BirdEye {
     this.dragInfo.realRect =  this.dragInfo.lastRealRect;
     this.overviewDom.removeEventListener('mousemove', this.handleMouseMove);
     this.overviewDom.removeEventListener('mouseup', this.handleMouseUp);
+    this.overviewDom.removeEventListener('touchmove', this.handleTouchMove);
+    this.overviewDom.removeEventListener('touchend', this.handleTouchEnd);
+    this.overviewDom.removeEventListener('touchcancel', this.handleTouchEnd);
+  }
+  public handleTouchStart(event: TouchEvent) {
+    event.preventDefault();
+    const mouseEvent = createMouseEventFromTouchEvent(event, 'mousedown');
+    if (!mouseEvent) {
+      return;
+    }
+    this.overviewDom.removeEventListener('touchmove', this.handleTouchMove);
+    this.overviewDom.addEventListener('touchmove', this.handleTouchMove, { passive: false });
+    this.overviewDom.removeEventListener('touchend', this.handleTouchEnd);
+    this.overviewDom.addEventListener('touchend', this.handleTouchEnd, { passive: false });
+    this.overviewDom.removeEventListener('touchcancel', this.handleTouchEnd);
+    this.overviewDom.addEventListener('touchcancel', this.handleTouchEnd, { passive: false });
+    this.handleMouseDown(mouseEvent as any);
+  }
+  public handleTouchMove(event: TouchEvent) {
+    event.preventDefault();
+    const mouseEvent = createMouseEventFromTouchEvent(event, 'mousemove');
+    if (!mouseEvent) {
+      return;
+    }
+    this.handleMouseMove(mouseEvent as any);
+  }
+  public handleTouchEnd(event: TouchEvent) {
+    event.preventDefault();
+    this.handleMouseUp();
   }
   public handleMouseDown(event: MouseEvent) {
     event.preventDefault();
