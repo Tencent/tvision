@@ -38,6 +38,7 @@ export function drawTopology (chart) {
     }
   ])
   const isDark = chart.optionManager.isDarkTheme()
+  const primaryColor = isDark ? '#4787FF' : '#0052D9'
   const labelColor = isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(0, 0, 0, 0.6)'
   const linkColor = isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.1)'
   const createLabels = text => [{ text, textStyle: { fontSize: '12px' }, color: labelColor }]
@@ -46,45 +47,45 @@ export function drawTopology (chart) {
       group: 'nodes',
       data: { id: 'n0', name: 'watch', selectable: true, animation: false },
       labels: createLabels('watch'),
-      style: { width: 20, height: 20, color: '#0052D9', borer: 2, imageStyle: 'auto' },
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' },
       property: { type: 'server' }
     },
     {
       group: 'nodes',
       data: { id: 'n1', name: 'agent', grabbable: false, selectable: false },
       labels: createLabels('agent'),
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' },
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' },
       property: { type: 'cpu' }
     },
     {
       group: 'nodes',
       data: { id: 'n2', name: 'agent2' },
       labels: createLabels('agent2'),
-      style: { width: 20, height: 20, imageStyle: 'auto', color: '#0052D9' }
+      style: { width: 20, height: 20, imageStyle: 'auto', color: primaryColor }
     },
     {
       group: 'nodes',
       data: { id: 'n3', name: 'agent3' },
       labels: createLabels('agent3'),
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n4', name: 'agent4', animation: false },
       labels: createLabels('agent4'),
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n5', name: 'agent5', animation: false },
       labels: createLabels('agent5'),
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
       data: { id: 'n6', name: 'agent6', animation: false },
       labels: createLabels('agent6'),
-      style: { width: 20, height: 20, color: '#0052D9', border: 2, imageStyle: 'auto' }
+      style: { width: 20, height: 20, color: primaryColor, border: 2, imageStyle: 'auto' }
     },
     {
       group: 'nodes',
