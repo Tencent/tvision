@@ -1,6 +1,7 @@
 <script setup>
+/* global defineProps */
 import TvisionCharts from 'tvision-charts-vue-next'
-import { createOptions, renderTopology } from './options'
+import { createOptions, draw } from './options'
 
 defineProps({ theme: { type: String, default: 'tvision' } })
 
@@ -14,7 +15,7 @@ const options = createOptions()
     chart-type="topo"
     :options="options"
     :theme="theme"
-    :onChartReady="renderTopology"
-    :onChartUpdated="renderTopology"
+    :onChartReady="draw"
+    :onChartUpdated="draw"
   />
 </template>

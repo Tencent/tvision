@@ -1,3 +1,5 @@
+import { replayDemo } from './replay'
+
 export const maxEditorTextBytes = 1024 * 1024
 
 export async function unpackEditorText (value) {
@@ -70,7 +72,6 @@ export async function editorSnapshotLocation (router, demo, framework, { options
 async function packDefaultOptions (demo, signal) {
   const [firstCase] = await demo.loadCases()
   if (!firstCase) throw new Error('找不到该示例的默认配置。')
-  const snapshot = await demo.prepareOptions(firstCase.options, signal)
-  if (!snapshot) throw new Error('无法加载示例数据。')
-  return packEditorText(describeOptions(snapshot, 0).text)
+  const replay = await replayDemo(demo, firstCase.options, signal)
+  return packEditorText(describeOptions(replay.options, 0).text)
 }

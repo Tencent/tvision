@@ -2,13 +2,15 @@
   <main class="chart-editor">
     <tvision-header class="chart-editor__header" framework="site" :disabledTheme.prop="false" />
 
-    <p v-if="loading && !demo && !options" role="status">正在加载配置…</p>
-    <p v-if="loadError && !demo && !options" role="alert">{{ loadError }}</p>
-    <RouterLink v-if="!loading && !demo && !options" :to="{ name: 'chart-demo-index' }">浏览示例</RouterLink>
+    <template v-if="!demo && !replay">
+      <p v-if="loading" role="status">正在加载配置…</p>
+      <p v-if="loadError" role="alert">{{ loadError }}</p>
+      <RouterLink v-if="!loading" :to="{ name: 'chart-demo-index' }">浏览示例</RouterLink>
+    </template>
 
-    <div v-if="demo || options" class="chart-editor__workspace">
+    <div v-else class="chart-editor__workspace">
       <section class="chart-editor__preview" aria-label="图表预览">
-        <div v-if="original && options" class="chart-editor__preview-actions">
+        <div v-if="original && replay" class="chart-editor__preview-actions">
           <t-button size="small" variant="text" @click="togglePreview">
             {{ previewMode === 'original' ? '查看配置预览' : '返回原始示例' }}
           </t-button>
@@ -19,11 +21,11 @@
           </DemoViewport>
         </div>
         <EditorPreview
-          v-if="options"
+          v-if="replay"
           v-show="previewMode === 'config'"
           :framework="framework"
           :chart-type="chartType"
-          :options="options"
+          v-bind="replay"
           :theme="theme"
         />
       </section>
@@ -95,10 +97,9 @@
           <CodeEditor
             v-if="activeConfig || tab === 'source'"
             v-model="draft"
-            :source="source"
+            v-model:source="source"
             :tab="tab"
             :dark="siteTheme === 'dark'"
-            @update:source="source = $event"
           />
           <p v-if="editError" role="alert">{{ editError }}</p>
         </section>
@@ -107,29 +108,27 @@
   </main>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* global defineProps */
-import { computed, defineAsyncComponent, inject, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, ref, shallowRef, watch, type Ref } from 'vue'
 import { FileCopyIcon } from 'tdesign-icons-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { normalizeFramework } from '@/utils/chart-framework'
-import DemoViewport from '@/components/demo-viewport.vue'
-import { getDemo, chartTypeForCategory } from '@/demos/registry'
-import { describeOptions, editorSnapshotLocation, unpackEditorText } from '@/utils/editor-link'
+import { normalizeFramework } from '../framework'
+import DemoViewport from '../components/demo-viewport.vue'
+import { getDemo, chartTypeForCategory } from '../catalog'
+import { replayDemo, type ChartDemoReplay } from '../replay'
+import { describeOptions, editorSnapshotLocation, unpackEditorText } from '../snapshot'
 import { formatEditorDraft, parseEditorDraft, parseEditorOptions } from './state'
 
-const props = defineProps({
-  category: { type: String, required: true },
-  slug: { type: String, required: true }
-})
+const props = defineProps<{ category: string, slug: string }>()
 
-const CodeEditor = defineAsyncComponent(() => import('./code-editor.vue'))
-const EditorPreview = defineAsyncComponent(() => import('./preview.vue'))
+const CodeEditor = defineAsyncComponent(() => import('./editor-code.vue'))
+const EditorPreview = defineAsyncComponent(() => import('./editor-preview.vue'))
 
 const route = useRoute()
 const router = useRouter()
-const siteTheme = inject('siteTheme')
+const siteTheme = inject<Ref<string>>('siteTheme')!
 const framework = computed(() => normalizeFramework(route.query.framework))
 const sharedPayload = computed(() => new URLSearchParams(route.hash.slice(1)))
 const sharedOptions = computed(() => route.query.options ?? sharedPayload.value.get('options'))
@@ -140,15 +139,15 @@ const original = computed(() => demo.value?.preview())
 const chartType = computed(() => demo.value?.chartType || chartTypeForCategory(props.category))
 
 const loading = ref(true)
-const running = ref(false)
-let pendingRun
+const pendingRun = shallowRef<AbortController>()
+const running = computed(() => !!pendingRun.value)
 const loadError = ref('')
 const editError = ref('')
 const source = ref('')
-const options = shallowRef()
+const replay = shallowRef<ChartDemoReplay>()
 const previewMode = ref('original')
 const showOriginal = ref(false)
-const configs = ref([])
+const configs = ref<{ title: string, draft: string, functions: Map<string, unknown> }[]>([])
 const activeCase = ref(0)
 const activeConfig = computed(() => configs.value[activeCase.value])
 const draft = computed({
@@ -158,24 +157,23 @@ const draft = computed({
   }
 })
 
-const tab = ref('config')
+const tab = ref<'config' | 'source'>('config')
 const copyLabel = computed(() => tab.value === 'config' ? '复制配置' : '复制完整代码')
-const tabs = ref()
+const tabs = ref<HTMLElement>()
 
 watch([() => props.category, () => props.slug, framework, sharedOptions, sharedSource], async ([, , selected, packedOptions, packedSource], _, onCleanup) => {
   const request = new AbortController()
   const { signal } = request
   onCleanup(() => {
     request.abort()
-    pendingRun?.abort()
+    pendingRun.value?.abort()
   })
 
-  pendingRun = undefined
-  running.value = false
+  pendingRun.value = undefined
   loading.value = true
   loadError.value = ''
   editError.value = ''
-  options.value = null
+  replay.value = undefined
   source.value = ''
   configs.value = []
   activeCase.value = 0
@@ -203,8 +201,11 @@ watch([() => props.category, () => props.slug, framework, sharedOptions, sharedS
     const [originalConfig, ...otherConfigs] = descriptions
     const functions = originalConfig?.functions ?? new Map()
     const snapshot = { title: originalConfig?.title || '', text, functions }
+    const parsed = parseEditorOptions(text, functions)
+    const result = await replayDemo(entry, parsed, signal)
+    if (signal.aborted) return
 
-    options.value = parseEditorOptions(text, functions)
+    replay.value = result
     configs.value = [snapshot, ...otherConfigs].map(({ title, text, functions }) => ({
       title,
       draft: formatEditorDraft(text, functions),
@@ -213,7 +214,7 @@ watch([() => props.category, () => props.slug, framework, sharedOptions, sharedS
     source.value = code
   } catch (error) {
     if (signal.aborted) return
-    loadError.value = '无法打开图表配置。' + (error.message || '')
+    loadError.value = '无法打开图表配置。' + (error instanceof Error ? error.message : '')
     showOriginal.value = !!entry
     previewMode.value = 'original'
   } finally {
@@ -234,31 +235,27 @@ watch(previewMode, () => {
   window.dispatchEvent(new Event('resize'))
 }, { flush: 'post' })
 
-async function switchTab (value) {
+async function switchTab (value: 'config' | 'source') {
   tab.value = value
   await nextTick()
-  tabs.value?.querySelector('[aria-selected="true"]')?.focus()
+  tabs.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
 }
 
 async function applyOptions () {
   const run = new AbortController()
-  pendingRun = run
-  running.value = true
+  pendingRun.value = run
   editError.value = ''
   try {
     const parsed = parseEditorDraft(draft.value, activeConfig.value.functions)
-    const prepared = demo.value ? await demo.value.prepareOptions(parsed, run.signal) : parsed
+    const result = await replayDemo(demo.value, parsed, run.signal)
     if (run.signal.aborted) return
-    if (!prepared) throw new Error('无法加载示例数据。')
-    options.value = prepared
+    replay.value = result
     previewMode.value = 'config'
   } catch (error) {
-    if (!run.signal.aborted) editError.value = error instanceof SyntaxError ? '配置语法有误。' : error.message
+    if (run.signal.aborted) return
+    editError.value = error instanceof SyntaxError ? '配置语法有误。' : error instanceof Error ? error.message : '无法应用配置。'
   } finally {
-    if (pendingRun === run) {
-      pendingRun = undefined
-      running.value = false
-    }
+    if (pendingRun.value === run) pendingRun.value = undefined
   }
 }
 

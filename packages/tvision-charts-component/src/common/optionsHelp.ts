@@ -176,6 +176,8 @@ export function addMapOption(props) {
     hideScroll,
     // 地图组件独有的
     geo,
+    // 拓扑 hover 联动配置
+    hoverToggle,
   } = merge({}, defaultOption, props);
 
   const option = {
@@ -197,6 +199,7 @@ export function addMapOption(props) {
     hooks,
     hideScroll,
     geo,
+    hoverToggle,
   };
   return option;
 }

@@ -1,6 +1,6 @@
 import { configs, runtimeEntries, sourceEntries, filenames } from 'virtual:chart-demo-catalog'
-import { createDemoEntryPreview } from '@/components/framework-preview/demo-entry-preview'
-import { inlineDemoOptions } from '@/utils/demo-source'
+import { createDemoEntryPreview } from './components/demo-entry-preview'
+import { inlineDemoOptions } from './source'
 
 const chartTypes = {
   area: 'line',
@@ -47,10 +47,7 @@ for (const [file, loadConfig] of Object.entries(configs)) {
       const { createOptions, createCases } = await loadConfig()
       return createCases ? createCases() : [{ title: '', options: createOptions() }]
     },
-    async prepareOptions (options, signal) {
-      const { loadOptions } = await loadConfig()
-      return loadOptions ? loadOptions(signal, options) : options
-    },
+    loadConfig,
     loadSource (framework) {
       if (!sources.has(framework)) {
         const entry = sourceEntries[root + '/' + filenames[framework]]

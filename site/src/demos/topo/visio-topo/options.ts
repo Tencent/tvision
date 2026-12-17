@@ -23,7 +23,11 @@ export function createOptions () {
   }
 }
 
-export function drawTopology (chart) {
+export async function draw (chart) {
+  // Vue 和 React 的 onChartReady 早于首次 setOption，等 network 初始化后再绘制。
+  await Promise.resolve()
+  if (!chart.container?.isConnected || !chart.network) return
+
   chart.network.registerImages([
     {
       id: 'application',
@@ -42,6 +46,8 @@ export function drawTopology (chart) {
       height: 32.0
     }
   ])
+  const linkColor = chart.optionManager.isDarkTheme() ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.3)'
+  const linkStyle = { color: linkColor, width: 1, curveStyle: 'visio', cornerRadius: 16 }
   const nodeAndLink = [
     {
       group: 'nodes',
@@ -52,7 +58,7 @@ export function drawTopology (chart) {
         height: 40,
         image: 'application',
         color: '#0052D9',
-        borer: 2,
+        border: 2,
         imageStyle: 'auto',
         labelOffset: { y: 20 }
       },
@@ -177,55 +183,44 @@ export function drawTopology (chart) {
     {
       group: 'edges',
       data: { id: 'e0', source: 'n0', target: 'n1', selectable: true },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e1', name: 'e1111111', source: 'n1', target: 'n2' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e2', name: 'e222222', source: 'n1', target: 'n3' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e4', source: 'n3', target: 'n5' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e8', source: 'n1', target: 'n7' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e9', source: 'n1', target: 'n8' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e10', source: 'n1', target: 'n9' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
+      style: { ...linkStyle }
     },
     {
       group: 'edges',
       data: { id: 'e11', source: 'n1', target: 'n10' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
-    },
-    {
-      group: 'edges',
-      data: { id: 'e8', source: 'n6', target: 'n6' },
-      style: { color: '#BCC4D0', width: 1, curveStyle: 'visio', cornerRadius: 16 }
-    } // 回环链路
+      style: { ...linkStyle }
+    }
   ]
   chart.network.add(nodeAndLink)
-  chart.network.layout('dagre', { rankDir: 'LR' }, { alignHCenter: false, alignVCenter: true })
-}
-
-export function renderTopology (chart) {
-  queueMicrotask(() => {
-    if (chart.container?.isConnected && chart.network) drawTopology(chart)
-  })
+  chart.network.layout('dagre', { rankdir: 'LR' }, { alignHCenter: false, alignVCenter: true })
 }

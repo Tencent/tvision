@@ -9,7 +9,7 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { editorSnapshotLocation } from '@/utils/editor-link'
+import { editorSnapshotLocation } from '../snapshot'
 
 const props = defineProps({
   demo: { type: Object, required: true },

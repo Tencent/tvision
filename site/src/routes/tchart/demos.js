@@ -9,7 +9,7 @@ export default [
   {
     name: 'chart-editor',
     path: 'editor/:category/:slug',
-    component: () => import('@/pages/tchart/editor/index.vue'),
+    component: () => import('@/chart-editor/editor/chart-editor.vue'),
     props: true,
     meta: { documentTitle: '图表示例 - TVision' }
   },

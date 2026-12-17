@@ -179,6 +179,26 @@ export type InteractionOptions = {
 };
 
 /**
+ * 拓扑 hover 联动配置（hover 节点/链路时高亮关联链路并播放蚂蚁线动画）。
+ *
+ * 注意：只接受对象形式，不接受 `hoverToggle: true`。
+ * 运行时按 `hoverToggle.enable` 取值，传布尔值会静默失效。
+ */
+export interface HoverToggleOptions {
+  /**
+   * 是否开启 hover 联动动画。默认不开启
+   */
+  enable?: boolean;
+  /**
+   * 蚂蚁线虚线样式，等价于 canvas 的 lineDash：
+   * 数组元素依次为「实线像素、间隔像素」，如 `[4, 2]`。
+   *
+   * @defaultValue `[10, 5]`
+   */
+  dotted?: number[];
+}
+
+/**
  * 图表标线。
  */
 export interface MarkLineOptions {
