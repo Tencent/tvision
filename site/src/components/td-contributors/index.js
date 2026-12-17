@@ -5,7 +5,7 @@ import { getLang } from '@/components/utils'
 
 import style from './style.less?inline'
 
-const CONTRIBUTORS_API = 'https://service-edbzjd6y-1257786608.hk.apigw.tencentcs.com/release/github-contributors/list'
+const CONTRIBUTORS_API = 'https://1257786608-b35pypm2bf.ap-hongkong.tencentscf.com/github-contributors/list'
 const CACHE_KEY = '__tvision_chart_contributors__'
 const CATEGORY = 'chart'
 
