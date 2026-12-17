@@ -5,6 +5,24 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 3.4.1 `2026-12-17`
+
+### 🚀 Features
+
+- `Legend`: 支持自定义图例滚动条的颜色、悬停颜色、宽度和圆角。 @minchangdev ([#60](https://github.com/Tencent/tvision/pull/60))
+
+### 🐞 Bug Fixes
+
+- `Legend`: 修复图例滚动后系列高亮未同步、刷新后滚轮失效及滚动到边界时页面无法继续滚动的问题。 @minchangdev ([#60](https://github.com/Tencent/tvision/pull/60))
+- `坐标轴`: 
+  - 修复深色模式下 X 轴、Y 轴标题颜色未适配主题的问题 @liweijie0812 ([#45](https://github.com/Tencent/tvision/pull/45))
+  - 修复 Y 轴标题位于顶部时与图表主标题间距不足、文字重叠的问题 @liweijie0812 ([#45](https://github.com/Tencent/tvision/pull/45))
+- `拓扑图`: 
+  - 修复深色模式下节点名称、描述文本、分组名称及连线标签颜色未适配主题的问题，保留自定义文字颜色 @liweijie0812 ([#50](https://github.com/Tencent/tvision/pull/50))
+  - 提升深色模式下各示例中连线、箭头、虚线及分组边框的对比度，改善图表可读性 @liweijie0812 ([#50](https://github.com/Tencent/tvision/pull/50))
+- `磁盘分区图`: 修复 Y 轴侧边标签颜色未适配深色模式的问题，支持跟随主题切换颜色，同时保留自定义标签颜色 @liweijie0812 ([#49](https://github.com/Tencent/tvision/pull/49))
+- `雷达图`: 修复维度标签颜色未适配深色模式的问题，支持跟随主题切换颜色，同时保留自定义标签颜色 @liweijie0812 ([#47](https://github.com/Tencent/tvision/pull/47))
+
 ## 🌈 3.4.0 `2026-12-15`
 
 - fix(标识线): 修复峰值标签的黑块，恢复浅色和深色文字的可读性
