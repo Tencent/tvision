@@ -111,7 +111,7 @@ git checkout -b release/3.3.29
 
 ### 3. 升级版本并同步依赖范围
 
-先修改根目录 `package.json` 的 `version`，再运行：
+修改根目录 `package.json` 的 `version` 后，可以直接创建 release PR，由 Bot 提交版本变更。若要在本地同步，运行：
 
 ```bash
 pnpm version:async
@@ -119,9 +119,9 @@ pnpm version:async
 
 命令会验证所有版本的 SemVer 格式，并在目标版本低于现有子包版本时报错。确认预览中的 `包名@目标版本` 后，输入 `y` 同步。也可运行 `pnpm version:async -y` 跳过交互确认。
 
-同步范围为 `packages/**/package.json`。脚本保留 `workspace:` 依赖声明，将现有的普通 `tvision-charts` 依赖范围同步为 `^<新版本>`。同步后运行 `pnpm version:check`，它会先检查所有子包是否与根版本完全一致，再验证版本格式。
+版本同步和校验仅覆盖 `tvision-charts`、`tvision-charts-vue-next`、`tvision-charts-react` 和 `tvision-charts-component`。新增包默认不参与版本同步。脚本保留 `workspace:` 依赖声明，将现有的普通 `tvision-charts` 依赖范围同步为 `^<新版本>`。同步后运行 `pnpm version:check`，它会先检查四个发布包是否与根版本完全一致，再验证版本格式。
 
-PR 变更根清单或 `packages/**/package.json` 时，GitHub Actions 会独立运行 `Check package versions`，校验提交中的根版本和所有子包版本。
+PR 变更根目录或上述四个包的 `package.json` 时，GitHub Actions 会独立运行 `Check package versions`，校验提交中的根版本和四个发布包版本。
 
 ### 4. 检查锁文件并本地验证
 
@@ -134,7 +134,7 @@ pnpm check          # 测试 + 构建站点（含各包构建）
 
 ### 5. 提交并创建 release PR
 
-提交版本变更及本次产生的锁文件变更，从本仓库（不要用 fork 分支）向 develop 发起 PR，分支名以 `release/` 开头。确保各包 `package.json` 在 PR 中是 modified 状态。
+提交版本变更及本次产生的锁文件变更，从本仓库（不要用 fork 分支）向 develop 发起 PR，分支名以 `release/` 开头。合并前确认四个发布包的 `package.json` 均已更新。
 
 ### 6. 确认发布日志
 

@@ -4,7 +4,7 @@
  * - 核对预览的包名和目标版本，输入 y 确认同步。传入 -y 可跳过交互确认。
  *
  * 注意事项
- * - 同步前验证根版本及所有子包版本的 SemVer，并检查目标版本是否会降级。
+ * - 同步前验证根版本及四个发布包版本的 SemVer，并检查目标版本是否会降级。
  * - 保留 workspace: 依赖声明，将现有的普通 tvision-charts 依赖范围更新为 ^<根版本>。
  * - 同步结果写入工作区，需自行暂存并提交。若依赖声明有变更，同时更新锁文件。
  */
@@ -59,7 +59,7 @@ export async function syncVersions({ assumeYes = false } = {}) {
     console.log(`${json.name}@${version}`);
   }
   if (!updates.length) {
-    console.log('所有子包已同步。');
+    console.log('四个发布包已同步。');
     return;
   }
   if (!assumeYes && !(await confirmSync())) {

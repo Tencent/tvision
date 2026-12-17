@@ -5,7 +5,10 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'package.json'
-      - 'packages/**/package.json'
+      - 'packages/tvision-charts/package.json'
+      - 'packages/tvision-charts-vue-next/package.json'
+      - 'packages/tvision-charts-react/package.json'
+      - 'packages/tvision-charts-component/package.json'
 
 permissions:
   contents: read
@@ -42,7 +45,11 @@ jobs:
           GH_TOKEN: ${{ secrets.TDESIGN_BOT_TOKEN }}
           BRANCH: ${{ github.head_ref }}
         run: |
-          git add -- ':(glob)packages/**/package.json'
+          git add -- \
+            packages/tvision-charts/package.json \
+            packages/tvision-charts-vue-next/package.json \
+            packages/tvision-charts-react/package.json \
+            packages/tvision-charts-component/package.json
           if git diff --cached --quiet; then
             echo "All package versions are up to date."
             exit 0

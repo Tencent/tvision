@@ -168,7 +168,7 @@ docs: 更新快速开始
 
 ## 版本管理
 
-维护者先修改根目录 `package.json` 的 `version`，再运行 `pnpm version:async`，核对目标版本并输入 `y` 同步。使用 `-y` 可跳过交互确认。同步后运行 `pnpm version:check` 校验根版本和所有子包版本。仅在依赖声明有变更时更新锁文件。
+维护者修改根目录 `package.json` 的 `version` 后，可从本仓库的 `release/*` 分支向 `develop` 发起 PR，由 Bot 自动同步四个发布包的版本。也可在本地运行 `pnpm version:async`，核对目标版本并输入 `y` 同步。使用 `-y` 可跳过交互确认。同步后运行 `pnpm version:check` 校验根版本和四个发布包版本。仅在依赖声明有变更时更新锁文件。
 
 版本发布由 release PR 合并后的 GitHub Actions 完成。完整流程见[发版与更新日志指南](https://github.com/Tencent/tvision/blob/develop/PUBLISH.md)。
 
