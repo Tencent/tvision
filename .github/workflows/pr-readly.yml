@@ -1,0 +1,44 @@
+name: pr-readly
+
+on:
+  workflow_run:
+    workflows: [pr-review]
+    types: [completed]
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, closed]
+
+permissions:
+  pull-requests: read
+  issues: write
+
+concurrency:
+  group: pr-readly-${{ github.event.pull_request.number || github.event.workflow_run.display_title }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event_name == 'pull_request_target' || github.event.workflow_run.event == 'pull_request_review'
+    runs-on: ubuntu-latest
+    steps:
+      # Never check out PR code or trust the triggering run's review result.
+      - name: Sync readly with the current review decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.display_title }}
+        shell: bash
+        run: |
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+          pr=$(gh pr view "$PR_NUMBER" --json state,reviewDecision,labels)
+          has_label=$(jq 'any(.labels[]; .name == "readly")' <<< "$pr")
+
+          if jq -e '.state == "OPEN" and .reviewDecision == "APPROVED"' <<< "$pr" >/dev/null; then
+            if [[ "$has_label" == false ]]; then
+              gh api 'repos/{owner}/{repo}/labels/readly' --silent 2>/dev/null ||
+                gh label create readly --color 2da44e --description "PR review requirements met" ||
+                gh api 'repos/{owner}/{repo}/labels/readly' --silent
+              gh api "repos/{owner}/{repo}/issues/$PR_NUMBER/labels" -f 'labels[]=readly' --silent
+            fi
+          elif [[ "$has_label" == true ]]; then
+            gh api "repos/{owner}/{repo}/issues/$PR_NUMBER/labels/readly" --method DELETE --silent
+          fi

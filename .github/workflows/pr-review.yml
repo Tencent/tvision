@@ -1,0 +1,15 @@
+name: pr-review
+run-name: ${{ github.event.pull_request.number }}
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+# Fork reviews have a read-only token. Only signal the trusted label workflow.
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Review updated"
