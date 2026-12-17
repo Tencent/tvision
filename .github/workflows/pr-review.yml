@@ -1,15 +1,19 @@
 name: pr-review
-run-name: ${{ github.event.pull_request.number }}
+# 普通评论也会触发 submitted，用 skip 标记，避免下游同步标签。
+run-name: >-
+  ${{ (github.event.action == 'dismissed' || github.event.review.state == 'approved' ||
+       github.event.review.state == 'changes_requested') && github.event.pull_request.number || 'skip' }}
 
 on:
   pull_request_review:
     types: [submitted, dismissed]
 
-# Fork reviews have a read-only token. Only signal the trusted label workflow.
+# Fork PR 只传递编号，由默认分支的工作流更新标签。
 permissions: {}
 
 jobs:
   notify:
+    if: github.event.action == 'dismissed' || github.event.review.state != 'commented'
     runs-on: ubuntu-latest
     steps:
       - run: echo "Review updated"

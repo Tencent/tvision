@@ -1,4 +1,4 @@
-# 仅当 PR 仍开放且审批通过时保留 readly 标签。
+# 仅在批准、驳回或撤销评审时，根据当前审批结果同步 readly 标签。
 name: pr-readly
 
 on:
@@ -6,9 +6,6 @@ on:
   workflow_run:
     workflows: [pr-review]
     types: [completed]
-  # 推送新提交、修改目标分支、关闭或合并 PR 时也要重新判断。
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited, closed]
 
 permissions:
   pull-requests: read
@@ -17,20 +14,22 @@ permissions:
 
 # 同一 PR 的同步任务串行执行，避免同时修改标签。
 concurrency:
-  group: pr-readly-${{ github.event.pull_request.number || github.event.workflow_run.display_title }}
+  group: pr-readly-${{ github.event.workflow_run.display_title }}
   cancel-in-progress: false
 
 jobs:
   sync:
-    if: github.event_name == 'pull_request_target' || github.event.workflow_run.event == 'pull_request_review'
+    if: >-
+      github.event.workflow_run.event == 'pull_request_review' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.display_title != 'skip'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             // pr-review 用运行标题传递 PR 编号，使用前先校验。
-            const { pull_request, workflow_run } = context.payload;
-            const id = pull_request?.number ?? workflow_run.display_title;
+            const id = context.payload.workflow_run.display_title;
             if (!/^[1-9]\d{0,9}$/.test(id)) return core.setFailed('Invalid PR number');
 
             const target = { ...context.repo, issue_number: Number(id) };
