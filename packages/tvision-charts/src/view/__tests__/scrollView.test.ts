@@ -117,3 +117,54 @@ test("minScrollThumbRatio shrinks the minimum thumb on short tracks", () => {
   view.minScrollThumbRatio = 0.5;
   expect(view.getVerticalScrollSize().height).toBe(13);
 });
+
+describe("scrollbar dragging", () => {
+  function setupDrag() {
+    const view = new ScrollView();
+    view.setPosition(20, 30);
+    view.setWidth(300);
+    view.setHeight(180);
+    view.setRangeRect({ x: 20, y: 30, width: 800, height: 600 });
+    view.setViewLeftTop({ x: 20, y: 30 });
+    view.resetInnerViewRect();
+    view.canDragView = () => true;
+    return view;
+  }
+
+  test.each(["x", "y"] as const)("moves only the %s thumb along its track without resizing", (axis) => {
+    const view = setupDrag();
+    const thumb = () => axis === "x" ? view.getHorizontalScrollRect()! : view.getVerticalScrollRect()!;
+    const initial = thumb();
+    const start = { offsetX: initial.x + initial.width / 2, offsetY: initial.y + initial.height / 2 };
+    const move = (distance: number) => view.onMouseMove({
+      offsetX: start.offsetX + (axis === "x" ? distance : 0),
+      offsetY: start.offsetY + (axis === "y" ? distance : 0),
+    });
+    const other = axis === "x" ? "y" : "x";
+    const origin = { ...view.viewLeftTop };
+    view.onMouseDown(start);
+    move(20);
+    expect(thumb()[axis]).toBeCloseTo(initial[axis] + 20);
+    expect(view.viewLeftTop[axis]).toBeGreaterThan(origin[axis]);
+    expect(view.viewLeftTop[other]).toBe(origin[other]);
+    move(1000);
+    const end = thumb();
+    expect(end.width).toBe(initial.width);
+    expect(end.height).toBe(initial.height);
+    const { usefulWidth, usefulHeight } = view.getScrollSizes(true, true);
+    expect(axis === "x" ? end.x + end.width : end.y + end.height)
+      .toBeCloseTo(initial[axis] + (axis === "x" ? usefulWidth : usefulHeight));
+    move(0);
+    view.onMouseUp();
+    move(10);
+    expect(view.viewLeftTop).toEqual(origin);
+  });
+
+  test("dragging the canvas pans content in the pointer direction", () => {
+    const view = setupDrag();
+    view.onMouseDown({ offsetX: 100, offsetY: 100 });
+    view.onMouseMove({ offsetX: 110, offsetY: 120 });
+    view.onMouseUp();
+    expect(view.viewLeftTop).toEqual({ x: 10, y: 10 });
+  });
+});

@@ -158,10 +158,8 @@ export default class PaginationLocalElement extends BasicRenderItem {
    * 初始化事件监听
    */
   initEventListener(eventHandler: EventHandler, dependency: Dependency) {
-    // 对齐 v2 559832c7：依赖数组清空——带依赖时刷新会触发 cleanup+re-register，
-    // 闭包里捕获的过期引用导致监听失效（图例刷新后不能点击）；注册一次即可，
-    // onMouseDown 内部动态读取 this 上的最新状态
-    dependency.effect('PaginationLocalElement_initEventListener', () => {
+    // 两种图例共用监听生命周期，刷新或切换模式时先移除上一实例的监听。
+    dependency.effect('legendRender', () => {
       eventHandler.registerListener('mousedown', this.onMouseDown);
       eventHandler.registerListener('mousemove', this.onMouseMoveForHover);
       eventHandler.registerListener('mouseleave', this.onMouseLeaveForHover);
@@ -170,7 +168,7 @@ export default class PaginationLocalElement extends BasicRenderItem {
         eventHandler.unRegisterListener('mousemove', this.onMouseMoveForHover);
         eventHandler.unRegisterListener('mouseleave', this.onMouseLeaveForHover);
       };
-    }, []);
+    }, [this, eventHandler]);
   }
 
   /**
@@ -361,9 +359,11 @@ export class ScrollLegend extends BasicRenderItem {
       return;
     }
     const step = Math.sign(delta) * Math.min(Math.abs(delta * scale), pageSize / 2);
-    event.preventDefault?.();
-    event.stopPropagation?.();
-    view.scrollBy(useHorizontal ? step : 0, useHorizontal ? 0 : step);
+    // 到达边界后允许外层容器继续滚动。
+    if (view.scrollBy(useHorizontal ? step : 0, useHorizontal ? 0 : step)) {
+      event.preventDefault?.();
+      event.stopPropagation?.();
+    }
   }
 
   setLegend(legend) {
@@ -383,14 +383,15 @@ export class ScrollLegend extends BasicRenderItem {
   /**
  * 初始化事件监听
  */
-  initEventListener(eventHandler: EventHandler, dependency: Dependency) {
-    dependency.effect('ScrollLengend_initEventListener', () => {
+  initEventListener(eventHandler: EventHandler, dependency: Dependency, container: HTMLElement) {
+    dependency.effect('legendRender', () => {
       if (this.scrollView) {
         eventHandler.registerListener('mousedown', this.onMouseDown);
         eventHandler.registerListener('mousemove', this.onMouseMoveForScroll);
         eventHandler.registerListener('mouseleave', this.onMouseLeaveForScroll);
         eventHandler.registerListener('mouseup', this.scrollView.onMouseUp);
-        eventHandler.registerListener('mousewheel', this.onMouseWheel);
+        // 现代浏览器可能只派发 wheel，使用非被动监听以便按实际位移取消默认滚动。
+        container?.addEventListener('wheel', this.onMouseWheel, { passive: false });
       } else if (this.legendClick) {
         eventHandler.registerListener('click', this.legendClick);
       }
@@ -413,7 +414,7 @@ export class ScrollLegend extends BasicRenderItem {
           eventHandler.unRegisterListener('mousemove', this.onMouseMoveForScroll);
           eventHandler.unRegisterListener('mouseleave', this.onMouseLeaveForScroll);
           eventHandler.unRegisterListener('mouseup', this.scrollView.onMouseUp);
-          eventHandler.unRegisterListener('mousewheel', this.onMouseWheel);
+          container?.removeEventListener('wheel', this.onMouseWheel);
         } else if (this.legendClick) {
           eventHandler.unRegisterListener('click', this.legendClick);
         }
@@ -421,7 +422,7 @@ export class ScrollLegend extends BasicRenderItem {
         eventHandler.unRegisterListener('mouseleave', this.onMouseLeaveForHover);
         eventHandler.unRegisterBatchEventListener(EventNameEnum.sizeChange, handleSizeChange);
       };
-    }, []);
+    }, [this, eventHandler, container]);
   }
   /**
  * 处理鼠标点击
@@ -480,7 +481,6 @@ export class ScrollLegend extends BasicRenderItem {
         this.eventHandler.unRegisterListener('mousemove', this.onMouseMoveForScroll);
         this.eventHandler.unRegisterListener('mouseleave', this.onMouseLeaveForScroll);
         this.eventHandler.unRegisterListener('mouseup', this.scrollView.onMouseUp);
-        this.eventHandler.unRegisterListener('mousewheel', this.onMouseWheel);
       } else if (this.legendClick) {
         this.eventHandler.unRegisterListener('click', this.legendClick);
       }

@@ -685,12 +685,7 @@ export class ChartCore {
     // this.layout.add(swimLaneMngElement);
 
     const legendRender = this.calculateLegend();
-    this.dependency.effect('legendRender', () => {
-      if (!legendRender) {
-        return;
-      }
-      legendRender.initEventListener(this.eventHandler, this.dependency);
-    }, [legendRender]);
+    legendRender.initEventListener(this.eventHandler, this.dependency, this.container);
 
     this.progressBar.setWidth(this.width);
     const arr = [

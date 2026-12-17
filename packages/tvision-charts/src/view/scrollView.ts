@@ -198,7 +198,7 @@ export default class ScrollView extends BasicRenderItem {
   }
 
   // 对齐 v2 11ad161a：按偏移量滚动视口，越界时收敛到可滚动范围内
-  scrollBy(x: number, y: number): void {
+  scrollBy(x: number, y: number): boolean {
     const { horizontal, vertical } = this.showScroll();
     const { usefulWidth, usefulHeight } = this.getScrollSizes(horizontal, vertical);
     const rect = this.getInnerViewRect();
@@ -211,7 +211,9 @@ export default class ScrollView extends BasicRenderItem {
     if (checkPoint({ x: left, y: top }) && (left !== this.viewLeftTop.x || top !== this.viewLeftTop.y)) {
       this.viewLeftTop = { x: left, y: top };
       this.notifyChange();
+      return true;
     }
+    return false;
   }
   setShowScrollbar(showScrollbar: boolean) {
     this.showScrollbar = showScrollbar;
