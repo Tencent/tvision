@@ -36,6 +36,16 @@
           <LogoStackblitzIcon aria-hidden="true" />
         </DemoStackblitzLink>
       </t-tooltip>
+      <t-tooltip content="在 CodeSandbox 中打开" placement="top">
+        <DemoCodesandboxLink
+          class="chart-doc-demo__action"
+          aria-label="在 CodeSandbox 中打开"
+          :demo="demo"
+          :framework="framework"
+        >
+          <LogoCodesandboxIcon aria-hidden="true" />
+        </DemoCodesandboxLink>
+      </t-tooltip>
       <t-tooltip content="复制代码" placement="top">
         <button type="button" class="chart-doc-demo__action" aria-label="复制代码" @click="copyCode">
           <CopyIcon aria-hidden="true" />
@@ -96,10 +106,11 @@
 /* global defineProps */
 import { computed, inject, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { CodeIcon, CopyIcon, JumpIcon, LogoStackblitzIcon } from 'tdesign-icons-vue-next'
+import { CodeIcon, CopyIcon, JumpIcon, LogoCodesandboxIcon, LogoStackblitzIcon } from 'tdesign-icons-vue-next'
 import { Loading, MessagePlugin } from 'tdesign-vue-next'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
+import DemoCodesandboxLink from './demo-codesandbox-link.vue'
 import DemoEditorLink from './demo-editor-link.vue'
 import DemoStackblitzLink from './demo-stackblitz-link.vue'
 import DeferRender from './defer-render.vue'
