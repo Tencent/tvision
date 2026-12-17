@@ -102,7 +102,7 @@ import Prism from 'prismjs'
 import 'prismjs/components/prism-jsx'
 import DemoEditorLink from './demo-editor-link.vue'
 import DemoStackblitzLink from './demo-stackblitz-link.vue'
-import DeferRender from './defer-render.vue'
+import DeferRender from '@/components/defer-render.vue'
 import DemoViewport from './demo-viewport.vue'
 
 const props = defineProps({

@@ -16,7 +16,11 @@ export function createOptions () {
   }
 }
 
-export function drawTopology (chart) {
+export async function draw (chart) {
+  // Vue 和 React 的 onChartReady 早于首次 setOption，等 network 初始化后再绘制。
+  await Promise.resolve()
+  if (!chart.container?.isConnected || !chart.network) return
+
   chart.network.registerImages([
     {
       id: 'application',
@@ -241,10 +245,4 @@ export function drawTopology (chart) {
   chart.network.add(nodeAndLink)
   chart.network.layout('dagre', { rankDir: 'LR' }, { alignHCenter: false, alignVCenter: true })
   chart.network.showOverview({ width: 200, height: 200, right: 10 })
-}
-
-export function renderTopology (chart) {
-  queueMicrotask(() => {
-    if (chart.container?.isConnected && chart.network) drawTopology(chart)
-  })
 }

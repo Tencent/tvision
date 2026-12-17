@@ -1,5 +1,5 @@
 import { Chart } from 'tvision-charts'
-import { createOptions, renderTopology } from './options'
+import { createOptions, draw } from './options'
 
 // Usage: mountDemo(document.getElementById('container'))
 export default function mountDemo (container, theme = 'tvision') {
@@ -12,7 +12,7 @@ export default function mountDemo (container, theme = 'tvision') {
   const options = createOptions()
   const setTheme = theme => {
     chart.setOption(options, theme)
-    renderTopology(chart)
+    draw(chart)
   }
 
   setTheme(theme)

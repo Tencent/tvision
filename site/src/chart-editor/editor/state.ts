@@ -1,22 +1,24 @@
-import { parse } from 'acorn'
+import { parse, type Expression, type SpreadElement } from 'acorn'
 
-import { maxEditorTextBytes } from '@/utils/editor-link'
+import { maxEditorTextBytes } from '../snapshot'
 
-function decodeLiteral (text) {
+type Formatters = ReadonlyMap<string, unknown>
+
+function decodeLiteral (text: string) {
   return text.replace(/\\u([\da-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
 }
 
-function simpleFormatter (source) {
+function simpleFormatter (source: string) {
   // Old links store simple arrow formatters as strings. Treat them as text templates.
   const match = source.match(/^\s*(?:\(([$\w]+)\)|([$\w]+))\s*=>\s*\x60([^\x60$]*)\$\{\s*([$\w]+)\s*\}([^\x60$]*)\x60\s*;?\s*$/)
   if (!match || (match[1] || match[2]) !== match[4]) return source
 
   const prefix = decodeLiteral(match[3])
   const suffix = decodeLiteral(match[5])
-  return value => prefix + value + suffix
+  return (value: unknown) => prefix + value + suffix
 }
 
-export function parseEditorOptions (text, functions) {
+export function parseEditorOptions (text: string, functions: Formatters): Record<string, unknown> {
   const options = JSON.parse(text, (key, value) => {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined
     if (typeof value !== 'string') return value
@@ -29,9 +31,9 @@ export function parseEditorOptions (text, functions) {
   return options
 }
 
-export function formatEditorDraft (text, functions) {
+export function formatEditorDraft (text: string, functions: Formatters) {
   const isIdentifier = /^[$_a-z][$_a-z\d]*$/i
-  const format = (value, level, key) => {
+  const format = (value: unknown, level: number, key?: string): string => {
     if (typeof value === 'string') {
       if (functions.has(value)) return value
       if (key === 'formatter' && typeof simpleFormatter(value) === 'function') {
@@ -59,15 +61,15 @@ export function formatEditorDraft (text, functions) {
   return new Blob([draft]).size <= maxEditorTextBytes ? draft : JSON.stringify(options)
 }
 
-export function parseEditorDraft (draft, functions) {
+export function parseEditorDraft (draft: string, functions: Formatters) {
   if (new Blob([draft]).size > maxEditorTextBytes) throw new Error('配置过大。')
   const body = draft.trim().replace(/^options\s*=\s*/, '').replace(/;\s*$/, '')
   const expression = '(' + body + '\n)'
   const ast = parse(expression, { ecmaVersion: 'latest' })
-  if (ast.body.length !== 1) throw new Error('配置必须是对象字面量。')
+  if (ast.body.length !== 1 || ast.body[0].type !== 'ExpressionStatement') throw new Error('配置必须是对象字面量。')
 
   // Accept data literals and the same formatter strings supported by shared URLs.
-  function read (node, key) {
+  function read (node: Expression | SpreadElement, key?: string): unknown {
     switch (node.type) {
     case 'Literal':
       if (!node.regex && typeof node.value !== 'bigint') return node.value
@@ -79,7 +81,9 @@ export function parseEditorDraft (draft, functions) {
         if (property.type !== 'Property' || property.computed || property.shorthand || property.kind !== 'init') {
           throw new Error('请使用普通对象属性。')
         }
-        const name = property.key.type === 'Identifier' ? property.key.name : String(property.key.value)
+        const { key } = property
+        if (key.type !== 'Identifier' && key.type !== 'Literal') throw new Error('请使用普通对象属性。')
+        const name = key.type === 'Identifier' ? key.name : String(key.value)
         return [name, read(property.value, name)]
       }))
     case 'UnaryExpression':

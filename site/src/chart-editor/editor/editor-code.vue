@@ -2,28 +2,31 @@
   <div ref="host" class="chart-editor__monaco" />
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* global defineEmits, defineProps */
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { editor } from 'monaco-editor'
+import { editor, type IDisposable } from 'monaco-editor'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import TypeScriptWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker'
 
-const props = defineProps({
-  modelValue: { type: String, required: true },
-  source: { type: String, required: true },
-  tab: { type: String, required: true },
-  dark: Boolean
-})
-const emit = defineEmits(['update:modelValue', 'update:source'])
+const props = defineProps<{
+  modelValue: string
+  source: string
+  tab: 'config' | 'source'
+  dark: boolean
+}>()
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  'update:source': [value: string]
+}>()
 
-const host = ref()
-let codeEditor
-let configModel
-let sourceModel
-const subscriptions = []
+const host = ref<HTMLElement>()
+let codeEditor: editor.IStandaloneCodeEditor
+let configModel: editor.ITextModel
+let sourceModel: editor.ITextModel
+const subscriptions: IDisposable[] = []
 
-globalThis.MonacoEnvironment = {
+window.MonacoEnvironment = {
   getWorker (_, label) {
     return label === 'javascript' || label === 'typescript' ? new TypeScriptWorker() : new EditorWorker()
   }
@@ -33,14 +36,14 @@ function modelForTab () {
   return props.tab === 'config' ? configModel : sourceModel
 }
 
-function updateText (model, value) {
+function updateText (model: editor.ITextModel, value: string) {
   if (model && model.getValue() !== value) model.setValue(value)
 }
 
 onMounted(() => {
   configModel = editor.createModel(props.modelValue, 'javascript')
   sourceModel = editor.createModel(props.source, 'javascript')
-  codeEditor = editor.create(host.value, {
+  codeEditor = editor.create(host.value!, {
     model: modelForTab(),
     ariaLabel: props.tab === 'config' ? '编辑配置' : '完整代码',
     automaticLayout: true,

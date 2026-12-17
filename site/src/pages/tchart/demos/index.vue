@@ -25,9 +25,8 @@
 /* global defineProps */
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import DemoEditorLink from '@/components/demo-editor-link.vue'
-import { demoCategories, toDemoSlug } from '@/demos/registry'
-import { normalizeFramework } from '@/utils/chart-framework'
+import DemoEditorLink from '@/chart-editor/components/demo-editor-link.vue'
+import { demoCategories, normalizeFramework, toDemoSlug } from '@/chart-editor'
 
 const props = defineProps({
   category: { type: String, default: '' }

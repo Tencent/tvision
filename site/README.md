@@ -32,13 +32,14 @@ pnpm test --runTestsByPath tests/ut/site/chartNavigation.test.ts
 
 示例按图表类别和名称存放，例如 `site/src/demos/line/basic-line/`。
 
-- `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。
+- `options.ts` 导出 `createOptions()`，集中维护三套入口共用的数据、配置和绘图辅助函数。一个示例有多个图表配置时可导出 `createCases()`，返回 `{ title, options }` 列表，供编辑器选择。依赖异步数据的示例可同时导出 `loadOptions(signal, options)`，为运行时的配置补充数据。数据无法写进配置、需要命令式绘制的示例（如拓扑图）导出 `draw(chart)`，Vue 和 React 的首次就绪回调早于 `setOption`，拓扑示例在 `draw` 内等待一个微任务再绘制，并返回 Promise 供编辑器捕获异常。配置更新时会再次调用 `draw`，因此需要保证幂等。
 - `native.js`、`vue.vue` 和 `react.jsx` 是三个框架的运行入口。原生入口导出 `mountDemo(container, theme)`，并返回主题更新和销毁方法。源码面板读取这些入口文件，并内联同目录的 `options.ts`。
 - 示例目录供官网卡片、示例索引和编辑器共用。生产构建根据官网 Markdown 引用生成目录，预览和本地开发按示例目录自动发现。
+- 示例外壳集中在 `site/src/chart-editor/`：`catalog.js` 读取 `virtual:chart-demo-catalog`，`replay.ts` 加载配置数据并将 `draw` 交给预览组件，`snapshot.js` 负责配置快照的压缩与还原，`components/` 和 `editor/` 分别存放示例卡片与编辑器。`site/src/demos/` 只放示例内容，编辑器路由直接加载 `editor/chart-editor.vue`。
 
 在 `/tchart/demos` 浏览示例分类，在 `/tchart/demos/<分类>` 查找当前构建中该分类的示例。点击示例名称会打开带配置、数据和源码的编辑器链接。编辑器使用 `/tchart/editor/<分类>/<名称>`，通过 `framework=native|vue|react` 选择框架，省略时使用原生 JS。
 
-在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个目录体系内，通过本地开发或 PR 预览的索引和编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」、「在新窗口打开」和「在 StackBlitz 中打开」都使用当前标签选中的框架。「在新窗口打开」和示例索引共用链接生成逻辑，将示例的默认配置、数据和框架源码压缩进链接，打开后还原该份配置。较大的数据快照保存在 URL 片段中。「在 StackBlitz 中打开」会用当前框架的示例源码生成可运行的 Vite 项目，并附带示例引用的 `/data` 数据文件。
+在 `site/src/pages/tchart/examples/<分类>/<分类>.md` 中加入 `{{ 示例目录名 }}`，示例就会按 Markdown 的顺序出现在官网图表页。仅用于独立调试的示例放在同一个目录体系内，通过本地开发或 PR 预览的索引和编辑器 URL 访问。官网图表页固定用 Vue 3 预览，源码标签依次为原生、Vue 3、React，默认选择原生。「复制代码」、「在新窗口打开」和「在 StackBlitz 中打开」都使用当前标签选中的框架。「在新窗口打开」和示例索引共用链接生成逻辑，将示例的默认配置、数据和框架源码压缩进链接，打开后还原该份配置；示例导出了 `draw(chart)` 时，编辑器会从当前站点的示例模块取出它并重建图形。较大的数据快照保存在 URL 片段中。「在 StackBlitz 中打开」会用当前框架的示例源码生成可运行的 Vite 项目，并附带示例引用的 `/data` 数据文件。
 
 编辑页默认预览链接中的配置。点击「立即运行」应用右侧「编辑配置」中的配置，也可切回当前站点的原始示例。右侧也可查看和复制「完整代码」。图表卡片和原始示例都可用左上角的箭头在全宽与 400 px 之间切换。旧的 `/tchart/demos/<分类>/<名称>` 链接会携带原查询参数和片段跳转到编辑页，已有的完整分享链接可直接打开。旧短链接在站点包含对应示例时会自动补齐快照。
 
