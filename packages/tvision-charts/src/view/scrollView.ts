@@ -55,7 +55,6 @@ export interface ScrollbarStyle {
   radius?: number;
 }
 
-// 对齐 v2 d4b1d451「优化图例滚动条样式」
 export interface ScrollbarOption {
   // 滑块填充色
   color?: string;
@@ -110,7 +109,6 @@ export default class ScrollView extends BasicRenderItem {
   // 滚动条滑块最小长度（像素），避免内容过多时滑块过小难以拖拽（对齐 v2 b6a0e452）
   minScrollThumbSize = 30;
   // 最小滑块占轨道的最大比例，1 表示不随轨道收缩（保持原有尺寸）
-  // （对齐 v2 11ad161a「修复窄宽度下图例无法滚动」）
   minScrollThumbRatio = 1;
   clickPos: PrimitivePoint;
   dragDirection: Direction;
@@ -197,7 +195,7 @@ export default class ScrollView extends BasicRenderItem {
     this.eventHandler = handler;
   }
 
-  // 对齐 v2 11ad161a：按偏移量滚动视口，越界时收敛到可滚动范围内
+  // 按偏移量滚动视口，越界时收敛到可滚动范围内
   scrollBy(x: number, y: number): boolean {
     const { horizontal, vertical } = this.showScroll();
     const { usefulWidth, usefulHeight } = this.getScrollSizes(horizontal, vertical);
@@ -584,7 +582,7 @@ export default class ScrollView extends BasicRenderItem {
     return obj.horizontalSize;
   }
 
-  // 对齐 v2 11ad161a：滑块长度按内容占比计算，并按轨道长度收缩最小长度，
+  // 滑块长度按内容占比计算，并按轨道长度收缩最小长度，
   // 避免窄轨道上滑块占满整条轨道而没有可拖动距离
   private calculateThumbLength(trackLength: number, contentLength: number): number {
     const proportionalLength = trackLength * trackLength / (contentLength * this.zoom);
@@ -865,7 +863,7 @@ export default class ScrollView extends BasicRenderItem {
       }
     }
   }
-  // 对齐 v2 11ad161a：拖拽统一经 scrollBy 收敛到可滚动范围，滑块占满轨道时不产生位移
+  // 拖拽统一经 scrollBy 收敛到可滚动范围，滑块占满轨道时不产生位移
   onMouseMove(event) {
     const eventPos = getEventPosition(event);
     if (!checkPoint(this.clickPos) || !checkPoint(eventPos)) {
@@ -910,7 +908,6 @@ export default class ScrollView extends BasicRenderItem {
   }
 }
 
-// 对齐 v2 11ad161a
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

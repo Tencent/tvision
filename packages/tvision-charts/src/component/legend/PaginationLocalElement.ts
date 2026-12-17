@@ -278,7 +278,7 @@ export class ScrollLegend extends BasicRenderItem {
     this.onMouseLeaveForScroll = this.onMouseLeaveForScroll.bind(this);
     this.onMouseWheel = this.onMouseWheel.bind(this);
     this.scrollView = new ScrollView();
-    // 短轨道上限制最小滑块比例，保证滑块有可拖动距离（对齐 v2 11ad161a）
+    // 短轨道上限制最小滑块比例，保证滑块有可拖动距离
     this.scrollView.minScrollThumbRatio = 0.5;
   }
   /**
@@ -317,7 +317,7 @@ export class ScrollLegend extends BasicRenderItem {
   }
 
   /**
-   * 滚动条拖拽 + 滚动条 hover 状态（对齐 v2 d4b1d451）
+   * 处理滑块拖拽并更新悬停状态
    */
   public onMouseMoveForScroll(event): void {
     if (!this.scrollView) {
@@ -337,7 +337,7 @@ export class ScrollLegend extends BasicRenderItem {
 
   /**
    * 滚轮浏览图例：纵向滚轮滚动纵向溢出，横向溢出时按 shift / deltaX / 仅有横向
-   * 滚动条来决定走横向（对齐 v2 11ad161a）
+   * 滚动条来决定走横向
    */
   public onMouseWheel(event: WheelEvent) {
     const pos = getEventPosition(event);
@@ -371,7 +371,7 @@ export class ScrollLegend extends BasicRenderItem {
   }
 
   /**
-   * 设置滚动条滑块样式（对齐 v2 d4b1d451）
+   * 设置滚动条滑块样式
    */
   setScrollbarStyle(style: ScrollbarStyle) {
     this.scrollView.setScrollbarStyle(style);
@@ -508,7 +508,6 @@ export class ScrollLegend extends BasicRenderItem {
    * 计算预设尺寸。
    * 父级纵向布局会传入可用宽度：只有以实际可用宽度测量，窄容器下才能算出真实行数与高度，
    * 否则 applySize 先按旧宽度算高、calculateLayout 再按新宽度重排，两边不一致导致图例不可滚动
-   * （对齐 v2 11ad161a）
    * @param availableWidth 父布局传入的可用宽度，缺省取图例自身宽度
    * @returns
    */

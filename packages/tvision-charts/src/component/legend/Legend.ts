@@ -113,7 +113,6 @@ export class Legend {
       // FIX ME
       this.adjustOneLine();
     } else {
-      // 对齐 v2 11ad161a：换行与对齐统一由 alignWrapped 处理
       this.alignWrapped(this.align);
     }
   }
@@ -152,7 +151,6 @@ export class Legend {
    * 折行并按 align 对齐每一行，同时记录内容宽度（最宽一行的右边界到起点的距离）。
    * 取代原先按对齐方式各写一份的 alignLeft / alignMiddle / alignRight：三者在换行判定、
    * 行间距与 innerWidth 的处理上互不一致，是窄容器下图例宽度算不准的根源
-   * （对齐 v2 11ad161a）
    */
   private alignWrapped(align: string) {
     const lines = new List<LegendLine>();

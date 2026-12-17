@@ -1091,7 +1091,7 @@ export class ChartCore {
       const maxHeight = convertToNum(this.optionManager.getFromOption('legend.maxHeight'), 100);
       scrollRender.setMaxHeight(maxHeight);
     }
-    // 滚动图例启用轻量滚动条：显式配置 > 跟随主题（对齐 v2 d4b1d451）
+    // 滚动条样式优先使用显式配置，未指定的颜色跟随主题
     scrollRender.setScrollbarStyle(resolveScrollbarStyle(
       legendParam?.scrollbar,
       this.optionManager.isDarkTheme(),

@@ -602,7 +602,7 @@ export default class ChartHBar extends Pipeline implements ElementUI {
    *
    * 对齐 v2 8e8981e3。master 差异：isDarkTheme() 在 master 的 OptionManager 上已存在
    * （optionManager.ts:137），与 v2 同名同义，无需改写。
-   * 对齐 v2 d4b1d451：取色逻辑抽到 ScrollView 的 resolveScrollbarStyle，与滚动图例共用。
+   * 与滚动图例共用 resolveScrollbarStyle，保持主题配色一致。
    */
   private getScrollbarStyle(vsOption) {
     const sb = (vsOption && vsOption.scrollbar) || {};
