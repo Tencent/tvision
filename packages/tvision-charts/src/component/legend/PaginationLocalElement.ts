@@ -432,9 +432,6 @@ export class ScrollLegend extends BasicRenderItem {
  * @returns
  */
   public onMouseDown(event) {
-    if (!this.legend?.isVisible()) {
-      return;
-    }
     const pos = getEventPosition(event);
     if (!checkPoint(pos)) {
       return;
@@ -447,8 +444,8 @@ export class ScrollLegend extends BasicRenderItem {
       } else {
         this.scrollView?.onMouseDown(event);
       }
-    } else {
-      this.legendClick?.({ offsetX: pos.x, offsetY: pos.y });
+    } else if (this.legend?.isVisible()) {
+      this.legendClick({ offsetX: pos.x, offsetY: pos.y });
     }
   }
   /**

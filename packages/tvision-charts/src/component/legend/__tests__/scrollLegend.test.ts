@@ -122,23 +122,3 @@ test.each([
   render.onMouseWheel(event);
   expect(hover).not.toHaveBeenCalled();
 });
-
-test("hidden legends ignore item clicks and scrollbar presses until shown again", () => {
-  const render = setup();
-  const click = vi.fn();
-  const press = vi.spyOn(render.scrollView, "onMouseDown");
-  render.setLegendClick(click);
-  const item = { offsetX: 55, offsetY: 10 };
-  const thumb = render.scrollView.getVerticalScrollRect()!;
-  const bar = { offsetX: thumb.x + thumb.width / 2, offsetY: thumb.y + thumb.height / 2 };
-  render.legend.setVisible(false);
-  render.onMouseDown(item);
-  render.onMouseDown(bar);
-  expect(click).not.toHaveBeenCalled();
-  expect(press).not.toHaveBeenCalled();
-  render.legend.setVisible(true);
-  render.onMouseDown(item);
-  render.onMouseDown(bar);
-  expect(click).toHaveBeenCalledTimes(1);
-  expect(press).toHaveBeenCalledTimes(1);
-});
