@@ -243,6 +243,16 @@ export default (prefix) => {
               spline: 'chart-demo.png'
             },
             component: () => import('@tchart-demo/topo/topo.md')
+          },
+          {
+            name: 'treemap',
+            title: '矩形树图',
+            path: _('treemap'),
+            meta: {
+              documentTitle: '矩形树图 - TVision',
+              spline: 'chart-demo.png'
+            },
+            component: () => import('@tchart-demo/treemap/treemap.md')
           }
         ].map(item => ({
           ...item,

@@ -2,10 +2,10 @@ import defaultsManager from '../../option/defaults';
 import { ElementUI } from '../../interface/elementUI';
 import Pipeline from '../../interface/pipeline';
 import { Grid } from '../../export/grid';
-import { DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE } from '../../../src/utils/constant';
-import RotateTextRender from '../../../src/render/rotateTextRender';
-import { getRandomColorByMajor } from '../../../src/utils/colorUtil';
-import { getDefaultTooltipMarker } from '../../../src/component/tooltip/tooltipFormatter';
+import { DEFAULT_FONT_FAMILY, DEFAULT_FONT_SIZE } from '../../utils/constant';
+import RotateTextRender from '../../render/rotateTextRender';
+import { getColorByRankInMajor, getContrastTextColor } from '../../utils/colorUtil';
+import { getDefaultTooltipMarker } from '../../component/tooltip/tooltipFormatter';
 
 export class ChartTreemap extends Pipeline implements ElementUI {
     static readonly type ='treemap';
@@ -26,6 +26,8 @@ export class ChartTreemap extends Pipeline implements ElementUI {
     public name;
     public color;
     public percent;
+    // 在同级矩形中的排名，决定颜色的深浅
+    private rank = 0;
     private static nameColorMap = new Map<string, string>();
 
     public constructor(name, value, data) {
@@ -39,24 +41,28 @@ export class ChartTreemap extends Pipeline implements ElementUI {
     }
 
     public draw(ctx, parent): void {
-      const { color: parentColor } = parent;
-
-      const color = getRandomColorByMajor(this.value, parentColor);
+      const color = this.resolveColor(parent?.color);
 
       this.setColor(color);
-      this.drawLabeledRect(ctx);
+      this.drawLabeledRect(ctx, getContrastTextColor(color));
+    }
+
+    /**
+     * 根据同级排名和所属色系计算矩形颜色：数值越大颜色越深
+     * @param parentColor 所属分组的颜色，为空时使用默认色系
+     */
+    public resolveColor(parentColor: string) {
+      return getColorByRankInMajor(this.rank, parentColor);
+    }
+
+    public setRank(rank: number) {
+      this.rank = rank;
     }
     /**
- * 绘制带标签的矩形
- * @param {CanvasRenderingContext2D} ctx - Canvas绘图上下文
- * @param {number} x0 - 矩形左边界坐标
- * @param {number} x1 - 矩形右边界坐标
- * @param {number} y0 - 矩形上边界坐标
- * @param {number} y1 - 矩形下边界坐标
- * @param {string} name - 要显示的标签文本
- * @param {string} [color='#3498db'] - 矩形填充颜色
- * @param {string} [textColor='#fff'] - 文本颜色
- */
+     * 绘制带标签的矩形，矩形位置取自布局数据，填充色取自当前颜色
+     * @param {CanvasRenderingContext2D} ctx - Canvas绘图上下文
+     * @param {string} [textColor='#fff'] - 文本颜色
+     */
     public drawLabeledRect(ctx, textColor = '#fff') {
       const name = this.getName();
       const { x0, x1, y0, y1 } = this.getData();
