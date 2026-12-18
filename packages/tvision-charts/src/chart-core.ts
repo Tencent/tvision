@@ -1764,6 +1764,8 @@ export class ChartCore {
       this.swimLaneManager.tableRender.onMouseDown(pos.x, pos.y);
     } });
     array.push({ name: 'mousedown', callback: event => this.toolbox?.handleMouseDown(event) });
+    // 移动端触摸开始：清理上一次 hover/tooltip，避免拖拽过程中残留悬浮高亮和提示框
+    array.push({ name: 'touchstart', callback: () => this.handleTouchStart() });
 
     array.push({ name: 'propertyChange', callback: (param) => {
       this.onPropertyChange(param);
@@ -2039,6 +2041,10 @@ export class ChartCore {
    */
   public leaveCanvas() {
     this.hideTooltip();
+    this.clearHoverState();
+  }
+
+  private clearHoverState() {
     // 鼠标离开 canvas 时，复位 series.emphasis.focus 的联动淡化
     this.lineHoverAction(null);
     this.legendHoverAction(null);
@@ -2049,6 +2055,16 @@ export class ChartCore {
       }
     });
     this.hoverList = [];
+  }
+
+  /**
+   * 移动端触摸开始：清理上一次 hover/tooltip。
+   * 触摸拖拽不会派发 mousemove，因此不能依赖 mouseleave/mousemove 来清理，
+   * 否则上一次点击的提示框会一直残留到本次拖拽结束。
+   */
+  public handleTouchStart() {
+    this.clearTopCanvas(undefined, {}, undefined, true);
+    this.clearHoverState();
   }
   /**
    * 处理鼠标双击
