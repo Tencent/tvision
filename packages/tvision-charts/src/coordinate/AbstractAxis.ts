@@ -1104,21 +1104,36 @@ export default class AbstractAxis implements Axis {
     if (showSplitLine) {
       this.drawSplitLines(ctx);
     }
+    const showAxisLine = get(this.axisParam, 'axisLine.show', true);
+    const axisLineWidth = convertToNum(get(this.axisParam, 'axisLine.lineStyle.width', 1), 1);
     const showAxisTick = get(this.axisParam, 'axisTick.show', true);
     if (showAxisTick) {
       const axisColor = get(this.axisParam, 'axisTick.lineStyle.color', '#000000');
       const axisWidth = get(this.axisParam, 'axisTick.lineStyle.width', 1);
+      // 轴线和刻度线都是半透明绘制，刻度线需从轴线边缘起画，避免与轴线重叠导致颜色加深
+      const tickOffset = showAxisLine ? axisLineWidth / 2 : 0;
       for (let i = 0; i < this.stickLines.length; i++) {
         // tick 跟随对应 label 的可见性（例如 axisLabel.showMinLabel/showMaxLabel 场景）
         if (this.tickRenders?.[i]?.isVisible?.() === false) continue;
         const points = this.stickLines[i];
-        drawLine(ctx, points[0], points[1], axisColor, axisWidth);
+        let start = points[0];
+        let end = points[1];
+        if (tickOffset && checkPoint(start) && checkPoint(end)) {
+          const dx = end.x - start.x;
+          const dy = end.y - start.y;
+          const length = Math.sqrt(dx * dx + dy * dy);
+          if (length > 0) {
+            const offsetX = (dx / length) * tickOffset;
+            const offsetY = (dy / length) * tickOffset;
+            start = { x: start.x + offsetX, y: start.y + offsetY };
+            end = { x: end.x + offsetX, y: end.y + offsetY };
+          }
+        }
+        drawLine(ctx, start, end, axisColor, axisWidth);
       }
     }
-    const showAxisLine = get(this.axisParam, 'axisLine.show', true);
     if (showAxisLine) {
       const axisLineColor = get(this.axisParam, 'axisLine.lineStyle.color', '#000000');
-      const axisLineWidth = get(this.axisParam, 'axisLine.lineStyle.width', 1);
       if (this.start && this.end) {
         drawLine(ctx, this.start, this.end, axisLineColor, axisLineWidth);
       }

@@ -875,6 +875,31 @@ export default class ChartBar extends Pipeline implements ElementUI {
     }
     const offset = this.getOffsetFromRect(p1, verticalAxis, index, widthPercent);
 
+    /**
+     * 横向条形图：类目轴（纵轴）轴线与柱子起点重合。
+     * 轴线/刻度线使用半透明颜色绘制，柱子若与轴线像素重叠会透出柱子底色，
+     * 因此按轴线的实际绘制范围（含 0.5px 像素对齐偏移和柱子 1px 描边外扩）给柱子留出空间。
+     */
+    let axisLineTrim: { left: number; right: number } = null;
+    if (!verticalAxis.isValueAxis()) {
+      const verticalAxisParam = verticalAxis.getAxisParam?.();
+      const showAxisLine = getByPath(verticalAxisParam, ['axisLine', 'show'], true) !== false;
+      const axisStart = verticalAxis.getStart?.();
+      const coordinateRect = coordinate?.getCoordinateRect?.();
+      if (showAxisLine && checkPoint(axisStart) && validateRect(coordinateRect)
+        // 仅处理位于绘图区左侧的轴线（+0.5px 对齐后轴线像素落在绘图区内，才会与柱子重叠）
+        && axisStart.x < coordinateRect.x + coordinateRect.width / 2) {
+        const axisLineWidth = convertToNum(
+          getByPath(verticalAxisParam, ['axisLine', 'lineStyle', 'width'], 1),
+          1,
+        );
+        axisLineTrim = {
+          left: axisStart.x + 0.5 - axisLineWidth / 2,
+          right: axisStart.x + 0.5 + axisLineWidth / 2,
+        };
+      }
+    }
+
     /* -------- 处理 barGap -------- */
 
     if (categoryAxis === horizontalAxis) {
@@ -912,6 +937,17 @@ export default class ChartBar extends Pipeline implements ElementUI {
         rect = calculateRect([point, barBottomPoint]);
         rect.x = rect.x + offset.x;
         rect.y = rect.y + offset.y;
+        if (rect && rect.width > 0 && axisLineTrim) {
+          // 柱子描边默认 1px，会向外扩出 0.5px，计算可见范围时需要一并算上
+          const paintedLeft = rect.x - 0.5;
+          const paintedRight = rect.x + rect.width + 0.5;
+          if (paintedLeft < axisLineTrim.right && paintedRight > axisLineTrim.left) {
+            const newLeft = axisLineTrim.right + 0.5;
+            const oldRight = rect.x + rect.width;
+            rect.x = newLeft;
+            rect.width = oldRight > newLeft ? oldRight - newLeft : 0.001;
+          }
+        }
         rect = rectAddPaddings(rect, paddings);
       }
       // 如果value无效，point就是null
