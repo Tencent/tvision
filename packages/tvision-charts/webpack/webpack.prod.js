@@ -32,6 +32,14 @@ const esmConfig = merge(common, {
     minimizer: [
       new UglifyJsPlugin({
         sourceMap: true,
+        // ESM 产物顶层没有函数包裹，需开启顶层改名，避免内部的 __webpack_require__
+        // 覆盖接入方 webpack 注入的同名参数
+        uglifyOptions: {
+          module: true,
+          mangle: {
+            toplevel: true,
+          },
+        },
       }),
     ],
   },
