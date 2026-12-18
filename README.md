@@ -102,3 +102,5 @@ pnpm dev:site
 ## License
 
 [MIT](./LICENSE)
+
+<!-- 仅用于触发图表概览 Release PR 流水线，请勿合并。 -->
