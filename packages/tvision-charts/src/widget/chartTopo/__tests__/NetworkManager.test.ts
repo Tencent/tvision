@@ -16,6 +16,7 @@ import { describe, expect, test, vi } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import NetworkManager from '../NetworkManager';
 import TopoNode from '../TopoNode';
+import EventHandler from '../../../event/EventHandler';
 
 // 用真实原型创建节点实例（避免触发重构造函数；满足 instanceof TopoNode 检查）
 function makeNode(id: string): any {
@@ -191,6 +192,83 @@ describe('chartTopo 分组折叠 bundleLink 迁移与恢复', () => {
     expect(g2.getBundleLinks()).toEqual([]);
     expect(a3.getBundleLinks()).toEqual(['xlink']);
     expect(c1.getBundleLinks()).toEqual(['xlink']);
+  });
+
+  test('移动端触摸拖拽节点：绑定 touch 监听并驱动节点移动', () => {
+    const container = document.createElement('div');
+    const eventHandler = new EventHandler();
+    const node: any = makeNode('n1');
+    node.getRect = () => ({ x: 100, y: 100, width: 50, height: 50 });
+    node.setSelected = vi.fn();
+    node.getData = () => ({ id: 'n1', grabbable: true });
+    node.setLocation = vi.fn();
+
+    const nm: any = Object.create(NetworkManager.prototype);
+    nm.eventHandler = eventHandler;
+    nm.optionManager = {
+      getFromOption: (key: string) => (key === 'hideScroll' ? true : undefined),
+    };
+    nm.birdEye = { update: vi.fn() };
+    nm.scrollView = {
+      onMouseMove: vi.fn(),
+      onMouseUp: vi.fn(),
+      onMouseWheel: vi.fn(),
+      onMouseDown: vi.fn(),
+      getPositionFromCanvas: (pos: any) => pos,
+      inScrollBarRect: () => false,
+      canDragView: () => true,
+    };
+    nm.extendParam = { container, dataContainer: { pipelines: [node] } };
+    nm.getElementById = () => node;
+    nm.dragInfo = { status: 0, dragTarget: null, lastEvtPos: null };
+    nm.onMouseDown = nm.onMouseDown.bind(nm);
+    nm.onMouseUp = nm.onMouseUp.bind(nm);
+    nm.onMouseMove = nm.onMouseMove.bind(nm);
+
+    let cleanup: any;
+    const addEventListenerSpy = vi.spyOn(container, 'addEventListener');
+    nm.initListener({
+      effect: (_key: string, fun: () => () => void) => {
+        cleanup = fun();
+      },
+    });
+    expect(container.style.touchAction).toBe('none');
+    expect(addEventListenerSpy.mock.calls.map(call => call[0]))
+      .toEqual(expect.arrayContaining(['touchstart', 'touchmove', 'touchend', 'touchcancel']));
+
+    const touchAt = (x: number, y: number) => ({ clientX: x, clientY: y, identifier: 1 });
+    eventHandler.touchstartListener({
+      touches: [touchAt(110, 110)],
+      changedTouches: [touchAt(110, 110)],
+      target: container,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    });
+    expect(node.setSelected).toHaveBeenCalledWith(true);
+
+    // 第一次 move 仅从 DRAG_START 进入 DRAGGING，后续 move 才更新节点位置
+    eventHandler.touchmoveListener({
+      touches: [touchAt(120, 120)],
+      changedTouches: [touchAt(120, 120)],
+      target: container,
+      preventDefault: vi.fn(),
+    });
+    eventHandler.touchmoveListener({
+      touches: [touchAt(160, 160)],
+      changedTouches: [touchAt(160, 160)],
+      target: container,
+      preventDefault: vi.fn(),
+    });
+    expect(node.setLocation).toHaveBeenCalledWith({ x: 160, y: 160 });
+
+    eventHandler.touchendListener({
+      touches: [],
+      changedTouches: [touchAt(160, 160)],
+      target: container,
+      preventDefault: vi.fn(),
+    });
+    cleanup();
+    expect(container.style.touchAction).toBe('');
   });
 
   test('重复折叠-展开循环稳定性（2 轮）', () => {

@@ -135,6 +135,8 @@ export default class EventHandler {
   // （对齐 v2 MR!359 feat(topo): 把节点的click逻辑与拖拽逻辑区分开）
   private startPos = { x: 0, y: 0 };
   private startTimestamp = 0;
+  // 最近一次触摸转换出的事件，用于 touchend/touchcancel 缺少触点信息时兜底
+  private lastTouchEvent: any = null;
   public constructor() {
     // 绑定鼠标move的回调函数
     this.mousemoveListener = this.mousemoveListener.bind(this);
@@ -149,6 +151,11 @@ export default class EventHandler {
     // 绑定鼠标click的回调函数
     this.clickListener = this.clickListener.bind(this);
     this.mouseenterListener = this.mouseenterListener.bind(this);
+    // 绑定触摸事件的回调函数（移动端拖拽）
+    this.touchstartListener = this.touchstartListener.bind(this);
+    this.touchmoveListener = this.touchmoveListener.bind(this);
+    this.touchendListener = this.touchendListener.bind(this);
+    this.touchcancelListener = this.touchcancelListener.bind(this);
     this.notifyItemBeRemove = this.notifyItemBeRemove.bind(this);
   }
   /**
@@ -250,6 +257,100 @@ export default class EventHandler {
       this.clickListener(event);
     }
     this.dispatchEvent('mouseup', event);
+  }
+  /**
+   * 处理触摸开始：转换成 mousedown 派发，复用拓扑图节点的按下/选中逻辑
+   * @param e
+   */
+  public touchstartListener(e) {
+    const event = window.event || e;
+    const touchEvent = createMouseEventFromTouchEvent(event, 'mousedown');
+    if (!touchEvent) {
+      return;
+    }
+    event.preventDefault?.();
+    touchEvent.stopPropagation?.();
+    this.startPos = {
+      x: touchEvent.clientX,
+      y: touchEvent.clientY,
+    };
+    this.startTimestamp = Date.now();
+    this.lastTouchEvent = touchEvent;
+    // 先派发 touchstart，让图表清理上一次 hover/tooltip，再进入 mousedown 选中逻辑
+    this.dispatchEvent('touchstart', { ...touchEvent, type: 'touchstart' });
+    this.dispatchEvent('mousedown', touchEvent);
+  }
+  /**
+   * 处理触摸移动：派发 touchmove，复用节点拖拽/画布平移逻辑。
+   * 注意这里不派发 mousemove：mousemove 会触发 hover/tooltip，移动端拖拽时
+   * 手指滑过其他节点会误触发悬浮高亮和提示框。
+   * @param e
+   */
+  public touchmoveListener(e) {
+    const event = window.event || e;
+    const touchEvent = createMouseEventFromTouchEvent(event, 'touchmove');
+    // 始终阻止默认行为，避免拖拽过程中页面跟着滚动
+    event.preventDefault?.();
+    if (!touchEvent) {
+      return;
+    }
+    this.lastTouchEvent = touchEvent;
+    this.dispatchEvent('touchmove', touchEvent);
+  }
+  /**
+   * 处理触摸结束：按位移/时长阈值合成 click，再派发 mouseup
+   * 顺序与 mouseupListener 保持一致（先 click 后 mouseup）
+   * @param e
+   */
+  public touchendListener(e) {
+    const event = window.event || e;
+    event.preventDefault?.();
+    const touchEvent = createMouseEventFromTouchEvent(event, 'mouseup')
+      || this.createFallbackTouchEvent(event, 'mouseup');
+    if (!touchEvent) {
+      this.dispatchEvent('mouseup', event);
+      this.lastTouchEvent = null;
+      return;
+    }
+    if (this.isClickEvent(
+      this.startPos.x, this.startPos.y,
+      touchEvent.clientX, touchEvent.clientY,
+      this.startTimestamp, Date.now(),
+    )) {
+      // 点击（未发生拖拽）时补一次 mousemove，让移动端点击节点也能触发 hover/tooltip；
+      // 拖拽过程中不派发 mousemove，避免手指滑过其他节点时误触发高亮和提示框。
+      this.dispatchEvent('mousemove', { ...touchEvent, type: 'mousemove' });
+      this.clickListener(touchEvent);
+    }
+    this.dispatchEvent('mouseup', touchEvent);
+    this.lastTouchEvent = null;
+  }
+  /**
+   * 处理触摸取消：不合成 click，仅派发 mouseup 结束拖拽状态
+   * @param e
+   */
+  public touchcancelListener(e) {
+    const event = window.event || e;
+    event.preventDefault?.();
+    const touchEvent = createMouseEventFromTouchEvent(event, 'mouseup')
+      || this.createFallbackTouchEvent(event, 'mouseup');
+    this.dispatchEvent('mouseup', touchEvent || event);
+    this.lastTouchEvent = null;
+  }
+  private createFallbackTouchEvent(event, type: string) {
+    if (!this.lastTouchEvent) {
+      return null;
+    }
+    return {
+      ...this.lastTouchEvent,
+      type,
+      buttons: type === 'mouseup' ? 0 : this.lastTouchEvent.buttons,
+      target: event?.target || this.lastTouchEvent.target,
+      currentTarget: event?.currentTarget || this.lastTouchEvent.currentTarget,
+      preventDefault: () => event?.preventDefault?.(),
+      stopPropagation: () => event?.stopPropagation?.(),
+      originalEvent: event,
+    };
   }
   /**
    * 处理鼠标滚轮
@@ -357,6 +458,7 @@ export default class EventHandler {
     deleteMapProperty(this.listenersMap);
     this.batchEventMap = {};
     this.clearBatchEventListener();
+    this.lastTouchEvent = null;
   }
   private notifyItemBeRemove(key, item: ListenerObjectItem) {
     if (!item) {
@@ -373,13 +475,125 @@ export default class EventHandler {
   }
 }
 
+function getTouchFromEvent(event) {
+  if (!event) {
+    return undefined;
+  }
+  const changedTouches = event.changedTouches;
+  const touches = event.touches;
+  if (changedTouches && changedTouches.length) {
+    return changedTouches[0];
+  }
+  if (touches && touches.length) {
+    return touches[0];
+  }
+  return undefined;
+}
+
+function getClientPositionFromTouch(touch) {
+  if (!touch) {
+    return undefined;
+  }
+  if (typeof touch.clientX !== 'number' && typeof touch.clientY !== 'number') {
+    return undefined;
+  }
+  return {
+    clientX: touch.clientX,
+    clientY: touch.clientY,
+  };
+}
+
+/**
+ * 把触摸事件转换成鼠标事件形态，供已有的 mousedown/mousemove/mouseup/click 链路复用。
+ * 触摸事件的触点没有 offsetX/offsetY，需要根据事件目标节点的位置换算。
+ */
+export function createMouseEventFromTouchEvent(event, type?: string) {
+  if (!event) {
+    return null;
+  }
+  const touch = getTouchFromEvent(event);
+  if (!touch) {
+    return null;
+  }
+  const target = event.target || event.currentTarget;
+  const rect = target?.getBoundingClientRect?.();
+  const rectLeft = typeof rect?.left === 'number' ? rect.left : 0;
+  const rectTop = typeof rect?.top === 'number' ? rect.top : 0;
+  const touchOffsetX = (touch as any).offsetX;
+  const touchOffsetY = (touch as any).offsetY;
+  const offsetX = typeof touchOffsetX === 'number'
+    ? touchOffsetX
+    : (rect ? touch.clientX - rectLeft : touch.clientX);
+  const offsetY = typeof touchOffsetY === 'number'
+    ? touchOffsetY
+    : (rect ? touch.clientY - rectTop : touch.clientY);
+  const eventType = type || event.type || 'touch';
+  return {
+    type: eventType,
+    offsetX,
+    offsetY,
+    layerX: offsetX,
+    layerY: offsetY,
+    clientX: touch.clientX,
+    clientY: touch.clientY,
+    pageX: touch.pageX ?? touch.clientX,
+    pageY: touch.pageY ?? touch.clientY,
+    screenX: touch.screenX ?? touch.clientX,
+    screenY: touch.screenY ?? touch.clientY,
+    identifier: (touch as any).identifier,
+    pointerType: 'touch',
+    target,
+    currentTarget: event.currentTarget || target,
+    button: 0,
+    buttons: eventType === 'mouseup' ? 0 : 1,
+    which: 1,
+    timeStamp: event.timeStamp ?? Date.now(),
+    touches: event.touches,
+    changedTouches: event.changedTouches,
+    preventDefault: () => event.preventDefault?.(),
+    stopPropagation: () => event.stopPropagation?.(),
+    stopImmediatePropagation: () => event.stopImmediatePropagation?.(),
+    originalEvent: event,
+  };
+}
+
 /**
  * 从dom事件中获取xy
  * @param event
  * @returns
  */
 export function getEventPosition(event) {
-  const x = event.offsetX || event.layerX;
-  const y = event.offsetY || event.layerY;
-  return { x, y };
+  if (!event) {
+    return { x: undefined, y: undefined };
+  }
+  const hasOffsetX = Number.isFinite(event.offsetX);
+  const hasOffsetY = Number.isFinite(event.offsetY);
+  if (hasOffsetX || hasOffsetY) {
+    const x = hasOffsetX ? event.offsetX : event.layerX;
+    const y = hasOffsetY ? event.offsetY : event.layerY;
+    return { x, y };
+  }
+  // 兼容直接传入 TouchEvent 的场景（未经过 EventHandler 转换）
+  const touchPosition = getClientPositionFromTouch(getTouchFromEvent(event));
+  const clientPosition = touchPosition || (
+    typeof event.clientX === 'number' || typeof event.clientY === 'number'
+      ? { clientX: event.clientX, clientY: event.clientY }
+      : undefined
+  );
+  if (clientPosition) {
+    // offsetX 相对事件目标节点，因此优先使用 target；currentTarget 只是监听器所在节点
+    const target = event.target || event.currentTarget;
+    const rect = target?.getBoundingClientRect?.();
+    if (rect && typeof rect.left === 'number' && typeof rect.top === 'number') {
+      return {
+        x: clientPosition.clientX - rect.left,
+        y: clientPosition.clientY - rect.top,
+      };
+    }
+    return { x: clientPosition.clientX, y: clientPosition.clientY };
+  }
+  return {
+    x: event.layerX,
+    y: event.layerY,
+  };
 }
