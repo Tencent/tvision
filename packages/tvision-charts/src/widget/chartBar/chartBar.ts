@@ -347,13 +347,18 @@ export default class ChartBar extends Pipeline implements ElementUI {
           ctx.beginPath();
           // eslint-disable-next-line max-len
           const xAxisType = this.optionManager.getFromOption('xAxis.0.type');
+          const hideLeftBorder = xAxisType === 'value' && element.getAdditionalDataByKey('hideLeftBorder');
+          let drawX = rect.x;
+          let drawY = rect.y;
+          let drawWidth = this.getMinSize(rect.width);
+          let drawHeight = this.getMinSize(rect.height);
           if (xAxisType === 'value') {
-            // eslint-disable-next-line max-len
-            roundRectPath(ctx, rect.x, rect.y, this.getMinSize(rect.width) * this.drawPercent, this.getMinSize(rect.height), 0);
+            drawWidth = this.getMinSize(rect.width) * this.drawPercent;
           } else {
-            // eslint-disable-next-line max-len
-            roundRectPath(ctx, rect.x, rect.y + rect.height * (1 - this.drawPercent), this.getMinSize(rect.width), this.getMinSize(rect.height) * this.drawPercent, 0);
+            drawY = rect.y + rect.height * (1 - this.drawPercent);
+            drawHeight = this.getMinSize(rect.height) * this.drawPercent;
           }
+          roundRectPath(ctx, drawX, drawY, drawWidth, drawHeight, 0);
 
           this.rectList.push({
             x: rect.x,
@@ -362,6 +367,19 @@ export default class ChartBar extends Pipeline implements ElementUI {
             height: this.getMinSize(rect.height),
           });
           ctx.closePath();
+          const strokeBar = () => {
+            if (!hideLeftBorder) {
+              ctx.stroke();
+              return;
+            }
+            // 紧贴纵轴轴线的柱子不绘制左描边，避免边框色与轴线之间出现空隙
+            ctx.beginPath();
+            ctx.moveTo(drawX, drawY);
+            ctx.lineTo(drawX + drawWidth, drawY);
+            ctx.lineTo(drawX + drawWidth, drawY + drawHeight);
+            ctx.lineTo(drawX, drawY + drawHeight);
+            ctx.stroke();
+          };
           if (this.useThresholds()) {
             // 阈值路径（对齐 MR !417 code-review 2.3）：
             // 填充 / 纹理 / 描边统一只通过 globalAlpha 施加一次 pipeline opacity，
@@ -383,7 +401,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
             // 描边色：显式配置的 borderColor 优先；
             // 否则与填充同源（含渐变本身），避免单一纯色描边在渐变柱的某处露出一圈可见边框
             ctx.strokeStyle = this.borderColor || fillStyle;
-            ctx.stroke();
+            strokeBar();
           } else {
             // 无阈值：保持改动前的原有行为
             // 避免传入的 color 已经带了 opacity 属性导致此处设置不生效
@@ -394,7 +412,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
             ctx.fillStyle = hex2Rgba(curColor, this.opacity);
             ctx.fill();
             ctx.strokeStyle = hex2Rgba(this.borderColor || curColor, this.opacity);
-            ctx.stroke();
+            strokeBar();
           }
           ctx.restore();
         }
@@ -923,6 +941,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
         }
       }
       let rect;
+      let hideLeftBorder = false;
       if (isNum(value)) {
         const basicPoint = pointMultiplyMatrix({ x: index, y: 0 }, matrix);
         point = pointMultiplyMatrix({ x: index, y: value }, matrix);
@@ -938,14 +957,16 @@ export default class ChartBar extends Pipeline implements ElementUI {
         rect.x = rect.x + offset.x;
         rect.y = rect.y + offset.y;
         if (rect && rect.width > 0 && axisLineTrim) {
-          // 柱子描边默认 1px，会向外扩出 0.5px，计算可见范围时需要一并算上
+          // 柱子与轴线像素区域重叠时，将柱子起点让到轴线右侧；
+          // 同时跳过左描边，避免描边向外扩出导致柱子与轴线之间出现空隙
           const paintedLeft = rect.x - 0.5;
           const paintedRight = rect.x + rect.width + 0.5;
           if (paintedLeft < axisLineTrim.right && paintedRight > axisLineTrim.left) {
-            const newLeft = axisLineTrim.right + 0.5;
+            const newLeft = axisLineTrim.right;
             const oldRight = rect.x + rect.width;
             rect.x = newLeft;
             rect.width = oldRight > newLeft ? oldRight - newLeft : 0.001;
+            hideLeftBorder = true;
           }
         }
         rect = rectAddPaddings(rect, paddings);
@@ -957,6 +978,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
       pointInfo.setIndex(index + startIndex);
       pointInfo.setValue(value);
       pointInfo.setAdditionalDataByKey('barRect', rect);
+      pointInfo.setAdditionalDataByKey('hideLeftBorder', hideLeftBorder);
       pointInfo.setAdditionalDataByKey('offset', offset);
       pointInfo.setAdditionalDataByKey('paddings', paddings);
       // 图例 / tooltip 色块 / 数值标签都读这个字段，必须和柱子走同一套解析

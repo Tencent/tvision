@@ -1,4 +1,6 @@
-export function createOptions () {
+export function createOptions (theme = 'tvision') {
+  const barBorderColor = theme === 'tvision.dark' ? '#242424' : '#fff'
+
   return {
     animation: true,
     title: {
@@ -19,7 +21,7 @@ export function createOptions () {
         stack: 'a',
         itemStyle: {
           barBorderWidth: 0.5,
-          barBorderColor: '#fff'
+          barBorderColor
         }
       },
       {
@@ -29,7 +31,7 @@ export function createOptions () {
         stack: 'a',
         itemStyle: {
           barBorderWidth: 0.5,
-          barBorderColor: '#fff'
+          barBorderColor
         }
       },
       {
@@ -39,7 +41,7 @@ export function createOptions () {
         stack: 'a',
         itemStyle: {
           barBorderWidth: 0.5,
-          barBorderColor: '#fff'
+          barBorderColor
         }
       }
     ],
