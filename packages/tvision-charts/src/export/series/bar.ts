@@ -10,6 +10,13 @@ interface BarSeriesItemStyle {
    */
   barBorderColor?: string;
   /**
+   * 柱子边框宽度（px）。
+   * 以柱子边缘为中线向内外各扩半个线宽；`0` 表示不描边。
+   *
+   * @defaultValue `1`
+   */
+  barBorderWidth?: number;
+  /**
    * 柱子颜色。
    *
    * 支持配置一个颜色字符串，或者一个颜色字符串数组。优先级大于 `option.color`。

@@ -142,6 +142,18 @@ ___
 
 ___
 
+### series_bar.emphasis.itemStyle.barBorderWidth
+
+• `可选` **barBorderWidth**: `number`
+
+柱子边框宽度（px）。以柱子边缘为中线向内外各扩半个线宽；`0` 表示不描边。
+
+**`默认值`**
+
+`1`
+
+___
+
 ### series_bar.emphasis.itemStyle.color
 
 • `可选` **color**: `string` \| `string`[]
@@ -167,6 +179,18 @@ ___
 • `可选` **barBorderColor**: `string`
 
 柱子边框颜色。
+
+___
+
+### series_bar.itemStyle.barBorderWidth
+
+• `可选` **barBorderWidth**: `number`
+
+柱子边框宽度（px）。以柱子边缘为中线向内外各扩半个线宽；`0` 表示不描边。
+
+**`默认值`**
+
+`1`
 
 ___
 

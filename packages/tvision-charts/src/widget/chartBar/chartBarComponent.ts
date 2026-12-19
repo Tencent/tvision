@@ -277,6 +277,8 @@ export class ChartBarComponent extends BasicConvertor implements Convertor {
       chartBar.setColor(customcColor || color || indeColor);
       // 设置边框颜色
       chartBar.setBorderColor(customcBorderColor);
+      // 设置边框宽度
+      chartBar.setBorderWidth(get(serie, 'itemStyle.barBorderWidth', null));
       // 阈值着色配置：分档数据 + 渐变模式都在 thresholds 内，配了即启用，不配走系列色
       const thresholds = normalizeThresholds(get(serie, 'thresholds'));
       if (thresholds) {

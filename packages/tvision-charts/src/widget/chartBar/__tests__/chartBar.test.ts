@@ -87,8 +87,9 @@ function createColumnCoordinate(xAxis: any = {}, axisLineY = ORIGIN.y, min = VAL
 
 /**
  * 构造单系列柱子并完成点位计算
+ * @param borderWidth 柱子边框宽度，对应 series.itemStyle.barBorderWidth；不传表示不调用 setBorderWidth
  */
-function createBar(option: BarOption, coordinate: any, xAxisType: "value" | "category" = "value") {
+function createBar(option: BarOption, coordinate: any, xAxisType: "value" | "category" = "value", borderWidth?: any) {
   const { values, trueValues } = option;
   const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
   const optionManager = {
@@ -113,8 +114,18 @@ function createBar(option: BarOption, coordinate: any, xAxisType: "value" | "cat
   bar.setBarMinHeight(2);
   bar.setIndexRange(0, values.length - 1, true);
   bar.areas = { values };
+  if (borderWidth !== undefined) {
+    bar.setBorderWidth(borderWidth);
+  }
   bar.calculatePointInfo();
   return bar;
+}
+
+/** 绘制柱子，返回记录了 canvas 调用的 ctx */
+function drawBar(bar: any) {
+  const ctx = createRecordingCtx();
+  bar.drawBars(ctx, bar.pointInfoList);
+  return ctx;
 }
 
 /** 每根柱子的矩形，以及是否跳过贴轴一侧（左侧 / 下侧）的描边 */
@@ -165,6 +176,8 @@ interface Paint {
   points: Array<[string, number, number]>;
   closed: boolean;
   arcCount: number;
+  /** fill / stroke 当时生效的 lineWidth */
+  lineWidth: number;
 }
 
 /**
@@ -173,19 +186,24 @@ interface Paint {
  */
 function collectPaints(ctx: any): Paint[] {
   const paints: Paint[] = [];
-  let current: Paint | null = null;
+  let current: Omit<Paint, "kind" | "lineWidth"> | null = null;
+  let lineWidth = Number.NaN;
   const snapshot = (kind: "fill" | "stroke"): Paint => ({
     kind,
     points: current.points.slice(),
     closed: current.closed,
     arcCount: current.arcCount,
+    lineWidth,
   });
   (ctx.__ops as any[]).forEach((op) => {
+    if (op.kind === "prop" && op.name === "lineWidth") {
+      lineWidth = op.value;
+    }
     if (op.kind !== "method") {
       return;
     }
     if (op.name === "beginPath") {
-      current = { kind: "fill", points: [], closed: false, arcCount: 0 };
+      current = { points: [], closed: false, arcCount: 0 };
     }
     if (!current) {
       return;
@@ -481,5 +499,58 @@ describe("ChartBar.drawBars 描边（柱状图）", () => {
       ["lineTo", right, 285],
       ["lineTo", right, 300],
     ]);
+  });
+});
+
+describe("ChartBar 边框宽度（series.itemStyle.barBorderWidth）", () => {
+  const strokesOf = (bar: any) => collectPaints(drawBar(bar)).filter((paint) => paint.kind === "stroke");
+
+  test("未配置时默认宽度为 1", () => {
+    const bar = createBar({ values: [10], trueValues: [10] }, createHorizontalCoordinate(), "value", null);
+    expect(strokesOf(bar).map((paint) => paint.lineWidth)).toEqual([1]);
+  });
+
+  test("按配置的宽度描边", () => {
+    const bar = createBar({ values: [10], trueValues: [10] }, createHorizontalCoordinate(), "value", 2);
+    expect(strokesOf(bar).map((paint) => paint.lineWidth)).toEqual([2]);
+  });
+
+  test.each([
+    ["非数字字符串", "abc"],
+    ["负数", -1],
+    ["Infinity", Infinity],
+  ] as Array<[string, any]>)("%s 回退为默认宽度", (_label, borderWidth) => {
+    const bar = createBar({ values: [10], trueValues: [10] }, createHorizontalCoordinate(), "value", borderWidth);
+    expect(strokesOf(bar).map((paint) => paint.lineWidth)).toEqual([1]);
+  });
+
+  test("0 表示不描边，填充不变", () => {
+    const bar = createBar({ values: [10], trueValues: [10] }, createHorizontalCoordinate(), "value", 0);
+    const paints = collectPaints(drawBar(bar));
+    expect(paints.map((paint) => paint.kind)).toEqual(["fill"]);
+    expect(paints[0].points.map(([, x]) => x)).toEqual([101, 150, 150, 101, 101]);
+  });
+
+  test("宽度为 0 时横向条形图仍让出轴线：填充本身就压在轴线上", () => {
+    const rects = getRects(createBar({ values: [10], trueValues: [10] }, createHorizontalCoordinate(), "value", 0));
+    expect(rects[0]).toMatchObject({ x: TRIMMED_X, width: 49, hideLeftBorder: true });
+  });
+
+  test("避让范围随描边宽度变化（横向条形图）", () => {
+    // 第二段从 x = 102.4 起画：默认描边从 101.9 起画，碰不到 [100, 101] 的轴线；3px 描边从 100.9 起画，压到轴线
+    const option = { values: [0.48, 10], trueValues: [0.48, 9.52] };
+    const byDefault = getRects(createBar(option, createHorizontalCoordinate(), "value", null))[1];
+    const withWideBorder = getRects(createBar(option, createHorizontalCoordinate(), "value", 3))[1];
+    expect(byDefault).toMatchObject({ x: 102.4, hideLeftBorder: false });
+    expect(withWideBorder).toMatchObject({ x: TRIMMED_X, hideLeftBorder: true });
+  });
+
+  test("避让范围随描边宽度变化（柱状图）", () => {
+    // 默认描边画到 y = 300.5，压到 [300, 301] 的轴线；宽度为 0 时填充止于 300，碰不到轴线
+    const option = { values: [10], trueValues: [10] };
+    const withBorder = getRects(createBar(option, createColumnCoordinate(), "category", null))[0];
+    const withoutBorder = getRects(createBar(option, createColumnCoordinate(), "category", 0))[0];
+    expect(withBorder).toMatchObject({ y: 270, height: 30, hideBottomBorder: true });
+    expect(withoutBorder).toEqual({ ...withBorder, hideBottomBorder: false });
   });
 });

@@ -24,10 +24,11 @@ import {
 } from '../../utils/thresholdUtil';
 
 /**
- * 柱子描边宽度。描边以矩形边为中线，向外扩半个线宽。
- * calculatePointInfo 按柱子的实际绘制范围（含描边）判断是否与轴线重叠，绘制与判断必须使用同一个值。
+ * 柱子描边的默认宽度。描边以矩形边为中线，向外扩半个线宽。
+ * calculatePointInfo 按柱子的实际绘制范围（含描边）判断是否与轴线重叠，
+ * 裁剪判断与实际绘制必须使用同一个宽度（见 borderWidth）。
  */
-const BAR_BORDER_WIDTH = 1;
+const DEFAULT_BAR_BORDER_WIDTH = 1;
 
 /** 轴线在柱子生长方向上的实际绘制范围 */
 interface AxisLineRange {
@@ -48,13 +49,13 @@ function getAxisLineRange(axis, axisStart: number): AxisLineRange {
 }
 
 /**
- * 柱子的实际绘制范围（描边向外扩半个线宽）是否与轴线重叠
+ * 柱子的实际绘制范围是否与轴线重叠
  * @param barMin 柱子在生长方向上的最小坐标
  * @param barMax 柱子在生长方向上的最大坐标
  * @param axisLineRange 轴线的实际绘制范围
+ * @param borderExtend 描边向外扩出的宽度（描边宽度的一半）
  */
-function isBarOverAxisLine(barMin: number, barMax: number, axisLineRange: AxisLineRange) {
-  const borderExtend = BAR_BORDER_WIDTH / 2;
+function isBarOverAxisLine(barMin: number, barMax: number, axisLineRange: AxisLineRange, borderExtend: number) {
   return barMin - borderExtend < axisLineRange.max && barMax + borderExtend > axisLineRange.min;
 }
 
@@ -96,6 +97,8 @@ export default class ChartBar extends Pipeline implements ElementUI {
   public color;
   // 边框色
   public borderColor;
+  // 边框宽度（px），0 表示不描边
+  private borderWidth = DEFAULT_BAR_BORDER_WIDTH;
   // 最大值data
   public maxData;
   // 是否重新计算
@@ -194,6 +197,17 @@ export default class ChartBar extends Pipeline implements ElementUI {
   */
   public setBorderColor(borderColor) {
     this.borderColor = borderColor;
+  }
+
+  /**
+   * 设置边框宽度：0 表示不描边；未配置或配置非法时回退为默认宽度
+   */
+  public setBorderWidth(borderWidth) {
+    let width = convertToNum(borderWidth, DEFAULT_BAR_BORDER_WIDTH);
+    if (!Number.isFinite(width) || width < 0) {
+      width = DEFAULT_BAR_BORDER_WIDTH;
+    }
+    this.borderWidth = width;
   }
 
   /**
@@ -398,7 +412,8 @@ export default class ChartBar extends Pipeline implements ElementUI {
               ? rect.y + rect.height - drawHeight
               : rect.y + rect.height * (1 - this.drawPercent);
           }
-          roundRectPath(ctx, drawX, drawY, drawWidth, drawHeight, 0, BAR_BORDER_WIDTH);
+          // 边框宽度为 0 时不描边，此时设置的 lineWidth 不会被用到
+          roundRectPath(ctx, drawX, drawY, drawWidth, drawHeight, 0, this.borderWidth);
 
           this.rectList.push({
             x: rect.x,
@@ -408,6 +423,10 @@ export default class ChartBar extends Pipeline implements ElementUI {
           });
           ctx.closePath();
           const strokeBar = () => {
+            // 边框宽度为 0：不描边
+            if (!(this.borderWidth > 0)) {
+              return;
+            }
             if (!hideLeftBorder && !hideBottomBorder) {
               ctx.stroke();
               return;
@@ -947,7 +966,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
     /**
      * 类目轴轴线与柱子起点重合：横向条形图里纵轴轴线贴着柱子左边缘，柱状图里横轴轴线贴着柱子下边缘。
      * 轴线/刻度线使用半透明颜色绘制，柱子若与轴线像素重叠会透出柱子底色，
-     * 因此按轴线的实际绘制范围（含 AXIS_DRAW_PIXEL_OFFSET 像素对齐偏移和柱子 BAR_BORDER_WIDTH 描边外扩）给柱子留出空间。
+     * 因此按轴线的实际绘制范围（含 AXIS_DRAW_PIXEL_OFFSET 像素对齐偏移和柱子描边外扩）给柱子留出空间。
      */
     const isHorizontalBar = verticalAxis.isValueAxis() === false;
     const axisStart = categoryAxis.getStart();
@@ -1005,9 +1024,10 @@ export default class ChartBar extends Pipeline implements ElementUI {
         rect.x = rect.x + offset.x;
         rect.y = rect.y + offset.y;
         // 柱子与轴线像素区域重叠时，把贴轴一侧的边缘让到轴线边缘，并跳过该侧的描边，
-        // 避免描边向外扩出导致柱子与轴线之间出现空隙
+        // 避免描边向外扩出导致柱子与轴线之间出现空隙。描边向外扩半个线宽，所以按 borderWidth / 2 判断
+        const borderExtend = this.borderWidth / 2;
         if (rect && axisLineTrim && isHorizontalBar && rect.width > 0
-          && isBarOverAxisLine(rect.x, rect.x + rect.width, axisLineTrim)) {
+          && isBarOverAxisLine(rect.x, rect.x + rect.width, axisLineTrim, borderExtend)) {
           const newLeft = axisLineTrim.max;
           const oldRight = rect.x + rect.width;
           rect.x = newLeft;
@@ -1017,7 +1037,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
           hideLeftBorder = true;
         }
         if (rect && axisLineTrim && !isHorizontalBar && rect.height > 0
-          && isBarOverAxisLine(rect.y, rect.y + rect.height, axisLineTrim)) {
+          && isBarOverAxisLine(rect.y, rect.y + rect.height, axisLineTrim, borderExtend)) {
           const newBottom = axisLineTrim.min;
           const oldTop = rect.y;
           // 同上：柱子整体落在轴线绘制范围内时上边缘会落到轴线上边缘之下，保留一个非零高度
