@@ -1045,6 +1045,24 @@ export default class AbstractAxis implements Axis {
     const inside = get(this.axisParam, 'axisLabel.inside', false);
     return inside;
   }
+  /**
+   * 轴线是否可见：轴本身展示且 axisLine.show 开启。
+   * 轴线绘制与依赖轴线位置的避让计算（柱子避让轴线）统一走这里，避免两处判断口径不一致。
+   */
+  public isShowAxisLine() {
+    const show = get(this.axisParam, 'show', true);
+    if (!show) {
+      return false;
+    }
+    return !!get(this.axisParam, 'axisLine.show', true);
+  }
+  /**
+   * 轴线宽度，未配置或配置非法时回退为 1
+   */
+  public getAxisLineWidth() {
+    const width = convertToNum(get(this.axisParam, 'axisLine.lineStyle.width', 1), 1);
+    return Number.isFinite(width) ? width : 1;
+  }
   public drawLabels(ctx) {
     return ctx;
   }
@@ -1104,13 +1122,16 @@ export default class AbstractAxis implements Axis {
     if (showSplitLine) {
       this.drawSplitLines(ctx);
     }
-    const showAxisLine = get(this.axisParam, 'axisLine.show', true);
-    const axisLineWidth = convertToNum(get(this.axisParam, 'axisLine.lineStyle.width', 1), 1);
+    const showAxisLine = this.isShowAxisLine();
+    const axisLineWidth = this.getAxisLineWidth();
     const showAxisTick = get(this.axisParam, 'axisTick.show', true);
     if (showAxisTick) {
       const axisColor = get(this.axisParam, 'axisTick.lineStyle.color', '#000000');
       const axisWidth = get(this.axisParam, 'axisTick.lineStyle.width', 1);
-      // 轴线和刻度线都是半透明绘制，刻度线需从轴线边缘起画，避免与轴线重叠导致颜色加深
+      // 轴线和刻度线都是半透明绘制，刻度线沿自身方向整体外移半个轴线宽度，
+      // 从轴线边缘起画，避免与轴线重叠导致颜色加深。
+      // 偏移只在绘制时生效，不计入 getViewRect 的布局：
+      // 计入后原点会带 0.5px 小数，破坏轴线依赖的像素对齐；刻度外端因此比布局矩形多出半个线宽，可忽略。
       const tickOffset = showAxisLine ? axisLineWidth / 2 : 0;
       for (let i = 0; i < this.stickLines.length; i++) {
         // tick 跟随对应 label 的可见性（例如 axisLabel.showMinLabel/showMaxLabel 场景）

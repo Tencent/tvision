@@ -56,6 +56,11 @@ export const AXIS_TYPE = {
   VALUE: 'value',
   CATEGORY: 'category',
 };
+// 绘制坐标轴时底层画布的整体像素平移：canvas 的整数坐标落在像素中心，宽度为 1 的线会跨两个像素，
+// 平移 0.5 后才能对齐像素（见 CoordinateControl.drawCoordinate）。
+// 依赖轴线实际绘制范围的计算（如柱子避让轴线）必须使用同一个值，否则会与轴线错位。
+export const AXIS_DRAW_PIXEL_OFFSET = 0.5;
+
 export const FLOAT = {
   LEFT: 'left',
   RIGHT: 'right',
