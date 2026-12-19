@@ -257,3 +257,29 @@ describe("AbstractAxis.getAxisLineWidth", () => {
     expect(createVerticalAxis(axisParam, []).getAxisLineWidth()).toBe(expected);
   });
 });
+
+describe("AbstractAxis.getAxisLineRange", () => {
+  test("竖直轴线：返回 x 方向上的绘制范围，含 0.5 像素对齐平移", () => {
+    // 轴线在 x = 100、宽 1，实际占 [100, 101]
+    expect(createVerticalAxis({}, []).getAxisLineRange()).toEqual({ min: 100, max: 101 });
+  });
+
+  test("水平轴线：返回 y 方向上的绘制范围", () => {
+    // 轴线在 y = 300、宽 1，实际占 [300, 301]
+    expect(createHorizontalAxis({}, []).getAxisLineRange()).toEqual({ min: 300, max: 301 });
+  });
+
+  test("按轴线实际宽度计算", () => {
+    expect(createVerticalAxis({ axisLine: { lineStyle: { width: 2 } } }, []).getAxisLineRange()).toEqual({
+      min: 99.5,
+      max: 101.5,
+    });
+  });
+
+  test.each([
+    ["轴线不展示", { axisLine: { show: false } }],
+    ["轴整体不展示", { show: false }],
+  ] as Array<[string, any]>)("%s时返回 null", (_label, axisParam) => {
+    expect(createVerticalAxis(axisParam, []).getAxisLineRange()).toBeNull();
+  });
+});

@@ -7,7 +7,8 @@ import PointInfo from '../../interface/pointInfo';
 import BarPlugin from './plugins/barPlugin';
 import RotateTextRender from '../../render/rotateTextRender';
 import { AnimationCore } from '../../animation/animation';
-import { AXIS_DRAW_PIXEL_OFFSET, HorizontalAlign, HORIZONTAL_ALIGN_LIST, TEXT_BORDER_TYPE, VerticalAlign, VERTICAL_ALIGN_LIST } from '../../utils/constant';
+import { HorizontalAlign, HORIZONTAL_ALIGN_LIST, TEXT_BORDER_TYPE, VerticalAlign, VERTICAL_ALIGN_LIST } from '../../utils/constant';
+import type { AxisLineRange } from '../../coordinate/AbstractAxis';
 import defaultsManager from '../../option/defaults';
 import IRenderItem from '../../interface/iRenderItem';
 import BasicRenderItem from '../../render/BasicRenderItem';
@@ -29,24 +30,6 @@ import {
  * 裁剪判断与实际绘制必须使用同一个宽度（见 borderWidth）。
  */
 const DEFAULT_BAR_BORDER_WIDTH = 1;
-
-/** 轴线在柱子生长方向上的实际绘制范围 */
-interface AxisLineRange {
-  min: number;
-  max: number;
-}
-
-/**
- * 轴线的实际绘制范围。轴线绘制在平移了 AXIS_DRAW_PIXEL_OFFSET 的底层画布上，
- * 范围为 [axisStart + AXIS_DRAW_PIXEL_OFFSET - width / 2, axisStart + AXIS_DRAW_PIXEL_OFFSET + width / 2]。
- * @param axis 轴线所在的轴
- * @param axisStart 轴线起点在柱子生长方向上的坐标
- */
-function getAxisLineRange(axis, axisStart: number): AxisLineRange {
-  const width = axis.getAxisLineWidth();
-  const center = axisStart + AXIS_DRAW_PIXEL_OFFSET;
-  return { min: center - width / 2, max: center + width / 2 };
-}
 
 /**
  * 柱子的实际绘制范围是否与轴线重叠
@@ -966,13 +949,15 @@ export default class ChartBar extends Pipeline implements ElementUI {
     /**
      * 类目轴轴线与柱子起点重合：横向条形图里纵轴轴线贴着柱子左边缘，柱状图里横轴轴线贴着柱子下边缘。
      * 轴线/刻度线使用半透明颜色绘制，柱子若与轴线像素重叠会透出柱子底色，
-     * 因此按轴线的实际绘制范围（含 AXIS_DRAW_PIXEL_OFFSET 像素对齐偏移和柱子描边外扩）给柱子留出空间。
+     * 因此按轴线的实际绘制范围（见 AbstractAxis.getAxisLineRange）和柱子描边外扩给柱子留出空间。
      */
     const isHorizontalBar = verticalAxis.isValueAxis() === false;
     const axisStart = categoryAxis.getStart();
     const coordinateRect = coordinate.getCoordinateRect();
     let axisLineTrim: AxisLineRange = null;
-    if (categoryAxis.isShowAxisLine() && checkPoint(axisStart) && validateRect(coordinateRect)) {
+    // 轴线不可见时没有可避让的对象
+    const axisLineRange = categoryAxis.getAxisLineRange();
+    if (axisLineRange && checkPoint(axisStart) && validateRect(coordinateRect)) {
       // 只处理位于柱子起点一侧的轴线（平移对齐后轴线像素落在绘图区内，才会与柱子重叠）：
       // 横向条形图要求轴线在绘图区左半边，柱状图要求轴线在绘图区下半边
       const axisLinePos = isHorizontalBar ? axisStart.x : axisStart.y;
@@ -980,7 +965,7 @@ export default class ChartBar extends Pipeline implements ElementUI {
         ? axisLinePos < coordinateRect.x + coordinateRect.width / 2
         : axisLinePos > coordinateRect.y + coordinateRect.height / 2;
       if (onBarStartSide) {
-        axisLineTrim = getAxisLineRange(categoryAxis, axisLinePos);
+        axisLineTrim = axisLineRange;
       }
     }
 

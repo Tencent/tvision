@@ -25,7 +25,7 @@ import {
   simpleIndexOf,
   unionRect,
 } from '../utils/commonUtil';
-import { AXIS_TYPE, DEFAULT_FONT } from '../utils/constant';
+import { AXIS_DRAW_PIXEL_OFFSET, AXIS_TYPE, DEFAULT_FONT } from '../utils/constant';
 import { buildFontProperty, FontProperty } from '../utils/FontProperty';
 import RotateTextRender from '../render/rotateTextRender';
 import Rect from '../interface/Rect';
@@ -35,6 +35,36 @@ import TableRender from '../render/TableRender';
 import { vectorSub } from '../utils/vectorUtil';
 import PrimitivePoint, { IndexPoint } from '../interface/PrimitivePoint';
 import { floatToString } from '../utils/numberSerie';
+
+/** 轴线在垂直于轴线方向上的实际绘制范围（竖直轴线为 x 方向，水平轴线为 y 方向） */
+export interface AxisLineRange {
+  min: number;
+  max: number;
+}
+
+/**
+ * 分隔线是否被某根可见轴线完全覆盖。
+ * 分隔线与轴线垂直（竖直轴的分隔线是横线，水平轴的分隔线是竖线），
+ * 所以比较两者在分隔线法线方向上的绘制范围即可。
+ * @param splitLine 分隔线的两个端点
+ * @param lineWidth 分隔线宽度
+ * @param axisLineRanges 垂直方向上可见轴线的绘制范围
+ */
+const isSplitLineCovered = function (splitLine: Array<PrimitivePoint>, lineWidth: number, axisLineRanges: AxisLineRange[]) {
+  if (!axisLineRanges?.length || !checkPoint(splitLine?.[0]) || !checkPoint(splitLine?.[1])) {
+    return false;
+  }
+  const [start, end] = splitLine;
+  // 分隔线是横线时取 y，是竖线时取 x
+  const isHorizontalLine = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
+  const center = (isHorizontalLine ? start.y : start.x) + AXIS_DRAW_PIXEL_OFFSET;
+  const halfWidth = lineWidth / 2;
+  // 位置由同一原点算出，理论上严格相等，留一点余量容忍浮点误差
+  const epsilon = 1e-6;
+  return axisLineRanges.some(
+    (range) => range.min <= center - halfWidth + epsilon && center + halfWidth <= range.max + epsilon,
+  );
+};
 
 const findIndex = function (values: Array<any>, num: number) {
   if (values instanceof Array && isNum(num)) {
@@ -719,7 +749,7 @@ export default class AbstractAxis implements Axis {
   // span; // 刻度之间的间隔，单位是像素
   public offset = 0;
   public stickLines: Array<number> = []; // 刻度线
-  public splitLines: Array<number> = []; // 横向网格线
+  public splitLines: Array<Array<PrimitivePoint>> = []; // 横向网格线
   public verticalSplitLines: number[] = []; // 竖直网格线
   public stickLength = 4; // 刻度线长度
   public stickCount = 0; // 刻度数目，可以认为stickCount的数目和文本render的数目一致
@@ -1063,10 +1093,32 @@ export default class AbstractAxis implements Axis {
     const width = convertToNum(get(this.axisParam, 'axisLine.lineStyle.width', 1), 1);
     return Number.isFinite(width) ? width : 1;
   }
+  /**
+   * 轴线在垂直于轴线方向上的实际绘制范围，轴线不可见时返回 null。
+   * 轴线绘制在平移了 AXIS_DRAW_PIXEL_OFFSET 的底层画布上，
+   * 范围为 [起点 + AXIS_DRAW_PIXEL_OFFSET - width / 2, 起点 + AXIS_DRAW_PIXEL_OFFSET + width / 2]。
+   */
+  public getAxisLineRange(): AxisLineRange {
+    if (!this.isShowAxisLine()) {
+      return null;
+    }
+    const { start, end } = this;
+    if (!checkPoint(start) || !checkPoint(end)) {
+      return null;
+    }
+    const isVertical = typeof this.isVerticalAxis === 'function' && this.isVerticalAxis();
+    const center = (isVertical ? start.x : start.y) + AXIS_DRAW_PIXEL_OFFSET;
+    const width = this.getAxisLineWidth();
+    return { min: center - width / 2, max: center + width / 2 };
+  }
   public drawLabels(ctx) {
     return ctx;
   }
-  public drawSplitLines(ctx) {
+  /**
+   * 绘制分隔线；被垂直方向上可见轴线完全覆盖的分隔线不画，两者都是半透明色，叠加后会明显偏深
+   * @param coveredAxisLineRanges 垂直方向上可见轴线的绘制范围
+   */
+  public drawSplitLines(ctx, coveredAxisLineRanges: AxisLineRange[] = []) {
     let colors = get(this.axisParam, 'splitLine.lineStyle.color', '#c0c0c0');
     if (!(colors instanceof Array)) {
       colors = [colors];
@@ -1076,6 +1128,9 @@ export default class AbstractAxis implements Axis {
     const colorSize = colors.length || 1;
     for (let i = 0; i < this.splitLines.length; i++) {
       const splitLine = this.splitLines[i];
+      if (isSplitLineCovered(splitLine, convertToNum(lineWidth, 1), coveredAxisLineRanges)) {
+        continue;
+      }
       const color = colors[i % colorSize];
       drawLine(ctx, splitLine[0], splitLine[1], color, lineWidth, dash);
     }
@@ -1113,14 +1168,18 @@ export default class AbstractAxis implements Axis {
     }
   }
 
-  public draw(ctx) {
+  /**
+   * 绘制坐标轴
+   * @param coveredAxisLineRanges 垂直方向上可见轴线的绘制范围，与它们重合的分隔线不再绘制
+   */
+  public draw(ctx, coveredAxisLineRanges: AxisLineRange[] = []) {
     const show = get(this.axisParam, 'show', true);
     if (!show) {
       return;
     }
     const showSplitLine = get(this.axisParam, 'splitLine.show', true);
     if (showSplitLine) {
-      this.drawSplitLines(ctx);
+      this.drawSplitLines(ctx, coveredAxisLineRanges);
     }
     const showAxisLine = this.isShowAxisLine();
     const axisLineWidth = this.getAxisLineWidth();
