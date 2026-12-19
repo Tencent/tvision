@@ -1,31 +1,4 @@
-import fs from 'fs';
 import { spawn } from 'child_process';
-
-/**
- * 渲染 live demo 逻辑，提取 md 头信息生成框架需要的字符串
- * @param {object} options
- * @param {object} options.usage
- * @param {string} options.demoPath
- * @param {string} options.componentName
- * @returns
- */
-export function compileUsage(options) {
-  const { usage, demoPath, componentName } = options || {};
-
-  const { title = '', description = '' } = usage || {};
-
-  if (!fs.existsSync(demoPath)) {
-    // eslint-disable-next-line no-console
-    console.log('\x1B[36m%s\x1B[0m', `${componentName} 组件未提供 ${demoPath} 文件!`);
-    return null;
-  }
-
-  return {
-    importStr: `import Usage from '${demoPath}';`,
-    installStr: 'Usage,',
-    markdownStr: `${title ? `### ${title}` : ''}\n${description}\n\n<Usage />`,
-  };
-}
 
 /**
  * 获取文件 git 最后更新时间
@@ -33,8 +6,17 @@ export function compileUsage(options) {
  * @returns {Promise<number>}
  */
 export function getGitTimestamp(file) {
-  return new Promise((resolve, reject) => {
-    const child = spawn('git', ['log', '-1', '--pretty="%ci"', file]);
+  return new Promise((resolve) => {
+    // git 不可用（未安装、可执行文件损坏等）时不要让整页构建失败：
+    // 返回 NaN，由调用处回退到文件 mtime。
+    // 注意除 ENOENT 等少数 errno 外，spawn 是同步抛错的，需要 try/catch
+    let child;
+    try {
+      child = spawn('git', ['log', '-1', '--pretty="%ci"', file]);
+    } catch {
+      resolve(NaN);
+      return;
+    }
     let output = '';
     child.stdout.on('data', (d) => {
       output += String(d);
@@ -42,11 +24,6 @@ export function getGitTimestamp(file) {
     child.on('close', () => {
       resolve(+new Date(output));
     });
-    child.on('error', reject);
+    child.on('error', () => resolve(NaN));
   });
 }
-
-export default {
-  compileUsage,
-  getGitTimestamp
-};

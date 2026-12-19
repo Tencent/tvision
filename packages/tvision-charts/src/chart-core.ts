@@ -96,7 +96,7 @@ import { Paddings } from './interface/paddings';
 import SelectManager from './event/selectManager';
 import { buildLayout, getDefaultLayoutConfig } from './utils/layoutUtil';
 import { Convertor } from './interface/convertor';
-import ScrollView from './view/scrollView';
+import ScrollView, { resolveScrollbarStyle } from './view/scrollView';
 import { SymbolPoint } from './interface/symbolPoint';
 import PickMark from './component/pickedMark/pickedMark';
 import { AnimationManager } from './animation/animationManager';
@@ -685,12 +685,7 @@ export class ChartCore {
     // this.layout.add(swimLaneMngElement);
 
     const legendRender = this.calculateLegend();
-    this.dependency.effect('legendRender', () => {
-      if (!legendRender) {
-        return;
-      }
-      legendRender.initEventListener(this.eventHandler, this.dependency);
-    }, [legendRender]);
+    legendRender.initEventListener(this.eventHandler, this.dependency, this.container);
 
     this.progressBar.setWidth(this.width);
     const arr = [
@@ -1096,6 +1091,11 @@ export class ChartCore {
       const maxHeight = convertToNum(this.optionManager.getFromOption('legend.maxHeight'), 100);
       scrollRender.setMaxHeight(maxHeight);
     }
+    // 滚动条样式优先使用显式配置，未指定的颜色跟随主题
+    scrollRender.setScrollbarStyle(resolveScrollbarStyle(
+      legendParam?.scrollbar,
+      this.optionManager.isDarkTheme(),
+    ));
     scrollRender.setLegend(this.legend);
     this.legend.setLocalElement(scrollRender);
     scrollRender.setLegendClick(this.legendClickAction);
@@ -1764,6 +1764,8 @@ export class ChartCore {
       this.swimLaneManager.tableRender.onMouseDown(pos.x, pos.y);
     } });
     array.push({ name: 'mousedown', callback: event => this.toolbox?.handleMouseDown(event) });
+    // 移动端触摸开始：清理上一次 hover/tooltip，避免拖拽过程中残留悬浮高亮和提示框
+    array.push({ name: 'touchstart', callback: () => this.handleTouchStart() });
 
     array.push({ name: 'propertyChange', callback: (param) => {
       this.onPropertyChange(param);
@@ -2039,6 +2041,10 @@ export class ChartCore {
    */
   public leaveCanvas() {
     this.hideTooltip();
+    this.clearHoverState();
+  }
+
+  private clearHoverState() {
     // 鼠标离开 canvas 时，复位 series.emphasis.focus 的联动淡化
     this.lineHoverAction(null);
     this.legendHoverAction(null);
@@ -2049,6 +2055,16 @@ export class ChartCore {
       }
     });
     this.hoverList = [];
+  }
+
+  /**
+   * 移动端触摸开始：清理上一次 hover/tooltip。
+   * 触摸拖拽不会派发 mousemove，因此不能依赖 mouseleave/mousemove 来清理，
+   * 否则上一次点击的提示框会一直残留到本次拖拽结束。
+   */
+  public handleTouchStart() {
+    this.clearTopCanvas(undefined, {}, undefined, true);
+    this.clearHoverState();
   }
   /**
    * 处理鼠标双击

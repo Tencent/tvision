@@ -78,6 +78,22 @@ export interface LegendOption {
   /** 图例关闭时图例标签文字的颜色。没有配置则默认取 `inactiveColor` */
   inactiveTextColor?: string;
   textStyle?: LegendTextStyle;
+  /**
+   * 滚动条图例（`type: 'scrollBar'`）的滑块样式。
+   * 未配置时按主题取默认值：深色主题白色半透明，浅色主题黑色半透明。
+   */
+  scrollbar?: LegendScrollbarOption;
+}
+
+export interface LegendScrollbarOption {
+  /** 滑块普通状态颜色 */
+  color?: string;
+  /** 滑块悬停及拖拽状态颜色 */
+  hoverColor?: string;
+  /** 滑块宽度，默认 `8` */
+  barWidth?: number;
+  /** 滑块圆角，缺省为胶囊圆角（短边一半） */
+  radius?: number;
 }
 
 export interface LegendTextStyle extends TextStyle {

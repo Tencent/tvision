@@ -36,12 +36,7 @@ export default (prefix) => {
               spline: 'intro.png'
             },
             component: () => import('../../../../packages/tvision-charts/CHANGELOG.md')
-          }
-        ]
-      },
-      {
-        title: '示例',
-        children: [
+          },
           {
             name: 'Overview',
             title: '图表概览',
@@ -53,7 +48,12 @@ export default (prefix) => {
               spline: 'overview.png'
             },
             component: () => import('@/pages/tchart/intro/overview.vue')
-          },
+          }
+        ]
+      },
+      {
+        title: '图表',
+        children: [
           {
             name: 'Line',
             title: '折线图',
@@ -244,12 +244,10 @@ export default (prefix) => {
             },
             component: () => import('@tchart-demo/topo/topo.md')
           }
-        ].map(item => item.name === 'Overview'
-          ? item
-          : {
-            ...item,
-            meta: { ...item.meta, chartExample: true }
-          })
+        ].map(item => ({
+          ...item,
+          meta: { ...item.meta, chartExample: true }
+        }))
       }
     ]
   }

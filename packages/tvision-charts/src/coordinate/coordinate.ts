@@ -482,7 +482,7 @@ export class Coordinate {
           titleBottomHeight = getByPath(size, ['height'], 0);
         } else {
           const width = getByPath(size, ['width'], 0);
-          maxTitleWidth = getMax(width, maxTitleWidth);
+          maxTitleWidth = Math.max(width, maxTitleWidth);
         }
       });
 
@@ -496,8 +496,10 @@ export class Coordinate {
         const height = getByPath(size, ['height'], 0);
         const position = getByPath(param, ['title', 'position']);
         if (!(position === 'middle' || position === 'center')) {
-          // fix me
-          maxTitleHeight = getMax(height, maxTitleHeight);
+          // 顶部轴标题绘制时会向上偏移 gap，布局时需预留这段距离。
+          const gap = getByPath(param, ['title', 'gap'], 0);
+          const topGap = position === 'end' && titleRender.getText() && isNum(gap) ? Math.max(0, gap) : 0;
+          maxTitleHeight = Math.max(height + topGap, maxTitleHeight);
         }
       });
 

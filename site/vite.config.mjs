@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { createReadStream, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, transformWithEsbuild } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -30,10 +31,8 @@ export default ({ command }) => {
 
   return defineConfig({
     base: '/',
-    assetsInclude: ['**/*.gltf', '**/*.glb', '**/*.hdr', '**/*.mov'],
     define: {
-      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
-      __LEGACY_BASE__: JSON.stringify(process.env.LEGACY_BASE)
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false
     },
     resolve: {
       dedupe: ['vue', 'react', 'react-dom'],
@@ -48,7 +47,7 @@ export default ({ command }) => {
         '@docs': resolvePath('./src/docs'),
         '@consts': resolvePath('./src/consts'),
         '@components': resolvePath('./src/components'),
-        '@tvision': resolvePath('./tvision-document'),
+        '@tvision': resolvePath('./docs'),
         '@tchart-demo': resolvePath('./src/pages/tchart/examples')
       }
     },
@@ -57,7 +56,6 @@ export default ({ command }) => {
       rollupOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),
-          contributor: path.resolve(siteDir, 'contributor.html'),
           ...(includeLegacy && {
             legacyReact: path.resolve(siteDir, 'legacy/react/index.html'),
             legacyVue: path.resolve(siteDir, 'legacy/vue/index.html'),
@@ -76,11 +74,27 @@ export default ({ command }) => {
       }
     },
     plugins: [
+      {
+        name: 'local-example-screenshots',
+        apply: 'serve',
+        configureServer (server) {
+          server.middlewares.use('/example-screenshots', (request, response, next) => {
+            const object = (request.url || '').split('?')[0].slice(1)
+            if (!/^[a-z0-9-]+\/(01-light|02-dark)\/[a-f0-9]{64}\.png$/.test(object)) return next()
+            const file = path.resolve(siteDir, '../screenshot-output', object)
+            if (!existsSync(file)) return next()
+            response.setHeader('Content-Type', 'image/png')
+            const stream = createReadStream(file)
+            stream.on('error', error => response.destroy(error))
+            stream.pipe(response)
+          })
+        }
+      },
       vue({
         include: /(\.md|\.vue)$/,
         template: {
           compilerOptions: {
-            isCustomElement: tag => tag.startsWith('td-') || (tag.startsWith('tvision-') && !['tvision-footer', 'tvision-charts'].includes(tag))
+            isCustomElement: tag => tag.startsWith('td-') || (tag.startsWith('tvision-') && tag !== 'tvision-charts')
           }
         }
       }),

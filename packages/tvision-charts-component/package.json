@@ -2,7 +2,7 @@
   "name": "tvision-charts-component",
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.0-alpha.0",
+  "version": "3.4.1",
   "description": "当前为兼容版本，未来会逐步升级为 tvision-react，此包会被废弃，请谨慎使用。",
   "main": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",

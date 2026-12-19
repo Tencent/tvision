@@ -1,42 +1,40 @@
 <template>
   <td-doc-content>
     <td-doc-header slot="doc-header" ref="tdDocHeader"></td-doc-header>
-    <div ref="article" name="DOC" class="doc-values tchart-overview">
+    <div name="DOC" class="doc-values tchart-overview">
       <nav class="tdesign-toc_container" style="position: absolute; top: 328px">
         <ol class="tdesign-toc_list">
-          <li class="tdesign-toc_list_item" v-for="anchor in catalog" :key="anchor.id">
-            <a class="tdesign-toc_list_item_a" :href="'#' + anchor.id">{{ anchor.title }} </a>
-            <ol class="tdesign-toc_list" v-if="anchor.children.length">
-              <li class="tdesign-toc_list_item" v-for="subAnchor in anchor.children" :key="subAnchor.id">
-                <a class="tdesign-toc_list_item_a" :href="'#' + subAnchor.id">{{ subAnchor.title }} </a>
-              </li>
-            </ol>
+          <li class="tdesign-toc_list_item" v-for="item in configs" :key="item.anchorId">
+            <a class="tdesign-toc_list_item_a" :href="'#' + item.anchorId">{{ item.title }}</a>
           </li>
         </ol>
       </nav>
-      <template v-for="item in configs">
-        <!-- eslint-disable-next-line vue/require-v-for-key -->
-        <h2>
-          {{ item.title }}
+      <template v-for="item in configs" :key="item.anchorId">
+        <h2 :id="item.anchorId">
+          <a class="overview-heading-link" :href="'#' + item.anchorId">
+            {{ item.title }}
+            <span class="overview-chart-count">{{ item.images.length }}</span>
+            <span class="header-anchor" aria-hidden="true"></span>
+          </a>
         </h2>
-        <!-- eslint-disable-next-line vue/require-v-for-key -->
-        <div class="overview-chart-count"><div>{{ item.images.length }}</div></div>
-        <!-- eslint-disable-next-line vue/require-v-for-key -->
         <div class="overview-container">
-          <defer-render
-            class="overview-item"
-            v-for="(name, index) in item.images"
-            :key="index"
+          <a
+            v-for="image in item.images"
+            :key="image.slug"
+            class="overview-item overview-container__demo"
+            :href="`/tchart/${item.type}#${image.title}`"
           >
-            <a class="overview-container__demo"
-              :href="`/tchart/${item.type}#${name}`"
-            >
-              <div class="overview-container__image">
-                <img :src="`/examples/${item.type}/images/${name}.png`" alt="" />
-              </div>
-              <div class="overview-container__title">{{ name }}</div>
-            </a>
-          </defer-render>
+            <Card hover-shadow>
+              <template #cover>
+                <div class="overview-container__image">
+                  <defer-render>
+                    <img :src="imageUrl(image)" alt="" />
+                  </defer-render>
+                </div>
+              </template>
+              {{ image.title }}
+            </Card>
+          </a>
         </div>
       </template>
     </div>
@@ -45,26 +43,29 @@
 </template>
 
 <script>
+import { Card } from 'tdesign-vue-next'
 import DeferRender from '../../../components/defer-render.vue'
-import anchorMixin from '../../mixins/anchor'
-import config from '../examples/config.mjs'
+import screenshots from '../../../generated/example-screenshots.json'
 import { TCHART_ROUTE_PREFIX } from '../../../routes/tchart'
 import getExampleRoutes from '../../../routes/tchart/example'
 // 根据菜单顺序，调整配置文件顺序
-const menuList = getExampleRoutes(TCHART_ROUTE_PREFIX).docs[1].children.slice(1)
+const menuList = getExampleRoutes(TCHART_ROUTE_PREFIX).docs
+  .flatMap(group => group.children)
+  .filter(route => route.meta?.chartExample)
 const targetList = []
 menuList.forEach(e => {
   const categary = e.path.split('/').pop()
-  const target = config.find(v => v.type === categary)
+  const target = screenshots.find(v => v.type === categary)
   if (categary && target) {
-    targetList.push(target)
+    // Keep the fragment addresses previously generated from the headings' DOM positions.
+    targetList.push({ ...target, anchorId: `header-${3 + targetList.length * 5}` })
   }
 })
 
 export default {
-  mixins: [anchorMixin],
-
+  inject: ['siteTheme'],
   components: {
+    Card,
     DeferRender
   },
 
@@ -79,6 +80,12 @@ export default {
   },
 
   methods: {
+    imageUrl (image) {
+      const object = image[this.siteTheme === 'dark' ? 'dark' : 'light']
+      const base = import.meta.env.VITE_EXAMPLE_IMAGE_BASE || 'https://tvision.tencent.com/example-screenshots'
+      return `${base.replace(/\/+$/, '')}/${object}`
+    },
+
     pageInit () {
       const { meta } = this.$route
       this.$refs.tdDocHeader.docInfo = meta
@@ -89,6 +96,10 @@ export default {
 </script>
 
 <style lang="less">
+// Override @tdesign/site-components' dark-mode image filter for theme-aware screenshots.
+:root[theme-mode='dark'] .tchart-overview .overview-container__image img {
+  filter: none;
+}
 .tchart-overview {
   h2 {
     display: inline-flex !important;
@@ -96,71 +107,78 @@ export default {
     font-size: 28px;
     font-weight: 700;
     line-height: 36px;
+    scroll-margin-top: 88px;
+  }
+
+  .overview-heading-link {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+
+    .header-anchor {
+      opacity: 0;
+    }
+
+    &:hover .header-anchor,
+    &:focus-visible .header-anchor {
+      opacity: 1;
+    }
+  }
+}
+
+@media (hover: none) {
+  .tchart-overview .overview-heading-link .header-anchor {
+    opacity: 1;
   }
 }
 .overview-chart-count {
-    display: inline-flex;
-    align-items: center;
-    height: 35px;
-    margin-left: 8px;
-    position: relative;
-    top: -4px;
-    div {
-      display: flex;
-      align-items: center;
-      padding: 0px 10px;
-      background: #DCDCDC;
-      border-radius: 3px;
-      font-family: 'PingFang SC';
-      font-style: normal;
-      font-weight: 500;
-      font-size: 16px;
-      line-height: 16px;
-      text-align: center;
-      height: 23px;
-      color: rgba(0, 0, 0, 0.6);
-    }
-  }
+  margin-inline-start: 8px;
+  padding-inline: 10px;
+  border-radius: 3px;
+  background: #DCDCDC;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 23px;
+}
 
 .overview-container {
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(1,minmax(0,1fr));
   margin-bottom: 48px;
+
   &__demo {
     display: block;
-    width: 100%;
-    height: 100%;
-    padding: 4px;
-    background: #F3F3F3;
-    border-radius: 3px;
+    color: inherit;
     text-decoration: none;
-    .overview-container__image {
-      transition: all .2s;
-      background: #fff;
-      img {
-        object-fit: contain;
-        margin: 0 auto !important;
-        display: block;
-      }
-      &:hover {
-        transform: scale(1.04);
-      }
+
+    &:focus-visible {
+      outline: 2px solid var(--td-brand-color);
+      outline-offset: 2px;
     }
-    .overview-container__title {
-      font-weight: 400;
-      font-size: 14px;
-      line-height: 22px;
-      color: rgba(0, 0, 0, 0.9);
-      opacity: 0.77;
-      padding-left: 10px;
-      padding-top: 8px;
+
+    .t-card__body {
+      padding-block: 8px 20px;
     }
   }
-}
 
-.overview-item {
-  min-height: 200px;
+  &__image {
+    box-sizing: border-box;
+    aspect-ratio: 19 / 10;
+    padding: 12px 16px 6px;
+    overflow: hidden;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      margin: 0;
+    }
+  }
 }
 
 @media (min-width: 688px) {
@@ -176,9 +194,6 @@ export default {
 @media (min-width: 1600px) {
   .overview-container {
     grid-template-columns: repeat(4,minmax(0,1fr));
-  }
-  .overview-item {
-    min-height: 175px;
   }
 }
 </style>

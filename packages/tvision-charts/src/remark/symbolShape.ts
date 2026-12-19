@@ -1,3 +1,4 @@
+import { MARKLINE_LABEL_COLOR } from 'tvision-token';
 import { BubblePosition, Direction, HorizontalAlign, VerticalAlign } from '../utils/constant';
 import Rect from '../interface/Rect';
 import { buildPath, calculateRect, drawArc, drawLine, drawTriangle, extendRect, getBubblePosition, getTrianglePoints, mergeRect, validateRect } from '../utils/drawUtil';
@@ -156,7 +157,7 @@ export class BubbleTextShape extends SymbolShape {
     super(param);
     this.maxPointLabel = param.maxPointLabel;
     this.label = param.label;
-    this.fontColor = param.fontColor;
+    this.fontColor = param.fontColor ?? MARKLINE_LABEL_COLOR;
     this.viewRect = param.viewRect;
     this.advancedFormatter = param.advancedFormatter;
     this.strokeStyle = param.strokeStyle;
@@ -189,9 +190,9 @@ export class BubbleTextShape extends SymbolShape {
 
       textRenderParam = [
         [
-          { text: maxPointLabelInfo.xValue, textStyle: null, font: FONT },
-          { text: ' ', textStyle: null, font: FONT },
-          { text: maxPointLabelInfo.yValue, textStyle: null, font: FONT_BOLD },
+          { text: maxPointLabelInfo.xValue, color: this.fontColor, textStyle: null, font: FONT },
+          { text: ' ', color: this.fontColor, textStyle: null, font: FONT },
+          { text: maxPointLabelInfo.yValue, color: this.fontColor, textStyle: null, font: FONT_BOLD },
         ],
       ];
     }
@@ -298,18 +299,18 @@ export class BubbleTextShape extends SymbolShape {
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
-    if (this.points.length > 1) {
+    if (this.points.length > 1 && (this.strokeStyle || this.fillColor)) {
       ctx.save();
       buildPath(ctx, this.points);
       if (this.strokeStyle) {
         ctx.strokeStyle = this.strokeStyle;
+        ctx.stroke();
       }
-      ctx.stroke();
       if (this.fillColor) {
         ctx.fillStyle = this.fillColor;
         ctx.globalAlpha = this.opacity;
+        ctx.fill();
       }
-      ctx.fill();
       ctx.restore();
     }
     this.textRender?.draw?.(ctx);

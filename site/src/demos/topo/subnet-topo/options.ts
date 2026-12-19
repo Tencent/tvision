@@ -9,7 +9,11 @@ export function createOptions () {
   }
 }
 
-export function drawTopology (chart) {
+export async function draw (chart) {
+  // Vue 和 React 的 onChartReady 早于首次 setOption，等 network 初始化后再绘制。
+  await Promise.resolve()
+  if (!chart.container?.isConnected || !chart.network) return
+
   chart.network.registerImages([
     {
       id: 'cdn',
@@ -33,6 +37,11 @@ export function drawTopology (chart) {
       height: 12
     }
   ])
+  const isDark = chart.optionManager.isDarkTheme()
+  const groupBorderColor = isDark ? 'rgba(255, 255, 255, 0.3)' : 'rgba(24, 24, 24, 0.15)'
+  const linkColor = isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(24, 24, 24, 0.3)'
+  const blueLinkColor = isDark ? '#699ef5' : 'rgba(0, 82, 217, 0.5)'
+  const cyanLinkColor = isDark ? '#45d9d0' : 'rgba(2, 156, 212, 0.5)'
   chart.network.add([
     {
       group: 'groups',
@@ -46,7 +55,7 @@ export function drawTopology (chart) {
         width: 1000,
         height: 100,
         border: 3,
-        color: 'rgba(24,24,24,0.15)',
+        color: groupBorderColor,
         lineDash: [4, 4]
       }
     },
@@ -62,7 +71,7 @@ export function drawTopology (chart) {
         width: 1000,
         height: 100,
         border: 3,
-        color: 'rgba(24,24,24,0.15)',
+        color: groupBorderColor,
         lineDash: [4, 4]
       }
     },
@@ -78,7 +87,7 @@ export function drawTopology (chart) {
         width: 1000,
         height: 100,
         border: 3,
-        color: 'rgba(24,24,24,0.15)',
+        color: groupBorderColor,
         lineDash: [4, 4]
       }
     },
@@ -94,7 +103,7 @@ export function drawTopology (chart) {
         width: 1000,
         height: 100,
         border: 3,
-        color: 'rgba(24,24,24,0.15)',
+        color: groupBorderColor,
         lineDash: [4, 4]
       }
     },
@@ -110,7 +119,7 @@ export function drawTopology (chart) {
         width: 1000,
         height: 100,
         border: 3,
-        color: 'rgba(24,24,24,0.15)',
+        color: groupBorderColor,
         lineDash: [4, 4]
       }
     },
@@ -331,7 +340,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -344,7 +353,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -357,7 +366,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -370,7 +379,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -383,7 +392,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -396,7 +405,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -409,7 +418,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -422,7 +431,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -435,7 +444,7 @@ export function drawTopology (chart) {
         name: '组内调用'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -448,7 +457,7 @@ export function drawTopology (chart) {
         name: '组内调用'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -461,7 +470,7 @@ export function drawTopology (chart) {
         name: '组内调用'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -474,7 +483,7 @@ export function drawTopology (chart) {
         name: '组内调用'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -487,7 +496,7 @@ export function drawTopology (chart) {
         name: '组内调用'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -500,7 +509,7 @@ export function drawTopology (chart) {
         name: '组内调用'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1
       }
     },
@@ -513,7 +522,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -527,7 +536,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -541,7 +550,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -555,7 +564,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -569,7 +578,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -583,7 +592,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -597,7 +606,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -611,7 +620,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -625,7 +634,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -639,7 +648,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -653,7 +662,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -667,7 +676,7 @@ export function drawTopology (chart) {
         name: '备用请求'
       },
       style: {
-        color: 'rgba(24,24,24,0.3)',
+        color: linkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -681,7 +690,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(0,82,217,0.5)',
+        color: blueLinkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -695,7 +704,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(0,82,217,0.5)',
+        color: blueLinkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -709,7 +718,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(2,156,212,0.5)',
+        color: cyanLinkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -723,7 +732,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(2,156,212,0.5)',
+        color: cyanLinkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -737,7 +746,7 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(0,82,217,0.5)',
+        color: blueLinkColor,
         width: 1,
         lineDash: [2, 2]
       }
@@ -751,16 +760,10 @@ export function drawTopology (chart) {
         name: '请求'
       },
       style: {
-        color: 'rgba(0,82,217,0.5)',
+        color: blueLinkColor,
         width: 1,
         lineDash: [2, 2]
       }
     }
   ])
-}
-
-export function renderTopology (chart) {
-  queueMicrotask(() => {
-    if (chart.container?.isConnected && chart.network) drawTopology(chart)
-  })
 }

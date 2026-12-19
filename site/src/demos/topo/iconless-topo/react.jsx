@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import TvisionCharts from 'tvision-charts-react'
-import { createOptions, renderTopology } from './options'
+import { createOptions, draw } from './options'
 
 export default function Demo ({ theme = 'tvision' }) {
   const [options] = useState(createOptions)
@@ -12,8 +12,8 @@ export default function Demo ({ theme = 'tvision' }) {
         chartType="topo"
         options={options}
         theme={theme}
-        onChartReady={renderTopology}
-        onChartUpdated={renderTopology}
+        onChartReady={draw}
+        onChartUpdated={draw}
       />
     </div>
   )
