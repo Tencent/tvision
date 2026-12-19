@@ -1,5 +1,8 @@
+import { COLOR_SERIE_1 as LIGHT_COLOR } from 'tvision-token/esm/light'
+import { COLOR_SERIE_1 as DARK_COLOR } from 'tvision-token/esm/dark'
+
 export function createOptions (theme = 'tvision') {
-  const barColor = theme === 'tvision.dark' ? '#073AB5' : '#0052D9'
+  const barColor = theme === 'tvision.dark' ? DARK_COLOR : LIGHT_COLOR
 
   return {
     animation: true,

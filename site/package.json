@@ -26,6 +26,7 @@
     "tvision-charts-react": "workspace:*",
     "tvision-charts-vue-next": "workspace:*",
     "tvision-color": "^1.6.0",
+    "tvision-token": "^1.0.4",
     "vue": "^3.5.46",
     "vue-router": "^5.6.0"
   },
