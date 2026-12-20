@@ -28,39 +28,6 @@ jobs:
         with:
           node-version: '22'
           cache: pnpm
-      - name: Check existing package previews
-        id: previews
-        env:
-          PREVIEW_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
-
-          const packages = readdirSync('packages', { withFileTypes: true })
-            .filter(entry => entry.isDirectory())
-            .map(entry => JSON.parse(readFileSync(`packages/${entry.name}/package.json`, 'utf8')))
-            .filter(pkg => !pkg.private);
-
-          const missing = [];
-          for (const { name } of packages) {
-            const url = `https://pkg.pr.new/${process.env.GITHUB_REPOSITORY}/${name}@${process.env.PREVIEW_SHA}`;
-            const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-            await response.body?.cancel();
-            console.log(`${response.status} ${url}`);
-            if (response.status === 404) missing.push(name);
-            else if (response.status !== 200) throw new Error(`Cannot check ${name}: HTTP ${response.status}`);
-          }
-
-          if (!packages.length) throw new Error('No public packages found');
-          if (missing.length && missing.length !== packages.length) {
-            throw new Error(`Incomplete immutable preview. Missing packages: ${missing.join(', ')}`);
-          }
-          if (!missing.length) console.log('All previews already exist. Skipping build and publish.');
-          appendFileSync(process.env.GITHUB_OUTPUT, `publish=${missing.length > 0}\n`);
-          NODE
-      - if: steps.previews.outputs.publish == 'true'
-        run: pnpm install --frozen-lockfile
-      - if: steps.previews.outputs.publish == 'true'
-        run: pnpm build
-      - if: steps.previews.outputs.publish == 'true'
-        run: pnpm exec pkg-pr-new publish --pnpm --no-compact --previewVersion './packages/*'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec pkg-pr-new publish --pnpm --no-compact --previewVersion './packages/*'
