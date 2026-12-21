@@ -2239,6 +2239,11 @@ export default class ChartLine extends Pipeline implements ElementUI {
     if (!this.areaStyle?.gradient && !this.step) {
       return null;
     }
+    // 值为空（null 等）的数据点 point 为 null，计算渐变时跳过；没有有效点时不使用渐变
+    const validPointInfoList = pointInfoList.filter(pointInfo => checkPoint(pointInfo?.point));
+    if (validPointInfoList.length === 0) {
+      return null;
+    }
     /**
      * begin表示最高点；
      * end表示最高点映射到x轴上的点
@@ -2248,17 +2253,17 @@ export default class ChartLine extends Pipeline implements ElementUI {
       end: null,
     };
     // 这里是求坐标轴原点的坐标 pointMultiplyMatrix({ x: 0, y: 0 }, this.matrix);
-    const areaLineEndOrigin = pointMultiplyMatrix(pointInfoList[0].point, this.inverseMatrix);
+    const areaLineEndOrigin = pointMultiplyMatrix(validPointInfoList[0].point, this.inverseMatrix);
     const origin = pointMultiplyMatrix({ x: areaLineEndOrigin.x, y: 0 }, this.matrix);
 
-    for (let t = 0; t < pointInfoList.length; t++) {
+    for (let t = 0; t < validPointInfoList.length; t++) {
       if (!grd.begin) {
-        grd.begin = Object.assign({}, pointInfoList[0].point);
-        grd.end = Object.assign({}, pointInfoList[0].point);
+        grd.begin = Object.assign({}, validPointInfoList[0].point);
+        grd.end = Object.assign({}, validPointInfoList[0].point);
       } else {
         // 找到最高的
-        if (pointInfoList[t].point.y <= grd.begin.y) {
-          grd.begin = Object.assign({}, pointInfoList[t].point);
+        if (validPointInfoList[t].point.y <= grd.begin.y) {
+          grd.begin = Object.assign({}, validPointInfoList[t].point);
         }
       }
     }
