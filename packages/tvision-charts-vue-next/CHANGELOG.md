@@ -8,7 +8,7 @@ docClass: timeline
 
 ### 🚀 Features
 
-- `拓扑图`: 支持移动端触摸拖拽节点和画布 @liweijie0812 ([#71](https://github.com/Tencent/tvision/pull/71))
+- `拓扑图`: 支持移动端触摸拖拽 @liweijie0812 ([#71](https://github.com/Tencent/tvision/pull/71))
 
 ### 🐞 Bug Fixes
 
