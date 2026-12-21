@@ -5,6 +5,14 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 3.4.3 `2026-12-21`
+
+### 🐞 Bug Fixes
+
+- `构建`: 
+  - 修复 CommonJS 入口返回 `undefined`，导致读取 `ChartCore` 等具名导出时报错的问题 @minchangdev ([#83](https://github.com/Tencent/tvision/pull/83))
+  - 为 CommonJS 和 ESM 入口补齐 `Chart` 默认导出，保留原有具名导出 @minchangdev ([#83](https://github.com/Tencent/tvision/pull/83))
+
 ## 🌈 3.4.2 `2026-12-21`
 
 ### 🚀 Features
