@@ -5,6 +5,13 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 3.4.2 `2026-12-21`
+
+### 🐞 Bug Fixes
+
+- `拓扑图`: 支持移动端触摸拖拽 @liweijie0812 ([#71](https://github.com/Tencent/tvision/pull/71))
+- `构建`: 修复 ESM 产物在 Webpack 项目中的运行时变量冲突问题 @minchangdev ([#72](https://github.com/Tencent/tvision/pull/72))
+
 ## 🌈 3.4.1 `2026-12-17`
 
 ### 🚀 Features
