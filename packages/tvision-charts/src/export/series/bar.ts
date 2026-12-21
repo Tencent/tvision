@@ -227,7 +227,7 @@ interface BarSeries {
    * 柱子高亮状态的样式定义
    */
   emphasis?: {
-    itemStyle: BarSeriesItemStyle;
+    itemStyle: Omit<BarSeriesItemStyle, 'barBorderWidth'>;
   };
   /**
    * 是否展示柱子背景

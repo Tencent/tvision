@@ -1091,7 +1091,7 @@ export default class AbstractAxis implements Axis {
    */
   public getAxisLineWidth() {
     const width = convertToNum(get(this.axisParam, 'axisLine.lineStyle.width', 1), 1);
-    return Number.isFinite(width) ? width : 1;
+    return Number.isFinite(width) && width > 0 ? width : 1;
   }
   /**
    * 轴线在垂直于轴线方向上的实际绘制范围，轴线不可见时返回 null。
@@ -1199,15 +1199,10 @@ export default class AbstractAxis implements Axis {
         let start = points[0];
         let end = points[1];
         if (tickOffset && checkPoint(start) && checkPoint(end)) {
-          const dx = end.x - start.x;
-          const dy = end.y - start.y;
-          const length = Math.sqrt(dx * dx + dy * dy);
-          if (length > 0) {
-            const offsetX = (dx / length) * tickOffset;
-            const offsetY = (dy / length) * tickOffset;
-            start = { x: start.x + offsetX, y: start.y + offsetY };
-            end = { x: end.x + offsetX, y: end.y + offsetY };
-          }
+          const offsetX = Math.sign(end.x - start.x) * tickOffset;
+          const offsetY = Math.sign(end.y - start.y) * tickOffset;
+          start = { x: start.x + offsetX, y: start.y + offsetY };
+          end = { x: end.x + offsetX, y: end.y + offsetY };
         }
         drawLine(ctx, start, end, axisColor, axisWidth);
       }

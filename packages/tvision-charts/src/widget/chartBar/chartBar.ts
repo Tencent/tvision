@@ -8,7 +8,7 @@ import BarPlugin from './plugins/barPlugin';
 import RotateTextRender from '../../render/rotateTextRender';
 import { AnimationCore } from '../../animation/animation';
 import { HorizontalAlign, HORIZONTAL_ALIGN_LIST, TEXT_BORDER_TYPE, VerticalAlign, VERTICAL_ALIGN_LIST } from '../../utils/constant';
-import type { AxisLineRange } from '../../coordinate/AbstractAxis';
+import type Rect from '../../interface/Rect';
 import defaultsManager from '../../option/defaults';
 import IRenderItem from '../../interface/iRenderItem';
 import BasicRenderItem from '../../render/BasicRenderItem';
@@ -24,23 +24,7 @@ import {
   ValueDomain,
 } from '../../utils/thresholdUtil';
 
-/**
- * 柱子描边的默认宽度。描边以矩形边为中线，向外扩半个线宽。
- * calculatePointInfo 按柱子的实际绘制范围（含描边）判断是否与轴线重叠，
- * 裁剪判断与实际绘制必须使用同一个宽度（见 borderWidth）。
- */
 const DEFAULT_BAR_BORDER_WIDTH = 1;
-
-/**
- * 柱子的实际绘制范围是否与轴线重叠
- * @param barMin 柱子在生长方向上的最小坐标
- * @param barMax 柱子在生长方向上的最大坐标
- * @param axisLineRange 轴线的实际绘制范围
- * @param borderExtend 描边向外扩出的宽度（描边宽度的一半）
- */
-function isBarOverAxisLine(barMin: number, barMax: number, axisLineRange: AxisLineRange, borderExtend: number) {
-  return barMin - borderExtend < axisLineRange.max && barMax + borderExtend > axisLineRange.min;
-}
 
 export default class ChartBar extends Pipeline implements ElementUI {
   static readonly type = 'bar';
@@ -106,7 +90,9 @@ export default class ChartBar extends Pipeline implements ElementUI {
   public maxValueColor = 'rgba(213, 227, 246, 0.7)';
   public areas;
   public percent;
-  private barMinHeight;
+  private barMinHeight = 2;
+  private horizontal = false;
+  private axisEdge: number | null = null;
   private calculateTime: any = 0;
   // 是否展示动画
   public animationCore: AnimationCore;
@@ -343,6 +329,14 @@ export default class ChartBar extends Pipeline implements ElementUI {
         this.pluginThresholdWarned = true;
         console.warn('[tcharts] thresholds.gradientMode / thresholds.decal 对 bar plugin 不生效，plugin 仅接收命中档位色');
       }
+      // 整个系列共用类目轴内沿，动画、填充和描边都受同一边界约束。
+      const edge = plugin ? null : this.axisEdge;
+      if (edge !== null) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(this.horizontal ? edge : 0, 0, ctx.canvas.width, this.horizontal ? ctx.canvas.height : edge);
+        ctx.clip();
+      }
       list.forEach((element: PointInfo, index) => {
         if (plugin) {
           plugin.draw(ctx, {
@@ -376,63 +370,16 @@ export default class ChartBar extends Pipeline implements ElementUI {
         const rect = element.getAdditionalDataByKey('barRect');
         if (validateRect(rect) && rect.height != 0 && rect.width != 0) {
           ctx.save();
-          ctx.beginPath();
-          // eslint-disable-next-line max-len
-          const xAxisType = this.optionManager.getFromOption('xAxis.0.type');
-          // 仅紧贴类目轴轴线的柱子会置位，见 calculatePointInfo
-          const hideLeftBorder = !!element.getAdditionalDataByKey('hideLeftBorder');
-          const hideBottomBorder = !!element.getAdditionalDataByKey('hideBottomBorder');
-          let drawX = rect.x;
-          let drawY = rect.y;
-          let drawWidth = this.getMinSize(rect.width);
-          let drawHeight = this.getMinSize(rect.height);
-          if (xAxisType === 'value') {
-            drawWidth = this.getMinSize(rect.width) * this.drawPercent;
-          } else {
-            drawHeight = this.getMinSize(rect.height) * this.drawPercent;
-            // 下边缘已让到轴线上的柱子始终以该边缘为底：最小尺寸兜底的柱子向上生长，不会盖住轴线
-            drawY = hideBottomBorder
-              ? rect.y + rect.height - drawHeight
-              : rect.y + rect.height * (1 - this.drawPercent);
-          }
-          // 边框宽度为 0 时不描边，此时设置的 lineWidth 不会被用到
-          roundRectPath(ctx, drawX, drawY, drawWidth, drawHeight, 0, this.borderWidth);
-
-          this.rectList.push({
-            x: rect.x,
-            y: rect.y,
-            width: this.getMinSize(rect.width),
-            height: this.getMinSize(rect.height),
-          });
-          ctx.closePath();
-          const strokeBar = () => {
-            // 边框宽度为 0：不描边
-            if (!(this.borderWidth > 0)) {
-              return;
-            }
-            if (!hideLeftBorder && !hideBottomBorder) {
-              ctx.stroke();
-              return;
-            }
-            // 紧贴轴线的柱子不绘制贴轴那一侧的描边，避免描边向外扩出导致柱子与轴线之间出现空隙
-            const right = drawX + drawWidth;
-            const bottom = drawY + drawHeight;
-            ctx.beginPath();
-            if (hideLeftBorder) {
-              // 上 → 右 → 下
-              ctx.moveTo(drawX, drawY);
-              ctx.lineTo(right, drawY);
-              ctx.lineTo(right, bottom);
-              ctx.lineTo(drawX, bottom);
-            } else {
-              // 左 → 上 → 右
-              ctx.moveTo(drawX, bottom);
-              ctx.lineTo(drawX, drawY);
-              ctx.lineTo(right, drawY);
-              ctx.lineTo(right, bottom);
-            }
-            ctx.stroke();
-          };
+          this.rectList.push({ ...rect });
+          const { x, width, height } = rect;
+          const right = x + width * (this.horizontal ? this.drawPercent : 1);
+          const bottom = rect.y + height;
+          const y = bottom - height * (this.horizontal ? 1 : this.drawPercent);
+          // 贴轴边的描边放在裁剪区外，避免堆叠图的背景色描边在轴旁留缝。
+          const extend = (this.horizontal ? x : bottom) === edge ? this.borderWidth / 2 : 0;
+          const left = this.horizontal ? x - extend : x;
+          const base = this.horizontal ? bottom : bottom + extend;
+          roundRectPath(ctx, left, y, right - left, base - y, 0, this.borderWidth);
           if (this.useThresholds()) {
             // 阈值路径（对齐 MR !417 code-review 2.3）：
             // 填充 / 纹理 / 描边统一只通过 globalAlpha 施加一次 pipeline opacity，
@@ -454,7 +401,6 @@ export default class ChartBar extends Pipeline implements ElementUI {
             // 描边色：显式配置的 borderColor 优先；
             // 否则与填充同源（含渐变本身），避免单一纯色描边在渐变柱的某处露出一圈可见边框
             ctx.strokeStyle = this.borderColor || fillStyle;
-            strokeBar();
           } else {
             // 无阈值：保持改动前的原有行为
             // 避免传入的 color 已经带了 opacity 属性导致此处设置不生效
@@ -465,16 +411,15 @@ export default class ChartBar extends Pipeline implements ElementUI {
             ctx.fillStyle = hex2Rgba(curColor, this.opacity);
             ctx.fill();
             ctx.strokeStyle = hex2Rgba(this.borderColor || curColor, this.opacity);
-            strokeBar();
+          }
+          if (this.borderWidth > 0) {
+            ctx.lineWidth = this.borderWidth;
+            ctx.stroke();
           }
           ctx.restore();
         }
-        // if (showLabel) {
-        //   // 目前label显示本身的大小。如果需要堆叠之后的大小，可以使用 element.getValue()
-        //   const text = formatter(element.getYValue());
-        //   this.drawLabel(ctx, element, text, labelParam);
-        // }
       });
+      if (edge !== null) ctx.restore();
     }
   }
 
@@ -727,14 +672,28 @@ export default class ChartBar extends Pipeline implements ElementUI {
     return ok ? gradient : null;
   }
 
-  getMinSize(size) {
-    // 当计算的大小“小于2px，并且大于0”的时候，绘制2px
-    const MIN_SIZE = this.barMinHeight;
-    if (size === 0) {
-      return 0;
+  /** 在布局时一次确定填充和命中区域。最小尺寸从贴轴边向绘图区内扩展。 */
+  private layoutBar(rect: Rect, plot: Rect) {
+    // 先排除完全在数值范围外的柱段，避免最小尺寸把它们推回绘图区。
+    const outside = this.horizontal
+      ? rect.x + rect.width <= plot.x || rect.x >= plot.x + plot.width
+      : rect.y + rect.height <= plot.y || rect.y >= plot.y + plot.height;
+    if (outside) return null;
+    if (!rect.width || !rect.height) return rect;
+
+    if (this.horizontal) {
+      const right = rect.x + rect.width;
+      if (this.axisEdge !== null) rect.x = Math.max(rect.x, this.axisEdge);
+      rect.width = Math.max(this.barMinHeight, right - rect.x);
+    } else {
+      const end = rect.y + rect.height;
+      const bottom = this.axisEdge === null ? end : Math.min(end, this.axisEdge);
+      rect.height = Math.max(this.barMinHeight, bottom - rect.y);
+      rect.y = bottom - rect.height;
     }
-    return size > MIN_SIZE ? size : MIN_SIZE;
+    return rect;
   }
+
   /**
    * 返回每个柱状图所在的rect列表
    */
@@ -946,28 +905,15 @@ export default class ChartBar extends Pipeline implements ElementUI {
     }
     const offset = this.getOffsetFromRect(p1, verticalAxis, index, widthPercent);
 
-    /**
-     * 类目轴轴线与柱子起点重合：横向条形图里纵轴轴线贴着柱子左边缘，柱状图里横轴轴线贴着柱子下边缘。
-     * 轴线/刻度线使用半透明颜色绘制，柱子若与轴线像素重叠会透出柱子底色，
-     * 因此按轴线的实际绘制范围（见 AbstractAxis.getAxisLineRange）和柱子描边外扩给柱子留出空间。
-     */
-    const isHorizontalBar = verticalAxis.isValueAxis() === false;
-    const axisStart = categoryAxis.getStart();
-    const coordinateRect = coordinate.getCoordinateRect();
-    let axisLineTrim: AxisLineRange = null;
-    // 轴线不可见时没有可避让的对象
-    const axisLineRange = categoryAxis.getAxisLineRange();
-    if (axisLineRange && checkPoint(axisStart) && validateRect(coordinateRect)) {
-      // 只处理位于柱子起点一侧的轴线（平移对齐后轴线像素落在绘图区内，才会与柱子重叠）：
-      // 横向条形图要求轴线在绘图区左半边，柱状图要求轴线在绘图区下半边
-      const axisLinePos = isHorizontalBar ? axisStart.x : axisStart.y;
-      const onBarStartSide = isHorizontalBar
-        ? axisLinePos < coordinateRect.x + coordinateRect.width / 2
-        : axisLinePos > coordinateRect.y + coordinateRect.height / 2;
-      if (onBarStartSide) {
-        axisLineTrim = axisLineRange;
-      }
-    }
+    this.horizontal = categoryAxis === verticalAxis;
+    // 仅避让左轴或底轴，另一侧的次轴不改变柱子起点。
+    const plot = coordinate.getCoordinateRect();
+    const start = categoryAxis.getStart();
+    const onStartSide = checkPoint(start) && (this.horizontal
+      ? start.x < plot.x + plot.width / 2
+      : start.y > plot.y + plot.height / 2);
+    const range = onStartSide ? categoryAxis.getAxisLineRange() : null;
+    this.axisEdge = range ? (this.horizontal ? range.max : range.min) : null;
 
     /* -------- 处理 barGap -------- */
 
@@ -992,8 +938,6 @@ export default class ChartBar extends Pipeline implements ElementUI {
         }
       }
       let rect;
-      let hideLeftBorder = false;
-      let hideBottomBorder = false;
       if (isNum(value)) {
         const basicPoint = pointMultiplyMatrix({ x: index, y: 0 }, matrix);
         point = pointMultiplyMatrix({ x: index, y: value }, matrix);
@@ -1008,28 +952,8 @@ export default class ChartBar extends Pipeline implements ElementUI {
         rect = calculateRect([point, barBottomPoint]);
         rect.x = rect.x + offset.x;
         rect.y = rect.y + offset.y;
-        // 柱子与轴线像素区域重叠时，把贴轴一侧的边缘让到轴线边缘，并跳过该侧的描边，
-        // 避免描边向外扩出导致柱子与轴线之间出现空隙。描边向外扩半个线宽，所以按 borderWidth / 2 判断
-        const borderExtend = this.borderWidth / 2;
-        if (rect && axisLineTrim && isHorizontalBar && rect.width > 0
-          && isBarOverAxisLine(rect.x, rect.x + rect.width, axisLineTrim, borderExtend)) {
-          const newLeft = axisLineTrim.max;
-          const oldRight = rect.x + rect.width;
-          rect.x = newLeft;
-          // 柱子整体落在轴线绘制范围内（数值极小）时右边缘会跑到起点左侧，保留一个非零宽度，
-          // 绘制时由 getMinSize 兜底成最小尺寸
-          rect.width = oldRight > newLeft ? oldRight - newLeft : 0.001;
-          hideLeftBorder = true;
-        }
-        if (rect && axisLineTrim && !isHorizontalBar && rect.height > 0
-          && isBarOverAxisLine(rect.y, rect.y + rect.height, axisLineTrim, borderExtend)) {
-          const newBottom = axisLineTrim.min;
-          const oldTop = rect.y;
-          // 同上：柱子整体落在轴线绘制范围内时上边缘会落到轴线上边缘之下，保留一个非零高度
-          rect.height = newBottom > oldTop ? newBottom - oldTop : 0.001;
-          hideBottomBorder = true;
-        }
         rect = rectAddPaddings(rect, paddings);
+        rect = this.layoutBar(rect, plot);
       }
       // 如果value无效，point就是null
       points.push(point);
@@ -1038,8 +962,6 @@ export default class ChartBar extends Pipeline implements ElementUI {
       pointInfo.setIndex(index + startIndex);
       pointInfo.setValue(value);
       pointInfo.setAdditionalDataByKey('barRect', rect);
-      pointInfo.setAdditionalDataByKey('hideLeftBorder', hideLeftBorder);
-      pointInfo.setAdditionalDataByKey('hideBottomBorder', hideBottomBorder);
       pointInfo.setAdditionalDataByKey('offset', offset);
       pointInfo.setAdditionalDataByKey('paddings', paddings);
       // 图例 / tooltip 色块 / 数值标签都读这个字段，必须和柱子走同一套解析
@@ -1170,18 +1092,12 @@ export default class ChartBar extends Pipeline implements ElementUI {
             index: i,
           });
         }
-        let barRect = pointInfo.getAdditionalDataByKey('barRect');
+        const barRect = pointInfo.getAdditionalDataByKey('barRect');
         const point = pointInfo.getPoint();
         if (showLabel
           && (isString(text) || isNum(text))
           && validateRect(barRect)
           && isInRect(coordinateRect, point.x, point.y)) {
-          barRect = {
-            x: barRect.x,
-            y: barRect.y,
-            width: this.getMinSize(barRect.width),
-            height: this.getMinSize(barRect.height),
-          };
           const textRender = new RotateTextRender(text);
           textRender.setFont(font);
           textRender.setColor(color);
