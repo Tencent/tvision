@@ -22,6 +22,10 @@ const umdConfig = merge(common, {
  */
 const esmConfig = merge(common, {
   mode: 'production',
+  // CJS / ESM 使用补齐了 default 导出的入口；UMD 保持原入口
+  entry: {
+    app: './src/cjs-esm.ts',
+  },
   output: {
     libraryTarget: 'module',
     filename: 'index.js',
@@ -52,11 +56,15 @@ const esmConfig = merge(common, {
  */
 const cjsConfig = merge(common, {
   mode: 'production',
+  entry: {
+    app: './src/cjs-esm.ts',
+  },
   output: {
-    library: {
-      type: 'commonjs2',
-      export: 'default',
-    },
+    // common 里的 libraryTarget 是 'umd'，这里必须一并覆盖，否则会生成 UMD 包装；
+    // 不能指定 export: 'default'，那样 module.exports 只有默认导出，
+    // 通过 require('tvision-charts').ChartCore 具名读取会报错
+    libraryTarget: 'commonjs2',
+    library: undefined,
     filename: 'index.js',
     path: path.resolve(__dirname, '../dist/cjs'),
     clean: true,
