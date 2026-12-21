@@ -22,7 +22,8 @@ import { ChartLineComponent,
   ChartTreemapComponent,
 } from './index';
 
-const win = window as any;
+// 非浏览器环境（Node/SSR）下 CJS/ESM 产物也会经过这里，此时没有 window 可挂载
+const win = (typeof window !== 'undefined' ? window : {}) as any;
 
 // 设置全局变量
 win.UWChart = Chart; // legacy
