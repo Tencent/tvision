@@ -53,10 +53,11 @@ const esmConfig = merge(common, {
 const cjsConfig = merge(common, {
   mode: 'production',
   output: {
-    library: {
-      type: 'commonjs2',
-      export: 'default',
-    },
+    // common 里的 libraryTarget 是 'umd'，这里必须一并覆盖，否则会生成 UMD 包装；
+    // 不能指定 export: 'default'，入口是 `export *`，没有 default 时工厂返回 undefined，
+    // 导致 require('tvision-charts') 为 undefined
+    libraryTarget: 'commonjs2',
+    library: undefined,
     filename: 'index.js',
     path: path.resolve(__dirname, '../dist/cjs'),
     clean: true,

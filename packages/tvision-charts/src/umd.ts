@@ -51,3 +51,5 @@ win.ChartTreemapComponent = ChartTreemapComponent;
 
 // 复用 index.ts 的所有导出
 export * from './index';
+// `export *` 不会转发 default，需显式导出
+export { default } from './index';
