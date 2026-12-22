@@ -6,15 +6,17 @@
     "moduleResolution": "bundler",
     "types": ["node"],
     "paths": {
+      "@tvision-charts/*": ["./packages/tvision-charts/*"],
+      "@tvision-charts-react/*": ["./packages/tvision-charts-react/*"],
+      "@tvision-charts-vue-next/*": ["./packages/tvision-charts-vue-next/*"],
+      "@tvision-site/*": ["./site/*"],
       "tvision-charts": ["./packages/tvision-charts/src/index.ts"],
       "tvision-charts/dist/types/export/*": ["./packages/tvision-charts/src/export/*"]
     }
   },
   "include": [
-    "packages/*/src/**/__tests__/**/*.ts",
-    "packages/*/tests/**/*.ts",
-    "site/src/**/__tests__/**/*.ts",
-    "site/tests/**/*.ts",
+    "packages/*/_tests_/**/*.ts",
+    "site/_tests_/**/*.ts",
     "vitest.config.mts"
   ]
 }
