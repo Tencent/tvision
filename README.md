@@ -1,6 +1,11 @@
-# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts
+<h1 align="center">
+  <a href="https://tvision.tencent.com/"><img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="absmiddle"></a>
+  TVision Charts
+</h1>
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](./LICENSE)
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen" alt="License"></a>
+</p>
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
