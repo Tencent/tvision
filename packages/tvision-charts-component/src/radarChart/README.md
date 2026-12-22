@@ -2,8 +2,6 @@
 
 用雷达图比较多组数据在不同维度上的表现。通过 `radar.indicator` 定义维度，按相同顺序填写每组指标值。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -36,4 +34,4 @@ export default function RadarChartExample() {
 
 ## 组件属性
 
-[Interface: RadarProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

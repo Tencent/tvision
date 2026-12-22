@@ -28,4 +28,4 @@ export default function BasicHBarExample() {
 
 ## 组件属性
 
-[Interface: BarProps](../basicHBar/index.tsx)
+[完整类型定义](../basicHBar/index.tsx)

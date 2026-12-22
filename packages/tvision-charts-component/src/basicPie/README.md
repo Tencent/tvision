@@ -2,8 +2,6 @@
 
 用扇区大小表示各分类的占比。为 `pie` 系列的每个数据项提供分类名 `name` 和数值 `value`。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -29,4 +27,4 @@ export default function BasicPieExample() {
 
 ## 组件属性
 
-[Interface: PieProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

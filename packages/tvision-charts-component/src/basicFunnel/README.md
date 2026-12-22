@@ -2,8 +2,6 @@
 
 用漏斗图比较各阶段的转化情况。为 `funnel` 系列的每个数据项提供阶段名 `name` 和数值 `value`。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -29,4 +27,4 @@ export default function BasicFunnelExample() {
 
 ## 组件属性
 
-[Interface: FunnelProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

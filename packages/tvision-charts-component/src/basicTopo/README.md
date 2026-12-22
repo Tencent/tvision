@@ -2,8 +2,6 @@
 
 用拓扑图展示节点之间的连接。在 `chartRef` 回调中通过 `chart.network.add` 添加节点和连线，再调用 `chart.network.layout` 排列节点。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -26,4 +24,4 @@ export default function BasicTopoExample() {
 
 ## 组件属性
 
-[Interface: TopoProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

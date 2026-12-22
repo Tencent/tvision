@@ -31,4 +31,4 @@ export default function BasicTreeMapExample() {
 
 ## 组件属性
 
-[Interface: TreeMapProps](./basicTreeMap.tsx)
+[完整类型定义](./basicTreeMap.tsx)

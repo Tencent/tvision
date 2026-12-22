@@ -2,8 +2,6 @@
 
 用垂直柱比较不同类别的数值。将类别放在 `xAxis.data`，每组柱子的数值按相同顺序放在 `dataSource` 对应系列的 `data` 中。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -25,4 +23,4 @@ export default function BasicBarExample() {
 
 ## 组件属性
 
-[Interface: BasicBarProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

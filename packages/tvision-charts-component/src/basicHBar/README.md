@@ -2,8 +2,6 @@
 
 用水平条比较各类别的数值，每个类别对应一个系列。用 `yAxis.data` 指定类别，使用 `HBar` 系列的 `data` 和 `maxData` 分别表示当前值和容量。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -31,4 +29,4 @@ export default function BasicHBarExample() {
 
 ## 组件属性
 
-[Interface: BarProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

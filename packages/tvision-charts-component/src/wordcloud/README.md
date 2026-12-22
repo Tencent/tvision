@@ -2,8 +2,6 @@
 
 用字号突出权重较高的关键词。在 `wordcloud` 系列中用 `name` 指定词语，用 `value` 指定权重。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -32,4 +30,4 @@ export default function WordcloudExample() {
 
 ## 组件属性
 
-[Interface: WordcloudProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

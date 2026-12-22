@@ -2,8 +2,6 @@
 
 用折线展示指标随时间变化的趋势。将时间标签放在 `xAxis.data`，在 `dataSource` 中为每条线提供一个 `line` 系列。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -25,4 +23,4 @@ export default function BasicLineExample() {
 
 ## 组件属性
 
-[Interface: BasicLineProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

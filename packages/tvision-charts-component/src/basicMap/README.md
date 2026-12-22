@@ -50,4 +50,4 @@ export default function BasicMapExample() {
 
 ## 组件属性
 
-[Interface: MapProps](./index.tsx)
+[完整类型定义](./index.tsx)

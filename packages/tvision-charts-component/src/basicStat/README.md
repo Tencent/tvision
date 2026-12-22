@@ -94,4 +94,4 @@ subTitleStyle: { top: 'auto', bottom: 16, marginTop: 0 }
 
 ## 组件属性
 
-[Interface: StatProps](./index.tsx)
+[完整类型定义](./index.tsx)

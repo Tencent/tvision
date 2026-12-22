@@ -2,8 +2,6 @@
 
 用桑基图展示流量在节点之间的分配。将节点放在 `sankey` 系列的 `data` 中，用 `links` 描述流向和流量。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -28,4 +26,4 @@ export default function BasicSankeyExample() {
 
 ## 组件属性
 
-[Interface: SankeyProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

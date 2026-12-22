@@ -26,4 +26,4 @@ export default function BasicGaugeExample() {
 
 ## 组件属性
 
-[Interface: GaugeProps](./index.tsx)
+[完整类型定义](./index.tsx)

@@ -2,8 +2,6 @@
 
 用火焰图定位耗时较长的调用路径。将根节点传给 `flame` 系列的 `data`，用 `children` 描述嵌套调用，用 `value` 表示采样值。
 
-[查看组件属性摘要](./index.md)
-
 ## 基础用法
 
 ```jsx
@@ -31,4 +29,4 @@ export default function BasicFlameExample() {
 
 ## 组件属性
 
-[Interface: FlameProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)
