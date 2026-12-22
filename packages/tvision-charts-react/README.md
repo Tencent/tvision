@@ -1,6 +1,6 @@
 # [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts · React
 
-[![tvision-charts-react](https://nodei.co/npm/tvision-charts-react.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
+[![tvision-charts-react 版本](https://img.shields.io/npm/v/tvision-charts-react.svg?label=npm%40latest&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![tvision-charts-react 月下载量](https://img.shields.io/npm/dm/tvision-charts-react.svg?color=brightgreen)](https://www.npmjs.com/package/tvision-charts-react) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
