@@ -32,6 +32,13 @@ describe('OptionManager', () => {
     expect(optionManager.getOption().series).toBeUndefined();
   });
 
+  test('series type 归一为标准写法（忽略大小写）', () => {
+    optionManager.setOption({ series: [{ name: '分区使用情况', type: 'hBar' }] });
+    expect(optionManager.getOption().series[0].type).toEqual('HBar');
+    optionManager.setOption({ series: [{ type: 'line' }] });
+    expect(optionManager.getOption().series[0].type).toEqual('line');
+  });
+
   test('isCategory', () => {
     expect(OptionManager.isCategory({ type: 'category' })).toBeTruthy();
     expect(OptionManager.isCategory({ data: [] })).toBeTruthy();

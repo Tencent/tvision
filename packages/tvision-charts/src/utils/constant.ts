@@ -162,6 +162,19 @@ export enum ChartTypeEnum {
   scatter = 'scatter'
 }
 
+/**
+ * 把系列 type 归一为标准写法（忽略大小写），例如 'hBar' -> 'HBar'。
+ * 未登记的类型原样返回。
+ */
+export function normalizeChartType(type: string): string {
+  if (typeof type !== 'string') {
+    return type;
+  }
+  const lowerType = type.toLowerCase();
+  const matched = Object.values(ChartTypeEnum).find((chartType) => chartType.toLowerCase() === lowerType);
+  return matched || type;
+}
+
 export enum EventNameEnum {
   xAxisChange = 'xAxisChange',
   sizeChange = 'sizeChange',

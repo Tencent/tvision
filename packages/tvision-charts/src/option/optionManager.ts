@@ -15,7 +15,7 @@ import {
 // import {
 //   getDefaultColors,
 // } from '../theme';
-import { DEFAULT_THEME, LIGHT_THEMES, DARK_THEMES } from '../utils/constant';
+import { DEFAULT_THEME, LIGHT_THEMES, DARK_THEMES, normalizeChartType } from '../utils/constant';
 import defaultsManager from './defaults';
 import { getBaseOption } from './base';
 import { EXTRA_OPTION_NAMES, getExtraOption } from './extra';
@@ -702,7 +702,9 @@ export class OptionManager {
           if (!serieClone) {
             return;
           }
-          const type = get(serieClone, 'type');
+          // 系列类型忽略大小写（如 SDK 下发的 'hBar'），归一后才能命中主题和预设中按类型登记的配置
+          const type = normalizeChartType(get(serieClone, 'type'));
+          serieClone.type = type;
           const presetCopy = clone(presetSeries, true);
           // NOTE: 合并当前类型默认serie配置
           // 优先级（从上到下依次降低）：
