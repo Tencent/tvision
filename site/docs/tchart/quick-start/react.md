@@ -4,19 +4,17 @@ contentOnly: true
 ---
 
 ## 安装
-TVision-charts 基于原生 js 进行开发，后基于 `React` 进行封装，使用 npm 方式进行安装。
+安装 React 封装包。
 
 ```bash
 npm install tvision-charts-react
 ```
 
-
 ## 使用
 
-React 库采用透传参数的方案，具体使用方式如下。
+React 库采用透传参数的方案，在入口 HTML 中准备 `<div id="app"></div>`。
 
-
-```js
+```jsx
 import { Component } from 'react';
 import TvisionCharts from 'tvision-charts-react';
 
@@ -63,19 +61,26 @@ export default App;
 ```
 
 ## 支持的组件 Props
-```js
-interface TvisionTchartsProps {
-  // 图表类型，对应 Tcharts 构造函数的第一个参数
+
+```ts
+import type { Chart } from 'tvision-charts';
+import type { CSSProperties } from 'react';
+
+interface TvisionChartsProps {
+  // 图表类型，对应 Chart 构造函数的第一个参数
   chartType: string;
   // 图表配置，完整配置可以查看配置项文档
   options: any;
-  // 图表主题，默认为 tvision，tvision.dark 为相应的暗黑模式
-  theme?: 'tvision' | 'tvision.dark';
-  // 示例初始化时的回调函数
-  onChartReady?: () => void;
-  // 示例更新时的回调函数
-  onChartUpdated?: () => void;
-  // 示例销毁时的回调函数
+  // 可选的主题名称
+  theme?: string;
+  // 最外层容器类名与样式
+  className?: string;
+  style?: CSSProperties;
+  // 图表实例创建后触发，回调参数是图表实例
+  onChartReady?: (chart: Chart) => void;
+  // 配置更新后触发（首次初始化不触发），回调参数是图表实例
+  onChartUpdated?: (chart: Chart) => void;
+  // 图表销毁后触发
   onChartDestroyed?: () => void;
 }
 ```

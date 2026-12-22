@@ -209,7 +209,7 @@ ___
 | 属性名 | 类型 | 描述 |
 | :------ | :------ | :------ |
 | `animationDuration?` | `number` | 动画时长。单位毫秒。 **`默认值`** `200` |
-| `label?` | [`TextStyle`](common.TextStyle.md) | - |
+| `label?` | `TextStyle` | 高亮时的标签文字样式 |
 
 ___
 

@@ -14,7 +14,7 @@ title: 如何贡献
 
 ## 进行开发
 
-请使用 Node.js 22.x（最低 22.12.0）和 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
+使用仓库指定的 pnpm 10.34.9。开发站点时，Node.js 版本需满足 `site/package.json` 中的 `^22.22.3 || ^24.15.0 || >=26.0.0`。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
 
 TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点。多数情况下，参与贡献只需要关注 `packages/tvision-charts` 与 `site` 的相关代码。
 
@@ -60,7 +60,7 @@ pnpm dev:site
 │   ├── tvision-charts          // tvision-charts 图表核心
 │   ├── tvision-charts-react    // React 封装
 │   ├── tvision-charts-vue-next // Vue 封装
-│   └── tvision-charts-component// 图表组件相关代码
+│   └── tvision-charts-component // 旧版 React 兼容组件
 ├── site                        // 站点、文档与图表示例
 │   ├── src/demos               // 图表示例源码
 │   ├── src/pages/tchart        // 图表页面、示例目录和设计文档
@@ -100,11 +100,11 @@ pnpm dev:site
 
 ### 命令命名
 
-在子项目中，`dev` 启动开发服务，`build` 生成项目的主要产物，额外的构建使用 `build:<目标>`。`typecheck` 只检查类型，`build:types` 生成类型声明。
+在子项目中，`dev` 启动开发服务，`build` 生成项目的主要产物，额外的构建使用 `build:<目标>`。提供 `typecheck` 的子项目可单独检查类型。核心包、React 和 Vue 3 封装包在 `build` 时生成类型声明。
 
 ## 测试
 
-单元测试放在对应源码旁的 `__tests__/`，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。React、Vue 等跨组件生命周期测试放在各子项目的 `tests/integration/`。站点导航测试放在 `site/src/components/config/__tests__/`。共享数据保留在所属包的 `tests/fixtures/`，共享辅助代码放在 `tests/support/`。
+单元测试放在对应源码旁的 `__tests__/`，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。React、Vue 等跨组件生命周期测试放在各子项目的 `tests/integration/`。站点导航测试放在 `site/src/components/config/__tests__/`。编辑器回放测试放在 `site/src/chart-editor/__tests__/`。
 
 ### 运行测试
 

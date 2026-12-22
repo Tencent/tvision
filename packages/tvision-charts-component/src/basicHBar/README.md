@@ -1,14 +1,18 @@
 # BasicHBar 基础条状图
 
-基础柱状图，使用垂直的柱子显示类别之间的数值比较。其中一个轴表示需要对比的分类维度，另一个轴代表相应的数值。
+用水平条比较各类别的数值。用 `yAxis.data` 指定类别，使用 `HBar` 系列的 `data` 和 `maxData` 分别表示当前值和容量。
+
+[查看组件属性摘要](./index.md)
 
 ## 使用示例
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import { BasicHBar } from 'tvision-charts-component';
+```
 
-[Example: 基本使用](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHBar/Basic.jsx)
+[Example: 基本使用](../../../../site/legacy/src/component/examples/basicHBar/Basic.jsx)
 
-[Example: 基本使用](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHBar/LabelRotate.jsx)
+[Example: 基本使用](../../../../site/legacy/src/component/examples/basicHBar/LabelRotate.jsx)
 
 ## 组件属性
 

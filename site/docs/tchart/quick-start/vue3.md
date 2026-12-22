@@ -4,30 +4,29 @@ contentOnly: true
 ---
 
 ## 安装
-TVision-charts 基于原生 js 进行开发，后基于 `Vue@3` 进行封装，使用 npm 方式进行安装。
+安装 Vue 3 封装包。
 
 ```bash
 npm install tvision-charts-vue-next
 ```
 
-
 ## 使用
 
-具体使用方式如下。
+在入口 HTML 中准备 `<div id="app"></div>`。
 
 ### 注册组件
 ```js
 import { createApp } from 'vue';
-import TvisionTcharts from 'tvision-charts-vue-next';
+import TvisionCharts from 'tvision-charts-vue-next';
 import App from './app.vue';
 
 const app = createApp(App);
-app.use(TvisionTcharts);
+app.use(TvisionCharts);
 app.mount('#app');
 ```
 
 ### 使用组件
-```js
+```vue
 <script setup lang="ts">
 import { ref } from 'vue';
 
@@ -95,19 +94,22 @@ const updated = (...args: any[]) => {
 ```
 
 ## 支持的组件 Props
-```js
-interface TvisionTchartsProps {
-  // 图表类型，对应 Tcharts 构造函数的第一个参数
+
+```ts
+import type { Chart } from 'tvision-charts';
+
+interface ChartProps {
+  // 图表类型，对应 Chart 构造函数的第一个参数
   chartType: string;
   // 图表配置，完整配置可以查看配置项文档
-  options: any;
-  // 图表主题，默认为 tvision，tvision.dark 为相应的暗黑模式
-  theme?: 'tvision' | 'tvision.dark';
-  // 示例初始化时的回调函数
-  onChartReady?: () => void;
-  // 示例更新时的回调函数
-  onChartUpdated?: () => void;
-  // 示例销毁时的回调函数
+  options: object;
+  // 可选的主题名称
+  theme?: string;
+  // 图表实例创建后触发，回调参数是图表实例
+  onChartReady?: (chart: Chart) => void;
+  // 配置更新后触发（首次初始化不触发），回调参数是图表实例
+  onChartUpdated?: (chart: Chart) => void;
+  // 图表销毁后触发
   onChartDestroyed?: () => void;
 }
 ```

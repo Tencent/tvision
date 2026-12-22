@@ -213,7 +213,7 @@ ___
 
 ## series_line.markLine
 
-• `可选` **markLine**: [`markLine`](../markLine)
+• `可选` **markLine**: [`markLine`](/tchart/docs/option/markLine)
 
 标识线配置
 

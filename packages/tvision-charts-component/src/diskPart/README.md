@@ -1,19 +1,21 @@
 # BasicHBar 磁盘分区图
 
-磁盘分区图，使用垂直的柱子显示类别之间的数值比较。其中一个轴表示需要对比的分类维度，另一个轴代表相应的数值。
+磁盘分区图是 `BasicHBar` 的一种用法。用 `yAxis.data` 列出实例，用各分区的 `data` 和 `maxData` 表示已用空间和总容量。
 
 ## 使用示例
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import { BasicHBar } from 'tvision-charts-component';
+```
 
 ### 单个磁盘分区图
 
-[Example: 单个磁盘分区图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/diskPart/SingleDiskPart.jsx)
+[Example: 单个磁盘分区图](../../../../site/legacy/src/component/examples/diskPart/SingleDiskPart.jsx)
 
 ### 多个磁盘分区图
 
-[Example: 多个磁盘分区图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/diskPart/MultipleDiskPart.jsx)
+[Example: 多个磁盘分区图](../../../../site/legacy/src/component/examples/diskPart/MultipleDiskPart.jsx)
 
 ## 组件属性
 
-[Interface: HBarProps](./index.tsx)
+[Interface: BarProps](../basicHBar/index.tsx)

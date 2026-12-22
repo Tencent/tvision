@@ -1,14 +1,22 @@
-# TCharts 图表的 Vue3 封装
+# TVision Charts · Vue 3
 
-## 使用
+[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE) [![tvision-charts-vue-next](https://nodei.co/npm/tvision-charts-vue-next.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next)
 
-**安装依赖**
+通过 `app.use(TvisionCharts)` 在 Vue 3 项目中注册 `<tvision-charts>`。
+
+通过 `chartType` 指定图表类型，通过 `options` 传入图表配置，可用 `theme` 指定主题。请为图表容器设置宽高。
+
+- `onChartReady(chart)` 在实例创建后、首次设置配置前调用。
+- `onChartUpdated(chart)` 在后续配置更新时调用。
+- `onChartDestroyed()` 在实例销毁后调用。
+
+## 安装
 
 ```bash
 npm install tvision-charts-vue-next
 ```
 
-**注册组件**
+## 注册组件
 
 在入口 HTML 中添加 `<div id="app"></div>`。
 
@@ -22,7 +30,7 @@ app.use(TvisionCharts);
 app.mount('#app');
 ```
 
-**代码中使用**
+## 使用组件
 
 ```vue
 <script setup lang="ts">
@@ -78,7 +86,7 @@ const updated = (...args: any[]) => {
 
 <template>
   <div>
-    <p>TVision T1 Vue 示例</p>
+    <p>TVision Vue 3 示例</p>
     <tvision-charts class="chart" :chartType="chartType" :options="options" :theme="theme" :onChartUpdated="updated" />
   </div>
 </template>
@@ -91,4 +99,3 @@ const updated = (...args: any[]) => {
 </style>
 
 ```
-

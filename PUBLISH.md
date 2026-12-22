@@ -129,7 +129,7 @@ PR 变更根目录或上述四个包的 `package.json` 时，GitHub Actions 会�
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm check          # 测试 + 构建站点（含各包构建）
+pnpm check          # 运行测试并构建站点。检查各包产物需单独执行 pnpm build
 ```
 
 ### 5. 提交并创建 release PR

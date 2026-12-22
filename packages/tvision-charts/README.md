@@ -1,5 +1,7 @@
 # tvision-charts
 
+[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE) [![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts)
+
 基于 Canvas 自研的高性能大数据可视化图表核心库，别名 **TCharts**。
 
 ## 特性
@@ -49,14 +51,14 @@ chart.setOption({
 # 在仓库根目录安装依赖
 pnpm install
 
-# 构建本包
+# 在仓库根目录构建全部发布包
 pnpm build
 
 # 启动示例（仓库根目录）
 pnpm dev:site
 ```
 
-构建产物位于 `dist`，示例位于 `demo`。
+核心包产物位于 `packages/tvision-charts/dist`。原生示例入口为 `site/src/demos/<分类>/<示例名>/native.js`，与 React 和 Vue 3 示例共用 `options.ts`。
 
 ## 散点图 `type: 'scatter'`
 

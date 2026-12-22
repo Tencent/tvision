@@ -1,26 +1,28 @@
 # BasicStat 数字统计
 
-数字统计
+突出显示当前指标值，可搭配趋势线和阈值。通过 `stat` 设置标题、数值和单位，通过 `dataSource` 提供趋势数据。
 
 ## 使用示例
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import { BasicStat } from 'tvision-charts-component';
+```
 
 ### 基础数字图
 
-[Example: 基础数字图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/Basic.jsx)
+[Example: 基础数字图](../../../../site/legacy/src/component/examples/basicStat/Basic.jsx)
 
 ### 隐藏趋势线
 
-[Example: 隐藏趋势线](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/LineStat.jsx)
+[Example: 隐藏趋势线](../../../../site/legacy/src/component/examples/basicStat/LineStat.jsx)
 
 ### 带阈值数字图
 
-[Example: 带阈值数字图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/ThresholdStat.jsx)
+[Example: 带阈值数字图](../../../../site/legacy/src/component/examples/basicStat/ThresholdStat.jsx)
 
 ### 带副标题（subTitle）
 
-[Example: 带副标题](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicStat/WithSubTitle.jsx)
+[Example: 带副标题](../../../../site/legacy/src/component/examples/basicStat/WithSubTitle.jsx)
 
 ## 副标题（subTitle）说明
 

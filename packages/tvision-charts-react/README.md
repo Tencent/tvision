@@ -1,14 +1,22 @@
-# TCharts 图表的 React 封装
+# TVision Charts · React
 
-## 使用
+[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE) [![tvision-charts-react](https://nodei.co/npm/tvision-charts-react.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-react)
 
-**安装依赖**
+在 React 项目中使用默认导出的 `TvisionCharts` 组件。项目需提供 React 和 React DOM 16.3.2 或更高版本。
+
+通过 `chartType` 指定图表类型，通过 `options` 传入图表配置，可用 `theme` 指定主题。请为图表容器设置宽高。
+
+- `onChartReady(chart)` 在实例创建后、首次设置配置前调用。
+- `onChartUpdated(chart)` 在后续配置更新时调用。
+- `onChartDestroyed()` 在实例销毁后调用。
+
+## 安装
 
 ```bash
 npm install tvision-charts-react
 ```
 
-**使用**
+## 使用
 
 ```jsx
 import React, { Component } from 'react';
