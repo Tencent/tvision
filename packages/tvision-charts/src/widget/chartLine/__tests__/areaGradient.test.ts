@@ -87,7 +87,7 @@ describe('面积渐变参数计算兼容空数据点', () => {
 function createRecordingCtx() {
   const calls: Array<{ args: number[]; stops: Array<[number, string]> }> = [];
   const gradient = { stops: [] as Array<[number, string]>, addColorStop: (offset: number, color: string) => gradient.stops.push([offset, color]) };
-  const ctx = new Proxy({
+  const ctx = new Proxy<Partial<CanvasRenderingContext2D>>({
     createLinearGradient: (...args: number[]) => {
       calls.push({ args, stops: gradient.stops });
       return gradient;
