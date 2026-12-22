@@ -80,6 +80,17 @@ const options = {
 
 散点图仅支持圆形标记，暂不支持 `dataZoom`、`markLine` 和 `markArea`。
 
-## 相关链接
+## 贡献
 
-[官方网站](https://tvision.tencent.com/) · [GitHub](https://github.com/Tencent/tvision) · [贡献指南](https://github.com/Tencent/tvision/blob/develop/CONTRIBUTING.md) · [问题反馈](https://github.com/Tencent/tvision/issues) · [License](https://github.com/Tencent/tvision/blob/develop/LICENSE)
+欢迎参与 TVision Charts 的建设。提交代码前请阅读 [贡献指南](https://github.com/Tencent/tvision/blob/develop/CONTRIBUTING.md)。
+
+- [提交 Pull Request](https://github.com/Tencent/tvision/pulls)
+- [反馈问题](https://github.com/Tencent/tvision/issues)
+
+## 致谢
+
+感谢所有为 TVision Charts 作出贡献的同学。
+
+## License
+
+[MIT](https://github.com/Tencent/tvision/blob/develop/LICENSE)
