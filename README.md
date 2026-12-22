@@ -90,7 +90,7 @@ chart.setOption(options);
 | `packages/tvision-charts-vue-next` | Vue 3 封装 |
 | `packages/tvision-charts-component` | React 兼容组件（待废弃） |
 | `site` | 站点、文档与图表示例 |
-| `__tests__`、`tests/integration` | 源码旁的单元测试和包内集成测试 |
+| 各子项目的 `_tests_/` | 与 `src/` 同级，单元测试沿用源码目录结构，集成测试放在 `_tests_/integration/` |
 
 ## 本地开发
 

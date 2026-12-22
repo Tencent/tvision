@@ -104,7 +104,12 @@ pnpm dev:site
 
 ## 测试
 
-单元测试放在对应源码旁的 `__tests__/`，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。React、Vue 等跨组件生命周期测试放在各子项目的 `tests/integration/`。站点导航测试放在 `site/src/components/config/__tests__/`。编辑器回放测试放在 `site/src/chart-editor/__tests__/`。
+各子项目的测试统一放在与 `src/` 同级的 `_tests_/` 下。
+
+- 单元测试沿用 `src/` 下的目录结构，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。例如，`src/utils/drawUtil.ts` 对应 `_tests_/utils/drawUtil.test.ts`。
+- 测试中使用 Vitest 项目名作为导入别名，指向对应子项目的根目录。例如，React 和 Vue 封装分别从 `@tvision-charts-react/src/component` 和 `@tvision-charts-vue-next/src/component` 导入。
+- 构建产物和框架封装生命周期等集成测试放在 `_tests_/integration/`。
+- 共享数据放在 `_tests_/fixtures/`，共享辅助代码放在 `_tests_/support/`。
 
 ### 运行测试
 
