@@ -2,6 +2,10 @@
 
 [![tvision-charts-react](https://nodei.co/npm/tvision-charts-react.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
+TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
+
+支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、关系拓扑图、桑基图、词云等十余种图表。
+
 在 React 项目中使用默认导出的 `TvisionCharts` 组件。项目需提供 React 和 React DOM 16.3.2 或更高版本。
 
 通过 `chartType` 指定图表类型，通过 `options` 传入图表配置，可用 `theme` 指定主题。请为图表容器设置宽高。

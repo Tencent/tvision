@@ -2,13 +2,13 @@
 
 [![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
-`tvision-charts` 是 TVision Charts 的核心包，基于 Canvas 绘制图表。
+TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
+
+支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、关系拓扑图、桑基图、词云等十余种图表。
+
+`tvision-charts` 是核心包，可直接在 JavaScript 或 TypeScript 项目中使用。
 
 ## 特性
-
-### 功能丰富
-
-提供折线图、饼图、柱状图、瀑布图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、调用链拓扑图等十余种图表，可组合出丰富的可视化效果，更多特性持续迭代中。
 
 ### 设计规范
 
