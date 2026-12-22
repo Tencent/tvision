@@ -1,4 +1,4 @@
-# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="50" align="absmiddle">](https://tvision.tencent.com/) TVision Charts
+# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="40" align="absmiddle">](https://tvision.tencent.com/) TVision Charts
 
 [![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts) [![tvision-charts-react](https://nodei.co/npm/tvision-charts-react.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![tvision-charts-vue-next](https://nodei.co/npm/tvision-charts-vue-next.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next) [![tvision-charts-component](https://nodei.co/npm/tvision-charts-component.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-component) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](./LICENSE)
 
