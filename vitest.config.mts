@@ -25,7 +25,7 @@ export default defineConfig({
       root: fileURLToPath(new URL(root, import.meta.url)),
       test: {
         name,
-        include: ['src/**/__tests__/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+        include: ['_tests_/**/*.test.ts'],
       },
     })),
     server: {
@@ -35,7 +35,6 @@ export default defineConfig({
     coverage: {
       provider: 'istanbul',
       include: ['packages/tvision-charts/src/**/*.ts'],
-      exclude: ['**/__tests__/**'],
     },
   },
 });

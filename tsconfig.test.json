@@ -11,10 +11,8 @@
     }
   },
   "include": [
-    "packages/*/src/**/__tests__/**/*.ts",
-    "packages/*/tests/**/*.ts",
-    "site/src/**/__tests__/**/*.ts",
-    "site/tests/**/*.ts",
+    "packages/*/_tests_/**/*.ts",
+    "site/_tests_/**/*.ts",
     "vitest.config.mts"
   ]
 }
