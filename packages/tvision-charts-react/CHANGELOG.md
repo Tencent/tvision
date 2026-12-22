@@ -5,6 +5,12 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 3.4.4 `2026-12-22`
+
+### 🐞 Bug Fixes
+
+- `Core`: 修复折线含空值时计算面积渐变报错的问题 @minchangdev ([#89](https://github.com/Tencent/tvision/pull/89))
+
 ## 🌈 3.4.3 `2026-12-21`
 
 ### 🐞 Bug Fixes
