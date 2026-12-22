@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, test } from 'vitest';
-import { OptionManager } from '../../src/option/optionManager';
+import { OptionManager } from '@tvision-charts/src/option/optionManager';
 
 describe('OptionManager', () => {
   let optionManager: OptionManager;

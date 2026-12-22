@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
  * packages/tvision-charts/src/utils 工具类单测
  */
 
-import { convertHexToRgb } from "../../src/utils/colorUtil";
+import { convertHexToRgb } from "@tvision-charts/src/utils/colorUtil";
 
 describe("colorUtil 测试", () => {
   test("测试 HEX 转 RGB", () => {

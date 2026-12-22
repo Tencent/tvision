@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Chart from '../../../src/chart';
-import { SankeyLink } from '../../../src/widget/chartSankey/SankeyLink';
+import Chart from '@tvision-charts/src/chart';
+import { SankeyLink } from '@tvision-charts/src/widget/chartSankey/SankeyLink';
 
 describe('桑基图数据更新', () => {
   let container: HTMLDivElement;

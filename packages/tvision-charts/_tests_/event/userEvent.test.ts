@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import UserEvent from "../../src/event/userEvent";
+import UserEvent from "@tvision-charts/src/event/userEvent";
 
 const clickGroupId = "clickGroupId";
 const instanceId = "instanceId";

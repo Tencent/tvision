@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   FontProperty,
   buildFontProperty,
-} from "../../src/utils/FontProperty";
+} from "@tvision-charts/src/utils/FontProperty";
 
 describe("FontProperty 测试", () => {
   test("测试 takeFontSize", () => {

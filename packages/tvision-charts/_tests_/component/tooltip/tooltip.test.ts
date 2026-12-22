@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import Tooltip, {
   createTooltipContainer,
-} from "../../../src/component/tooltip/tooltip";
+} from "@tvision-charts/src/component/tooltip/tooltip";
 
 const items = [
   {

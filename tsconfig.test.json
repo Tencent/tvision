@@ -6,6 +6,10 @@
     "moduleResolution": "bundler",
     "types": ["node"],
     "paths": {
+      "@tvision-charts/*": ["./packages/tvision-charts/*"],
+      "@tvision-charts-react/*": ["./packages/tvision-charts-react/*"],
+      "@tvision-charts-vue-next/*": ["./packages/tvision-charts-vue-next/*"],
+      "@tvision-site/*": ["./site/*"],
       "tvision-charts": ["./packages/tvision-charts/src/index.ts"],
       "tvision-charts/dist/types/export/*": ["./packages/tvision-charts/src/export/*"]
     }

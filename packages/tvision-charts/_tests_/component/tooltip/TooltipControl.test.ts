@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import TooltipControl from "../../../src/component/tooltip/TooltipControl";
+import TooltipControl from "@tvision-charts/src/component/tooltip/TooltipControl";
 
 describe("TooltipControl", () => {
   class TooltipHandler {

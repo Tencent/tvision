@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from 'vitest';
-import chinaMap from '../../../../../site/legacy/static/native/demo/data/china_map_geojson.202007211628.json';
-import ChartMapManager from '../../../src/widget/chartMap/chartMapManage';
-import UserEvent from '../../../src/event/userEvent';
-import { geoMercator } from '../../../src/utils/mercatorProjection';
-import { pointMultiplyMatrix } from '../../../src/utils/matrixUtil';
+import chinaMap from '@tvision-site/legacy/static/native/demo/data/china_map_geojson.202007211628.json';
+import ChartMapManager from '@tvision-charts/src/widget/chartMap/chartMapManage';
+import UserEvent from '@tvision-charts/src/event/userEvent';
+import { geoMercator } from '@tvision-charts/src/utils/mercatorProjection';
+import { pointMultiplyMatrix } from '@tvision-charts/src/utils/matrixUtil';
 
 const { TCharts } = UserEvent;
 

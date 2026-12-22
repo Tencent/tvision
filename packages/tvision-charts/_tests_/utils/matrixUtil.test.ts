@@ -14,7 +14,7 @@ import {
   matrixScale,
   matrixTranspose,
   pointMultiplyMatrix,
-} from "../../src/utils/matrixUtil";
+} from "@tvision-charts/src/utils/matrixUtil";
 
 describe("matrixUtil 测试", () => {
   test("测试 Matrix.clone", () => {

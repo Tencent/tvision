@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest';
-import Animation from "../../src/animation/animation";
+import Animation from "@tvision-charts/src/animation/animation";
 const millisecond = 100;
 
 describe("EventHandler", () => {

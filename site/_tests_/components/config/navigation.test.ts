@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { getSiteNavigation, HOME_PATH } from '../../../src/components/config/navigation'
+import { getSiteNavigation, HOME_PATH } from '@tvision-site/src/components/config/navigation'
 
 test('WOA uses a chart dropdown and the TVision logo leads to the brand homepage', () => {
   const { chartComponents, home } = getSiteNavigation('tvision.woa.com')

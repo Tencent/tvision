@@ -2,8 +2,8 @@
 import { describe, expect, test } from 'vitest';
 import Tooltip, {
   createTooltipContainer,
-} from "../../../src/component/tooltip/tooltip";
-import { getDefaultTCloudFormatter } from "../../../src/theme/default";
+} from "@tvision-charts/src/component/tooltip/tooltip";
+import { getDefaultTCloudFormatter } from "@tvision-charts/src/theme/default";
 
 /**
  * 覆盖 feat: tooltip 支持格式化标题（tooltip.titleFormatter），用于时间序列场景。

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest';
-import LineTooltipHandler from "../../../src/widget/chartLine/TooltipHandler";
-import ScatterTooltipHandler from "../../../src/widget/chartScatter/TooltipHandler";
-import ChartLine from "../../../src/widget/chartLine/chartLine";
-import ChartScatter from "../../../src/widget/chartScatter/chartScatter";
+import LineTooltipHandler from "@tvision-charts/src/widget/chartLine/TooltipHandler";
+import ScatterTooltipHandler from "@tvision-charts/src/widget/chartScatter/TooltipHandler";
+import ChartLine from "@tvision-charts/src/widget/chartLine/chartLine";
+import ChartScatter from "@tvision-charts/src/widget/chartScatter/chartScatter";
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 

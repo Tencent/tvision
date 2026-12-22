@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { Coordinate } from "../../src/coordinate/coordinate";
-import HorizontalValueAxis from "../../src/coordinate/horizontalValueAxis";
-import VerticalValueAxis from "../../src/coordinate/verticalValueAxis";
-import HorizontalCategoryAxis from "../../src/coordinate/horizontalCategoryAxis";
-import { pointMultiplyMatrix } from "../../src/utils/matrixUtil";
+import { Coordinate } from "@tvision-charts/src/coordinate/coordinate";
+import HorizontalValueAxis from "@tvision-charts/src/coordinate/horizontalValueAxis";
+import VerticalValueAxis from "@tvision-charts/src/coordinate/verticalValueAxis";
+import HorizontalCategoryAxis from "@tvision-charts/src/coordinate/horizontalCategoryAxis";
+import { pointMultiplyMatrix } from "@tvision-charts/src/utils/matrixUtil";
 
 /** 绘图区：左下角 (50, 250)，宽 200，高 200，即 x∈[50,250]、y∈[50,250] */
 const ORIGIN = { x: 50, y: 250 };

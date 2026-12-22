@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import DataContainer from "../src/dataContainer";
+import DataContainer from "@tvision-charts/src/dataContainer";
 
 /** 实现了 getXValueRange 的散点系列替身 */
 function scatterLike(xIndex: number, range: any, visible = true) {

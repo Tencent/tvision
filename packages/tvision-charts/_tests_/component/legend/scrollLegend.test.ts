@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { expect, test, vi } from "vitest";
-import EventHandler from "../../../src/event/EventHandler";
-import { Dependency } from "../../../src/utils/dependency";
-import { Legend } from "../../../src/component/legend/Legend";
-import { LegendItem } from "../../../src/component/legend/legendItem";
-import PaginationLocalElement, { ScrollLegend } from "../../../src/component/legend/PaginationLocalElement";
+import EventHandler from "@tvision-charts/src/event/EventHandler";
+import { Dependency } from "@tvision-charts/src/utils/dependency";
+import { Legend } from "@tvision-charts/src/component/legend/Legend";
+import { LegendItem } from "@tvision-charts/src/component/legend/legendItem";
+import PaginationLocalElement, { ScrollLegend } from "@tvision-charts/src/component/legend/PaginationLocalElement";
 
 function makeLegend(widths: number[], gap = 0) {
   const legend = new Legend(100);

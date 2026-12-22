@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
-import ChartScatter from "../../../src/widget/chartScatter/chartScatter";
-import TooltipHandler from "../../../src/widget/chartScatter/TooltipHandler";
-import { Matrix } from "../../../src/utils/matrixUtil";
+import ChartScatter from "@tvision-charts/src/widget/chartScatter/chartScatter";
+import TooltipHandler from "@tvision-charts/src/widget/chartScatter/TooltipHandler";
+import { Matrix } from "@tvision-charts/src/utils/matrixUtil";
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 

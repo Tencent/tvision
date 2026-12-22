@@ -4,7 +4,7 @@ import EventHandler, {
   createMouseEventFromTouchEvent,
   getEventPosition,
   PROPERTY_CHANGE,
-} from "../../src/event/EventHandler";
+} from "@tvision-charts/src/event/EventHandler";
 
 describe("EventHandler", () => {
   test("click", () => {

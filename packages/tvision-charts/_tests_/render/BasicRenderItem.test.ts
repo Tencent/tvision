@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
  * packages/tvision-charts/src/render 单测
  */
 
-import { FLOAT } from "../../src/utils/constant";
-import BasicRenderItem from "../../src/render/BasicRenderItem";
+import { FLOAT } from "@tvision-charts/src/utils/constant";
+import BasicRenderItem from "@tvision-charts/src/render/BasicRenderItem";
 
 describe("BasicRenderItem 测试", () => {
   test("测试 parent 和 children 的操作", () => {

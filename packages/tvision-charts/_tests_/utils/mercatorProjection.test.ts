@@ -4,7 +4,7 @@ import {
   identityProjection,
   MERCATOR_MAX_LATITUDE,
   projectRange,
-} from '../../src/utils/mercatorProjection';
+} from '@tvision-charts/src/utils/mercatorProjection';
 
 /** 取自 tests/fixtures/china-map.json 的真实经纬度范围 */
 const CHINA_RANGE = {

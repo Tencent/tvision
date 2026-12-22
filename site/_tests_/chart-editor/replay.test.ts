@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { draw } from '../../src/demos/topo/visio-topo/options'
-import { replayDemo } from '../../src/chart-editor/replay'
+import { draw } from '@tvision-site/src/demos/topo/visio-topo/options'
+import { replayDemo } from '@tvision-site/src/chart-editor/replay'
 
 describe('replayDemo', () => {
   const signal = new AbortController().signal

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
-import PointInfo from "../../src/interface/pointInfo";
-import { Matrix } from "../../src/utils/matrixUtil";
+import PointInfo from "@tvision-charts/src/interface/pointInfo";
+import { Matrix } from "@tvision-charts/src/utils/matrixUtil";
 import {
   drawLine,
   drawLines,
@@ -67,12 +67,12 @@ import {
   clipDrawRect,
   pointRound,
   getWrapTextInfo,
-} from "../../src/utils/drawUtil";
+} from "@tvision-charts/src/utils/drawUtil";
 import {
   Direction,
   HorizontalAlign,
   VerticalAlign,
-} from "../../src/utils/constant";
+} from "@tvision-charts/src/utils/constant";
 
 // #region 工具函数
 type Overloads<T extends (...args: any[]) => any> = T extends {

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, type App } from 'vue';
 import { Chart } from 'tvision-charts';
-import ChartWrapper from '../../src/component';
+import ChartWrapper from '@tvision-charts-vue-next/src/component';
 
 vi.mock('tvision-charts', () => ({
   Chart: vi.fn(function () {}),

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest';
-import ChartLine from '../../../src/widget/chartLine/chartLine';
-import PointInfo from '../../../src/interface/pointInfo';
+import ChartLine from '@tvision-charts/src/widget/chartLine/chartLine';
+import PointInfo from '@tvision-charts/src/interface/pointInfo';
 
 const eventHandler = { dispatchPropertyChangeEvent: () => undefined } as any;
 const identityMatrix = { data: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] };

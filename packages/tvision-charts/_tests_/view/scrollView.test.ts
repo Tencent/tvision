@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import ScrollView, { resolveScrollbarStyle } from "../../src/view/scrollView";
+import ScrollView, { resolveScrollbarStyle } from "@tvision-charts/src/view/scrollView";
 
 function createContext() {
   return {
