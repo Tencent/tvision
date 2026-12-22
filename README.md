@@ -1,6 +1,6 @@
 # [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts
 
-[![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts) [![tvision-charts-react](https://nodei.co/npm/tvision-charts-react.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![tvision-charts-vue-next](https://nodei.co/npm/tvision-charts-vue-next.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next) [![tvision-charts-component](https://nodei.co/npm/tvision-charts-component.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-component) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](./LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](./LICENSE)
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
@@ -19,10 +19,12 @@ TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化
 
 ## 选择安装包
 
-- [tvision-charts](./packages/tvision-charts/README.md)：适用于原生 JavaScript 或 TypeScript 项目，通过 `new Chart` 创建图表实例。
-- [tvision-charts-react](./packages/tvision-charts-react/README.md)：适用于 React 项目，通过 `chartType` 和 `options` 配置图表。
-- [tvision-charts-vue-next](./packages/tvision-charts-vue-next/README.md)：适用于 Vue 3 项目，通过 `app.use` 注册组件。
-- [tvision-charts-component](./packages/tvision-charts-component/README.md)（待废弃）：用于维护已使用 `BasicLine` 等独立 React 组件的旧项目。
+| 包名 | 版本 | 下载量 | 简介 |
+| --- | :---: | :---: | --- |
+| [`tvision-charts`](./packages/tvision-charts/README.md) | [![tvision-charts 版本](https://img.shields.io/npm/v/tvision-charts.svg?label=npm%40latest&color=blue)](https://www.npmjs.com/package/tvision-charts) | [![tvision-charts 月下载量](https://img.shields.io/npm/dm/tvision-charts.svg?color=brightgreen)](https://www.npmjs.com/package/tvision-charts) | 核心包，适用于原生 JavaScript 或 TypeScript 项目。 |
+| [`tvision-charts-react`](./packages/tvision-charts-react/README.md) | [![tvision-charts-react 版本](https://img.shields.io/npm/v/tvision-charts-react.svg?label=npm%40latest&color=blue)](https://www.npmjs.com/package/tvision-charts-react) | [![tvision-charts-react 月下载量](https://img.shields.io/npm/dm/tvision-charts-react.svg?color=brightgreen)](https://www.npmjs.com/package/tvision-charts-react) | React 封装，通过 `chartType` 和 `options` 配置图表。 |
+| [`tvision-charts-vue-next`](./packages/tvision-charts-vue-next/README.md) | [![tvision-charts-vue-next 版本](https://img.shields.io/npm/v/tvision-charts-vue-next.svg?label=npm%40latest&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next) | [![tvision-charts-vue-next 月下载量](https://img.shields.io/npm/dm/tvision-charts-vue-next.svg?color=brightgreen)](https://www.npmjs.com/package/tvision-charts-vue-next) | Vue 3 封装，通过 `app.use` 注册组件。 |
+| [`tvision-charts-component`](./packages/tvision-charts-component/README.md) | [![tvision-charts-component 版本](https://img.shields.io/npm/v/tvision-charts-component.svg?label=npm%40latest&color=blue)](https://www.npmjs.com/package/tvision-charts-component) | [![tvision-charts-component 月下载量](https://img.shields.io/npm/dm/tvision-charts-component.svg?color=brightgreen)](https://www.npmjs.com/package/tvision-charts-component) | 旧版 React 独立图表组件（待废弃）。 |
 
 ## 安装
 
