@@ -19,16 +19,7 @@ describe("EventHandler", () => {
     expect(result).toEqual(true);
   });
 
-  test("hasListen false", () => {
-    const { EVENT_IDS, Event } = UserEvent;
-    const mockFn = vi.fn();
-    Event.listen(EVENT_IDS.click, mockFn, clickGroupId);
-    Event.remove(EVENT_IDS.click, mockFn, clickGroupId);
-    Event.trigger(EVENT_IDS.click, { groupId: clickGroupId });
-    expect(mockFn).toBeCalledTimes(0);
-  });
-
-  test("hasListen false groupId", () => {
+  test("does not call a removed click listener for its group", () => {
     const { EVENT_IDS, Event } = UserEvent;
     const mockFn = vi.fn();
     Event.listen(EVENT_IDS.click, mockFn, clickGroupId);

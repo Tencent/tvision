@@ -1488,16 +1488,6 @@ describe("#drawSector", () => {
     ctx = getCanvasContext();
   });
 
-  test("draws a sector with two radii", () => {
-    drawSector(ctx, 100, 100, 50, 0, 90, "red");
-    expectContext(ctx, {
-      moveTo: [[100, 100]],
-      arc: [[100, 100, 50, 0, 1.5707963267948966, false]],
-      fillStyle: "red",
-      strokeStyle: "red",
-    });
-  });
-
   test("draws a sector with one radius", () => {
     drawSector(ctx, 100, 100, 50, 0, 90, "red");
     expectContext(ctx, {
@@ -2311,25 +2301,6 @@ describe("#buildPath", () => {
 });
 
 describe("#sealPoints", () => {
-  test("concatenates two point arrays and returns an array of points", () => {
-    const points1 = [
-      { x: 10, y: 10 },
-      { x: 20, y: 20 },
-    ];
-    const points2 = [
-      { x: 30, y: 30 },
-      { x: 40, y: 40 },
-    ];
-    const result = sealPoints(points1, points2);
-
-    expect(result).toEqual([
-      { x: 10, y: 10 },
-      { x: 20, y: 20 },
-      { x: 40, y: 40 },
-      { x: 30, y: 30 },
-    ]);
-  });
-
   test("reverses the second array before concatenating", () => {
     const points1 = [
       { x: 10, y: 10 },
@@ -2778,7 +2749,7 @@ describe("#getTextWidth", () => {
     shadowCanvasContainer.remove();
   });
 
-  test("should return correct width for string", () => {
+  test("measures text with the supplied canvas context", () => {
     const str = "Hello, World!";
     const font = "16px Arial";
     const width = getTextWidth(str, font, {
@@ -2787,7 +2758,7 @@ describe("#getTextWidth", () => {
     expect(width).toBe(20);
   });
 
-  test("should return correct width for string", () => {
+  test("measures text with the default canvas context when none is supplied", () => {
     const str = "Hello, World!";
     const font = "16px Arial";
 

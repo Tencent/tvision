@@ -113,7 +113,7 @@ describe("FontProperty 测试", () => {
     expect(f.getFontSizeNum()).toEqual(expectResult);
   });
 
-  test("测试 buildFontProperty", () => {
+  test("buildFontProperty 将 small-caps900 作为字体族名称保留", () => {
     const result = buildFontProperty("italic small-caps900 15px SimHei");
     const expectResult = {
       fontStyle: "italic",
@@ -125,7 +125,7 @@ describe("FontProperty 测试", () => {
     expect(result).toEqual(expectResult);
   });
 
-  test("测试 buildFontProperty", () => {
+  test("buildFontProperty 解析斜体、字号和单个字体族", () => {
     const result = buildFontProperty("italic 15px SimHei");
     const expectResult = {
       fontStyle: "italic",

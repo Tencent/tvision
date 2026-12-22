@@ -23,14 +23,14 @@ describe("EventHandler", () => {
   });
 
 
-  test("test Animation hasFinish ", () => {
+  test("hasFinish returns true after cancel()", () => {
     const animation = new Animation(millisecond, () => {});
     animation.run();
     animation.cancel();
     expect(animation.hasFinish()).toEqual(true);
   });
 
-  test("test Animation hasFinish ", () => {
+  test("hasFinish returns true after done()", () => {
     const animation = new Animation(millisecond, () => {});
     animation.run();
     animation.done();

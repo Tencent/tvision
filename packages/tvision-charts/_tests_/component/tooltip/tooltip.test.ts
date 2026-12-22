@@ -232,7 +232,7 @@ describe("Tooltip", () => {
     });
   });
 
-  test("handleHover", () => {
+  test("handleHover returns false with the default tooltip container", () => {
     // const toolTipContainer: any = createTooltipContainer(document.body);
     // toolTipContainer.chartDom = toolTipContainer;
     const chart = createChart();
@@ -241,7 +241,7 @@ describe("Tooltip", () => {
     expect(result).toEqual(false);
   });
 
-  test("handleHover", () => {
+  test("handleHover returns undefined when tipContainer is null", () => {
     // const toolTipContainer: any = createTooltipContainer(document.body);
     // toolTipContainer.chartDom = toolTipContainer;
     const chart = createChart();
