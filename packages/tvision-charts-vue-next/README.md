@@ -1,4 +1,4 @@
-# TVision Charts · Vue 3
+# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts · Vue 3
 
 [![tvision-charts-vue-next](https://nodei.co/npm/tvision-charts-vue-next.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 

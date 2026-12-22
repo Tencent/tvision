@@ -1,4 +1,4 @@
-# tvision-charts
+# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  tvision-charts
 
 [![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 

@@ -1,4 +1,4 @@
-# TVision Charts · React
+# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts · React
 
 [![tvision-charts-react](https://nodei.co/npm/tvision-charts-react.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
