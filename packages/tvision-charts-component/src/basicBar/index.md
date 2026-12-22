@@ -24,7 +24,7 @@ author: kevinchangm,luyaohe
 | `unit` | `string \| string[]` | 否 | 数值单位 |
 | `color` | `string[]` | 否 | 系列调色板 |
 | `grid` | `GridOptions` | 否 | 绘图区的位置和边距 |
-| `dataZoom` | ` any[]` | 否 | 数据缩放配置 |
+| `dataZoom` | `any[]` | 否 | 数据缩放配置 |
 | `tooltip` | `ToolTipOptions` | 否 | 提示框配置 |
 
 完整属性见 [BasicBarProps](./index.tsx)。
