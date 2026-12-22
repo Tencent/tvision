@@ -58,7 +58,7 @@ describe('面积渐变参数计算兼容空数据点', () => {
   // 模拟 canvas 2D 上下文：所有方法都是空操作，createLinearGradient 返回带 addColorStop 的对象
   function createCtx() {
     const gradient = { addColorStop: () => undefined };
-    return new Proxy({ createLinearGradient: () => gradient }, {
+    return new Proxy<Partial<CanvasRenderingContext2D>>({ createLinearGradient: () => gradient }, {
       get: (target, key) => (key in target ? target[key] : () => undefined),
       set: (target, key, value) => {
         target[key] = value;
