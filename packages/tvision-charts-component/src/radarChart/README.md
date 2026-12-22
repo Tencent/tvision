@@ -34,11 +34,6 @@ export default function RadarChartExample() {
 }
 ```
 
-## 示例源码
-
-- [基础雷达图](../../../../site/legacy/src/component/examples/radarChart/CommonRadarChart.jsx)
-- [带背景雷达图](../../../../site/legacy/src/component/examples/radarChart/FilledRadarChart.jsx)
-
 ## 组件属性
 
 [Interface: RadarProps](./index.tsx)

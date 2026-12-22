@@ -26,10 +26,6 @@ export default function BasicSankeyExample() {
 }
 ```
 
-## 示例源码
-
-- [桑基图](../../../../site/legacy/src/component/examples/basicSankey/Basic.jsx)
-
 ## 组件属性
 
 [Interface: SankeyProps](./index.tsx)

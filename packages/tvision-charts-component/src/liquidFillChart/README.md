@@ -17,11 +17,6 @@ export default function LiquidFillChartExample() {
 }
 ```
 
-## 示例源码
-
-- [基础水球图](../../../../site/legacy/src/component/examples/liquidFillChart/Basic.jsx)
-- [阈值水球图](../../../../site/legacy/src/component/examples/liquidFillChart/Basicx.jsx)
-
 ## 组件属性
 
 [Interface: LiquidFillProps](./index.tsx)

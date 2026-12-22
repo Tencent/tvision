@@ -30,12 +30,6 @@ export default function WordcloudExample() {
 }
 ```
 
-## 示例源码
-
-- [基础词云](../../../../site/legacy/src/component/examples/wordcloud/Basic.jsx)
-- [从中心重新计算各单词位置](../../../../site/legacy/src/component/examples/wordcloud/CenterBasic.jsx)
-- [配置词云色值](../../../../site/legacy/src/component/examples/wordcloud/ColorsBasic.jsx)
-
 ## 组件属性
 
 [Interface: WordcloudProps](./index.tsx)

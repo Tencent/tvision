@@ -27,11 +27,6 @@ export default function BasicFunnelExample() {
 }
 ```
 
-## 示例源码
-
-- [基础漏斗图](../../../../site/legacy/src/component/examples/basicFunnel/Basic.jsx)
-- [带间隙漏斗图](../../../../site/legacy/src/component/examples/basicFunnel/SpaceFunnel.jsx)
-
 ## 组件属性
 
 [Interface: FunnelProps](./index.tsx)

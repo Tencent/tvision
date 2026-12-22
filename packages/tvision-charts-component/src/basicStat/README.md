@@ -22,13 +22,6 @@ export default function BasicStatExample() {
 }
 ```
 
-## 示例源码
-
-- [基础数字图](../../../../site/legacy/src/component/examples/basicStat/Basic.jsx)
-- [隐藏趋势线](../../../../site/legacy/src/component/examples/basicStat/LineStat.jsx)
-- [带阈值数字图](../../../../site/legacy/src/component/examples/basicStat/ThresholdStat.jsx)
-- [带副标题](../../../../site/legacy/src/component/examples/basicStat/WithSubTitle.jsx)
-
 ## 副标题（subTitle）说明
 
 ### 基础用法

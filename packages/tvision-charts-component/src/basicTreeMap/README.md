@@ -29,10 +29,6 @@ export default function BasicTreeMapExample() {
 }
 ```
 
-## 示例源码
-
-- [多层分类矩形树图](../../../../site/legacy/src/component/gallery/treemap-demo.tsx)
-
 ## 组件属性
 
 [Interface: TreeMapProps](./basicTreeMap.tsx)

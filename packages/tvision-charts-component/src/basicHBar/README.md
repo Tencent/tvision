@@ -29,11 +29,6 @@ export default function BasicHBarExample() {
 }
 ```
 
-## 示例源码
-
-- [基础条状图](../../../../site/legacy/src/component/examples/basicHBar/Basic.jsx)
-- [旋转 X 轴标签](../../../../site/legacy/src/component/examples/basicHBar/LabelRotate.jsx)
-
 ## 组件属性
 
 [Interface: BarProps](./index.tsx)

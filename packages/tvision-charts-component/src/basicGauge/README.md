@@ -24,12 +24,6 @@ export default function BasicGaugeExample() {
 }
 ```
 
-## 示例源码
-
-- [基础仪表盘](../../../../site/legacy/src/component/examples/basicGauge/Basic.jsx)
-- [带阈值仪表盘](../../../../site/legacy/src/component/examples/basicGauge/ThresholdGauge.jsx)
-- [带刻度仪表盘](../../../../site/legacy/src/component/examples/basicGauge/ScaleGauge.jsx)
-
 ## 组件属性
 
 [Interface: GaugeProps](./index.tsx)

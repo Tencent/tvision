@@ -24,16 +24,6 @@ export default function BasicTopoExample() {
 }
 ```
 
-## 示例源码
-
-- [基础拓扑图](../../../../site/legacy/src/component/examples/basicTopo/Basic.jsx)
-- [显示链路标签](../../../../site/legacy/src/component/examples/basicTopo/LinkLabel.jsx)
-- [不展示图标](../../../../site/legacy/src/component/examples/basicTopo/NoIconTopo.jsx)
-- [支持子网](../../../../site/legacy/src/component/examples/basicTopo/GroupTopo.jsx)
-- [支持聚合链路](../../../../site/legacy/src/component/examples/basicTopo/GroupLinkTopo.jsx)
-- [折线总线型链路](../../../../site/legacy/src/component/examples/basicTopo/VisioLinkTopo.jsx)
-- [性能测试](../../../../site/legacy/src/component/examples/basicTopo/PerformanceTest.jsx)
-
 ## 组件属性
 
 [Interface: TopoProps](./index.tsx)

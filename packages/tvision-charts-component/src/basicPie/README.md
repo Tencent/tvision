@@ -27,15 +27,6 @@ export default function BasicPieExample() {
 }
 ```
 
-## 示例源码
-
-- [基础饼图](../../../../site/legacy/src/component/examples/basicPie/Basic.jsx)
-- [带间隔饼图](../../../../site/legacy/src/component/examples/basicPie/SpacePic.jsx)
-- [甜甜圈图](../../../../site/legacy/src/component/examples/basicPie/DonutPic.jsx)
-- [带间隔甜甜圈图](../../../../site/legacy/src/component/examples/basicPie/SpaceDonutPic.jsx)
-- [带标签饼图](../../../../site/legacy/src/component/examples/basicPie/LabelPic.jsx)
-- [通用玫瑰图](../../../../site/legacy/src/component/examples/basicPie/RosePic.jsx)
-
 ## 组件属性
 
 [Interface: PieProps](./index.tsx)

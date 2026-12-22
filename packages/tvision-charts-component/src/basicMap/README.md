@@ -48,14 +48,6 @@ export default function BasicMapExample() {
 }
 ```
 
-## 示例源码
-
-- [香港地图](../../../../site/legacy/src/component/examples/basicMap/Basic.jsx)
-- [中国地图（含南海诸岛）](../../../../site/legacy/src/component/examples/basicMap/ChinaMapEx.jsx)
-- [带节点和连线的中国地图](../../../../site/legacy/src/component/examples/basicMap/ChinaMapNodeLink.jsx)
-- [中国地图](../../../../site/legacy/src/component/examples/basicMap/ChinaMap.jsx)
-- [世界地图](../../../../site/legacy/src/component/examples/basicMap/WorldMap.jsx)
-
 ## 组件属性
 
 [Interface: MapProps](./index.tsx)

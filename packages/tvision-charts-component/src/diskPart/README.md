@@ -26,11 +26,6 @@ export default function BasicHBarExample() {
 }
 ```
 
-## 示例源码
-
-- [单个磁盘分区图](../../../../site/legacy/src/component/examples/diskPart/SingleDiskPart.jsx)
-- [多个磁盘分区图](../../../../site/legacy/src/component/examples/diskPart/MultipleDiskPart.jsx)
-
 ## 组件属性
 
 [Interface: BarProps](../basicHBar/index.tsx)

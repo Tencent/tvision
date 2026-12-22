@@ -23,35 +23,6 @@ export default function BasicLineExample() {
 }
 ```
 
-## 示例源码
-
-- [基础折线图](../../../../site/legacy/src/component/examples/basicLine/Basic.jsx)
-- [平滑折线图](../../../../site/legacy/src/component/examples/basicLine/SmoothLine.jsx)
-- [基础面积图](../../../../site/legacy/src/component/examples/basicLine/AreaLine.jsx)
-- [堆叠面积图](../../../../site/legacy/src/component/examples/basicLine/StackAreaLine.jsx)
-- [双轴折线图](../../../../site/legacy/src/component/examples/basicLine/DualaxisLine.jsx)
-- [显示数据点和柱形标记](../../../../site/legacy/src/component/examples/basicLine/ScatterBarLine.jsx)
-- [显示柱形图](../../../../site/legacy/src/component/examples/basicLine/BarLine.jsx)
-- [辅助线](../../../../site/legacy/src/component/examples/basicLine/AuxiliaryLine.jsx)
-- [水平区域辅助线](../../../../site/legacy/src/component/examples/basicLine/AuxiliaryHLine.jsx)
-- [竖直区域辅助线](../../../../site/legacy/src/component/examples/basicLine/AuxiliaryVLine.jsx)
-- [告警动态阈值](../../../../site/legacy/src/component/examples/basicLine/ThresholdLine.jsx)
-- [在折线上显示标签](../../../../site/legacy/src/component/examples/basicLine/LabelLine.jsx)
-- [阶梯折线图](../../../../site/legacy/src/component/examples/basicLine/StepLine.jsx)
-- [渐变色阶梯折线图](../../../../site/legacy/src/component/examples/basicLine/StepLineArea.jsx)
-- [显示数据缩放工具栏](../../../../site/legacy/src/component/examples/basicLine/DataZoomLine.jsx)
-- [带有标识线的折线图](../../../../site/legacy/src/component/examples/basicLine/MarkLine.jsx)
-- [自定义单条曲线的颜色](../../../../site/legacy/src/component/examples/basicLine/CustomColorLine.jsx)
-- [图例靠左显示](../../../../site/legacy/src/component/examples/basicLine/LegendLeftLine.jsx)
-- [散点图](../../../../site/legacy/src/component/examples/basicLine/ScatterLine.jsx)
-- [显示 Y 轴标题](../../../../site/legacy/src/component/examples/basicLine/YaxisTitleLine.jsx)
-- [格式化 X 轴和 Y 轴](../../../../site/legacy/src/component/examples/basicLine/AxisFormatter.jsx)
-- [绘制虚线](../../../../site/legacy/src/component/examples/basicLine/DottedLine.jsx)
-- [隐藏 X 轴](../../../../site/legacy/src/component/examples/basicLine/XaxisHideLine.jsx)
-- [设置 Y 轴的最大值和最小值](../../../../site/legacy/src/component/examples/basicLine/YaxisSetMaxMinLine.jsx)
-- [选中某条线](../../../../site/legacy/src/component/examples/basicLine/LegendSelectedLine.jsx)
-<!-- - [显示缩放栏](../../../../site/legacy/src/component/examples/basicLine/ZoombarLine.jsx) -->
-
 ## 组件属性
 
 [Interface: BasicLineProps](./index.tsx)

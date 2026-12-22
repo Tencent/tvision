@@ -24,11 +24,6 @@ export default function BasicHeatMapExample() {
 }
 ```
 
-## 示例源码
-
-- [基础热力图](../../../../site/legacy/src/component/examples/basicHeatMap/Basic.jsx)
-- [定制桶的数量和圆角](../../../../site/legacy/src/component/examples/basicHeatMap/CustomRoundHeatMap.jsx)
-
 ## 组件属性
 
 [Interface: HeatMapProps](./index.tsx)
