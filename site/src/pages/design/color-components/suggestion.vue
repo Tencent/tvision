@@ -45,15 +45,15 @@ export default {
 .color-suggestion {
   .suggestion-wraper {
     height: 46px;
-    background: rgba(24, 24, 24, 0.05);
+    background: var(--bg-color-secondarycontainer, rgba(24, 24, 24, 0.05));
     font-family: 'PingFang SC';
     font-style: normal;
     font-weight: 400;
     font-size: 14px;
     line-height: 22px;
-    color: rgba(0, 0, 0, 0.9);
+    color: var(--text-primary, rgba(0, 0, 0, 0.9));
     display: flex;
-    border-bottom: 1px solid #E7E7E7;
+    border-bottom: 1px solid var(--component-border, #E7E7E7);
     .icon {
       width: 46px;
       display: flex;
@@ -72,7 +72,7 @@ export default {
       font-weight: 400;
       font-size: 12px;
       line-height: 20px;
-      color: rgba(0, 0, 0, 0.6);
+      color: var(--text-secondary, rgba(0, 0, 0, 0.6));
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -83,14 +83,14 @@ export default {
   }
 
   .suggestion-header {
-    background: #DCDCDC;
+    background: var(--bg-color-card-user, #DCDCDC);
     border-radius: 6px 6px 0px 0px;
     height: 46px;
     font-style: normal;
     font-weight: 400;
     font-size: 16px;
     line-height: 24px;
-    color: rgba(0, 0, 0, 0.9);
+    color: var(--text-primary, rgba(0, 0, 0, 0.9));
   }
 }
 </style>

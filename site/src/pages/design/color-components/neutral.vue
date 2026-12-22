@@ -4,7 +4,7 @@
       <div class="tdesign-color-neutral-l-lists" style="margin-bottom: 24px;">
         <div class="tdesign-color-neutral-l-list border" @click="copyColor(`${item.rightTxt}${colorOpacity[item.alpha]}`)"
           v-for="(item, index) in listNeutralLeft.slice(0, 2)" :key="index"
-          :style="{ background: `${item.rightTxt}${colorOpacity[item.alpha]}` }">
+          :style="swatchStyle(item)">
           <span>{{ item.leftTxt }}</span>
           <span>{{ `${item.alpha}%` }} {{ item.rightTxt }}</span>
         </div>
@@ -12,7 +12,7 @@
       <div class="tdesign-color-neutral-l-lists">
         <div class="tdesign-color-neutral-l-list" @click="copyColor(`${item.rightTxt}${colorOpacity[item.alpha]}`)"
           v-for="(item, index) in listNeutralLeft.slice(2)" :key="index"
-          :style="{ background: `${item.rightTxt}${colorOpacity[item.alpha]}` }">
+          :style="swatchStyle(item)">
           <span>{{ item.leftTxt }}</span>
           <span>{{ `${item.alpha}%` }} {{ item.rightTxt }}</span>
         </div>
@@ -30,6 +30,30 @@ export default {
   props: {
     copyColor: {
       type: Function
+    }
+  },
+  methods: {
+    swatchStyle (item) {
+      const alpha = item.alpha / 100
+      const foreground = this.parseHexColor(item.rightTxt)
+      // 中性色是透明度色阶，按白色底合成出不透明预览色，避免随页面深浅主题变化导致对比度失效
+      const rgb = foreground.map(channel => Math.round(channel * alpha + 0xff * (1 - alpha)))
+      const luminance = this.getRelativeLuminance(rgb)
+      return {
+        background: `rgb(${rgb.join(', ')})`,
+        color: luminance > 0.42 ? 'rgba(0, 0, 0, 0.6)' : '#ffffff'
+      }
+    },
+    parseHexColor (hex) {
+      const value = hex.replace('#', '')
+      return [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16))
+    },
+    getRelativeLuminance (rgb) {
+      const [r, g, b] = rgb.map((channel) => {
+        const value = channel / 255
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
   },
   data () {
