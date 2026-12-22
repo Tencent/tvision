@@ -44,7 +44,7 @@ export default function Visits() {
 - [BasicSankey](./src/basicSankey/index.tsx) 桑基图 · [使用示例](./src/basicSankey/README.md)
 - [BasicFlame](./src/basicFlame/index.tsx) 火焰图 · [使用示例](./src/basicFlame/README.md)
 - [Wordcloud](./src/wordcloud/index.tsx) 词云 · [使用示例](./src/wordcloud/README.md)
-- [BasicTreeMap](./src/basicTreeMap/basicTreeMap.tsx) 矩形树图 · [使用示例](../../site/legacy/src/component/gallery/treemap-demo.tsx)
+- [BasicTreeMap](./src/basicTreeMap/basicTreeMap.tsx) 矩形树图 · [使用示例](./src/basicTreeMap/README.md)
 
 <!--</ComponentTOC>-->
 

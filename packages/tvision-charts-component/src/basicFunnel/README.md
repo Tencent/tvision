@@ -4,19 +4,33 @@
 
 [查看组件属性摘要](./index.md)
 
-## 使用示例
+## 基础用法
 
 ```jsx
+import React from 'react';
 import { BasicFunnel } from 'tvision-charts-component';
+
+export default function BasicFunnelExample() {
+  const dataSource = [
+    {
+      name: '下单转化',
+      type: 'funnel',
+      data: [
+        { name: '访问', value: 100 },
+        { name: '加入购物车', value: 60 },
+        { name: '支付', value: 32 },
+      ],
+    },
+  ];
+
+  return <BasicFunnel height={320} dataSource={dataSource} />;
+}
 ```
 
-### 基础漏斗图
+## 示例源码
 
-[Example: 基础漏斗图](../../../../site/legacy/src/component/examples/basicFunnel/Basic.jsx)
-
-### 带间隙漏斗图
-
-[Example: 带间隙漏斗图](../../../../site/legacy/src/component/examples/basicFunnel/SpaceFunnel.jsx)
+- [基础漏斗图](../../../../site/legacy/src/component/examples/basicFunnel/Basic.jsx)
+- [带间隙漏斗图](../../../../site/legacy/src/component/examples/basicFunnel/SpaceFunnel.jsx)
 
 ## 组件属性
 

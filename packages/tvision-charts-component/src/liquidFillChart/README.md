@@ -4,19 +4,23 @@
 
 [查看组件属性摘要](./index.md)
 
-## 使用示例
+## 基础用法
 
 ```jsx
+import React from 'react';
 import { LiquidFillChart } from 'tvision-charts-component';
+
+export default function LiquidFillChartExample() {
+  const dataSource = [{ name: '完成率', type: 'liquidFill', data: [{ value: 0.65 }] }];
+
+  return <LiquidFillChart height={320} dataSource={dataSource} />;
+}
 ```
 
-### 基础水球图
+## 示例源码
 
-[Example: 基础水球图](../../../../site/legacy/src/component/examples/liquidFillChart/Basic.jsx)
-
-### 阈值水球图
-
-[Example: 阈值水球图](../../../../site/legacy/src/component/examples/liquidFillChart/Basicx.jsx)
+- [基础水球图](../../../../site/legacy/src/component/examples/liquidFillChart/Basic.jsx)
+- [阈值水球图](../../../../site/legacy/src/component/examples/liquidFillChart/Basicx.jsx)
 
 ## 组件属性
 

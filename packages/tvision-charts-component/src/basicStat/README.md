@@ -2,27 +2,32 @@
 
 突出显示当前指标值，可搭配趋势线和阈值。通过 `stat` 设置标题、数值和单位，通过 `dataSource` 提供趋势数据。
 
-## 使用示例
+## 基础用法
 
 ```jsx
+import React from 'react';
 import { BasicStat } from 'tvision-charts-component';
+
+export default function BasicStatExample() {
+  const dataSource = [{ name: 'CPU 使用率', type: 'line', data: [42, 55, 48, 67] }];
+
+  return (
+    <BasicStat
+      height={320}
+      xAxis={{ data: ['09:00', '10:00', '11:00', '12:00'] }}
+      stat={{ title: { value: 'CPU 使用率' }, label: { value: 67 }, unit: '%' }}
+      dataSource={dataSource}
+    />
+  );
+}
 ```
 
-### 基础数字图
+## 示例源码
 
-[Example: 基础数字图](../../../../site/legacy/src/component/examples/basicStat/Basic.jsx)
-
-### 隐藏趋势线
-
-[Example: 隐藏趋势线](../../../../site/legacy/src/component/examples/basicStat/LineStat.jsx)
-
-### 带阈值数字图
-
-[Example: 带阈值数字图](../../../../site/legacy/src/component/examples/basicStat/ThresholdStat.jsx)
-
-### 带副标题（subTitle）
-
-[Example: 带副标题](../../../../site/legacy/src/component/examples/basicStat/WithSubTitle.jsx)
+- [基础数字图](../../../../site/legacy/src/component/examples/basicStat/Basic.jsx)
+- [隐藏趋势线](../../../../site/legacy/src/component/examples/basicStat/LineStat.jsx)
+- [带阈值数字图](../../../../site/legacy/src/component/examples/basicStat/ThresholdStat.jsx)
+- [带副标题](../../../../site/legacy/src/component/examples/basicStat/WithSubTitle.jsx)
 
 ## 副标题（subTitle）说明
 

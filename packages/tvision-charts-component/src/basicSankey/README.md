@@ -4,15 +4,31 @@
 
 [查看组件属性摘要](./index.md)
 
-## 使用示例
+## 基础用法
 
 ```jsx
+import React from 'react';
 import { BasicSankey } from 'tvision-charts-component';
+
+export default function BasicSankeyExample() {
+  const dataSource = [
+    {
+      type: 'sankey',
+      data: [{ name: '访问' }, { name: '注册' }, { name: '离开' }],
+      links: [
+        { source: '访问', target: '注册', value: 60 },
+        { source: '访问', target: '离开', value: 40 },
+      ],
+    },
+  ];
+
+  return <BasicSankey height={320} dataSource={dataSource} />;
+}
 ```
 
-### 桑基图
+## 示例源码
 
-[Example: 桑基图](../../../../site/legacy/src/component/examples/basicSankey/Basic.jsx)
+- [桑基图](../../../../site/legacy/src/component/examples/basicSankey/Basic.jsx)
 
 ## 组件属性
 
