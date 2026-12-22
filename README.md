@@ -18,10 +18,10 @@ TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化
 
 ## 选择安装包
 
-- 原生 JavaScript 或 TypeScript 项目使用 [tvision-charts](./packages/tvision-charts/README.md)，通过 `new Chart` 创建实例。
-- React 项目使用 [tvision-charts-react](./packages/tvision-charts-react/README.md)，通过 `chartType` 和 `options` 配置组件。
-- Vue 3 项目使用 [tvision-charts-vue-next](./packages/tvision-charts-vue-next/README.md)，通过 `app.use` 注册组件。
-- 维护使用 `BasicLine` 等独立 React 组件的旧项目时，参阅 [tvision-charts-component](./packages/tvision-charts-component/README.md)。
+- [tvision-charts](./packages/tvision-charts/README.md)：适用于原生 JavaScript 或 TypeScript 项目，通过 `new Chart` 创建图表实例。
+- [tvision-charts-react](./packages/tvision-charts-react/README.md)：适用于 React 项目，通过 `chartType` 和 `options` 配置图表。
+- [tvision-charts-vue-next](./packages/tvision-charts-vue-next/README.md)：适用于 Vue 3 项目，通过 `app.use` 注册组件。
+- [tvision-charts-component](./packages/tvision-charts-component/README.md)（待废弃）：用于维护已使用 `BasicLine` 等独立 React 组件的旧项目。
 
 ### 安装核心包
 
