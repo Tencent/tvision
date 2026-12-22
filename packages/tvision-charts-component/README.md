@@ -29,38 +29,22 @@ export default function Visits() {
 
 <!--<ComponentTOC>-->
 
-- 折线图
-  - [x] [BasicLine](./src/basicLine) - 折线图
-- 柱状图
-  - [x] [BasicBar](./src/basicBar) - 柱状图
-- 条状图
-  - [x] [BasicHBar](./src/basicHBar) - 水平条状图，另见[磁盘分区示例](./src/diskPart/README.md)
-- 漏斗图
-  - [x] [BasicFunnel](./src/basicFunnel) - 漏斗图
-- 饼图
-  - [x] [BasicPie](./src/basicPie) - 饼图
-- 仪表盘
-  - [x] [BasicGauge](./src/basicGauge) - 仪表盘
-- 统计数字
-  - [x] [BasicStat](./src/basicStat) - 统计数字
-- 热力图
-  - [x] [BasicHeatMap](./src/basicHeatMap) - 热力图
-- 水球图
-  - [x] [LiquidFillChart](./src/liquidFillChart) - 水球图
-- 雷达图
-  - [x] [RadarChart](./src/radarChart) - 雷达图
-- 拓扑图
-  - [x] [BasicTopo](./src/basicTopo) - 拓扑图
-- 地图
-  - [x] [BasicMap](./src/basicMap) - 地图
-- 桑基图
-  - [x] [BasicSankey](./src/basicSankey) - 桑基图
-- 火焰图
-  - [x] [BasicFlame](./src/basicFlame) - 火焰图
-- 词云
-  - [x] [Wordcloud](./src/wordcloud) - 词云
-- 矩形树图
-  - [x] [BasicTreeMap](./src/basicTreeMap/basicTreeMap.tsx) - 通过 `dataSource` 传入树图数据，使用 `height` 设置高度
+- [BasicLine](./src/basicLine/index.tsx) 折线图 · [使用示例](./src/basicLine/README.md)
+- [BasicBar](./src/basicBar/index.tsx) 柱状图 · [使用示例](./src/basicBar/README.md)
+- [BasicHBar](./src/basicHBar/index.tsx) 水平条状图 · [使用示例](./src/basicHBar/README.md) · [磁盘分区示例](./src/diskPart/README.md)
+- [BasicFunnel](./src/basicFunnel/index.tsx) 漏斗图 · [使用示例](./src/basicFunnel/README.md)
+- [BasicPie](./src/basicPie/index.tsx) 饼图 · [使用示例](./src/basicPie/README.md)
+- [BasicGauge](./src/basicGauge/index.tsx) 仪表盘 · [使用示例](./src/basicGauge/README.md)
+- [BasicStat](./src/basicStat/index.tsx) 统计数字 · [使用示例](./src/basicStat/README.md)
+- [BasicHeatMap](./src/basicHeatMap/index.tsx) 热力图 · [使用示例](./src/basicHeatMap/README.md)
+- [LiquidFillChart](./src/liquidFillChart/index.tsx) 水球图 · [使用示例](./src/liquidFillChart/README.md)
+- [RadarChart](./src/radarChart/index.tsx) 雷达图 · [使用示例](./src/radarChart/README.md)
+- [BasicTopo](./src/basicTopo/index.tsx) 拓扑图 · [使用示例](./src/basicTopo/README.md)
+- [BasicMap](./src/basicMap/index.tsx) 地图 · [使用示例](./src/basicMap/README.md)
+- [BasicSankey](./src/basicSankey/index.tsx) 桑基图 · [使用示例](./src/basicSankey/README.md)
+- [BasicFlame](./src/basicFlame/index.tsx) 火焰图 · [使用示例](./src/basicFlame/README.md)
+- [Wordcloud](./src/wordcloud/index.tsx) 词云 · [使用示例](./src/wordcloud/README.md)
+- [BasicTreeMap](./src/basicTreeMap/basicTreeMap.tsx) 矩形树图 · [使用示例](../../site/legacy/src/component/gallery/treemap-demo.tsx)
 
 <!--</ComponentTOC>-->
 
