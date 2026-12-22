@@ -34,6 +34,5 @@ toc: true
 {{ ring-shape-rose-with-gap }}
 
 ### 相关链接
-- [API 文档](/tchart/docs/option/series-rose)
+- [API 文档](/tchart/docs/option/series-pie)
 - [设计资源](/source)
-

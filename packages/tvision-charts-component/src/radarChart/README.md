@@ -1,18 +1,37 @@
 # RadarChart 雷达图
 
-“雷达图”分析法是从企业的生产性、安全性、收益性、成长性和流动性等五个方面，对企业财务状态和经营现状进行直观、形象的综合分析与评价的图形。因其形状如雷达（图）的放射波，而且具有指引经营“航向”的作用，故而得名。
+用雷达图比较多组数据在不同维度上的表现。通过 `radar.indicator` 定义维度，按相同顺序填写每组指标值。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { RadarChart } from 'tvision-charts-component';
 
-### 基础雷达图
-[Example: 基础雷达图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/radarChart/CommonRadarChart.jsx)
+export default function RadarChartExample() {
+  const dataSource = [
+    { type: 'radar', data: [{ name: '产品 A', value: [85, 72, 90, 68] }] },
+  ];
 
-### 带背景雷达图
-
-[Example: 带背景雷达图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/radarChart/FilledRadarChart.jsx)
+  return (
+    <RadarChart
+      height={320}
+      legend={{ show: false }}
+      radar={{
+        radius: '60%',
+        indicator: [
+          { name: '性能', max: 100 },
+          { name: '易用性', max: 100 },
+          { name: '稳定性', max: 100 },
+          { name: '扩展性', max: 100 },
+        ],
+      }}
+      dataSource={dataSource}
+    />
+  );
+}
+```
 
 ## 组件属性
 
-[Interface: RadarProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)
