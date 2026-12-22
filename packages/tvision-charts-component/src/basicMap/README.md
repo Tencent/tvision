@@ -12,13 +12,13 @@ import { BasicMap } from 'tvision-charts-component';
 
 [Example: 香港地图](../../../../site/legacy/src/component/examples/basicMap/Basic.jsx)
 
-### 中国地图-南海诸岛
+### 中国地图（含南海诸岛）
 
-[Example: 中国地图-南海诸岛](../../../../site/legacy/src/component/examples/basicMap/ChinaMapEx.jsx)
+[Example: 中国地图（含南海诸岛）](../../../../site/legacy/src/component/examples/basicMap/ChinaMapEx.jsx)
 
-### 中国地图-带Node和link
+### 带节点和连线的中国地图
 
-[Example: 中国地图-带Node和link](../../../../site/legacy/src/component/examples/basicMap/ChinaMapNodeLink.jsx)
+[Example: 带节点和连线的中国地图](../../../../site/legacy/src/component/examples/basicMap/ChinaMapNodeLink.jsx)
 
 ### 中国地图
 

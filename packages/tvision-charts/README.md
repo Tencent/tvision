@@ -1,14 +1,14 @@
 # tvision-charts
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE) [![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts)
+[![tvision-charts](https://nodei.co/npm/tvision-charts.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
-基于 Canvas 自研的高性能大数据可视化图表核心库，别名 **TCharts**。
+`tvision-charts` 是 TVision Charts 的核心包，基于 Canvas 绘制图表。
 
 ## 特性
 
 ### 功能丰富
 
-提供折线图、饼图、柱状图/瀑布流图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、调用链拓扑图等十余种图表，可组合出丰富的可视化效果，更多特性持续迭代中。
+提供折线图、饼图、柱状图、瀑布图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、调用链拓扑图等十余种图表，可组合出丰富的可视化效果，更多特性持续迭代中。
 
 ### 设计规范
 

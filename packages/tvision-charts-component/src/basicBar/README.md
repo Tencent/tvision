@@ -38,17 +38,17 @@ import { BasicBar } from 'tvision-charts-component';
 
 [Example: X 轴文本换行](../../../../site/legacy/src/component/examples/basicBar/XaxisLabelWrap.jsx)
 
-### 瀑布流图-x 轴在下方
+### X 轴在下方的瀑布图
 
-[Example: 瀑布流图-x 轴在下方](../../../../site/legacy/src/component/examples/basicBar/XaxisBelowWaterfall.jsx)
+[Example: X 轴在下方的瀑布图](../../../../site/legacy/src/component/examples/basicBar/XaxisBelowWaterfall.jsx)
 
-### 瀑布流图-x 轴在上方
+### X 轴在上方的瀑布图
 
-[Example: 瀑布流图-x 轴在上方](../../../../site/legacy/src/component/examples/basicBar/XaxisTopWaterfall.jsx)
+[Example: X 轴在上方的瀑布图](../../../../site/legacy/src/component/examples/basicBar/XaxisTopWaterfall.jsx)
 
-### 瀑布流图-x 轴在上方并显示 label
+### X 轴在上方且显示标签的瀑布图
 
-[Example: 瀑布流图-x 轴在上方并显示 label](../../../../site/legacy/src/component/examples/basicBar/XaxisTopWaterfallWithLabel.jsx)
+[Example: X 轴在上方且显示标签的瀑布图](../../../../site/legacy/src/component/examples/basicBar/XaxisTopWaterfallWithLabel.jsx)
 
 ### 固定宽度的柱状图
 
@@ -58,9 +58,9 @@ import { BasicBar } from 'tvision-charts-component';
 
 [Example: 自定义单个柱子的颜色](../../../../site/legacy/src/component/examples/basicBar/CustomColorSingleBar.jsx)
 
-### 竖直的瀑布流图
+### 垂直瀑布图
 
-[Example: 竖直的瀑布流图](../../../../site/legacy/src/component/examples/basicBar/VerticalWaterfallBar.jsx)
+[Example: 垂直瀑布图](../../../../site/legacy/src/component/examples/basicBar/VerticalWaterfallBar.jsx)
 
 ### 鸟瞰图模式
 
@@ -70,13 +70,13 @@ import { BasicBar } from 'tvision-charts-component';
 
 [Example: 带有斑马纹](../../../../site/legacy/src/component/examples/basicBar/WaterfallZebraBar.jsx)
 
-### 隐藏 x 坐标轴
+### 隐藏 X 轴
 
-[Example: 隐藏 x 坐标轴](../../../../site/legacy/src/component/examples/basicBar/XaxisHideBar.jsx)
+[Example: 隐藏 X 轴](../../../../site/legacy/src/component/examples/basicBar/XaxisHideBar.jsx)
 
-### 支持 Y 轴反序和缩放
+### 支持 Y 轴逆序和缩放
 
-[Example: 支持 Y 轴反序和缩放](../../../../site/legacy/src/component/examples/basicBar/YaxisReverseZoomBar.jsx)
+[Example: 支持 Y 轴逆序和缩放](../../../../site/legacy/src/component/examples/basicBar/YaxisReverseZoomBar.jsx)
 
 ## 组件属性
 

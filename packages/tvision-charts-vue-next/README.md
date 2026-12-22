@@ -1,6 +1,6 @@
 # TVision Charts · Vue 3
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE) [![tvision-charts-vue-next](https://nodei.co/npm/tvision-charts-vue-next.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next)
+[![tvision-charts-vue-next](https://nodei.co/npm/tvision-charts-vue-next.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-vue-next) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
 通过 `app.use(TvisionCharts)` 在 Vue 3 项目中注册 `<tvision-charts>`。
 
@@ -38,7 +38,7 @@ import { ref } from 'vue';
 
 const options = ref({
   title: {
-    text: '即时通讯社会族群分布',
+    text: '即时通信用户职业分布',
     show: true,
   },
   xAxis: {

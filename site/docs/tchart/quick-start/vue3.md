@@ -1,5 +1,5 @@
 ---
-title: 快速开始 - Vue@3 封装库
+title: 快速开始 - Vue 3 封装库
 contentOnly: true
 ---
 
@@ -32,7 +32,7 @@ import { ref } from 'vue';
 
 const options = ref({
   title: {
-    text: '即时通讯社会族群分布',
+    text: '即时通信用户职业分布',
     show: true,
   },
   xAxis: {
