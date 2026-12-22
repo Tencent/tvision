@@ -1,6 +1,13 @@
-# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts · React
+<h1 align="center">
+  <a href="https://tvision.tencent.com/"><img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="absmiddle"></a>
+  TVision Charts · React
+</h1>
 
-[![tvision-charts-react 版本](https://img.shields.io/npm/v/tvision-charts-react.svg?label=npm%40latest&color=blue)](https://www.npmjs.com/package/tvision-charts-react) [![tvision-charts-react 月下载量](https://img.shields.io/npm/dm/tvision-charts-react.svg?color=brightgreen)](https://www.npmjs.com/package/tvision-charts-react) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
+<p align="center">
+  <a href="https://www.npmjs.com/package/tvision-charts-react"><img src="https://img.shields.io/npm/v/tvision-charts-react.svg?label=npm%40latest&amp;color=blue" alt="tvision-charts-react 版本"></a>
+  <a href="https://www.npmjs.com/package/tvision-charts-react"><img src="https://img.shields.io/npm/dm/tvision-charts-react.svg?color=brightgreen" alt="tvision-charts-react 月下载量"></a>
+  <a href="https://github.com/Tencent/tvision/blob/develop/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat&amp;color=brightgreen" alt="License"></a>
+</p>
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
