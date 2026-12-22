@@ -1,18 +1,20 @@
-# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts · React 兼容组件
+# [<img src="https://tvision.tencent.com/favicon.ico" alt="TVision" width="42" align="top">](https://tvision.tencent.com/)  TVision Charts · React 兼容组件（待废弃）
 
 [![tvision-charts-component](https://nodei.co/npm/tvision-charts-component.svg?style=flat&data=n,v,d&color=blue)](https://www.npmjs.com/package/tvision-charts-component) [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat&color=brightgreen)](https://github.com/Tencent/tvision/blob/develop/LICENSE)
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
-支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、关系拓扑图、桑基图、词云等十余种图表。
+支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、拓扑图、桑基图、词云等十余种图表。
 
-`tvision-charts-component` 为旧版 React 项目提供独立图表组件，支持的图表见[组件目录](#组件目录)。该包计划废弃，新项目请使用 [tvision-charts-react](https://www.npmjs.com/package/tvision-charts-react)。
+`tvision-charts-component` 为旧版 React 项目提供 `BasicLine` 等独立图表组件。支持的图表见[组件目录](#组件目录)。新项目请使用 [tvision-charts-react](https://www.npmjs.com/package/tvision-charts-react)。
 
-## 使用
+## 安装
 
 ```bash
 npm install tvision-charts-component
 ```
+
+## 快速开始
 
 ```jsx
 import React from 'react';
@@ -21,9 +23,10 @@ import { BasicLine } from 'tvision-charts-component';
 export default function Visits() {
   return (
     <BasicLine
+      width="100%"
       height={320}
-      xAxis={{ data: ['周一', '周二', '周三'] }}
-      dataSource={[{ name: '访问量', type: 'line', data: [120, 200, 150] }]}
+      xAxis={{ data: ['周一', '周二', '周三', '周四', '周五'] }}
+      dataSource={[{ name: '访问量', type: 'line', data: [120, 200, 150, 80, 70] }]}
     />
   );
 }
@@ -52,4 +55,6 @@ export default function Visits() {
 
 <!--</ComponentTOC>-->
 
-[项目主页](https://github.com/Tencent/tvision) · [贡献指南](../../CONTRIBUTING.md) · [License](../../LICENSE)
+## 相关链接
+
+[官方网站](https://tvision.tencent.com/) · [GitHub](https://github.com/Tencent/tvision) · [贡献指南](https://github.com/Tencent/tvision/blob/develop/CONTRIBUTING.md) · [问题反馈](https://github.com/Tencent/tvision/issues) · [License](https://github.com/Tencent/tvision/blob/develop/LICENSE)

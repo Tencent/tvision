@@ -4,7 +4,7 @@
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
-支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、关系拓扑图、桑基图、词云等十余种图表，并提供 React 和 Vue 3 封装。
+支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、拓扑图、桑基图、词云等十余种图表，并提供 React 和 Vue 3 封装。
 
 ## 产品架构图
 
@@ -12,9 +12,10 @@ TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化
 
 ## 特性
 
-| 功能丰富 | 设计规范 | 移植性强 | 简单易用 |
-| --- | --- | --- | --- |
-| 覆盖折线图、饼图、柱状图、瀑布图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、调用链拓扑图等十余种图表，可组合出丰富的可视化效果，更多特性持续迭代中。 | 沉淀了一套完整的可视化设计方案，保证图表视觉统一、交互高效。 | 使用原生 JavaScript 开发，不依赖任何前端框架，通过简单封装即可移植到 React、Vue 等项目。 | 通过属性配置即可完成数据可视化，配置项兼容 ECharts 等主流图表组件的使用习惯。 |
+- **图表组合**：可在同一坐标系中组合折线图和柱状图。
+- **设计规范**：提供风格统一的图表样式和设计资源。
+- **框架支持**：核心包可独立使用，也提供 React 和 Vue 3 组件。
+- **配置方式**：通过 `options` 设置坐标轴、数据系列和提示框等。
 
 ## 选择安装包
 
@@ -23,7 +24,9 @@ TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化
 - [tvision-charts-vue-next](./packages/tvision-charts-vue-next/README.md)：适用于 Vue 3 项目，通过 `app.use` 注册组件。
 - [tvision-charts-component](./packages/tvision-charts-component/README.md)（待废弃）：用于维护已使用 `BasicLine` 等独立 React 组件的旧项目。
 
-### 安装核心包
+## 安装
+
+以下以核心包为例。使用框架时，请参阅 [React 快速开始](./packages/tvision-charts-react/README.md#快速开始)或 [Vue 3 快速开始](./packages/tvision-charts-vue-next/README.md#快速开始)。
 
 ```bash
 npm install tvision-charts
@@ -31,42 +34,43 @@ npm install tvision-charts
 
 ## 快速开始
 
-先在页面中添加一个有宽高的图表容器，例如 `<div id="chart" style="width: 100%; height: 320px"></div>`。
+### ES 模块
+
+先为图表创建一个有宽高的容器。
+
+```html
+<div id="chart" style="width: 100%; height: 320px"></div>
+```
 
 ```js
 import Chart from 'tvision-charts';
 
-const chart = new Chart('line', document.getElementById('chart'));
+const options = {
+  xAxis: { type: 'category', data: ['周一', '周二', '周三', '周四', '周五'] },
+  yAxis: { type: 'value' },
+  series: [{ name: '访问量', type: 'line', data: [120, 200, 150, 80, 70] }],
+};
 
-chart.setOption({
-  xAxis: {
-    type: 'category',
-    data: ['周一', '周二', '周三', '周四', '周五'],
-  },
-  yAxis: {
-    type: 'value',
-  },
-  series: [
-    {
-      type: 'line',
-      name: '访问量',
-      data: [120, 200, 150, 80, 70],
-    },
-  ],
-});
+const chart = new Chart('line', document.getElementById('chart'));
+chart.setOption(options);
 ```
 
-也可以将核心包的 `dist/umd/index.js` 复制到页面对应目录后通过脚本加载，全局变量为 `TCharts`：
+### 通过脚本加载
+
+将核心包的 `dist/umd/index.js` 复制到页面对应目录，通过全局变量 `TCharts` 创建实例。
 
 ```html
+<div id="chart" style="width: 100%; height: 320px"></div>
 <script src="./dist/umd/index.js"></script>
 <script>
-  const chart = new TCharts('line', document.getElementById('chart'));
-  chart.setOption({
-    xAxis: { type: 'category', data: ['周一', '周二', '周三'] },
+  const options = {
+    xAxis: { type: 'category', data: ['周一', '周二', '周三', '周四', '周五'] },
     yAxis: { type: 'value' },
-    series: [{ type: 'line', data: [120, 200, 150] }],
-  });
+    series: [{ name: '访问量', type: 'line', data: [120, 200, 150, 80, 70] }],
+  };
+
+  const chart = new TCharts('line', document.getElementById('chart'));
+  chart.setOption(options);
 </script>
 ```
 
@@ -76,8 +80,8 @@ chart.setOption({
 | --- | --- |
 | `packages/tvision-charts` | `tvision-charts` 图表核心 |
 | `packages/tvision-charts-react` | React 封装 |
-| `packages/tvision-charts-vue-next` | Vue 封装 |
-| `packages/tvision-charts-component` | 旧版 React 兼容组件 |
+| `packages/tvision-charts-vue-next` | Vue 3 封装 |
+| `packages/tvision-charts-component` | React 兼容组件（待废弃） |
 | `site` | 站点、文档与图表示例 |
 | `__tests__`、`tests/integration` | 源码旁的单元测试和包内集成测试 |
 
@@ -91,11 +95,11 @@ pnpm install
 pnpm dev:site
 ```
 
-开发站点直接使用图表包源码，无需预先构建。站点默认运行在 `http://localhost:10000`。需要生成包产物时，再单独运行 `pnpm build`。完整开发说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+开发站点直接使用图表包源码，无需预先构建。站点默认运行在 `http://localhost:10000`。需要生成包产物时，再单独运行 `pnpm build`。核心包产物位于 `packages/tvision-charts/dist`。
 
 ## 文档与示例
 
-[示例源码](./site/src/demos) 提供原生、React 和 Vue 3 三种入口。[图表指南](./site/src/pages/tchart/examples) 引用这些示例，配置项说明见 [API 文档](./site/src/pages/tchart/docs/option)。
+[示例源码](./site/src/demos) 提供原生 JavaScript、React 和 Vue 3 三种入口，共用 `options.ts`。原生示例入口为 `site/src/demos/<分类>/<示例名>/native.js`。[图表指南](./site/src/pages/tchart/examples) 引用这些示例，配置项说明见 [API 文档](./site/src/pages/tchart/docs/option)。
 
 ## 贡献
 

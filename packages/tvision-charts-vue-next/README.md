@@ -4,15 +4,9 @@
 
 TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化场景。
 
-支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、关系拓扑图、桑基图、词云等十余种图表。
+支持折线图、柱状图、瀑布图、饼图、热力图、散点图、仪表盘、统计数字、漏斗图、地图、拓扑图、桑基图、词云等十余种图表。
 
-通过 `app.use(TvisionCharts)` 在 Vue 3 项目中注册 `<tvision-charts>`。
-
-通过 `chartType` 指定图表类型，通过 `options` 传入图表配置，可用 `theme` 指定主题。请为图表容器设置宽高。
-
-- `onChartReady(chart)` 在实例创建后、首次设置配置前调用。
-- `onChartUpdated(chart)` 在后续配置更新时调用。
-- `onChartDestroyed()` 在实例销毁后调用。
+`tvision-charts-vue-next` 为 Vue 3 项目提供 `<tvision-charts>` 组件。
 
 ## 安装
 
@@ -20,86 +14,49 @@ TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化
 npm install tvision-charts-vue-next
 ```
 
-## 注册组件
+## 快速开始
 
-在入口 HTML 中添加 `<div id="app"></div>`。
+### 注册组件
+
+在入口 HTML 中添加 `<div id="app"></div>`，然后在 `main.js` 中注册组件。
 
 ```js
 import { createApp } from 'vue';
 import TvisionCharts from 'tvision-charts-vue-next';
-import App from './app.vue';
+import App from './App.vue';
 
-const app = createApp(App);
-app.use(TvisionCharts);
-app.mount('#app');
+createApp(App).use(TvisionCharts).mount('#app');
 ```
 
-## 使用组件
+### 使用组件
+
+在 `App.vue` 中配置图表并设置容器宽高。
 
 ```vue
-<script setup lang="ts">
-import { ref } from 'vue';
-
-const options = ref({
-  title: {
-    text: '即时通信用户职业分布',
-    show: true,
-  },
-  xAxis: {
-    boundaryGap: true,
-    data: ['学生', '体制内', '白领', '蓝领', '农民', '个体户', '无业者', '其他'],
-    title: {
-      text: '职业',
-      show: true,
-    }
-  },
-  yAxis: {
-    type: 'value',
-    title: {
-      text: '分布',
-      show: true,
-    }
-  },
-  series: [
-    {
-      name: '产品A',
-      type: 'bar',
-      data: [320, 332, 301, 334, 390, 320, 332, 301],
-      stack: 'a',
-    },
-    {
-      name: '产品B',
-      type: 'bar',
-      data: [220, 182, 191, 234, 290, 220, 182, 191],
-      stack: 'a',
-    },
-    {
-      name: '产品C',
-      type: 'bar',
-      data: [150, 232, 201, 154, 190, 150, 232, 201],
-      stack: 'a',
-    },
-  ],
-})
-const theme = ref();
-const chartType = ref('bar');
-const updated = (...args: any[]) => {
-  console.log('updated', ...args);
-}
+<script setup>
+const options = {
+  xAxis: { type: 'category', data: ['周一', '周二', '周三', '周四', '周五'] },
+  yAxis: { type: 'value' },
+  series: [{ name: '访问量', type: 'line', data: [120, 200, 150, 80, 70] }],
+};
 </script>
 
 <template>
-  <div>
-    <p>TVision Vue 3 示例</p>
-    <tvision-charts class="chart" :chartType="chartType" :options="options" :theme="theme" :onChartUpdated="updated" />
-  </div>
+  <tvision-charts chart-type="line" :options="options" style="width: 100%; height: 320px" />
 </template>
-
-<style scoped>
-.chart {
-  width: 800px;
-  height: 500px;
-}
-</style>
-
 ```
+
+## 组件属性
+
+| 属性 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `chartType` | `string` | 是 | 图表类型，如 `line` 或 `bar` |
+| `options` | `object` | 是 | 图表配置，包含坐标轴和数据系列等 |
+| `theme` | `string` | 否 | 主题名称 |
+| `onChartReady` | `(chart: Chart) => void` | 否 | 实例创建后、首次设置配置前调用 |
+| `onChartUpdated` | `(chart: Chart) => void` | 否 | 后续配置更新完成后调用 |
+| `onChartDestroyed` | `() => void` | 否 | 实例销毁后调用 |
+
+## 相关链接
+
+[官方网站](https://tvision.tencent.com/) · [GitHub](https://github.com/Tencent/tvision) · [贡献指南](https://github.com/Tencent/tvision/blob/develop/CONTRIBUTING.md) · [问题反馈](https://github.com/Tencent/tvision/issues) · [License](https://github.com/Tencent/tvision/blob/develop/LICENSE)
