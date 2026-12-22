@@ -211,6 +211,13 @@ const getTCloud3DarkOptions = (): ThemeOption => ({
   // 故与 light 一致挂到最高优先级的 chartSeries 通道。
   chartSeries: {
     gauge: getTCloudGauge(),
+    // 折线默认线宽为 1。必须走 chartSeries：ChartLine.defaultSerie 自带 lineStyle.width: 3，
+    // 其优先级高于主题公共 series，放在 series 里会被覆盖回 3。
+    line: {
+      lineStyle: {
+        width: 1,
+      },
+    },
   },
   markLine: getDarkMarkLine(),
   // 历史背景：v2 提交 b142bb06 在根级写了 `backgroundColor: '#181B24'`。
