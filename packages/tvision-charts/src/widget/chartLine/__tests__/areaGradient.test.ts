@@ -82,3 +82,63 @@ describe('面积渐变参数计算兼容空数据点', () => {
     expect(() => line.drawArea(createCtx(), 1)).not.toThrow();
   });
 });
+
+// 记录 createLinearGradient 的参数与色标，断言默认渐变的范围和颜色
+function createRecordingCtx() {
+  const calls: Array<{ args: number[]; stops: Array<[number, string]> }> = [];
+  const gradient = { stops: [] as Array<[number, string]>, addColorStop: (offset: number, color: string) => gradient.stops.push([offset, color]) };
+  const ctx = new Proxy({
+    createLinearGradient: (...args: number[]) => {
+      calls.push({ args, stops: gradient.stops });
+      return gradient;
+    },
+  }, {
+    get: (target, key) => (key in target ? target[key] : () => undefined),
+    set: (target, key, value) => {
+      target[key] = value;
+      return true;
+    },
+  }) as CanvasRenderingContext2D;
+  return { ctx, calls };
+}
+
+describe('面积渐变默认样式对齐 v2', () => {
+  test('gradient: true 时沿面积包围盒自上而下，由系列色 15% 过渡到全透明', () => {
+    const line = buildLine([10, 4, 8], { gradient: true });
+    (line as any).color = '#246DE6';
+    const { ctx, calls } = createRecordingCtx();
+
+    line.drawArea(ctx, 1);
+
+    expect(calls).toHaveLength(1);
+    // 包围盒：x 取左边界；identity 矩阵下 y 轴未翻转，包围盒纵跨基线 y=0 到最高值点 y=10
+    expect(calls[0].args).toEqual([0, 0, 0, 10]);
+    expect(calls[0].stops).toEqual([
+      [0, 'rgba(36,109,230, 0.15)'],
+      [1, 'rgba(36,109,230, 0)'],
+    ]);
+  });
+
+  test('系列色为 rgb/rgba 时同样生成带透明度的色标', () => {
+    const line = buildLine([10, 4, 8], { gradient: true });
+    (line as any).color = 'rgb(36, 109, 230)';
+    const { ctx, calls } = createRecordingCtx();
+
+    line.drawArea(ctx, 1);
+
+    expect(calls[0].stops).toEqual([
+      [0, 'rgba(36,109,230,0.15)'],
+      [1, 'rgba(36,109,230,0)'],
+    ]);
+  });
+
+  test('未开启 gradient 的普通折线不创建渐变，保持纯色填充', () => {
+    const line = buildLine([10, 4, 8], { gradient: false });
+    (line as any).color = '#246DE6';
+    const { ctx, calls } = createRecordingCtx();
+
+    line.drawArea(ctx, 1);
+
+    expect(calls).toHaveLength(0);
+  });
+});
