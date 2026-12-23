@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div id="test" style="height:120px;width: 90%;position:absolute;padding:10px;"></div>
+
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        // 监控 SDK 下发的配置：单条横向柱（磁盘分区使用情况），x 轴为数值，y 轴为分区名
+        const option = {
+            "toolbox": {
+                "feature": {}
+            },
+            "xAxis": [
+                {
+                    "show": true,
+                    "type": "value",
+                    "inverse": false,
+                    "axisLine": {
+                        "show": true,
+                        "lineStyle": {
+                            "color": "#E9ECF1",
+                            "width": 1,
+                            "type": "solid"
+                        }
+                    },
+                    "axisTick": {
+                        "show": false,
+                        "inside": false,
+                        "length": 5,
+                        "lineStyle": {
+                            "color": "#f2f2f2",
+                            "width": 1,
+                            "type": "solid"
+                        }
+                    },
+                    "axisLabel": {
+                        "show": true,
+                        "inside": false,
+                        "color": "rgba(0, 0, 0, 0.3)",
+                        "fontStyle": "normal",
+                        "fontWeight": "normal",
+                        "fontFamily": "PingFang SC",
+                        "fontSize": "12",
+                        "margin": 8
+                    },
+                    "splitLine": {
+                        "show": true,
+                        "lineStyle": {
+                            "color": [
+                                "#EEF1F8"
+                            ],
+                            "width": 1,
+                            "type": "solid"
+                        }
+                    },
+                    "noDataColor": "#DCDCDC",
+                    "defaultData": [
+                        "0",
+                        "20",
+                        "40",
+                        "60",
+                        "80",
+                        "100"
+                    ],
+                    "unit": [
+                        "GB"
+                    ]
+                }
+            ],
+            "yAxis": [
+                {
+                    "show": true,
+                    "type": "category",
+                    "inverse": false,
+                    "axisLine": {
+                        "show": true,
+                        "lineStyle": {
+                            "color": "#E9ECF1",
+                            "width": 1,
+                            "type": "solid"
+                        }
+                    },
+                    "axisTick": {
+                        "show": false,
+                        "inside": false,
+                        "length": 5,
+                        "lineStyle": {
+                            "color": "#f2f2f2",
+                            "width": 1,
+                            "type": "solid"
+                        }
+                    },
+                    "axisLabel": {
+                        "show": true,
+                        "inside": false,
+                        "color": "rgba(0, 0, 0, 0.3)",
+                        "fontStyle": "normal",
+                        "fontWeight": "normal",
+                        "fontFamily": "PingFang SC",
+                        "fontSize": "12",
+                        "margin": 0
+                    },
+                    "splitLine": {
+                        "show": true,
+                        "lineStyle": {
+                            "color": [
+                                "#EEF1F8"
+                            ],
+                            "width": 1,
+                            "type": "solid"
+                        }
+                    },
+                    "noDataColor": "#DCDCDC",
+                    "discription": [],
+                    "data": [
+                        ""
+                    ]
+                }
+            ],
+            "tooltip": {
+                "show": true,
+                "styles": {
+                    "backgroundColor": "#fff",
+                    "borderWidth": "0px",
+                    "borderColor": "#333",
+                    "borderRadius": "4px",
+                    "color": "#000",
+                    "font": "14px/24px Roboto,San Francisco,Helvetica Neue,Helvetica,Arial,PingFangSC-Light,Hiragina Sans GB,WenQuanYi Micro Hei,microsoft yahei ui,microsoft yahei,sans-serif",
+                    "padding": "5px",
+                    "boxShadow": "0px 4px 4px -2px rgba(208,208,208,0.7)",
+                    "display": "block",
+                    "border": "solid 1px #ccc"
+                },
+                "axisPointer": {
+                    "show": true,
+                    "type": "line",
+                    "shadowStyle": {
+                        "opacity": 0.5,
+                        "color": "#e5e5e5",
+                        "shadowBlur": 0,
+                        "shadowOffsetX": 0,
+                        "shadowOffsetY": 0
+                    },
+                    "lineStyle": {
+                        "opacity": 1,
+                        "color": "#bbbbbb",
+                        "shadowBlur": 0,
+                        "shadowOffsetX": 0,
+                        "shadowOffsetY": 0,
+                        "width": 2
+                    }
+                },
+                "visualMap": {
+                    "textStyle": {
+                        "color": "#888888"
+                    }
+                }
+            },
+            "series": [
+                {
+                    "markLine": {
+                        "symbol": "circle",
+                        "lineStyle": {
+                            "normal": {
+                                "color": "#e54545",
+                                "width": 1,
+                                "type": "dashed",
+                                "opacity": 0.8
+                            }
+                        }
+                    },
+                    "background": "#F0F1F5",
+                    "axisLine": {
+                        "show": true,
+                        "lineStyle": {
+                            "color": [
+                                "#44BF9A",
+                                "#FABC1E",
+                                "#F06C6C",
+                                "#246DE6"
+                            ]
+                        },
+                        "width": "1%",
+                        "gapWidth": "1%"
+                    },
+                    "backgroundColor": "#C6DAFF",
+                    "itemStyle": {
+                        "borderWidth": 1,
+                        "borderColor": "rgba(255,255,255,1)",
+                        "areaColor": "#C6DAFF",
+                        "borderType": "solid"
+                    },
+                    "name": "分区使用情况",
+                    "names": [
+                        "vda1"
+                    ],
+                    "type": "hBar",
+                    "maxData": [
+                        49.1
+                    ],
+                    "data": [
+                        11.96
+                    ]
+                }
+            ],
+            "markLine": {
+                "symbol": "none",
+                "lineStyle": {
+                    "normal": {
+                        "color": "#BCC2C8",
+                        "width": 1,
+                        "type": "dashed",
+                        "opacity": 0.5
+                    }
+                },
+                "bubble": {
+                    "strokeStyle": "#F0F4F7",
+                    "fillStyle": "#F0F4F7",
+                    "fontColor": " #000"
+                }
+            },
+            "color": [
+                "#246DE6",
+                "#34D5ED",
+                "#44BF9A",
+                "#FABC1E",
+                "#F88437",
+                "#D7A1FF",
+                "#916DFF",
+                "#F7A8CC",
+                "#99A4B8",
+                "#ABD907"
+            ],
+            "node": {
+                "style": {
+                    "color": "#407EE4"
+                }
+            },
+            "visualMap": {
+                "show": false,
+                "textStyle": {
+                    "color": "#444444"
+                }
+            },
+            "dataSource": [
+                {
+                    "name": "分区使用情况",
+                    "names": [
+                        "vda1"
+                    ],
+                    "type": "hBar",
+                    "data": [
+                        11.96
+                    ],
+                    "maxData": [
+                        49.1
+                    ]
+                }
+            ],
+            "theme": "cloud3",
+            "grid": {
+                "left": 10,
+                "right": 10,
+                "bottom": 0,
+                "top": 10,
+                "containLabel": true
+            },
+            "height": "100%"
+        };
+        var chart = new TCharts("HBar", document.getElementById("test"));
+        chart.setOption(option, "cloud3");
+        window.option = option;
+        window.chart = chart;
+        window.chart.on("click", "bar", function (params) {
+            console.log(params);
+        });
+    };
+</script>
+
+</html>
