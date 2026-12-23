@@ -4,6 +4,12 @@ spline: explain
 toc: false
 docClass: timeline
 ---
+## 🌈 3.4.5 `2026-12-23`
+
+### 🐞 Bug Fixes
+
+- `Core`: 兼容系列 type 大小写不一致的配置（如 hBar） @minchangdev ([#98](https://github.com/Tencent/tvision/pull/98))
+
 ## 🌈 3.4.4 `2026-12-22`
 
 ### 🐞 Bug Fixes
