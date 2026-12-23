@@ -327,6 +327,8 @@ export class ChartCore {
         }
       });
       this.convertors = { ...convertors };
+      // 合并配置时 series.type 按注册名归一大小写，与 convertors 的键保持一致
+      this.optionManager.setRegisteredChartTypes(Object.keys(this.convertors));
       return () => {
         Object.keys(convertors).forEach((key) => {
           const item = convertors[key];

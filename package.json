@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.3",
+  "version": "3.4.5",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "commit": "git cz",
@@ -46,7 +46,6 @@
     "husky": "^9.1.7",
     "jsdom": "^26.1.0",
     "lint-staged": "^15.5.2",
-    "pkg-pr-new": "0.0.94",
     "rimraf": "^4.4.1",
     "rollup": "^3.19.1",
     "rollup-plugin-analyzer": "^4.0.0",

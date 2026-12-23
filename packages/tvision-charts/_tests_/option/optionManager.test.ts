@@ -32,6 +32,31 @@ describe('OptionManager', () => {
     expect(optionManager.getOption().series).toBeUndefined();
   });
 
+  test('series type 归一为标准写法（忽略大小写）', () => {
+    optionManager.setOption({ series: [{ name: '分区使用情况', type: 'hBar' }] });
+    expect(optionManager.getOption().series[0].type).toEqual('HBar');
+    optionManager.setOption({ series: [{ type: 'line' }] });
+    expect(optionManager.getOption().series[0].type).toEqual('line');
+  });
+
+  test('自定义 series type 归一为绘制器的注册名，未注册的类型原样保留', () => {
+    optionManager.setOption({ series: [{ type: 'myTopo' }] });
+    expect(optionManager.getOption().series[0].type).toEqual('myTopo');
+
+    optionManager.setRegisteredChartTypes(['line', 'myTopo']);
+    optionManager.setOption({ series: [{ type: 'MYTOPO' }, { type: 'topo' }, { type: 'LINE' }, { name: '无 type' }] });
+    const series = optionManager.getOption().series;
+    expect(series.map((serie) => serie.type)).toEqual(['myTopo', 'topo', 'line', undefined]);
+    // 没写 type 的 series 不会多出 type 键
+    expect('type' in series[3]).toBe(false);
+  });
+
+  test('与内置类型仅大小写不同的自定义类型，精确命中注册名时保持原样', () => {
+    optionManager.setRegisteredChartTypes(['Line']);
+    optionManager.setOption({ series: [{ type: 'Line' }, { type: 'line' }, { type: 'LINE' }] });
+    expect(optionManager.getOption().series.map((serie) => serie.type)).toEqual(['Line', 'line', 'line']);
+  });
+
   test('isCategory', () => {
     expect(OptionManager.isCategory({ type: 'category' })).toBeTruthy();
     expect(OptionManager.isCategory({ data: [] })).toBeTruthy();

@@ -213,7 +213,7 @@ ___
 
 ## series_line.markLine
 
-• `可选` **markLine**: [`markLine`](../markLine)
+• `可选` **markLine**: [`markLine`](/tchart/docs/option/markLine)
 
 标识线配置
 
@@ -339,4 +339,4 @@ ___
 • `可选` **yAxisIndex**: `number`
 
 坐标轴的索引。
-当配置了多个 yAxis 时，通过这个配置可以指定折线基于哪一个 y 轴进行绘制。0: 左y轴，1: 右y轴。
+配置多个 Y 轴时，用 `yAxisIndex` 指定折线对应的轴。默认双轴布局下，`0` 表示左侧 Y 轴，`1` 表示右侧 Y 轴。

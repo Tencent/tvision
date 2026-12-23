@@ -7,24 +7,24 @@ type: 柱状图
 author: kevinchangm,luyaohe
 ---
 
-基础柱状图，使用垂直的柱子显示类别之间的数值比较。其中一个轴表示需要对比的分类维度，另一个轴代表相应的数值
+用垂直柱比较不同类别的数值。将类别放在 `xAxis.data`，每组柱子的数值按相同顺序放在 `dataSource` 对应系列的 `data` 中。
 
----
+[查看使用示例](./README.md)
 
-## API
+## 常用属性
 
-按钮的属性说明如下：
+| 属性 | 类型 | 必填 | 用途 |
+| --- | --- | --- | --- |
+| `height` | `number \| string` | 是 | 容器高度 |
+| `dataSource` | `Data[]` | 是 | 图表系列数据 |
+| `title` | `object` | 否 | 标题文字与显示设置 |
+| `legend` | `LegendOptions` | 否 | 图例配置 |
+| `xAxis` | `AxisOptions` | 否 | 横轴配置 |
+| `yAxis` | `AxisOptions` | 否 | 纵轴配置 |
+| `unit` | `string \| string[]` | 否 | 数值单位 |
+| `color` | `string[]` | 否 | 系列调色板 |
+| `grid` | `GridOptions` | 否 | 绘图区的位置和边距 |
+| `dataZoom` | `any[]` | 否 | 数据缩放配置 |
+| `tooltip` | `ToolTipOptions` | 否 | 提示框配置 |
 
-属性 | 说明 | 类型 | 默认值
------|-----|-----|------
-title | 柱状图的标题 | string | - |
-legend | 图例的配置项。通过该配置项可以配置图例是否显示 | object | legend:{show:true}|
-xAxis | 类目数据xAxis.data 为一个数组，如果不指定而是从 series.data 中获取| array | - |
-color | 定制图表的颜色 | string[] | - | 
-dataSource  | 数据列表 | array | - |
-height |  图表的高度 | number | - |
-unit | 定制y轴和tooltip中的单位 | string[] | - |
-
-
-
-
+完整属性见 [BasicBarProps](./index.tsx)。

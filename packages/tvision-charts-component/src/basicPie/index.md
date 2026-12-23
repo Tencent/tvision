@@ -6,22 +6,22 @@ cols: 1
 type: 饼图
 author: kevinchangm,luyaohe
 ---
-相对饼图，环图采用了让我们更关注长度而不是面积的做法。这样我们就能相对简单的对比不同的环图。同时环图相对于饼图空间的利用率更高，比如我们可以使用它的空心区域显示文本信息，比如标题等。
 
----
+用扇区大小表示各分类的占比。为 `pie` 系列的每个数据项提供分类名 `name` 和数值 `value`。
 
-## API
+[查看使用示例](./README.md)
 
-按钮的属性说明如下：
+## 常用属性
 
-属性 | 说明 | 类型 | 默认值
------|-----|-----|------
-title | 饼图的标题 | string | - |
-legend | 图例的配置项。通过该配置项可以配置图例是否显示 | object | legend:{show:true}|
-color | 定制饼图的颜色 | string[] | - | 
-dataSource  | 数据列表 | array | - |
-height |  图表的高度 | number | - |
+| 属性 | 类型 | 必填 | 用途 |
+| --- | --- | --- | --- |
+| `height` | `number \| string` | 是 | 容器高度 |
+| `dataSource` | `Data[]` | 是 | 图表系列数据 |
+| `title` | `object` | 否 | 标题文字与显示设置 |
+| `legend` | `LegendOptions` | 否 | 图例配置 |
+| `unit` | `string \| string[]` | 否 | 数值单位 |
+| `color` | `string[]` | 否 | 系列调色板 |
+| `grid` | `GridOptions` | 否 | 绘图区的位置和边距 |
+| `tooltip` | `ToolTipOptions` | 否 | 提示框配置 |
 
-
-
-
+完整属性见 [PieProps](./index.tsx)。
