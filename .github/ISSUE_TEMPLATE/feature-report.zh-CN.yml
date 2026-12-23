@@ -1,0 +1,25 @@
+name: 反馈新功能
+description: 提出对 TVision 新功能或现有功能的改进建议。
+title: "[图表或模块名称] 简述需求"
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出 TVision 功能建议！提交前请查看[官方文档](https://tvision.tencent.com/)并搜索[已有 Issue](https://github.com/Tencent/tvision/issues?q=is%3Aissue)，确认是否已有解决方案或相关讨论。
+
+  - type: textarea
+    id: functionContent
+    attributes:
+      label: 这个功能解决了什么问题
+      description: 请描述具体的使用场景、希望达到的效果，以及现有配置或 API 的局限。
+    validations:
+      required: true
+
+  - type: textarea
+    id: functionalExpectations
+    attributes:
+      label: 你建议的方案是什么
+      description: 请说明希望如何使用这个功能，可以附上配置示例、交互说明或效果图。
+    validations:
+      required: true

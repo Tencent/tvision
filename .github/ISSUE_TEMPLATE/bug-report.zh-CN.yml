@@ -1,0 +1,72 @@
+name: 反馈 Bug
+description: 报告使用 TVision 时遇到的问题。
+title: "[图表或模块名称] 简述问题"
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎反馈 TVision 的问题！提交前请搜索[已有 Issue](https://github.com/Tencent/tvision/issues?q=is%3Aissue)，并确认最新版本中能否复现。
+        如果已关闭的问题在最新版本中仍可复现，请新建 Issue 并附上原 Issue 链接。
+
+  - type: input
+    id: version
+    attributes:
+      label: TVision 包名和版本
+      description: 请填写实际使用的包名和版本。如果涉及多个包，请分别列出。
+      placeholder: 例如 tvision-charts-react@3.4.5
+    validations:
+      required: true
+
+  - type: input
+    id: reproduce
+    attributes:
+      label: 复现链接
+      description: 请提供可公开访问的最小复现示例，如 CodePen、CodeSandbox 或 GitHub 仓库。
+
+  - type: textarea
+    id: reproduceSteps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序描述操作步骤。如果没有复现链接，可以在这里贴出最小图表配置和脱敏后的示例数据。
+
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望结果
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 可以附上截图、录屏或控制台报错信息。
+
+  - type: input
+    id: frameworkVersion
+    attributes:
+      label: 框架版本
+      placeholder: 例如 React 18.3.1 或 Vue 3.5.0
+
+  - type: input
+    id: browsersVersion
+    attributes:
+      label: 浏览器版本
+      placeholder: 例如 Chrome 130
+
+  - type: input
+    id: systemVersion
+    attributes:
+      label: 系统版本
+      placeholder: 例如 macOS 15 或 Windows 11
+
+  - type: input
+    id: nodeVersion
+    attributes:
+      label: Node.js 版本
+      placeholder: 例如 22.14.0
+
+  - type: textarea
+    id: remarks
+    attributes:
+      label: 补充说明
+      description: 可以补充业务场景、受影响的版本或已尝试的解决办法。
