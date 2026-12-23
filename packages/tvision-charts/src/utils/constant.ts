@@ -164,14 +164,17 @@ export enum ChartTypeEnum {
 
 /**
  * 把系列 type 归一为标准写法（忽略大小写），例如 'hBar' -> 'HBar'。
+ * 优先级：与已注册绘制器的类型名精确一致 > 内置类型（ChartTypeEnum）忽略大小写 > 已注册类型名忽略大小写。
+ * registeredTypes 为已注册绘制器的类型名，精确命中时原样返回，避免与内置类型仅大小写不同的自定义类型被改写。
  * 未登记的类型原样返回。
  */
-export function normalizeChartType(type: string): string {
-  if (typeof type !== 'string') {
+export function normalizeChartType(type: string, registeredTypes: ReadonlyArray<string> = []): string {
+  if (typeof type !== 'string' || registeredTypes.includes(type)) {
     return type;
   }
   const lowerType = type.toLowerCase();
-  const matched = Object.values(ChartTypeEnum).find((chartType) => chartType.toLowerCase() === lowerType);
+  const matched = Object.values(ChartTypeEnum).find((chartType) => chartType.toLowerCase() === lowerType)
+    || registeredTypes.find((chartType) => chartType.toLowerCase() === lowerType);
   return matched || type;
 }
 

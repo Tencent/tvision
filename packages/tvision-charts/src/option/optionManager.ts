@@ -51,6 +51,13 @@ export class OptionManager {
   public coordinateIndexMaps;
   public size;
   public theme;
+  /** 已注册绘制器的类型名（自定义系列类型按它归一大小写） */
+  private registeredChartTypes: ReadonlyArray<string> = [];
+
+  /** 登记已注册绘制器的类型名，合并配置时 series.type 按它归一为注册名 */
+  public setRegisteredChartTypes(types: ReadonlyArray<string>) {
+    this.registeredChartTypes = types || [];
+  }
 
   public getRawOption() {
     return this.rawOption;
@@ -702,9 +709,12 @@ export class OptionManager {
           if (!serieClone) {
             return;
           }
-          // 系列类型忽略大小写（如 SDK 下发的 'hBar'），归一后才能命中主题和预设中按类型登记的配置
-          const type = normalizeChartType(get(serieClone, 'type'));
-          serieClone.type = type;
+          // 系列类型忽略大小写（如 SDK 下发的 'hBar'），归一后才能命中主题和预设中按类型登记的配置；
+          // 自定义类型归一为绘制器的注册名，后续查找绘制器（pipelineFactory）只需精确匹配
+          const type = normalizeChartType(get(serieClone, 'type'), this.registeredChartTypes);
+          if (type !== undefined) {
+            serieClone.type = type;
+          }
           const presetCopy = clone(presetSeries, true);
           // NOTE: 合并当前类型默认serie配置
           // 优先级（从上到下依次降低）：
