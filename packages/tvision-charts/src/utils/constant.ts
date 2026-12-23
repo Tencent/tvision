@@ -168,7 +168,7 @@ export enum ChartTypeEnum {
  * registeredTypes 为已注册绘制器的类型名，精确命中时原样返回，避免与内置类型仅大小写不同的自定义类型被改写。
  * 未登记的类型原样返回。
  */
-export function normalizeChartType(type: string, registeredTypes: ReadonlyArray<string> = []): string {
+export function normalizeChartType(type: string | undefined, registeredTypes: ReadonlyArray<string> = []): string | undefined {
   if (typeof type !== 'string' || registeredTypes.includes(type)) {
     return type;
   }

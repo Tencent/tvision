@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { getPipelineInstance } from "@tvision-charts/src/view/pipelineFactory";
 import { OptionManager } from "@tvision-charts/src/option/optionManager";
+import { ChartCore } from "@tvision-charts/src/chart-core";
 import Pipeline from "@tvision-charts/src/interface/pipeline";
 import { ChartTypeEnum, normalizeChartType } from "@tvision-charts/src/utils/constant";
 
@@ -29,7 +30,7 @@ describe("系列类型忽略大小写", () => {
     expect(normalizeChartType("LINE")).toBe(ChartTypeEnum.line);
     expect(normalizeChartType("HBar")).toBe(ChartTypeEnum.HBar);
     expect(normalizeChartType("topo")).toBe("topo");
-    expect(normalizeChartType(undefined as any)).toBeUndefined();
+    expect(normalizeChartType(undefined)).toBeUndefined();
   });
 
   test("normalizeChartType 按已注册类型名归一，精确命中注册名时优先于内置类型", () => {
@@ -98,5 +99,34 @@ describe("系列类型忽略大小写", () => {
 
     expect(pipelines).toEqual([pipeline]);
     expect(pipeline.getSeriesType()).toBe("HBar");
+  });
+});
+
+describe("绘制器注册与系列类型归一", () => {
+  test("ChartCore 构建绘制器后，自定义 series type 按注册名归一", () => {
+    class MyTopoConvertor {
+      getHandleType = () => "myTopo";
+      createChart = () => new FakePipeline();
+      afterUpdateOption = () => {};
+      afterSizeChange = () => {};
+      beforeDestroy = () => {};
+      getId = () => "myTopo";
+    }
+    ChartCore.use(MyTopoConvertor);
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const chart = new ChartCore("myTopo", container);
+
+    try {
+      // 不手动调用 setRegisteredChartTypes，依赖 buildConvertors 登记的绘制器注册名
+      chart.optionManager.setOption({ series: [{ name: "拓扑", type: "MyTopo", data: [1] }] });
+      expect(chart.optionManager.getOption().series[0].type).toBe("myTopo");
+    } finally {
+      chart.destroy();
+      container.remove();
+      // 注册列表是模块级全局的，用例结束后移除，避免影响同文件的其他用例
+      const registeredList = chart.convertToClassList;
+      registeredList.splice(registeredList.indexOf(MyTopoConvertor), 1);
+    }
   });
 });
