@@ -54,6 +54,8 @@ export default class VerticalValueAxis extends AbstractAxis {
     const splitNum = this.getFromAxisParam('splitNumber', undefined);
     // 刻度是否朝内
     const inside = getByPath(this.axisParam, ['axisLabel', 'inside'], false);
+    const margin = getByPath(this.axisParam, ['axisLabel', 'margin'], 8);
+    const labelMargin = isNum(margin) ? parseFloat(margin) : 8;
     const interval = this.getFromAxisParam('interval');
     const minInterval = this.getFromAxisParam('minInterval');
     // 旋转角度，转成弧度
@@ -130,7 +132,7 @@ export default class VerticalValueAxis extends AbstractAxis {
       const p = pointMultiplyMatrix({ x: this.getStart().x, y: value }, matrix);
       const pos = { x: this.getStart().x, y: p.y };
       const size = textRender.getSize();
-      const xOffset = ((size.width + this.getStickLength()) / 2) * directions.x;
+      const xOffset = (size.width / 2 + labelMargin) * directions.x;
       textRender.setPosition(pos.x + xOffset, pos.y, 'middle', verticalAlign);
       const point = new Point(pos.x, pos.y);
       points.push(point);
