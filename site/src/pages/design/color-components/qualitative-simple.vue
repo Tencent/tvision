@@ -24,28 +24,28 @@
 export default {
   name: 'qualitative',
   inject: ['siteTheme'],
-  data () {
+  data() {
     return {
       chartColorCount: 6
     }
   },
-  mounted () {
+  mounted() {
     // 延迟300ms触发一次window resize事件。以便于三等分图表可以正常布局
-    setTimeout(function () {
-      if (document.createEvent) {
-        const event = document.createEvent('HTMLEvents')
-        event.initEvent('resize', true, true)
-        window.dispatchEvent(event)
-      } else if (document.createEventObject) {
-        window.fireEvent('onresize')
+    setTimeout(function(){
+      if(document.createEvent) {
+          var event = document.createEvent("HTMLEvents");
+          event.initEvent("resize", true, true);
+          window.dispatchEvent(event);
+      } else if(document.createEventObject) {
+          window.fireEvent("onresize");
       }
-    }, 300)
+    }, 300);
   },
   computed: {
-    chartTheme () {
+    chartTheme() {
       return this.siteTheme === 'dark' ? 'tvision.dark' : 'tvision'
     },
-    pieOption () {
+    pieOption() {
       return {
         title: {
           text: '饼图图表',
@@ -105,10 +105,10 @@ export default {
               }
             ].slice(0, this.chartColorCount)
           }
-        ]
+        ],
       }
     },
-    lineOption () {
+    lineOption() {
       return {
         title: {
           text: '折线图表',
@@ -185,7 +185,7 @@ export default {
         ].slice(0, this.chartColorCount)
       }
     },
-    barOption () {
+    barOption() {
       return {
         title: {
           text: '柱状图表',
@@ -195,7 +195,7 @@ export default {
           data: ['2018', '2019']
         },
         yAxis: {
-          type: 'value'
+          type: 'value',
         },
         series: [
           {
@@ -272,7 +272,7 @@ export default {
           }
         ].slice(0, this.chartColorCount)
       }
-    }
+    },
   }
 
 }
