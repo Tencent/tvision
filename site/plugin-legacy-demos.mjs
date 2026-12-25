@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs'
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { cp } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -26,6 +26,93 @@ function scan (root, extension, urlPrefix) {
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)))
     .sort()
     .map(file => ({ file, href: urlPrefix + file.split(path.sep).map(encodeURIComponent).join('/') }))
+}
+
+function escapeHtml (value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function encodeUrlPath (pathname) {
+  return pathname.split('/').map(encodeURIComponent).join('/')
+}
+
+function renderDirectoryListing (dir, urlPath) {
+  const entries = readdirSync(dir, { withFileTypes: true })
+    .filter(entry => !entry.name.startsWith('.'))
+    .sort((a, b) => {
+      if (a.isDirectory() !== b.isDirectory()) return a.isDirectory() ? -1 : 1
+      return a.name.localeCompare(b.name)
+    })
+  const baseHref = encodeUrlPath(urlPath.replace(/\/+$/, ''))
+  const parentPath = urlPath.replace(/\/+$/, '').slice(0, urlPath.replace(/\/+$/, '').lastIndexOf('/'))
+  const parentHref = parentPath ? encodeUrlPath(parentPath) + '/' : ''
+  const items = entries.map(entry => {
+    const suffix = entry.isDirectory() ? '/' : ''
+    const href = `${baseHref}/${encodeURIComponent(entry.name)}${suffix}`
+    return `<li><a href="${escapeHtml(href)}">${escapeHtml(entry.name)}${suffix}</a></li>`
+  })
+  const parentItem = parentHref ? `<li><a href="${escapeHtml(parentHref)}">../</a></li>` : ''
+  const displayPath = escapeHtml(urlPath.replace(/\/+$/, '') + '/')
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Index of ${displayPath}</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 32px; color: #1f2328; }
+h1 { font-size: 18px; font-weight: 600; margin: 0 0 16px; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { padding: 4px 0; }
+a { color: #0969da; text-decoration: none; }
+a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<h1>Index of ${displayPath}</h1>
+<ul>
+${parentItem}
+${items.join('\n')}
+</ul>
+</body>
+</html>`
+}
+
+export function createLegacyDemoDirectoryMiddleware (staticDir) {
+  const demoRoot = path.resolve(staticDir, 'native/demo')
+  return (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+    const rawPathname = (req.url || '').split('?')[0]
+    let pathname
+    try {
+      pathname = decodeURIComponent(rawPathname)
+    } catch {
+      return next()
+    }
+    if (pathname !== '/native/demo' && !pathname.startsWith('/native/demo/')) return next()
+    const normalized = pathname.replace(/\/+$/, '')
+    const target = path.resolve(demoRoot, '.' + normalized.slice('/native/demo'.length))
+    const relative = path.relative(demoRoot, target)
+    if (relative.startsWith('..') || path.isAbsolute(relative)) return next()
+    let isDirectory = false
+    try {
+      isDirectory = existsSync(target) && statSync(target).isDirectory()
+    } catch {
+      isDirectory = false
+    }
+    if (!isDirectory) return next()
+    if (existsSync(path.join(target, 'index.html'))) return next()
+    const html = renderDirectoryListing(target, '/legacy' + normalized)
+    res.statusCode = 200
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.method === 'HEAD') return res.end()
+    res.end(html)
+  }
 }
 
 export default function legacyDemos (includeLegacy) {
@@ -88,6 +175,7 @@ export default function legacyDemos (includeLegacy) {
         res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
         createReadStream(assets[pathname]).on('error', next).pipe(res)
       })
+      server.middlewares.use('/legacy', createLegacyDemoDirectoryMiddleware(staticDir))
       server.middlewares.use('/legacy', sirv(staticDir, { dev: true, extensions: [] }))
     },
     generateBundle () {

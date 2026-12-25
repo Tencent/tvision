@@ -521,6 +521,59 @@ export function clone(obj, deep = true) {
   return result;
 }
 
+/**
+ * 深拷贝，用于生成配置快照。与 clone 的区别：
+ * - 支持循环引用；同一引用只拷贝一次，保持引用同一性
+ * - Date / RegExp / Map / Set / TypedArray 按类型复制，其余对象保留原型
+ * - 函数与基础类型按原值返回
+ * @param obj 待拷贝对象
+ * @param seen 已访问对象的映射，外部调用无需传入
+ */
+export function cloneDeep(obj: any, seen?: Map<any, any>): any {
+  if (!obj || isBasicType(typeof obj)) {
+    return obj;
+  }
+  const visited = seen || new Map<any, any>();
+  if (visited.has(obj)) {
+    return visited.get(obj);
+  }
+  if (obj instanceof Date) {
+    return new Date(obj.getTime());
+  }
+  if (obj instanceof RegExp) {
+    return new RegExp(obj.source, obj.flags);
+  }
+  if (typeof Map !== 'undefined' && obj instanceof Map) {
+    const map = new Map();
+    visited.set(obj, map);
+    obj.forEach((value, key) => {
+      map.set(cloneDeep(key, visited), cloneDeep(value, visited));
+    });
+    return map;
+  }
+  if (typeof Set !== 'undefined' && obj instanceof Set) {
+    const set = new Set();
+    visited.set(obj, set);
+    obj.forEach((value) => {
+      set.add(cloneDeep(value, visited));
+    });
+    return set;
+  }
+  if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(obj)) {
+    // DataView 没有 slice，按原引用返回
+    const view: any = obj;
+    return typeof view.slice === 'function' ? view.slice() : obj;
+  }
+  const result: any = obj instanceof Array ? [] : Object.create(Object.getPrototypeOf(obj));
+  visited.set(obj, result);
+  Object.keys(obj).forEach((id) => {
+    if (hasOwnProperty.call(obj, id)) {
+      result[id] = cloneDeep(obj[id], visited);
+    }
+  });
+  return result;
+}
+
 export function assign(...args) {
   let source;
   let target;

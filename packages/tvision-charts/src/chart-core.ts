@@ -106,8 +106,49 @@ import { Dependency } from './utils/dependency';
 import { ExtendParam } from './temp.interface';
 
 const { EVENT_IDS, Event, TCharts } = UserEvent;
-const CHART_MAP: { [key: string]: ChartCore } = {};
 const ID_STRING = 'tcharts-instance';
+// 实例表在全局对象上的 key：window.__tcharts_map__[instanceId] 可按实例 ID 取到 chart 实例
+const TCHARTS_MAP_GLOBAL_KEY = '__tcharts_map__';
+type ChartInstanceMap = { [key: string]: ChartCore };
+
+// 使用无原型对象，避免 getInstance('toString') 这类查询命中 Object.prototype 上的属性
+const createChartMap = (): ChartInstanceMap => Object.create(null);
+
+/**
+ * 解析全局实例表：
+ * - 已存在且可写入则复用，保证多份 bundle（UMD/ESM、微前端）共享同一张表
+ * - 全局属性被其他库占用或不可写时，尝试替换；替换失败则退化为模块内表
+ * - 非浏览器环境（Node/SSR）没有 window，同样退化为模块内表
+ */
+const resolveChartMap = (): ChartInstanceMap => {
+  if (typeof window === 'undefined') {
+    return createChartMap();
+  }
+  const existing = window[TCHARTS_MAP_GLOBAL_KEY];
+  if (existing && typeof existing === 'object' && Object.isExtensible(existing)) {
+    return existing;
+  }
+  try {
+    const chartMap = createChartMap();
+    window[TCHARTS_MAP_GLOBAL_KEY] = chartMap;
+    return chartMap;
+  } catch (error) {
+    return createChartMap();
+  }
+};
+const CHART_MAP: ChartInstanceMap = resolveChartMap();
+
+const getChartFromMap = (instanceId: string): ChartCore | undefined => (
+  instanceId && Object.prototype.hasOwnProperty.call(CHART_MAP, instanceId)
+    ? CHART_MAP[instanceId]
+    : undefined
+);
+
+declare global {
+  interface Window {
+    __tcharts_map__: { [key: string]: ChartCore };
+  }
+}
 const RESET_BTN_ID = 'resetBtn';
 const defaultPaddings = { paddingTop: 20, paddingBottom: 10, paddingLeft: 10, paddingRight: 10 };
 const canvasNameArray = [
@@ -245,6 +286,8 @@ export class ChartCore {
   public hoverSetTimeout;
   // chart 尺寸是否变化
   private sizeHasChange = true;
+  // 实例是否已销毁，保证 destroy 只执行一次
+  private destroyed = false;
   private hoverElementTaskList: Array<{target: BasicRenderItem, callback: () => void}> = [];
   public dependency = new Dependency();
   public constructor(type: string, parentDom) {
@@ -252,7 +295,6 @@ export class ChartCore {
     this.instanceId = uuid();
     // 初始化注册convertor对象
     this.buildConvertors();
-    CHART_MAP[this.instanceId] = this;
     this.changeProgress = this.changeProgress.bind(this);
     this.handleHoverListener = this.handleHoverListenerFun.bind(this);
     this.modifyClickPointHandle = this.modifyClickPointHandle.bind(this);
@@ -270,7 +312,99 @@ export class ChartCore {
     this.lineHoverAction = this.lineHoverAction.bind(this);
     this.handleSeriesFocusHover = this.handleSeriesFocusHover.bind(this);
     this.handleVisualMapHoverBold = this.handleVisualMapHoverBold.bind(this);
-    this.init(type, parentDom);
+    try {
+      this.init(type, parentDom);
+      // 初始化成功后才登记到实例表，避免留下半初始化的脏条目
+      this.registerInstance();
+    } catch (error) {
+      this.rollbackFailedInit();
+      throw error;
+    }
+  }
+
+  /**
+   * 登记到全局实例表，供 window.__tcharts_map__[instanceId] / ChartCore.getInstance 查询
+   */
+  private registerInstance(): void {
+    if (this.instanceId) {
+      CHART_MAP[this.instanceId] = this;
+    }
+  }
+
+  /**
+   * 从全局实例表注销，并清理仍指向当前实例的容器 DOM 索引
+   */
+  private unregisterInstance(): void {
+    if (this.instanceId) {
+      // 只删自己，避免误删同 id 的其他实例
+      if (CHART_MAP[this.instanceId] === this) {
+        delete CHART_MAP[this.instanceId];
+      }
+    }
+    if (this.parentDom?.getAttribute?.(ID_STRING) === this.instanceId) {
+      this.parentDom.removeAttribute(ID_STRING);
+    }
+  }
+
+  /**
+   * 构造过程中初始化失败时的尽力清理：实例尚未完整创建，只回收初始化阶段可能已建立的资源
+   */
+  private rollbackFailedInit(): void {
+    this.unregisterInstance();
+    Event.removeByInstanceId(this.instanceId);
+    if (typeof window !== 'undefined') {
+      removeEventListenerWrapper(window, 'resize', this.onresizeAction);
+    }
+    if (this.observer && typeof this.observer.disconnect === 'function') {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+    if (this.container && this.parentDom?.contains?.(this.container)) {
+      this.parentDom.removeChild(this.container);
+    }
+    this.dependency.clear();
+  }
+
+  /**
+   * 已销毁的实例内部对象均已释放，不允许再次挂载容器
+   */
+  private assertNotDestroyed(action: string): void {
+    if (this.destroyed) {
+      throw new Error(`[tvision] chart instance is destroyed, cannot ${action}.`);
+    }
+  }
+
+  /**
+   * 获取当前合并后的配置（主题默认值 + 用户配置）。
+   * 返回的是内部活引用：只读使用，勿原地修改；destroy 后返回空对象 {}。
+   */
+  public getOption() {
+    return this.optionManager.getOption();
+  }
+
+  /**
+   * 获取配置的深拷贝快照，供导出/序列化/调试使用；函数字段保留原引用。
+   * 会复制 series.data 等大数组，不建议在渲染循环中频繁调用。
+   */
+  public getOptionSnapshot() {
+    return this.optionManager.getOptionSnapshot();
+  }
+
+  /**
+   * 按实例 ID 获取 chart 实例
+   * @param instanceId 容器 DOM 上 tcharts-instance 属性的值
+   */
+  public static getInstance(instanceId: string): ChartCore | undefined {
+    return getChartFromMap(instanceId);
+  }
+
+  /**
+   * 按图表容器 DOM 获取 chart 实例
+   * @param dom 初始化时传入的容器元素
+   */
+  public static getInstanceByDom(dom: HTMLElement): ChartCore | undefined {
+    const instanceId = dom?.getAttribute?.(ID_STRING);
+    return getChartFromMap(instanceId);
   }
 
   public initInnerObject(type: string | undefined) {
@@ -401,6 +535,7 @@ export class ChartCore {
    * @memberof Chart
    */
   initDom(parentDom: HTMLElement) {
+    this.assertNotDestroyed('init');
     const oldContainer = this.container;
     const oldParentDom = this.parentDom;
     if (oldContainer) {
@@ -412,15 +547,19 @@ export class ChartCore {
     removeEventListenerWrapper(window, 'resize', this.onresizeAction);
     this.initEventListener();
     this.parentDom = parentDom;
+    if (oldParentDom && oldParentDom !== parentDom
+      && oldParentDom.getAttribute?.(ID_STRING) === this.instanceId) {
+      // 切换容器后，旧容器不再承载当前实例，移除其 DOM 索引
+      oldParentDom.removeAttribute(ID_STRING);
+    }
     if (parentDom) {
       // 当浏览器窗口大小改变时，重绘图表
       addEventListenerWrapper(window, 'resize', this.onresizeAction);
       this.initResizeListener();
-      // fix me
-      const id = parentDom.getAttribute(ID_STRING);
-      if (id && CHART_MAP[id]) {
-        CHART_MAP[id].destroy();
-        delete CHART_MAP[id];
+      const oldChart = ChartCore.getInstanceByDom(parentDom);
+      if (oldChart && oldChart !== this) {
+        // 同一容器被新实例接管时销毁旧实例，避免其常驻实例表并持续占用资源
+        oldChart.destroy();
       }
       parentDom.setAttribute(ID_STRING, this.instanceId);
       // 禁用 canvas 元素上的原生右键菜单
@@ -1237,6 +1376,12 @@ export class ChartCore {
   }
 
   public destroy() {
+    if (this.destroyed) {
+      return;
+    }
+    this.destroyed = true;
+    // 先注销实例表与 DOM 索引，保证外部无法再通过实例 ID 拿到半销毁的实例
+    this.unregisterInstance();
     this.dependency.clear();
     if (this.loopTimer) {
       // 停止requestAnimationRequest循环
@@ -1255,10 +1400,6 @@ export class ChartCore {
     this.detachTipContainer();
     if (this.instanceId) {
       Event.removeByInstanceId(this.instanceId);
-      if (CHART_MAP[this.instanceId]) {
-        // 删除chart在全局对象引用
-        delete CHART_MAP[this.instanceId];
-      }
     }
     if (this.observer && typeof this.observer.disconnect === 'function') {
       // 取消样式变化监听
@@ -1274,7 +1415,6 @@ export class ChartCore {
 
     if (this.parentDom?.contains?.(this.container)) {
       this.parentDom.removeChild(this.container);
-      this.parentDom.removeAttribute(ID_STRING);
       this.topCanvas = null;
       this.middleCanvas = null;
       this.barCanvas = null;

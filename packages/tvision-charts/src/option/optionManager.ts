@@ -3,6 +3,7 @@ import {
   convertPercent,
   del,
   clone,
+  cloneDeep,
   cloneArray,
   getMax,
   quicklyForEach,
@@ -82,6 +83,14 @@ export class OptionManager {
    */
   public getOption() {
     return this.option;
+  }
+
+  /**
+   * 获取配置的深拷贝快照，供导出/序列化/调试使用；函数字段保留原引用。
+   * 会复制 series.data 等大数组，不建议在渲染循环中频繁调用。
+   */
+  public getOptionSnapshot() {
+    return cloneDeep(this.option);
   }
 
   /**
