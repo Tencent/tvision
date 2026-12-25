@@ -18,7 +18,9 @@ import {
   CHART_GAUGE_BAR_BACKGROUND,
   LABEL_BORDER_COLOR,
   LABEL_COLOR,
+  MARKLINE_COLOR,
   MARKLINE_LABEL_COLOR,
+  MARKLINE_WIDTH,
   LABEL_FONT_SIZE,
   LABEL_LINEHEIGHT,
   LEGEND_COLOR,
@@ -257,6 +259,14 @@ export const tvisionDarkTheme = {
     },
     tooltip: getDefaultTooltip(),
     markLine: {
+      lineStyle: {
+        normal: {
+          color: MARKLINE_COLOR,
+          width: MARKLINE_WIDTH,
+          type: 'dashed',
+          opacity: 1,
+        },
+      },
       bubble: {
         fontColor: MARKLINE_LABEL_COLOR,
       },

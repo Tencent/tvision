@@ -73,6 +73,28 @@ describe('OptionManager', () => {
     expect(optionManager.getTheme()).toEqual('dark');
     expect(optionManager.isDarkTheme()).toBeTruthy();
   });
+  test('tvision.dark markLine 使用深色主题默认线色并保留用户自定义颜色', () => {
+    optionManager.setOption({
+      series: [{ type: 'line', data: [1, 2, 3] }],
+      markLine: {
+        lineStyle: { width: 2, type: 'dashed', opacity: 0.5 },
+        data: [{ type: 'max', yAxisIndex: 0 }],
+      },
+    }, 'tvision.dark');
+    let markLine = optionManager.getFromOption('markLine');
+    expect(markLine.lineStyle.normal.color).toEqual('rgba(255, 255, 255, 0.5)');
+    expect(markLine.bubble.fontColor).toEqual('rgba(255, 255, 255, 0.6)');
+
+    optionManager.setOption({
+      series: [{ type: 'line', data: [1, 2, 3] }],
+      markLine: {
+        lineStyle: { normal: { color: '#e54545' } },
+        data: [{ type: 'max', yAxisIndex: 0 }],
+      },
+    }, 'tvision.dark');
+    markLine = optionManager.getFromOption('markLine');
+    expect(markLine.lineStyle.normal.color).toEqual('#e54545');
+  });
   test('getPointSelectedAnimation', () => {
     expect(optionManager.getPointSelectedAnimation()).toBeFalsy();
     const pointSelectedAnimation = {};
