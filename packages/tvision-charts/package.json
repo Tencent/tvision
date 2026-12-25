@@ -2,7 +2,7 @@
   "name": "tvision-charts",
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.5",
+  "version": "3.4.6",
   "description": "tvision charts",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
