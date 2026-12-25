@@ -16,10 +16,10 @@
     </div>
     <div class="color-light">
       <div class="color-pie-chart">
-        <tvision-charts chartType="pie" :options="pieOption" class="demo" />
+        <tvision-charts chartType="pie" :options="pieOption" class="demo" theme="tvision" />
       </div>
       <div class="color-stack-chart">
-        <tvision-charts chartType="bar" :options="columnOption" class="demo" />
+        <tvision-charts chartType="bar" :options="columnOption" class="demo" theme="tvision" />
       </div>
       <div class="gary-line"></div>
     </div>
@@ -71,7 +71,7 @@ export default {
       type: Function
     }
   },
-  data() {
+  data () {
     return {
       sliderValue: 30,
       primaryColor: [
@@ -119,7 +119,7 @@ export default {
               }
             ]
           }
-        ],
+        ]
       },
       columnOption: {
         title: {
@@ -163,14 +163,14 @@ export default {
               barBorderColor: '#fff'
             }
           }
-        ],
+        ]
       }
     }
   },
   computed: {
   },
 
-  mounted() {
+  mounted () {
   }
 }
 </script>
@@ -255,6 +255,11 @@ export default {
     .gary-line {
       background: #313131;
     }
+  }
+
+  // 对比示例固定为浅色底，不随站点深色模式变化
+  .color-light {
+    background: #ffffff;
   }
 
   .color-mode-ctrl {
