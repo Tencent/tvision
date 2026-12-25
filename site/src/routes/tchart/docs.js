@@ -311,6 +311,17 @@ export default (prefix) => {
             component: () => import('@/pages/tchart/docs/option/series/sankey.md')
           },
           {
+            name: 'Series_Treemap',
+            title: 'Treemap 矩形树图',
+            path: _('docs/option/series-treemap'),
+            meta: {
+              documentTitle: 'Series_Treemap - TVision',
+              title: 'Series_Treemap',
+              desc: '矩形树图数据序列配置'
+            },
+            component: () => import('@/pages/tchart/docs/option/series/treemap.md')
+          },
+          {
             name: 'Series_Wordcloud',
             title: 'Wordcloud 词云',
             path: _('docs/option/series-wordcloud'),

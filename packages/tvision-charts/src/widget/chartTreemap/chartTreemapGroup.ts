@@ -101,6 +101,7 @@ export default class ChartTreemapGroup extends Pipeline implements ElementUI {
           node,
         );
 
+        treemapItem.setRank(index);
         treemapItem.setPercent((value / totalValue) * 100);
 
         return treemapItem;

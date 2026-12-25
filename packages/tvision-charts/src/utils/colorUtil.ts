@@ -100,15 +100,40 @@ export const getColorByIndex = (index: number) => {
   return colorsArr[index][0];
 };
 
-export function getRandomColorByMajor(value: number, majorColor: string) {
-  const index = majorColor ? colorsArr.findIndex(item => item.includes(majorColor)) : 0;
-  const len = colorsArr[index].length ;
-  // console.log({ index, majorColor, value });
-
-  if (value > len) {
-    const index2 = value % len;
-    return colorsArr[index][index2];
+/**
+ * 在指定色系内按排名取色：排名越靠前（数值越大）颜色越深
+ * @param rank 矩形在同级中的排名，从 0 开始；超出档位数时停留在最浅的一档，负数或非有限数按 0 处理
+ * @param majorColor 所属色系的主色；为空或未匹配到色系时使用蓝色系
+ * @returns 色系中对应深浅的颜色
+ */
+export function getColorByRankInMajor(rank: number, majorColor: string) {
+  const normalizedMajorColor = typeof majorColor === 'string' ? majorColor.toUpperCase() : '';
+  let majorIndex = normalizedMajorColor
+    ? colorsArr.findIndex(item => item.includes(normalizedMajorColor))
+    : 0;
+  if (majorIndex < 0) {
+    majorIndex = 0;
   }
+  // 下标 0 是主色，与色系中的一档重复，取色时跳过；从最深的一档到最浅的一档
+  const shades = colorsArr[majorIndex].slice(1).reverse();
+  const safeRank = Number.isFinite(rank) ? Math.max(Math.trunc(rank), 0) : 0;
+  const index = Math.min(safeRank, shades.length - 1);
 
-  return colorsArr[index][value];
+  return shades[index];
+}
+
+const WHITE = '#FFFFFF';
+const BLACK = '#000000';
+
+/**
+ * 根据背景色的亮度选择对比度更高的文字颜色（黑或白）
+ * @param backgroundColor 背景色，HEX 格式
+ * @returns 文字颜色
+ */
+export function getContrastTextColor(backgroundColor: string) {
+  const luminance = getW3RelativeLuminance(convertHexToRgb(backgroundColor));
+  const contrastWithWhite = 1.05 / (luminance + 0.05);
+  const contrastWithBlack = (luminance + 0.05) / 0.05;
+
+  return contrastWithWhite >= contrastWithBlack ? WHITE : BLACK;
 }

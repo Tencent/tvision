@@ -15,6 +15,7 @@ import * as rose from './rose/index'
 import * as sankey from './sankey/index'
 import * as topo from './topo/index'
 import * as heatmap from './heatmap/index'
+import * as treemap from './treemap/index'
 import * as waterfall from './waterfall/index'
 import * as wordcloud from './wordcloud/index'
 
@@ -36,6 +37,7 @@ export default {
   sankey,
   topo,
   heatmap,
+  treemap,
   waterfall,
   wordcloud
 }
