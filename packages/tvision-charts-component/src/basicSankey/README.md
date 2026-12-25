@@ -1,12 +1,29 @@
 # BasicSankey 桑基图
 
-桑基图
+用桑基图展示流量在节点之间的分配。将节点放在 `sankey` 系列的 `data` 中，用 `links` 描述流向和流量。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicSankey } from 'tvision-charts-component';
 
-### 桑基图
+export default function BasicSankeyExample() {
+  const dataSource = [
+    {
+      type: 'sankey',
+      data: [{ name: '访问' }, { name: '注册' }, { name: '离开' }],
+      links: [
+        { source: '访问', target: '注册', value: 60 },
+        { source: '访问', target: '离开', value: 40 },
+      ],
+    },
+  ];
 
-[Example: 桑基图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicSankey/Basic.jsx)
+  return <BasicSankey height={320} dataSource={dataSource} />;
+}
+```
 
+## 组件属性
+
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

@@ -41,6 +41,7 @@ import {
   unionRect,
   getMarkLineFromRect,
   isPercent,
+  modifyColorAlpha,
 } from '../../utils/commonUtil';
 import PointInfo from '../../interface/pointInfo';
 // import Animation from '../../animation/animation';
@@ -60,6 +61,9 @@ import { COLOR_SEMANTIC_ERROR as COLOR_SEMANTIC_ERROR_DARK } from 'tvision-token
 import { buildLinearGradient } from '../../utils/linearGradientUtil';
 
 const PrevSerieValue = 'prevSerieValue';
+
+/** 将颜色转换为指定不透明度的 rgba；hex 之外的 rgb/rgba 颜色沿用 modifyColorAlpha。 */
+const colorWithAlpha = (color: string, alpha: number) => (/^#/.test(color) ? hex2Rgba(color, alpha) : modifyColorAlpha(color, alpha));
 
 /** 折线段与 visualMap 阈值线的交点（value 由调用方按阈值补写，供 hoverBold 定位 piece 边界）。 */
 type ThresholdIntersectionPoint = { x: number; y: number; value?: number };
@@ -2173,8 +2177,9 @@ export default class ChartLine extends Pipeline implements ElementUI {
     color: string,
     linearGradient: any,
     customLinearGradient?: any,
+    rect?: any,
   }) {
-    const { alpha, color, linearGradient, customLinearGradient } = param;
+    const { alpha, color, linearGradient, customLinearGradient, rect } = param;
     // ctx.globalAlpha = 0;
     // 使用destination-out清除path内的区域
     ctx.globalCompositeOperation = 'destination-out';
@@ -2185,6 +2190,17 @@ export default class ChartLine extends Pipeline implements ElementUI {
     let grd;
     if (customLinearGradient) {
       grd = customLinearGradient;
+    } else if (this.areaStyle?.gradient) {
+      // 默认渐变（对齐 v2）：沿面积包围盒自上而下，由系列色 15% 不透明度过渡到全透明，
+      // 透明度再乘以 areaStyle.opacity；包围盒坐标无效时退回纯色填充
+      const x = rect?.x;
+      const y = rect?.y;
+      const y1 = rect?.y + rect?.height;
+      if (isFinite(x) && isFinite(y) && isFinite(y1)) {
+        grd = ctx.createLinearGradient(x, y, x, y1);
+        grd.addColorStop(0, colorWithAlpha(color, 0.15));
+        grd.addColorStop(1, colorWithAlpha(color, 0));
+      }
     } else if (linearGradient && checkPoint(linearGradient.begin) && checkPoint(linearGradient.end)) {
       if (linearGradient.beginIndex > linearGradient.endIndex) {
         grd = ctx.createLinearGradient(
@@ -2209,7 +2225,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
   };
 
   private drawAreaConnectType(ctx, validRect, connectParam) {
-    const { prevLinePoint, prevLinePointProj, areaLineEnd, end, alpha, fillColor, linearGradient } = connectParam;
+    const { prevLinePoint, prevLinePointProj, areaLineEnd, end, alpha, fillColor, linearGradient, rect } = connectParam;
     ctx.save();
     if (validRect) {
       ctx.beginPath();
@@ -2224,7 +2240,7 @@ export default class ChartLine extends Pipeline implements ElementUI {
     ) {
       // 填充四个点围成的区域
       this.buildAreaPath(ctx, [prevLinePoint, areaLineEnd, end, prevLinePointProj], null);
-      this.applyDraw(ctx, { alpha, color: fillColor, linearGradient });
+      this.applyDraw(ctx, { alpha, color: fillColor, linearGradient, rect });
       ctx.restore();
     }
   }
@@ -2239,6 +2255,11 @@ export default class ChartLine extends Pipeline implements ElementUI {
     if (!this.areaStyle?.gradient && !this.step) {
       return null;
     }
+    // 值为空（null 等）的数据点 point 为 null，计算渐变时跳过；没有有效点时不使用渐变
+    const validPointInfoList = pointInfoList.filter(pointInfo => checkPoint(pointInfo?.point));
+    if (validPointInfoList.length === 0) {
+      return null;
+    }
     /**
      * begin表示最高点；
      * end表示最高点映射到x轴上的点
@@ -2248,17 +2269,17 @@ export default class ChartLine extends Pipeline implements ElementUI {
       end: null,
     };
     // 这里是求坐标轴原点的坐标 pointMultiplyMatrix({ x: 0, y: 0 }, this.matrix);
-    const areaLineEndOrigin = pointMultiplyMatrix(pointInfoList[0].point, this.inverseMatrix);
+    const areaLineEndOrigin = pointMultiplyMatrix(validPointInfoList[0].point, this.inverseMatrix);
     const origin = pointMultiplyMatrix({ x: areaLineEndOrigin.x, y: 0 }, this.matrix);
 
-    for (let t = 0; t < pointInfoList.length; t++) {
+    for (let t = 0; t < validPointInfoList.length; t++) {
       if (!grd.begin) {
-        grd.begin = Object.assign({}, pointInfoList[0].point);
-        grd.end = Object.assign({}, pointInfoList[0].point);
+        grd.begin = Object.assign({}, validPointInfoList[0].point);
+        grd.end = Object.assign({}, validPointInfoList[0].point);
       } else {
         // 找到最高的
-        if (pointInfoList[t].point.y <= grd.begin.y) {
-          grd.begin = Object.assign({}, pointInfoList[t].point);
+        if (validPointInfoList[t].point.y <= grd.begin.y) {
+          grd.begin = Object.assign({}, validPointInfoList[t].point);
         }
       }
     }
@@ -2361,11 +2382,11 @@ export default class ChartLine extends Pipeline implements ElementUI {
           );
         }
         this.buildAreaPath(ctx, points, cList);
-        this.applyDraw(ctx, { alpha, color: fillColor, linearGradient, customLinearGradient });
+        this.applyDraw(ctx, { alpha, color: fillColor, linearGradient, customLinearGradient, rect });
         ctx.restore();
 
         if (this.connectType === CONNECT_NULLS) {
-          const connectParam = { prevLinePoint, prevLinePointProj, areaLineEnd, end, alpha, fillColor, linearGradient };
+          const connectParam = { prevLinePoint, prevLinePointProj, areaLineEnd, end, alpha, fillColor, linearGradient, rect };
           this.drawAreaConnectType(ctx, validRect, connectParam);
         }
         prevLinePoint = checkPoint(areaLineStart) ? areaLineStart : prevLinePoint;

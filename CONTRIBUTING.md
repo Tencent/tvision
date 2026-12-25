@@ -14,7 +14,7 @@ title: 如何贡献
 
 ## 进行开发
 
-请使用 Node.js 22.x（最低 22.12.0）和 pnpm 10.34.9 进行开发。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
+使用仓库指定的 pnpm 10.34.9。开发站点时，Node.js 版本需满足 `site/package.json` 中的 `^22.22.3 || ^24.15.0 || >=26.0.0`。可通过 `node --version` 和 `pnpm --version` 检查当前版本。
 
 TVision Charts 使用 pnpm 工作区管理图表核心、框架封装和站点。多数情况下，参与贡献只需要关注 `packages/tvision-charts` 与 `site` 的相关代码。
 
@@ -60,7 +60,7 @@ pnpm dev:site
 │   ├── tvision-charts          // tvision-charts 图表核心
 │   ├── tvision-charts-react    // React 封装
 │   ├── tvision-charts-vue-next // Vue 封装
-│   └── tvision-charts-component// 图表组件相关代码
+│   └── tvision-charts-component // 旧版 React 兼容组件
 ├── site                        // 站点、文档与图表示例
 │   ├── src/demos               // 图表示例源码
 │   ├── src/pages/tchart        // 图表页面、示例目录和设计文档
@@ -100,11 +100,16 @@ pnpm dev:site
 
 ### 命令命名
 
-在子项目中，`dev` 启动开发服务，`build` 生成项目的主要产物，额外的构建使用 `build:<目标>`。`typecheck` 只检查类型，`build:types` 生成类型声明。
+在子项目中，`dev` 启动开发服务，`build` 生成项目的主要产物，额外的构建使用 `build:<目标>`。提供 `typecheck` 的子项目可单独检查类型。核心包、React 和 Vue 3 封装包在 `build` 时生成类型声明。
 
 ## 测试
 
-单元测试放在对应源码旁的 `__tests__/`，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。React、Vue 等跨组件生命周期测试放在各子项目的 `tests/integration/`。站点导航测试放在 `site/src/components/config/__tests__/`。共享数据保留在所属包的 `tests/fixtures/`，共享辅助代码放在 `tests/support/`。
+各子项目的测试统一放在与 `src/` 同级的 `_tests_/` 下。
+
+- 单元测试沿用 `src/` 下的目录结构，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。例如，`src/utils/drawUtil.ts` 对应 `_tests_/utils/drawUtil.test.ts`。
+- 测试中使用 Vitest 项目名作为导入别名，指向对应子项目的根目录。例如，React 和 Vue 封装分别从 `@tvision-charts-react/src/component` 和 `@tvision-charts-vue-next/src/component` 导入。
+- 构建产物和框架封装生命周期等集成测试放在 `_tests_/integration/`。
+- 共享数据放在 `_tests_/fixtures/`，共享辅助代码放在 `_tests_/support/`。
 
 ### 运行测试
 
@@ -168,9 +173,7 @@ docs: 更新快速开始
 
 ## 版本管理
 
-维护者修改根目录 `package.json` 的 `version` 后，可从本仓库的 `release/*` 分支向 `develop` 发起 PR，由 Bot 自动同步四个发布包的版本。也可在本地运行 `pnpm version:async`，核对目标版本并输入 `y` 同步。使用 `-y` 可跳过交互确认。同步后运行 `pnpm version:check` 校验根版本和四个发布包版本。仅在依赖声明有变更时更新锁文件。
-
-版本发布由 release PR 合并后的 GitHub Actions 完成。完整流程见[发版与更新日志指南](https://github.com/Tencent/tvision/blob/develop/PUBLISH.md)。
+发版时，维护者只需修改根目录 `package.json` 的 `version`，从本仓库的 `release/*` 分支向 `develop` 发起 PR。机器人会自动同步四个发布包的版本。详见[发版与更新日志指南](https://github.com/Tencent/tvision/blob/develop/PUBLISH.md)。
 
 ## 开发规范
 

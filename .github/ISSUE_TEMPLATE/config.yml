@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: TVision 官方文档
+    url: https://tvision.tencent.com/
+    about: 查看图表配置和示例。

@@ -29,7 +29,7 @@
       "excludedFiles": [
         "packages/*/src/**/*.{js,jsx,ts,tsx}",
         "site/**/*",
-        "packages/*/tests/**/*.ts"
+        "packages/*/_tests_/**/*.ts"
       ],
       "extends": "eslint-config-tencent",
       "env": {
@@ -105,10 +105,8 @@
     },
     {
       "files": [
-        "packages/*/src/**/__tests__/**/*.ts",
-        "packages/*/tests/**/*.ts",
-        "site/src/**/__tests__/**/*.ts",
-        "site/tests/**/*.ts"
+        "packages/*/_tests_/**/*.ts",
+        "site/_tests_/**/*.ts"
       ],
       "parser": "@typescript-eslint/parser",
       "env": {
@@ -127,7 +125,7 @@
       "files": [
         "site/**/*"
       ],
-      "excludedFiles": ["site/src/**/__tests__/**/*.ts", "site/tests/**/*.ts"],
+      "excludedFiles": ["site/_tests_/**/*.ts"],
       "env": {
         "browser": true,
         "es2021": true

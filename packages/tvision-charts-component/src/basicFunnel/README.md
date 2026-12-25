@@ -1,19 +1,30 @@
 # BasicFunnel 漏斗图
 
-漏斗图
+用漏斗图比较各阶段的转化情况。为 `funnel` 系列的每个数据项提供阶段名 `name` 和数值 `value`。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicFunnel } from 'tvision-charts-component';
 
-### 基础漏斗图
+export default function BasicFunnelExample() {
+  const dataSource = [
+    {
+      name: '下单转化',
+      type: 'funnel',
+      data: [
+        { name: '访问', value: 100 },
+        { name: '加入购物车', value: 60 },
+        { name: '支付', value: 32 },
+      ],
+    },
+  ];
 
-[Example: 基础漏斗图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicFunnel/Basic.jsx)
-
-### 带间隙漏斗图
-
-[Example: 带间隙漏斗图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicFunnel/SpaceFunnel.jsx)
+  return <BasicFunnel height={320} dataSource={dataSource} />;
+}
+```
 
 ## 组件属性
 
-[Interface: FunnelProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

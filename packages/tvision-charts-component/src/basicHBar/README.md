@@ -1,15 +1,32 @@
 # BasicHBar 基础条状图
 
-基础柱状图，使用垂直的柱子显示类别之间的数值比较。其中一个轴表示需要对比的分类维度，另一个轴代表相应的数值。
+用水平条比较各类别的数值，每个类别对应一个系列。用 `yAxis.data` 指定类别，使用 `HBar` 系列的 `data` 和 `maxData` 分别表示当前值和容量。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicHBar } from 'tvision-charts-component';
 
-[Example: 基本使用](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHBar/Basic.jsx)
+export default function BasicHBarExample() {
+  const dataSource = [
+    { name: '一组', type: 'HBar', data: [72], maxData: [100] },
+    { name: '二组', type: 'HBar', data: [48], maxData: [100] },
+    { name: '三组', type: 'HBar', data: [85], maxData: [100] },
+  ];
 
-[Example: 基本使用](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHBar/LabelRotate.jsx)
+  return (
+    <BasicHBar
+      height={320}
+      theme="default"
+      xAxis={{ type: 'value' }}
+      yAxis={{ type: 'category', data: ['一组', '二组', '三组'] }}
+      dataSource={dataSource}
+    />
+  );
+}
+```
 
 ## 组件属性
 
-[Interface: BarProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

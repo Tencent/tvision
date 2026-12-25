@@ -6,16 +6,17 @@ type: 漏斗图
 author: sparkle777
 ---
 
-基础漏斗图
+用漏斗图比较各阶段的转化情况。为 `funnel` 系列的每个数据项提供阶段名 `name` 和数值 `value`。
 
----
+[查看使用示例](./README.md)
 
-## API
+## 常用属性
 
-按钮的属性说明如下：
+| 属性 | 类型 | 必填 | 用途 |
+| --- | --- | --- | --- |
+| `height` | `number \| string` | 是 | 容器高度 |
+| `dataSource` | `Data[]` | 是 | 图表系列数据 |
+| `grid` | `GridOptions` | 否 | 绘图区的位置和边距 |
+| `tooltip` | `ToolTipOptions` | 否 | 提示框配置 |
 
-属性 | 说明 | 类型 | 默认值
------|-----|-----|------
-title | 柱状图的标题 | string | - |
-legend | 图例的配置项。通过该配置项可以配置图例是否显示；类目数据 legend.data 为一个数组 | object | legend:{ show:true, data: [] }|
-dataSource  | 数据列表 | array | - |
+完整属性见 [FunnelProps](./index.tsx)。

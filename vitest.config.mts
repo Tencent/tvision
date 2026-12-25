@@ -2,15 +2,19 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const projectRoots = {
-  '@tvision-charts': './packages/tvision-charts/',
-  '@tvision-charts-react': './packages/tvision-charts-react/',
-  '@tvision-charts-vue-next': './packages/tvision-charts-vue-next/',
-  '@tvision-site': './site/',
+  '@tvision-charts': './packages/tvision-charts',
+  '@tvision-charts-react': './packages/tvision-charts-react',
+  '@tvision-charts-vue-next': './packages/tvision-charts-vue-next',
+  '@tvision-site': './site',
 };
 
 export default defineConfig({
   resolve: {
     alias: [
+      ...Object.entries(projectRoots).map(([find, root]) => ({
+        find,
+        replacement: fileURLToPath(new URL(root, import.meta.url)),
+      })),
       {
         find: /^tvision-charts$/,
         replacement: fileURLToPath(new URL('./packages/tvision-charts/src/index.ts', import.meta.url)),
@@ -25,7 +29,7 @@ export default defineConfig({
       root: fileURLToPath(new URL(root, import.meta.url)),
       test: {
         name,
-        include: ['src/**/__tests__/**/*.test.ts', 'tests/integration/**/*.test.ts'],
+        include: ['_tests_/**/*.test.ts'],
       },
     })),
     server: {
@@ -35,7 +39,6 @@ export default defineConfig({
     coverage: {
       provider: 'istanbul',
       include: ['packages/tvision-charts/src/**/*.ts'],
-      exclude: ['**/__tests__/**'],
     },
   },
 });

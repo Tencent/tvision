@@ -1,39 +1,27 @@
 # BasicTopo 拓扑图
 
-拓扑图
+用拓扑图展示节点之间的连接。在 `chartRef` 回调中通过 `chart.network.add` 添加节点和连线，再调用 `chart.network.layout` 排列节点。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicTopo } from 'tvision-charts-component';
 
-### 基础拓扑图
+export default function BasicTopoExample() {
+  function drawNetwork(chart) {
+    chart.network.add([
+      { group: 'nodes', data: { id: 'web', name: '前端' }, position: { x: 80, y: 100 } },
+      { group: 'nodes', data: { id: 'api', name: '接口服务' }, position: { x: 260, y: 100 } },
+      { group: 'edges', data: { id: 'request', source: 'web', target: 'api' } },
+    ]);
+    chart.network.layout('dagre', { rankDir: 'LR' });
+  }
 
-[Example: 基础拓扑图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/Basic.jsx)
-
-### 链路展示 label
-
-[Example: 链路展示 label](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/LinkLabel.jsx)
-
-### 不展示图标
-
-[Example: 不展示图标](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/NoIconTopo.jsx)
-
-### 支持子网
-
-[Example: 支持子网](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/GroupTopo.jsx)
-
-### 支持聚合链路
-
-[Example: 支持聚合链路](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/GroupLinkTopo.jsx)
-
-### 折线总线型链路
-
-[Example: 折线(总线型)链路](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/VisioLinkTopo.jsx)
-
-### 性能测试
-
-[Example: 性能测试](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicTopo/PerformanceTest.jsx)
+  return <BasicTopo height={320} chartRef={drawNetwork} />;
+}
+```
 
 ## 组件属性
 
-[Interface: TopoProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

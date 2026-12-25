@@ -1,23 +1,25 @@
 ---
 category: Charts
-title: Flame
+title: BasicFlame
 subtitle: 火焰图
 cols: 1
 type: 火焰图
 author: qiuruolin
 ---
-火焰图以一个全局的视野来看待时间分布，它从底部往顶部，列出所有可能导致性能瓶颈的调用栈。调用顺序从下至上，方块的大小代表了占用 CPU 使用的长短
 
----
+用火焰图定位耗时较长的调用路径。将根节点传给 `flame` 系列的 `data`，用 `children` 描述嵌套调用，用 `value` 表示采样值。
 
-## API
+[查看使用示例](./README.md)
 
-按钮的属性说明如下：
+## 常用属性
 
-属性 | 说明 | 类型 | 默认值
------|-----|-----|------
-color | 定制火焰图颜色 | string[] | - | 
-grid | 定制上下左右的边距 | object | - |
-dataSource  | 数据列表 | array | - |
+| 属性 | 类型 | 必填 | 用途 |
+| --- | --- | --- | --- |
+| `height` | `number \| string` | 是 | 容器高度 |
+| `dataSource` | `Data[]` | 是 | 图表系列数据 |
+| `title` | `object` | 否 | 标题文字与显示设置 |
+| `color` | `string[]` | 否 | 系列调色板 |
+| `grid` | `GridOptions` | 否 | 绘图区的位置和边距 |
+| `tooltip` | `ToolTipOptions` | 否 | 提示框配置 |
 
-
+完整属性见 [FlameProps](./index.tsx)。

@@ -1,31 +1,53 @@
 # BasicMap 地图
 
-地图
+用地图对比各区域的数据。先调用核心包的 `Chart.registerMap` 注册地理数据，再在 `map` 系列中引用相同的地图名。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+示例使用 `tvision-charts` 注册地图。请在项目中直接声明该依赖，并与组件包使用同一版本的核心库。
 
-### 香港地图
+```jsx
+import React from 'react';
+import { Chart } from 'tvision-charts';
+import { BasicMap } from 'tvision-charts-component';
 
-[Example: 香港地图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/Basic.jsx)
+// 用两个相邻的矩形模拟园区，无需加载外部地图文件。
+function zone(name, x) {
+  return {
+    type: 'Feature',
+    properties: { name, cp: [x + 0.5, 30.5] },
+    geometry: {
+      type: 'Polygon',
+      coordinates: [[[x, 30], [x + 1, 30], [x + 1, 31], [x, 31], [x, 30]]],
+    },
+  };
+}
 
-### 中国地图-南海诸岛
+Chart.registerMap('demo-zones', {
+  type: 'FeatureCollection',
+  features: [zone('西区', 110), zone('东区', 111)],
+});
 
-[Example: 中国地图-南海诸岛](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/ChinaMapEx.jsx)
+export default function BasicMapExample() {
+  const dataSource = [
+    {
+      type: 'map',
+      mapType: 'demo-zones',
+      label: { show: true },
+      data: [{ name: '西区', value: 32 }, { name: '东区', value: 68 }],
+    },
+  ];
 
-### 中国地图-带Node和link
-
-[Example: 中国地图-带Node和link](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/ChinaMapNodeLink.jsx)
-
-### 中国地图
-
-[Example: 中国地图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/ChinaMap.jsx)
-
-### 世界地图
-
-[Example: 世界地图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicMap/WorldMap.jsx)
+  return (
+    <BasicMap
+      height={320}
+      visualMap={{ min: 0, max: 100, text: ['高', '低'], inRange: { color: ['#e0f2fe', '#0052d9'] } }}
+      dataSource={dataSource}
+    />
+  );
+}
+```
 
 ## 组件属性
 
-[Interface: MapProps](./index.tsx)
+[完整类型定义](./index.tsx)

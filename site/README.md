@@ -1,6 +1,6 @@
 ## TVision 站点
 
-在仓库根目录使用 Node.js 22.22.3 或更新的 22.x 版本和仓库锁定的 pnpm：
+在仓库根目录使用 Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`（见 `site/package.json` 的 `engines`）和仓库锁定的 pnpm 10.34.9：
 
 ```sh
 pnpm install --frozen-lockfile
@@ -23,7 +23,7 @@ pnpm dev:site
 导航逻辑测试随仓库根目录的 `pnpm test` 运行。只跑这一项时使用：
 
 ```sh
-pnpm test --runTestsByPath tests/ut/site/chartNavigation.test.ts
+pnpm test --run --project @tvision-site navigation.test.ts
 ```
 
 测试直接检查 WOA 域名对应的导航配置和首页路由，无需启动站点或浏览器。

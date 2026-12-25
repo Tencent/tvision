@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.3",
+  "version": "3.4.5",
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "commit": "git cz",
@@ -14,14 +14,14 @@
     "check": "pnpm test --run && pnpm build:site",
     "dev:site": "pnpm -C site dev",
     "build:site": "pnpm -C site build",
-    "lint": "eslint \"{packages/*/src,packages/*/tests,site/src/**/__tests__,site/tests}/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"{packages/*/src,packages/*/_tests_,site/_tests_}/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix",
     "stylelint": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint",
     "stylelint:fix": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint:fix",
     "prepare": "husky",
     "test:coverage": "vitest run --coverage",
     "test:typecheck": "tsc --noEmit -p tsconfig.test.json",
-    "test:lint": "eslint \"{packages/*,site}/{src/**/__tests__,tests}/**/*.ts\""
+    "test:lint": "eslint \"{packages/*,site}/_tests_/**/*.ts\""
   },
   "devDependencies": {
     "@babel/plugin-proposal-class-properties": "^7.18.6",
@@ -46,7 +46,6 @@
     "husky": "^9.1.7",
     "jsdom": "^26.1.0",
     "lint-staged": "^15.5.2",
-    "pkg-pr-new": "0.0.94",
     "rimraf": "^4.4.1",
     "rollup": "^3.19.1",
     "rollup-plugin-analyzer": "^4.0.0",
