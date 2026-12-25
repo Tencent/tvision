@@ -1,0 +1,30 @@
+schema: spec-driven
+
+context: |
+  Language: zh
+  All artifacts must be written in zh.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Project: TVision Charts, a Canvas-based chart library organized as a pnpm monorepo in a public open-source repository.
+  Follow AGENTS.md in the repository root. Project facts that are not obvious from the code are in docs/project-spec/.
+  Public option types live in packages/tvision-charts/src/export/. Changes to public options, types, or defaults need unit tests and matching updates to the documentation or demos.
+  Never include internal hostnames, credentials, or company-internal system names in any artifact.
+skillsScope: project
+
+rules:
+  proposal:
+    - List the packages or modules affected, any change to public options or types, and the acceptance criteria.
+    - State what is out of scope.
+  tasks:
+    - Include the tests and the checks required by the quality gate in AGENTS.md.
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

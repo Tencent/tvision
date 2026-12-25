@@ -18,7 +18,9 @@
     "lint:fix": "pnpm lint --fix",
     "stylelint": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint",
     "stylelint:fix": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint:fix",
-    "prepare": "husky",
+    "prepare": "husky && node scripts/ai/sync-agents.mjs --soft",
+    "ai:sync": "node scripts/ai/sync-agents.mjs",
+    "ai:check": "node scripts/ai/sync-agents.mjs --check",
     "test:coverage": "vitest run --coverage",
     "test:typecheck": "tsc --noEmit -p tsconfig.test.json",
     "test:lint": "eslint \"{packages/*,site}/_tests_/**/*.ts\""
