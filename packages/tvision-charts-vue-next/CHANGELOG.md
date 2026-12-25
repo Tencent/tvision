@@ -4,6 +4,12 @@ spline: explain
 toc: false
 docClass: timeline
 ---
+## 🌈 3.4.6 `2026-12-25`
+
+### 🚀 Features
+
+- `Web`: 优化矩形树图取色方案，官网增加矩形树图 @minchangdev ([#73](https://github.com/Tencent/tvision/pull/73))
+
 ## 🌈 3.4.5 `2026-12-23`
 
 ### 🐞 Bug Fixes
