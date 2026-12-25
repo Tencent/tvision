@@ -1,35 +1,30 @@
 # BasicPie 基础饼图
 
-基础饼图，广泛得应用在各个领域，用于表示不同分类的占比情况，通过弧度大小来对比各种分类，所有区块（圆弧）相加的和等于 100%。
+用扇区大小表示各分类的占比。为 `pie` 系列的每个数据项提供分类名 `name` 和数值 `value`。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicPie } from 'tvision-charts-component';
 
-### 基础饼图
+export default function BasicPieExample() {
+  const dataSource = [
+    {
+      name: '访问来源',
+      type: 'pie',
+      data: [
+        { name: '搜索', value: 55 },
+        { name: '直接访问', value: 30 },
+        { name: '推荐', value: 15 },
+      ],
+    },
+  ];
 
-[Example: 基础饼图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/Basic.jsx)
-
-### 带间隔饼图
-
-[Example: 带间隔饼图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/SpacePic.jsx)
-
-### 甜甜圈图
-
-[Example: 甜甜圈图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/DonutPic.jsx)
-
-### 带间隔甜甜圈图
-
-[Example: 带间隔甜甜圈图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/SpaceDonutPic.jsx)
-
-### 带标签饼图
-
-[Example: 带标签饼图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/LabelPic.jsx)
-
-### 通用玫瑰图
-
-[Example: 通用玫瑰图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicPie/RosePic.jsx)
+  return <BasicPie height={320} dataSource={dataSource} />;
+}
+```
 
 ## 组件属性
 
-[Interface: PieProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

@@ -4,7 +4,7 @@
  * - GitHub Actions 运行 pnpm version:check --ci，校验 HEAD 中已提交的版本。
  *
  * 注意事项
- * - 先检查所有子包的版本是否与根版本完全一致，再验证根清单和各子包的 SemVer。
+ * - 先检查四个发布包的版本是否与根版本完全一致，再验证根清单和各子包的 SemVer。
  * - 校验仅读取清单。需要同步时运行 pnpm version:async。
  */
 

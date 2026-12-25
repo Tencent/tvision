@@ -1,30 +1,30 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-function git(...args) {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' });
-}
+const releasePackages = [
+  'tvision-charts',
+  'tvision-charts-vue-next',
+  'tvision-charts-react',
+  'tvision-charts-component',
+];
 
 function readManifest(file, committed) {
   const path = resolve(root, file);
-  const source = committed ? git('show', `HEAD:${file}`) : readFileSync(path, 'utf8');
+  const source = committed
+    ? execFileSync('git', ['show', `HEAD:${file}`], { cwd: root, encoding: 'utf8' })
+    : readFileSync(path, 'utf8');
   return { file, path, source, json: JSON.parse(source) };
 }
 
 export function readVersionManifests({ committed = false } = {}) {
-  const paths = committed
-    ? git('ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', 'packages/')
-      .split('\0').filter(file => file.endsWith('/package.json'))
-    : git('ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ':(glob)packages/**/package.json')
-      .split('\0').filter(file => file && existsSync(resolve(root, file)));
   return {
     rootManifest: readManifest('package.json', committed),
-    packages: [...new Set(paths)].map(file => readManifest(file, committed)),
+    packages: releasePackages.map(name => readManifest(`packages/${name}/package.json`, committed)),
   };
 }
 

@@ -1,19 +1,29 @@
 # BasicHeatMap 热力图
 
-热力图
+用颜色深浅比较各时间段的指标值。在 `heatMap` 系列中传入数值数组，并配置对应的坐标轴标签。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicHeatMap } from 'tvision-charts-component';
 
-### 基础热力图
+export default function BasicHeatMapExample() {
+  const dataSource = [
+    { name: 'CPU 使用率', type: 'heatMap', data: [12, 25, 48, 36, 70, 88, 52, 23] },
+  ];
 
-[Example: 基础热力图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHeatMap/Basic.jsx)
-
-### 定制桶的数量和圆角
-
-[Example: 定制桶的数量和圆角](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/basicHeatMap/CustomRoundHeatMap.jsx)
+  return (
+    <BasicHeatMap
+      height={320}
+      xAxis={{ data: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'] }}
+      yAxis={[{ type: 'value', defaultData: ['0', '20', '40', '60', '80', '100'] }]}
+      dataSource={dataSource}
+    />
+  );
+}
+```
 
 ## 组件属性
 
-[Interface: HeatMapProps](./index.tsx)
+[完整类型定义](./index.tsx)

@@ -16,9 +16,10 @@ interface LineSerieLabel extends SerieLabel {
 interface LineAreaStyle extends AreaStyle {
   /**
    * 是否设置为渐变样式。
-   * 设置后，会自动根据当前折线的颜色，绘制一个从当前颜色到纯白的线性渐变背景。
+   * 设置后，会自动根据当前折线的颜色，在区域包围盒内绘制一个自上而下、
+   * 由系列色（15% 不透明度）过渡到全透明的线性渐变背景，透明度再乘以 `opacity`。
    * @defaultValue `false`
-  */
+   */
   gradient?: boolean;
 }
 

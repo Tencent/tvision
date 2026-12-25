@@ -54,6 +54,20 @@ y轴数据可支持显示负值
 
 {{ custom-color-column }}
 
+
+### 双向柱状图
+
+双向柱状图适用于对比相反含义的两组数据，柱子从零基线向上下两侧延伸。
+
+{{ bidirectional-column }}
+
+
+### 区间柱状图
+
+区间柱状图适用于比较各类别数据的变化范围和分布差异，常用于展示任务排期。
+
+{{ range-column }}
+
 ### 相关链接
 - [API 文档](/tchart/docs/option/series-bar)
 - [设计资源](/source)

@@ -1,25 +1,33 @@
 # Wordcloud 词云
-词云。词云是关键词的视觉化描述，是对文本中出现频率较高的关键词予以视觉上的突出，形成关键词云层或关键词渲染，从而过滤掉大量的文本信息，使浏览网页者只要一眼扫过文本就可以领略文本的主旨。
 
-## 使用示例
+用字号突出权重较高的关键词。在 `wordcloud` 系列中用 `name` 指定词语，用 `value` 指定权重。
 
-对于最简单的使用只需要配置少量参数即可
+## 基础用法
 
-### 基础词云
+```jsx
+import React from 'react';
+import { Wordcloud } from 'tvision-charts-component';
 
-[Example: 基础词云](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/wordcloud/Basic.jsx)
+export default function WordcloudExample() {
+  const dataSource = [
+    {
+      name: '热门搜索',
+      type: 'wordcloud',
+      data: [
+        { name: '图表', value: 90 },
+        { name: '数据', value: 75 },
+        { name: '地图', value: 60 },
+        { name: '交互', value: 42 },
+        { name: '分析', value: 35 },
+        { name: '趋势', value: 24 },
+      ],
+    },
+  ];
 
-
-### 从中心重新计算各单词位置
-
-[Example: 从中心重新计算各单词位置](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/wordcloud/CenterBasic.jsx)
-
-
-### 配置词云色值
-
-[Example: 配置词云色值](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/wordcloud/ColorsBasic.jsx)
-
+  return <Wordcloud height={320} dataSource={dataSource} />;
+}
+```
 
 ## 组件属性
 
-[Interface: WordcloudProps](./index.tsx)
+[常用属性](./index.md) · [完整类型定义](./index.tsx)

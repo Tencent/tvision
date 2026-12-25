@@ -2,7 +2,7 @@
   "name": "tvision-charts-react",
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.1",
+  "version": "3.4.5",
   "description": "",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -31,7 +31,7 @@
     "ml-matrix": "6.10.4",
     "proj4": "2.8.1",
     "tvision-token": "1.0.4",
-    "tvision-charts": "workspace:^"
+    "tvision-charts": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=16.3.2",

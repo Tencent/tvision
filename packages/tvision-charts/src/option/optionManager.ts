@@ -3,6 +3,7 @@ import {
   convertPercent,
   del,
   clone,
+  cloneDeep,
   cloneArray,
   getMax,
   quicklyForEach,
@@ -15,7 +16,7 @@ import {
 // import {
 //   getDefaultColors,
 // } from '../theme';
-import { DEFAULT_THEME, LIGHT_THEMES, DARK_THEMES } from '../utils/constant';
+import { DEFAULT_THEME, LIGHT_THEMES, DARK_THEMES, normalizeChartType } from '../utils/constant';
 import defaultsManager from './defaults';
 import { getBaseOption } from './base';
 import { EXTRA_OPTION_NAMES, getExtraOption } from './extra';
@@ -51,6 +52,13 @@ export class OptionManager {
   public coordinateIndexMaps;
   public size;
   public theme;
+  /** 已注册绘制器的类型名（自定义系列类型按它归一大小写） */
+  private registeredChartTypes: ReadonlyArray<string> = [];
+
+  /** 登记已注册绘制器的类型名，合并配置时 series.type 按它归一为注册名 */
+  public setRegisteredChartTypes(types: ReadonlyArray<string>) {
+    this.registeredChartTypes = types || [];
+  }
 
   public getRawOption() {
     return this.rawOption;
@@ -75,6 +83,14 @@ export class OptionManager {
    */
   public getOption() {
     return this.option;
+  }
+
+  /**
+   * 获取配置的深拷贝快照，供导出/序列化/调试使用；函数字段保留原引用。
+   * 会复制 series.data 等大数组，不建议在渲染循环中频繁调用。
+   */
+  public getOptionSnapshot() {
+    return cloneDeep(this.option);
   }
 
   /**
@@ -702,7 +718,12 @@ export class OptionManager {
           if (!serieClone) {
             return;
           }
-          const type = get(serieClone, 'type');
+          // 系列类型忽略大小写（如 SDK 下发的 'hBar'），归一后才能命中主题和预设中按类型登记的配置；
+          // 自定义类型归一为绘制器的注册名，后续查找绘制器（pipelineFactory）只需精确匹配
+          const type = normalizeChartType(get(serieClone, 'type'), this.registeredChartTypes);
+          if (type !== undefined) {
+            serieClone.type = type;
+          }
           const presetCopy = clone(presetSeries, true);
           // NOTE: 合并当前类型默认serie配置
           // 优先级（从上到下依次降低）：

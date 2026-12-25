@@ -1,19 +1,31 @@
 # BasicHBar 磁盘分区图
 
-磁盘分区图，使用垂直的柱子显示类别之间的数值比较。其中一个轴表示需要对比的分类维度，另一个轴代表相应的数值。
+磁盘分区图是 `BasicHBar` 的一种用法。用 `yAxis.data` 列出实例，用各分区的 `data` 和 `maxData` 表示已用空间和总容量。
 
-## 使用示例
+## 基础用法
 
-对于最简单的使用只需要配置少量参数即可
+```jsx
+import React from 'react';
+import { BasicHBar } from 'tvision-charts-component';
 
-### 单个磁盘分区图
+export default function BasicHBarExample() {
+  const dataSource = [
+    { name: '服务器 A', type: 'HBar', names: ['系统盘', '数据盘'], data: [28, 90], maxData: [50, 150] },
+    { name: '服务器 B', type: 'HBar', names: ['系统盘'], data: [42], maxData: [80] },
+  ];
 
-[Example: 单个磁盘分区图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/diskPart/SingleDiskPart.jsx)
-
-### 多个磁盘分区图
-
-[Example: 多个磁盘分区图](https://github.com/Tencent/tvision/blob/develop/site/src/legacy/component/examples/diskPart/MultipleDiskPart.jsx)
+  return (
+    <BasicHBar
+      height={320}
+      theme="default"
+      xAxis={{ type: 'value', unit: 'GB' }}
+      yAxis={{ type: 'category', data: ['服务器 A', '服务器 B'] }}
+      dataSource={dataSource}
+    />
+  );
+}
+```
 
 ## 组件属性
 
-[Interface: HBarProps](./index.tsx)
+[完整类型定义](../basicHBar/index.tsx)

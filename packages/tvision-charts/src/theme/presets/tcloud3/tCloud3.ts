@@ -199,6 +199,13 @@ const getTCloud3Options = (): ThemeOption => ({
   // 注入 stray 的 background/axisLine 键（全仓库只有 gauge 组件消费这两个键，无副作用）。
   chartSeries: {
     gauge: getTCloudGauge(),
+    // 折线默认线宽为 1。必须走 chartSeries：ChartLine.defaultSerie 自带 lineStyle.width: 3，
+    // 其优先级高于主题公共 series，放在 series 里会被覆盖回 3。
+    line: {
+      lineStyle: {
+        width: 1,
+      },
+    },
   },
   markLine: getTCloudMarkLine(),
   visualMap: getVisualMapOption(),

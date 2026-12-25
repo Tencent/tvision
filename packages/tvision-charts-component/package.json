@@ -2,7 +2,7 @@
   "name": "tvision-charts-component",
   "license": "MIT",
   "author": "Tencent TVISION OTEAM",
-  "version": "3.4.1",
+  "version": "3.4.5",
   "description": "当前为兼容版本，未来会逐步升级为 tvision-react，此包会被废弃，请谨慎使用。",
   "main": "dist/esm/index.js",
   "types": "dist/esm/index.d.ts",
@@ -71,7 +71,7 @@
     "lodash-es": "^4.17.21",
     "shallowequal": "^1.1.0",
     "tslib": "^2.3.0",
-    "tvision-charts": "workspace:^"
+    "tvision-charts": "workspace:*"
   },
   "lint-staged": {
     "src/**/*.less": "stylelint"

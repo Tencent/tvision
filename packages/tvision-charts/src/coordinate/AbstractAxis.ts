@@ -47,6 +47,10 @@ const findIndex = function (values: Array<any>, num: number) {
       } else if (obj && isNum(obj.value)) {
         value = obj.value;
       }
+      if (equal(value, num)) {
+        // 值已存在，返回 -1 让调用方跳过插入，避免同名刻度文本重复绘制后颜色叠加变深
+        return -1;
+      }
       if (value > num) {
         index = i;
         break;

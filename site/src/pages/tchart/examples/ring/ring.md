@@ -41,6 +41,5 @@ toc: true
 {{ large-scale-ring }}
 
 ### 相关链接
-- [API 文档](/tchart/docs/option/series-ring)
+- [API 文档](/tchart/docs/option/series-pie)
 - [设计资源](/source)
-

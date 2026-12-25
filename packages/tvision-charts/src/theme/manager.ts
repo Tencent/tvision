@@ -95,8 +95,11 @@ class ThemeManager {
 }
 
 const themeManager = new ThemeManager();
-// @ts-ignore
-window.themeManager = themeManager;
+if (typeof window !== 'undefined') {
+  // 挂到全局便于调试；非浏览器环境（Node/SSR）下跳过
+  // @ts-ignore
+  window.themeManager = themeManager;
+}
 
 Object.values(presetThemes).forEach((themeConfig) => {
   themeManager.register(themeConfig.name, themeConfig.options);

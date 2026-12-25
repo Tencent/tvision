@@ -5,6 +5,36 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 3.4.5 `2026-12-23`
+
+### 🐞 Bug Fixes
+
+- `Core`: 兼容系列 type 大小写不一致的配置（如 hBar） @minchangdev ([#98](https://github.com/Tencent/tvision/pull/98))
+
+## 🌈 3.4.4 `2026-12-22`
+
+### 🐞 Bug Fixes
+
+- `Core`: 修复折线含空值时计算面积渐变报错的问题 @minchangdev ([#89](https://github.com/Tencent/tvision/pull/89))
+
+## 🌈 3.4.3 `2026-12-21`
+
+### 🐞 Bug Fixes
+
+- `构建`: 
+  - 修复 CommonJS 入口返回 `undefined`，导致读取 `ChartCore` 等具名导出时报错的问题 @minchangdev ([#83](https://github.com/Tencent/tvision/pull/83))
+  - 为 CommonJS 和 ESM 入口补齐 `Chart` 默认导出，保留原有具名导出 @minchangdev ([#83](https://github.com/Tencent/tvision/pull/83))
+
+## 🌈 3.4.2 `2026-12-21`
+
+### 🚀 Features
+
+- `拓扑图`: 支持移动端触摸拖拽 @liweijie0812 ([#71](https://github.com/Tencent/tvision/pull/71))
+
+### 🐞 Bug Fixes
+
+- `构建`: 修复 ESM 产物在 Webpack 项目中的运行时变量冲突问题 @minchangdev ([#72](https://github.com/Tencent/tvision/pull/72))
+
 ## 🌈 3.4.1 `2026-12-17`
 
 ### 🚀 Features
