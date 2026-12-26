@@ -55,6 +55,18 @@ export class ChartGauge extends Pipeline implements ElementUI {
     legend: {
       show: false,
     },
+    // 历史背景：v2.0 版本的 gauge 从未使用过 getBaseOption() 里统一的 32px 默认 grid，
+    // 未显式传 grid 时走的是库内置的小留白回退值 {top:20,bottom:10,left:10,right:10}。
+    // master 的 getBaseOption() 给所有图表类型默认套用了 tvision-token 的 32px 统一内边距，
+    // gauge 的历史存量面板（radiusInner 按旧版更大的可绘制区域保存）因此在不改业务配置的情况下
+    // 可绘制区域变小、环显得变细。这里显式覆盖 grid，让 gauge 恢复 v2.0 的留白行为，
+    // 避免影响历史保存的 radiusInner 像素值。
+    grid: {
+      top: 20,
+      bottom: 10,
+      left: 10,
+      right: 10,
+    },
   };
   // 中心参数
   public centerParam;
