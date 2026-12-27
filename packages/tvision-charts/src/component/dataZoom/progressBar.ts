@@ -1,4 +1,5 @@
-import { COLOR_SERIE_1 } from 'tvision-token';
+import { COLOR_SERIE_1, DATAZOOM_HANDLE_COLOR } from 'tvision-token';
+import { TOOLTIP_BACKGROUND_COLOR as TOOLTIP_BACKGROUND_COLOR_DARK } from 'tvision-token/esm/dark';
 import { Paddings } from '../../interface/paddings';
 import { OptionManager } from '../../option/optionManager';
 import BasicRenderItem from '../../render/BasicRenderItem';
@@ -6,7 +7,6 @@ import { isNil } from '../../utils/commonUtil';
 import { getPaddingFromArray, isInRect, roundRectPath } from '../../utils/drawUtil';
 import { setCursorById } from '../../utils/styleUtil';
 
-const DEFAULT_BUTTON_BACKGROUND_COLOR = '#fff';
 const DEFAULT_BUTTON_BORDER_COLOR = COLOR_SERIE_1;
 const DEFAULT_BUTTON_BORDER_WIDTH = 1;
 const DEFAULT_BUTTON_WIDTH = 12;
@@ -56,7 +56,6 @@ export default class ProgressBar extends BasicRenderItem {
     height: DEFAULT_BUTTON_HEIGHT,
     borderWidth: DEFAULT_BUTTON_BORDER_WIDTH,
     borderColor: DEFAULT_BUTTON_BORDER_COLOR,
-    backgroundColor: DEFAULT_BUTTON_BACKGROUND_COLOR,
   };
   public progressStyle: ProgressBarStyle = {
     height: 8,
@@ -466,8 +465,11 @@ export default class ProgressBar extends BasicRenderItem {
       height: contentHeight,
       borderColor: buttonBorderColor = DEFAULT_BUTTON_BORDER_COLOR,
       borderWidth: buttonBorderWidth = DEFAULT_BUTTON_BORDER_WIDTH,
-      backgroundColor: buttonBackgroundColor = DEFAULT_BUTTON_BACKGROUND_COLOR,
+      backgroundColor: buttonBackgroundColor,
     } = this.buttonStyle;
+    // 深色模式手柄圆心使用 Tooltip 背景色（neutral2-tooltipbg），避免漏出下方轨道
+    const resolvedButtonBackgroundColor = buttonBackgroundColor
+      || (this.optionManager.isDarkTheme() ? TOOLTIP_BACKGROUND_COLOR_DARK : DATAZOOM_HANDLE_COLOR);
     const buttonWidth = this.getBtnWidth();
 
     // leftButton
@@ -482,7 +484,7 @@ export default class ProgressBar extends BasicRenderItem {
       contentWidth, contentHeight, contentWidth / 2, buttonBorderWidth,
     );
     ctx.closePath();
-    ctx.fillStyle = buttonBackgroundColor;
+    ctx.fillStyle = resolvedButtonBackgroundColor;
     ctx.fill();
     ctx.strokeStyle = buttonBorderColor;
     ctx.stroke();
@@ -498,7 +500,7 @@ export default class ProgressBar extends BasicRenderItem {
       contentWidth, contentHeight, contentWidth / 2, buttonBorderWidth,
     );
     ctx.closePath();
-    ctx.fillStyle = buttonBackgroundColor;
+    ctx.fillStyle = resolvedButtonBackgroundColor;
     ctx.fill();
     ctx.strokeStyle = buttonBorderColor;
     ctx.stroke();
