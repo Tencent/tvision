@@ -1,30 +1,19 @@
 schema: spec-driven
+skillsScope: project
 
 context: |
-  Language: zh
-  All artifacts must be written in zh.
-  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
-  Project: TVision Charts, a Canvas-based chart library organized as a pnpm monorepo in a public open-source repository.
-  Follow AGENTS.md in the repository root. Project facts that are not obvious from the code are in docs/project-spec/.
-  Public option types live in packages/tvision-charts/src/export/. Changes to public options, types, or defaults need unit tests and matching updates to the documentation or demos.
-  Never include internal hostnames, credentials, or company-internal system names in any artifact.
-skillsScope: project
+  Write artifacts in Chinese. Keep OpenSpec headings and SHALL/MUST in English.
+  TVision Charts is a Canvas chart library in a public pnpm monorepo.
+  Use openspec/README.md to find the relevant specs and change workflow.
+  Do not include credentials or internal hostnames in artifacts.
+
+operations:
+  archive:
+    guidance:
+      - Follow the archive workflow in the index. Confirm all required deltas are reflected in the main specs before archiving. Report missing or conflicting changes and pause for resolution.
 
 rules:
   proposal:
-    - List the packages or modules affected, any change to public options or types, and the acceptance criteria.
-    - State what is out of scope.
+    - State the scope, exclusions, public API impact and acceptance criteria.
   tasks:
-    - Include the tests and the checks required by the quality gate in AGENTS.md.
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+    - Include applicable checks from the testing matrix linked in the index.
