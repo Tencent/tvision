@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<html>
+
+<head>
+</head>
+
+<body>
+    <div style="padding:10px;">复现问题：业务下发的 series.label.formatter 是空对象 {} 而不是函数，chartPieGroup.buildLabels 会把它当函数调用，
+        在打开本页面并触发一次 resize（或直接初始化）时，控制台会抛出 "TypeError: ... is not a function"。</div>
+    <div id="test" style="height:350px;width: 800px;padding:10px;margin: 20px;border:1px solid #ccc;"></div>
+</body>
+<script src="../../dist/umd/index.js"></script>
+<script>
+    window.onload = function () {
+        var option = {
+            "title": {
+                "textStyle": {
+                    "fontSize": 30,
+                    "color": "#333",
+                    "fontFamily": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Hiragino Sans GB,Microsoft YaHei UI,Microsoft YaHei,Source Han Sans CN,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol",
+                    "fontStyle": "normal",
+                    "fontWeight": "bold"
+                },
+                "text": "",
+                "subtext": "",
+                "show": true,
+                "x": "center",
+                "y": "center",
+                "subtextStyle": {
+                    "fontSize": 14,
+                    "color": "#333"
+                }
+            },
+            "color": [
+                "#246DE6", "#34D5ED", "#44BF9A", "#FABC1E", "#F88437", "#D7A1FF", "#916DFF", "#F7A8CC", "#99A4B8", "#ABD907",
+                "#407EE4", "#29AABD", "#3AA484", "#C29217", "#D97330", "#A37EBE", "#8563ED", "#CE7A9F", "#8E99AB", "#88AD00",
+                "#0555DA", "#228E9F", "#2F846B", "#A17913", "#B15E27", "#A6529E", "#6548BD", "#AC6584", "#767F8F", "#729200",
+                "#236ADF", "#269CAE", "#359477", "#B18515", "#C5682B", "#B570AE", "#7455D4", "#BD6F92", "#828C9D", "#7D9F00",
+                "#5B90E9", "#2CB7CC", "#40B592", "#D49F19", "#EE7E35", "#B28DCE", "#9573FF", "#E084AD", "#9BA6BA", "#92BB00",
+                "#76A3ED", "#30C6DC", "#51C4A1", "#E5AD1B", "#F8904B", "#C19BDF", "#A588FE", "#F28FBB", "#AAB3C5", "#9DC900",
+                "#90B4F2", "#49D3E7", "#73D1B5", "#F3BC2F", "#F8A66F", "#D1AAEF", "#B59DFD", "#F8A1C8", "#B8C1D0", "#A8D700"
+            ],
+            "tooltip": {
+                "show": true,
+                "styles": {
+                    "backgroundColor": "#fff",
+                    "boxShadow": "0px 4px 4px -2px rgba(208,208,208,0.7)",
+                    "borderRadius": "4px",
+                    "border": "solid 1px #ccc",
+                    "color": "#000",
+                    "font": "14px/24px Roboto,San Francisco,Helvetica Neue,Helvetica,Arial,PingFangSC-Light,Hiragina Sans GB,WenQuanYi Micro Hei,microsoft yahei ui,microsoft yahei,sans-serif",
+                    "padding": "5px",
+                    "display": "block",
+                    "borderWidth": "0px",
+                    "borderColor": "#333"
+                },
+                "axisPointer": {
+                    "show": true,
+                    "type": "line",
+                    "shadowStyle": {
+                        "opacity": 0.5,
+                        "color": "#e5e5e5",
+                        "shadowBlur": 0,
+                        "shadowOffsetX": 0,
+                        "shadowOffsetY": 0
+                    },
+                    "lineStyle": {
+                        "opacity": 1,
+                        "color": "#bbbbbb",
+                        "shadowBlur": 0,
+                        "shadowOffsetX": 0,
+                        "shadowOffsetY": 0,
+                        "width": 2,
+                        "type": "solid"
+                    }
+                }
+            },
+            "grid": {
+                "top": 0,
+                "bottom": 0,
+                "left": 0,
+                "right": 0
+            },
+            "legend": {
+                "icon": "round",
+                "itemGap": 16,
+                "iconTextGap": 8,
+                "inactiveColor": "rgba(0, 0, 0, 0.26)",
+                "textStyle": {
+                    "color": "rgba(0, 0, 0, 0.6)"
+                },
+                "padding": [12, 0, 0, 0],
+                "show": false
+            },
+            "noDataColor": "#DCDCDC",
+            "node": {
+                "style": {
+                    "color": "#407EE4"
+                }
+            },
+            "visualMap": {
+                "show": false,
+                "textStyle": {
+                    "color": "#444444"
+                }
+            },
+            "theme": "cloud3",
+            "animation": false,
+            "series": [
+                {
+                    "label": {
+                        "fontSize": 12,
+                        "lineHeight": 20,
+                        "color": "rgba(0, 0, 0, 0.6)",
+                        "textBorderColor": "rgba(255, 255, 255, 1)",
+                        "show": false,
+                        "layout": "outer",
+                        "formatters": {},
+                        "formatter": {}
+                    },
+                    "markLine": {
+                        "symbol": "circle",
+                        "lineStyle": {
+                            "normal": {
+                                "color": "#e54545",
+                                "width": 1,
+                                "type": "dashed",
+                                "opacity": 0.8
+                            }
+                        }
+                    },
+                    "backgroundColor": "#C6DAFF",
+                    "itemStyle": {
+                        "borderWidth": 1,
+                        "borderColor": "white",
+                        "areaColor": "#C6DAFF",
+                        "borderType": "solid"
+                    },
+                    "radius": ["50%", "70%"],
+                    "labelLine": {
+                        "normal": {
+                            "show": false,
+                            "lineStyle": {
+                                "color": "rgba(24, 24, 24, 0.2)"
+                            }
+                        }
+                    },
+                    "scaleSize": 5,
+                    "type": "pie",
+                    "name": "",
+                    "data": [
+                        {
+                            "name": "POST:/weekActivity/getWeekActivityByMember",
+                            "value": 1120.1,
+                            "staticResult": {
+                                "current": 1120.1,
+                                "max": 1120.1,
+                                "min": 1120.1,
+                                "total": 1120.1,
+                                "avg": 1120.1
+                            }
+                        },
+                        {
+                            "name": "POST:/unionMarketing/isUnionMarketingStore",
+                            "value": 1133,
+                            "staticResult": {
+                                "current": 1133,
+                                "max": 1133,
+                                "min": 1133,
+                                "total": 1133,
+                                "avg": 1133
+                            }
+                        }
+                    ]
+                }
+            ]
+        };
+
+        var chart = new TCharts('pie', document.getElementById('test'));
+        chart.setOption(option, option.theme || 'cloud3');
+        window.option = option;
+        window.chart = chart;
+    };
+</script>
+
+</html>
