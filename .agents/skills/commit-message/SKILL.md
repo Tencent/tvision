@@ -1,11 +1,10 @@
 ---
 name: commit-message
-description: >-
-  按本仓库的 Conventional Commits 约定生成 git 提交信息。当用户要求提交代码、commit、
-  生成 commit message、写提交信息时使用。覆盖场景包括："帮我提交"、"commit"、
-  "生成提交信息"、"写 commit message"、"提交代码"。
-user-invocable: true
-argument-hint: "[commit message 或留空自动生成]"
+description: 用户要求编写 Git 提交信息或将本地改动提交到当前分支时使用。
 ---
 
-根据当前变更范围和[协作与提交要求](../../../openspec/specs/global/collaboration/spec.md)生成提交信息。
+按[提交规范](../../../CONTRIBUTING.md#提交代码)和 [commitlint 配置](../../../commitlint.config.js)用中文概括改动，必要时说明背景和方案。可选 scope 用小写英文和连字符表示所属包或图表，跨模块时可省略。不添加自动署名。仅要求编写提交信息时，直接返回文案，不暂存或提交。
+
+用户授权本地提交后，核实[工作分支](../../../CONTRIBUTING.md#分支规范)、暂存区和未跟踪文件。保留已有工作，每次只提交一个逻辑变更，排除无关改动、凭证、内网信息、调试代码和意外产物。锁文件由包管理器更新。
+
+按[验证矩阵](../../../openspec/specs/global/testing/spec.md#requirement-验证矩阵)执行适用检查，核对暂存差异后提交，不用 `--no-verify` 绕过钩子。报告提交号及剩余改动。仅在用户授权推送或操作 PR 时继续使用 [Pull Request Skill](../pull-request/SKILL.md)。

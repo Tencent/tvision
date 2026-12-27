@@ -15,5 +15,5 @@
 
 - 开发前按[变更流程](specs/global/workflow/spec.md#requirement-选择变更路径)判断是否需要提案，按[验证矩阵](specs/global/testing/spec.md#requirement-验证矩阵)确认测试范围。排障参考[源码导航](specs/global/architecture/spec.md#源码导航)与[开发环境](../CONTRIBUTING.md#进行开发)。
 - 本地复核和 PR 评审共用[审查标准](specs/global/code-review/spec.md)与受影响的能力规格。性能结论见[性能比较](specs/global/testing/spec.md#requirement-性能比较)。
-- 提交和 PR 见[协作要求](specs/global/collaboration/spec.md)。需要归档时按[归档流程](specs/global/workflow/spec.md#requirement-归档流程)处理。
-- AI 工具的任务入口见 [AGENTS.md](../AGENTS.md)。
+- 归档时按[归档流程](specs/global/workflow/spec.md#requirement-归档流程)处理。
+- 提交和 PR 遵循[贡献指南](../CONTRIBUTING.md#提交代码)。AI 工具通过 [AGENTS.md](../AGENTS.md) 选择对应 Skill。

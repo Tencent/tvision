@@ -56,7 +56,7 @@
 
 ### Requirement: 取证与反馈
 
-审查 SHALL 先确定比较范围，按调用链选择受影响的规格，结合[验证矩阵](../testing/spec.md#requirement-验证矩阵)核对证据。审查期间只读，提交评论或批准合并需单独授权。
+审查 SHALL 先确定比较范围，按调用链选择受影响的规格，结合[验证矩阵](../testing/spec.md#requirement-验证矩阵)核对证据。
 
 #### Scenario: 确认范围
 

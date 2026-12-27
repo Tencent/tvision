@@ -24,7 +24,7 @@ test('Claude 引用共享入口，OpenSpec 提供规格索引与归档指引', (
   expect(config.operations?.archive?.guidance).toEqual(expect.arrayContaining([expect.stringMatching(/\S/)]));
 });
 
-test('Skill 的 YAML 元数据包含名称与描述', () => {
+test('Skill 名称与目录一致、描述非空，项目 Skill 避免客户端专属字段', () => {
   const entries = skills.filter(path => basename(path) === 'SKILL.md');
   expect(entries.length).toBeGreaterThan(0);
   for (const file of entries) {
@@ -32,8 +32,13 @@ test('Skill 的 YAML 元数据包含名称与描述', () => {
     const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
     expect(header, file).toBeTruthy();
     const fields = parse(header[1]);
-    expect(fields?.name, file).toMatch(/\S/);
+    const name = basename(dirname(file));
+    expect(fields?.name, file).toBe(name);
     expect(fields?.description, file).toMatch(/\S/);
+    if (!/^openspec(?:-|$)/.test(name)) {
+      expect(fields, file).not.toHaveProperty('argument-hint');
+      expect(fields, file).not.toHaveProperty('user-invocable');
+    }
   }
 });
 
