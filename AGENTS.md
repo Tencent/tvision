@@ -13,4 +13,4 @@
 | 编写提交信息或本地提交  | [Commit Skill](.agents/skills/commit-message/SKILL.md)     |
 | 推送分支、创建或更新 PR | [Pull Request Skill](.agents/skills/pull-request/SKILL.md) |
 
-角色是共享阅读指引。支持委派时可将对应文件交给子 Agent；否则在当前会话直接读取。工具未自动发现 Skill 时，按链接读取其 `SKILL.md`。
+角色是共享阅读指引。子 Agent 以 `.claude/agents` 为源文件，Skill 以 `.agents/skills` 为源目录；`pnpm ai:sync`（`pnpm install` 时自动运行）为 Claude Code、CodeBuddy、Cursor 和 Codex 生成各自的读取目录，生成物不提交。支持委派的工具直接使用这些子 Agent 和 Skill；不支持时在当前会话读取对应角色文件，工具未自动发现 Skill 时按链接读取其 `SKILL.md`。

@@ -69,6 +69,7 @@ test('阅读入口与现行规格的 Markdown 链接和标题锚点有效', () =
     join(root, specIndex),
     ...markdown('openspec/specs'),
     ...markdown('.agents/roles'),
+    ...markdown('.claude/agents'),
     ...skills,
   ];
   for (const file of files) {

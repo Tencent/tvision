@@ -29,6 +29,12 @@ yarn.lock
 /.claude/settings.local.json
 /CLAUDE.local.md
 
+# 由 scripts/ai/sync-agents.mjs 从 .claude/agents 和 .agents/skills 生成，pnpm install 时自动同步
+/.claude/skills/
+/.codebuddy/
+/.cursor/
+/.codex/
+
 # Local screenshot exports and internal tooling
 /screenshot-output/
 /.pipeline-tools/
