@@ -5,6 +5,14 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 3.4.7 `2026-12-28`
+
+### 🐞 Bug Fixes
+
+- `Charts`: 修复 gauge 仪表盘历史存量面板环形变细问题 @minchangdev ([#111](https://github.com/Tencent/tvision/pull/111))
+- `Core`: normalFormatter 可能被业务下发为非函数值（如 {}），此时不能当函数调用， @minchangdev ([#112](https://github.com/Tencent/tvision/pull/112))
+- `缩略轴`: 修正深色模式下手柄圆心颜色 @liweijie0812 ([#110](https://github.com/Tencent/tvision/pull/110))
+
 ## 🌈 3.4.6 `2026-12-25`
 
 ### 🚀 Features
