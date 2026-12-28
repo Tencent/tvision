@@ -18,11 +18,13 @@
     "lint:fix": "pnpm lint:code --fix && pnpm ai:md --write",
     "stylelint": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint",
     "stylelint:fix": "pnpm --filter tvision-charts-component --filter tvision-site run stylelint:fix",
-    "prepare": "husky",
+    "prepare": "husky && node scripts/ai/sync-agents.mjs --soft",
+    "ai:sync": "node scripts/ai/sync-agents.mjs",
+    "ai:check": "node scripts/ai/sync-agents.mjs --check",
     "test:coverage": "vitest run --coverage",
     "test:typecheck": "tsc --noEmit -p tsconfig.test.json",
     "test:lint": "eslint \"{packages/*,site,openspec}/_tests_/**/*.ts\"",
-    "ai:md": "prettier --prose-wrap preserve --embedded-language-formatting off --end-of-line auto \"AGENTS.md\" \"CLAUDE.md\" \"openspec/README.md\" \"openspec/specs/**/*.md\" \".agents/roles/**/*.md\" \".agents/skills/*/SKILL.md\" \"!.agents/skills/openspec{,-*}/SKILL.md\"",
+    "ai:md": "prettier --prose-wrap preserve --embedded-language-formatting off --end-of-line auto \"AGENTS.md\" \"CLAUDE.md\" \"openspec/README.md\" \"openspec/specs/**/*.md\" \".agents/roles/**/*.md\" \".claude/agents/**/*.md\" \".agents/skills/*/SKILL.md\" \"!.agents/skills/openspec{,-*}/SKILL.md\"",
     "lint:code": "eslint \"{packages/*/src,packages/*/_tests_,site/_tests_,openspec/_tests_}/**/*.{js,jsx,ts,tsx}\""
   },
   "devDependencies": {
