@@ -1,0 +1,19 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Write artifacts in Chinese. Keep OpenSpec headings and SHALL/MUST in English.
+  TVision Charts is a Canvas chart library in a public pnpm monorepo.
+  Use openspec/README.md to find the relevant specs and change workflow.
+  Do not include credentials or internal hostnames in artifacts.
+
+operations:
+  archive:
+    guidance:
+      - Follow the archive workflow in the index. Confirm all required deltas are reflected in the main specs before archiving. Report missing or conflicting changes and pause for resolution.
+
+rules:
+  proposal:
+    - State the scope, exclusions, public API impact and acceptance criteria.
+  tasks:
+    - Include applicable checks from the testing matrix linked in the index.

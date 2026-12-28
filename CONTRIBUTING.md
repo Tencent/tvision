@@ -102,14 +102,22 @@ pnpm dev:site
 
 在子项目中，`dev` 启动开发服务，`build` 生成项目的主要产物，额外的构建使用 `build:<目标>`。提供 `typecheck` 的子项目可单独检查类型。核心包、React 和 Vue 3 封装包在 `build` 时生成类型声明。
 
+## AI 辅助开发（可选）
+
+项目使用 OpenSpec 记录开发约定和图表行为。开发和 Code Review 共用[规格索引](https://github.com/Tencent/tvision/blob/develop/openspec/README.md)。使用 AI 工具时，可从仓库根目录的 `AGENTS.md` 开始阅读。
+
+使用 `pnpm ai:md --check` 检查 AI 阅读入口、角色、项目 Skill 和现行规格的格式，使用 `pnpm ai:md --write` 格式化这些文件。OpenSpec 官方生成的 Skill 保留上游格式。
+
 ## 测试
 
-各子项目的测试统一放在与 `src/` 同级的 `_tests_/` 下。
+图表包与站点的测试统一放在与 `src/` 同级的 `_tests_/` 下。
 
 - 单元测试沿用 `src/` 下的目录结构，使用 `<源码文件名>.test.ts` 命名并保留源码大小写。例如，`src/utils/drawUtil.ts` 对应 `_tests_/utils/drawUtil.test.ts`。
 - 测试中使用 Vitest 项目名作为导入别名，指向对应子项目的根目录。例如，React 和 Vue 封装分别从 `@tvision-charts-react/src/component` 和 `@tvision-charts-vue-next/src/component` 导入。
 - 构建产物和框架封装生命周期等集成测试放在 `_tests_/integration/`。
 - 共享数据放在 `_tests_/fixtures/`，共享辅助代码放在 `_tests_/support/`。
+
+默认测试包含规格引用检查。即使 OpenSpec 严格校验通过，归档时仍需对照增量和主规格，确认行为变化已同步且无关场景得到保留。
 
 ### 运行测试
 
@@ -117,6 +125,9 @@ pnpm dev:site
 | --- | --- |
 | `pnpm test --run` | 单次运行全部测试并退出。日常开发用 `pnpm test`，在本地交互终端中会监听文件变化 |
 | `pnpm test --project @tvision-charts-react` | 只运行指定子项目，可替换为 `@tvision-charts`、`@tvision-charts-vue-next` 或 `@tvision-site` |
+| `pnpm test --run --project @tvision-specs` | 单独检查本地链接、标题锚点、Skill 元数据和 OpenSpec 归档指引配置 |
+| `openspec validate --all --strict` | 严格校验现行规格和进行中的变更 |
+| `pnpm lint` | 检查 AI 文档格式和代码规范 |
 | `pnpm test:typecheck` | 检查测试、配置和导入源码的类型 |
 | `pnpm test:lint` | 仅检查测试代码，按需使用 |
 | `pnpm test:coverage` | 运行全部用例并在根目录 `coverage/` 生成覆盖率报告 |

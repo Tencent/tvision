@@ -6,6 +6,7 @@ const projectRoots = {
   '@tvision-charts-react': './packages/tvision-charts-react',
   '@tvision-charts-vue-next': './packages/tvision-charts-vue-next',
   '@tvision-site': './site',
+  '@tvision-specs': './openspec',
 };
 
 export default defineConfig({

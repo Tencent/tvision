@@ -17,6 +17,7 @@
   "include": [
     "packages/*/_tests_/**/*.ts",
     "site/_tests_/**/*.ts",
+    "openspec/_tests_/**/*.ts",
     "vitest.config.mts"
   ]
 }

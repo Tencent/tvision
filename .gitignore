@@ -25,6 +25,10 @@ coverage/
 package-lock.json
 yarn.lock
 
+# AI 工具的本地个人配置
+/.claude/settings.local.json
+/CLAUDE.local.md
+
 # Local screenshot exports and internal tooling
 /screenshot-output/
 /.pipeline-tools/
