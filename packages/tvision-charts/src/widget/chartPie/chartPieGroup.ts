@@ -935,7 +935,9 @@ export default class ChartPieGroup extends Pipeline implements ElementUI {
     const children = this.getChildren();
     children.forEach((pie: ChartPie) => {
       const param = this.getFormatPieParam(pie);
-      let array = this.normalFormatter?.(param);
+      // normalFormatter 可能被业务下发为非函数值（如 {}），此时不能当函数调用，
+      // 否则会抛出 "xxx.call is not a function"（对齐 drawCenterLabel 的类型守卫）
+      let array = typeof this.normalFormatter === 'function' ? this.normalFormatter(param) : undefined;
       // if (!(array instanceof Array)) {
       //   array = [array];
       // }
