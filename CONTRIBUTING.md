@@ -36,7 +36,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-该命令按 `packages/*` 逐包构建，产出各自的 `dist`。
+该命令使用 Vite 8 库模式逐包构建 `packages/*`，产物位于各包的 `dist`。Oxc 处理 TypeScript 和类字段，核心库额外使用 SWC 转换类，以兼容下游编译到 ES5 的子类。类型声明仍由 TypeScript 生成。
 
 ### 3. 本地运行站点
 
@@ -48,6 +48,7 @@ pnpm dev:site
 
 启动站点后，打开 `/tchart/demos` 按类别浏览图表示例，点击示例名称进入编辑器。示例源码位于 `site/src/demos/<分类>/<示例名>/`，原生、Vue 3 和 React 入口共用同目录的 `options.ts`。新增示例和在官网展示的方法见[图表示例说明](https://github.com/Tencent/tvision/blob/develop/site/README.md#%E5%9B%BE%E8%A1%A8%E7%A4%BA%E4%BE%8B)。
 
+- `pnpm dev:dist` 先构建四个图表包，再通过发布入口预览同一套站点和示例。修改图表包源码后需重新构建。
 - `pnpm build:site` 构建正式站点，只包含官网文档引用的示例。
 - `SITE_MODE=preview pnpm build:site` 构建预览站点，同时包含独立调试示例。
 - 本地开发可打开 `/tchart/demos/legacy` 浏览历史示例。需要把历史示例打包到站点时，使用 `SITE_INCLUDE_LEGACY=1 pnpm build:site`。详见[历史示例说明](https://github.com/Tencent/tvision/blob/develop/site/README.md#%E5%8E%86%E5%8F%B2%E7%A4%BA%E4%BE%8B)。

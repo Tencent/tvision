@@ -7,7 +7,11 @@ pnpm install --frozen-lockfile
 pnpm dev:site
 ```
 
-开发和构建站点都通过 Vite alias 直接使用 workspace 中的图表包源码，无需先运行 `pnpm build`。站点和 Demo 源码支持 Vite 热更新；需要检查图表包产物时，再单独运行 `pnpm build`。
+`pnpm dev:site` 和 `pnpm build:site` 默认通过 Vite alias 加载图表包源码。开发时支持热更新，无需先构建图表包。
+
+要验证发布产物，运行 `pnpm dev:dist`。它先构建四个包，再关闭图表包的源码别名，按各包的 `package.json` 入口加载 `dist`。修改包源码后需重新构建。站点和 Demo 文件仍支持热更新。历史示例中的 UMD 页面在两种模式下都读取已构建的文件。
+
+同时对照两个预览时，可在另一个终端运行 `pnpm dev:dist --port 10001`，访问相同的示例路径。
 
 预览和正式站点通过 `SITE_MODE` 选择站点内容，共用 `pnpm build:site`、同一份 Vite 配置和默认生产模式。两种构建都输出到 `site/_site/`。
 

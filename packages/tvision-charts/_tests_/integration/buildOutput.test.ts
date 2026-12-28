@@ -29,33 +29,11 @@ function runWebpack(config: any) {
   });
 }
 
-/**
- * 用正式构建配置构建三种产物（仅关闭压缩），保证测试覆盖的就是发布时的产物形态
- */
-async function buildOutputs() {
-  // webpack.common.js 里用 path.resolve('src') 按 cwd 定位，需要切到包目录
-  const originalCwd = process.cwd();
-  process.chdir(packageRoot);
-  try {
-    const configs: any[] = require('../../webpack/webpack.prod.js');
-    const dirByName: Record<string, string> = {
-      umd: path.dirname(outputFile.umd),
-      cjs: path.dirname(outputFile.cjs),
-      esm: path.dirname(outputFile.esm),
-    };
-    const targets = configs.map((config) => {
-      const name = path.basename(config.output.path);
-      return {
-        ...config,
-        devtool: false,
-        output: { ...config.output, path: dirByName[name] },
-        optimization: { ...config.optimization, minimize: false },
-      };
-    });
-    await runWebpack(targets);
-  } finally {
-    process.chdir(originalCwd);
-  }
+// 用正式的 Vite 构建脚本输出到隔离目录，不覆盖开发者的 dist。
+function buildOutputs() {
+  execFileSync(process.execPath, ['../../common/build-library.mjs', '--test'], {
+    cwd: packageRoot,
+  });
 }
 
 /**
@@ -86,6 +64,7 @@ describe('构建产物导出', () => {
     expect(root.TCharts).toBe(root.Chart);
     expect(root.UWChart).toBe(root.Chart);
     expect(root.default).toBe('页面已有值');
+    expect(Object.prototype.toString.call(root)).toBe('[object Object]');
   });
 
   it('CJS 导出完整命名空间，require 后可具名读取 ChartCore', () => {
@@ -97,6 +76,21 @@ describe('构建产物导出', () => {
     expect(exported).toBeTypeOf('object');
     expect(typeof exported.ChartCore).toBe('function');
     expect(exported.default).toBe(exported.Chart);
+
+    expect(Object.keys(exported.ChartCore.prototype)).toContain('setOption');
+  });
+
+  it.each(['ChartCore', 'Chart'])('下游编译到 ES5 的子类可调用 %s 构造函数', (name) => {
+    vi.stubGlobal('self', globalThis);
+    vi.stubGlobal('window', globalThis);
+    const { ChartCore, [name]: Parent } = require(outputFile.cjs);
+    const instance = Object.create(Parent.prototype);
+    const chart = Parent.call(instance, 'line', null) || instance;
+
+    expect(chart.instanceId).toBeTypeOf('string');
+    expect(chart.constructor).toBe(Parent);
+    expect(chart).toBeInstanceOf(ChartCore);
+    expect(chart.setOption).toBeTypeOf('function');
   });
 
   it('webpack 下游通过 main 字段消费 CJS 时，具名导入可用', async () => {

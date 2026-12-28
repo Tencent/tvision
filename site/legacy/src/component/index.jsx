@@ -1,8 +1,8 @@
 // eslint-disable-next-line no-use-before-define -- JSX uses the classic React runtime.
 import React, { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import imports from './examples.js'
 
-const imports = import.meta.glob('./examples/*/*.jsx')
 const key = new URLSearchParams(window.location.search).get('example') || 'gallery'
 const load = key === 'gallery' ? () => import('./gallery/page.tsx') : imports[`./examples/${key}.jsx`]
 const Example = load && lazy(load)

@@ -5,7 +5,7 @@ contentOnly: true
 
 ## 安装
 
-项目需提供 React 和 React DOM 16.3.2 或更高版本。
+项目需提供 React 和 React DOM 16.3.2 或更高版本。请使用现代浏览器，图表库不支持 IE 11。
 
 ```bash
 npm install tvision-charts-react
