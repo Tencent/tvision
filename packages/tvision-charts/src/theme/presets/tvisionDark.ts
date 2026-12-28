@@ -18,7 +18,7 @@ import {
   CHART_GAUGE_BAR_BACKGROUND,
   LABEL_BORDER_COLOR,
   LABEL_COLOR,
-  MARKLINE_COLOR,
+  COLOR_NEUTRAL_8,
   MARKLINE_LABEL_COLOR,
   MARKLINE_WIDTH,
   LABEL_FONT_SIZE,
@@ -261,10 +261,10 @@ export const tvisionDarkTheme = {
     markLine: {
       lineStyle: {
         normal: {
-          color: MARKLINE_COLOR,
+          // markLine 渲染未使用 lineStyle.normal.opacity，需将透明度放在颜色里
+          color: COLOR_NEUTRAL_8,
           width: MARKLINE_WIDTH,
           type: 'dashed',
-          opacity: 1,
         },
       },
       bubble: {

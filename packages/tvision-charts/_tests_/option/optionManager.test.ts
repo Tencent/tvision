@@ -82,7 +82,7 @@ describe('OptionManager', () => {
       },
     }, 'tvision.dark');
     let markLine = optionManager.getFromOption('markLine');
-    expect(markLine.lineStyle.normal.color).toEqual('rgba(255, 255, 255, 0.5)');
+    expect(markLine.lineStyle.normal.color).toEqual('rgba(255, 255, 255, 0.3)');
     expect(markLine.bubble.fontColor).toEqual('rgba(255, 255, 255, 0.6)');
 
     optionManager.setOption({
