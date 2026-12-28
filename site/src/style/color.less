@@ -89,7 +89,6 @@
           }
 
           height: 40px;
-          color: #ffffff;
           display: flex;
           justify-content: space-between;
           align-items: flex-end;
@@ -100,9 +99,6 @@
           span {
             font-size: 12px;
             line-height: 20px;
-          }
-          &:nth-child(-n + 6) {
-            color: rgba(0,0,0,.6);
           }
           &:first-child {
             border-width: 1px 1px 0px 1px;
@@ -395,11 +391,11 @@
     &-description {
       font-size: 16px;
       line-height: 24px;
-      color: rgba(0, 0, 0, 0.9);
+      color: var(--text-primary, rgba(0, 0, 0, 0.9));
       padding: 4px 12px;
-      background: #e7e7e7;
+      background: var(--bg-color-code, #e7e7e7);
       border-radius: 3px;
-      border: 1px solid #dcdcdc;
+      border: 1px solid var(--component-border, #dcdcdc);
       margin-top: 8px;
     }
   }
@@ -582,7 +578,7 @@
     flex-direction: column;
     align-items: flex-start;
     padding: 32px 32px 16px;
-    border: 1px solid #DCDCDC;
+    border: 1px solid var(--component-border, #DCDCDC);
     border-radius: 6px;
     .title {
       font-family: 'PingFang SC';
@@ -592,7 +588,7 @@
       line-height: 32px;
       display: flex;
       align-items: center;
-      color: rgba(0, 0, 0, 0.9);
+      color: var(--text-primary, rgba(0, 0, 0, 0.9));
       svg {
         margin-right: 10px;
       }
@@ -607,7 +603,7 @@
         font-weight: 400;
         font-size: 14px;
         line-height: 22px;
-        color: rgba(0, 0, 0, 0.9);
+        color: var(--text-primary, rgba(0, 0, 0, 0.9));
         margin-bottom: 8px;
         span {
           font-family: 'PingFang SC';
@@ -617,7 +613,7 @@
           line-height: 28px;
           display: flex;
           align-items: center;
-          color: rgba(0, 0, 0, 0.4);
+          color: var(--text-placeholder, rgba(0, 0, 0, 0.4));
           margin-right: 12px;
         }
       }
@@ -631,7 +627,7 @@
     padding: 32px;
     gap: 24px;
     // height: 158px;
-    border: 1px solid #DCDCDC;
+    border: 1px solid var(--component-border, #DCDCDC);
     border-radius: 6px;
     .item-color {
       display: flex;
@@ -662,7 +658,7 @@
     flex-direction: column;
     padding: 16px 32px 32px;
     gap: 20px;
-    background: #F3F3F3;
+    background: var(--bg-color-code, #F3F3F3);
     border-radius: 6px;
     min-height: 114px;
     .desc {
@@ -671,7 +667,7 @@
       font-weight: 400;
       font-size: 14px;
       line-height: 22px;
-      color: rgba(0, 0, 0, 0.6);
+      color: var(--text-secondary, rgba(0, 0, 0, 0.6));
       margin-bottom: 20px;
     }
     .item-container {
@@ -708,9 +704,9 @@
         div {
           width: 24px;
           height: 24px;
-          background: rgba(24, 24, 24, 0.1);
+          background: var(--bg-color-component, rgba(24, 24, 24, 0.1));
           border-radius: 99px;
-          color: rgba(0, 0, 0, 0.6);
+          color: var(--text-secondary, rgba(0, 0, 0, 0.6));
           font-family: 'PingFang SC';
           font-style: normal;
           font-weight: 400;
@@ -724,12 +720,12 @@
   }
 
   .qualitative-chart {
-    border: 1px solid #DCDCDC;
+    border: 1px solid var(--component-border, #DCDCDC);
     border-radius: 6px;
     margin-top: 20px;
     .line {
       height: 1px;
-      background: #E7E7E7;
+      background: var(--component-stroke, #E7E7E7);
       margin: 0 32px;
     }
     .chart-ctrl {
@@ -760,7 +756,7 @@
   }
 
   .diverging {
-    border: 1px solid #DCDCDC;
+    border: 1px solid var(--component-border, #DCDCDC);
     border-radius: 6px;
     padding: 32px;
     .diverging-item {
@@ -771,7 +767,7 @@
         font-size: 16px;
         line-height: 24px;
         margin-bottom: 8px;
-        color: #000000;
+        color: var(--text-primary, #000000);
       }
       .diverging-colors {
         display: flex;
@@ -795,13 +791,13 @@
       }
       .line {
         margin: 16px 0;
-        border-top: 1px solid #E7E7E7;
+        border-top: 1px solid var(--component-stroke, #E7E7E7);
       }
     }
 
   }
   .attribute {
-    border: 1px solid #DCDCDC;
+    border: 1px solid var(--component-border, #DCDCDC);
     border-radius: 6px;
     padding: 32px;
     .attribute-colors {
@@ -831,7 +827,7 @@
     }
   }
   .neutral-color {
-    border: 1px solid #DCDCDC;
+    border: 1px solid var(--component-border, #DCDCDC);
     border-radius: 6px;
     padding: 32px;
     display: flex;

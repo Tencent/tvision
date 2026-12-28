@@ -8,13 +8,13 @@
     <div class="line"></div>
     <div class="chart-container">
       <div>
-        <tvision-charts class="demo" chartType="pie" :options="pieOption" />
+        <tvision-charts class="demo" chartType="pie" :options="pieOption" :theme="chartTheme" />
       </div>
       <div>
-        <tvision-charts class="demo" chartType="line" :options="lineOption" />
+        <tvision-charts class="demo" chartType="line" :options="lineOption" :theme="chartTheme" />
       </div>
       <div>
-        <tvision-charts class="demo" chartType="bar" :options="barOption" />
+        <tvision-charts class="demo" chartType="bar" :options="barOption" :theme="chartTheme" />
       </div>
     </div>
   </div>
@@ -23,6 +23,7 @@
 <script>
 export default {
   name: 'qualitative',
+  inject: ['siteTheme'],
   data() {
     return {
       chartColorCount: 6
@@ -41,6 +42,9 @@ export default {
     }, 300);
   },
   computed: {
+    chartTheme() {
+      return this.siteTheme === 'dark' ? 'tvision.dark' : 'tvision'
+    },
     pieOption() {
       return {
         title: {
