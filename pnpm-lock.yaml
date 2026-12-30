@@ -436,8 +436,8 @@ importers:
   site:
     dependencies:
       '@tdesign/site-components':
-        specifier: 0.20.5
-        version: 0.20.5
+        specifier: https://pkg.pr.new/@tdesign/site-components@998
+        version: https://pkg.pr.new/@tdesign/site-components@998
       acorn:
         specifier: 8.19.0
         version: 8.19.0
@@ -2016,8 +2016,9 @@ packages:
     peerDependencies:
       eslint: '>=8.40.0'
 
-  '@tdesign/site-components@0.20.5':
-    resolution: {integrity: sha512-uDh5AuEXNSW/kcl8PMeCFGBvYuTN66ezsONMcKnoSQ6VfF6lt+MDpvHE3D5qqlTCfFiRly87FWTHZ2N8wKym9A==}
+  '@tdesign/site-components@https://pkg.pr.new/@tdesign/site-components@998':
+    resolution: {integrity: sha512-IKADcJ4QBdCbSacee5oV5DCKupLfN6jC1D9dqhzDIlDIeZLJ+fQCLCcmVoPUimHqal+OB1UVAX27HnKPLfytVw==, tarball: https://pkg.pr.new/@tdesign/site-components@998}
+    version: 0.20.7
 
   '@tootallnate/once@1.1.2':
     resolution: {integrity: sha512-RbzJvlNzmRq5c3O09UipeuXno4tA1FE6ikOjxZK0tuxVv3412l64l5t1W5pj4+rJq9vpkm/kwiR07aZXnsKPxw==}
@@ -9534,7 +9535,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@tdesign/site-components@0.20.5':
+  '@tdesign/site-components@https://pkg.pr.new/@tdesign/site-components@998':
     dependencies:
       '@popperjs/core': 2.11.8
       hybrids: 9.2.2
