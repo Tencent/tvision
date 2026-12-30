@@ -1,0 +1,40 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "china-bounds-fixture"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                73.502355,
+                39.383791
+              ],
+              [
+                109.584696,
+                18.143589
+              ],
+              [
+                135.09567,
+                48.437646
+              ],
+              [
+                123.274563,
+                53.563269
+              ],
+              [
+                73.502355,
+                39.383791
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

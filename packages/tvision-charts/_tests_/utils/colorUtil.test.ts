@@ -1,21 +1,38 @@
 import { describe, expect, test } from 'vitest';
-/**
- * packages/tvision-charts/src/utils 工具类单测
- */
+import {
+  convertHexToRgb,
+  getColorByRankInMajor,
+  getContrastTextColor,
+  getColorByIndex,
+  getW3RelativeLuminance,
+  sRGBDecode,
+} from '@tvision-charts/src/utils/colorUtil';
 
-import { convertHexToRgb, getColorByRankInMajor, getContrastTextColor } from "@tvision-charts/src/utils/colorUtil";
 import {
   BLUE_1, BLUE_2, BLUE_3, BLUE_4, BLUE_5, BLUE_6, BLUE_7, BLUE_8, BLUE_9, BLUE_10, BLUE_MAJOR,
   GREEN_10, GREEN_MAJOR,
 } from "tvision-token/esm/light/base";
 
-describe("colorUtil 测试", () => {
-  test("测试 HEX 转 RGB", () => {
-    expect(convertHexToRgb("#15c213")).toStrictEqual([21, 194, 19]);
+describe('颜色工具', () => {
+  test.each([
+    ['#15c213', [21, 194, 19]],
+    ['#AbC', [170, 187, 204]],
+    ['#abcd', [170, 187, 204]],
+    ['#aabbccdd', [170, 187, 204]],
+    ['#1111111111', [0, 0, 0]],
+  ])('将 %s 转为供亮度计算使用的 RGB', (hex, expected) => {
+    expect(convertHexToRgb(hex)).toEqual(expected);
   });
 
-  test("无效 HEX 返回 [0,0,0]", () => {
-    expect(convertHexToRgb("#1111111111")).toStrictEqual([0, 0, 0]);
+  test('亮度区分纯黑、纯白和线性灰色', () => {
+    expect(getW3RelativeLuminance([0, 0, 0])).toBe(0);
+    expect(getW3RelativeLuminance([255, 255, 255])).toBeCloseTo(1);
+    expect(getW3RelativeLuminance([128, 128, 128], false)).toBeCloseTo(128 / 255);
+    expect(sRGBDecode([0, 128, 255])[1]).toBeCloseTo(55.044, 2);
+  });
+
+  test('调色板序列达到色板长度时回到首色', () => {
+    expect(getColorByIndex(8)).toBe(getColorByIndex(0));
   });
 });
 
