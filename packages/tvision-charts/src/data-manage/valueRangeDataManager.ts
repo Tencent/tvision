@@ -218,23 +218,14 @@ export default class ValueDataManage {
    * @returns
    */
   getItems(startIndex, endIndex) {
-    let i = 0;
     const result: ValueDataManageItem[] = [];
-    for (; i < this.data.length; i++) {
+    for (let i = 0; i < this.data.length; i++) {
       const item = this.data[i];
-      if (item.indexRange.min <= startIndex) {
-        result.push(item);
-        i = i + 1;
+      if (item.indexRange.min > endIndex) {
         break;
       }
-    }
-    for (; i < this.data.length; i++) {
-      const item = this.data[i];
-      if (endIndex >= item.indexRange.min) {
+      if (item.indexRange.max >= startIndex) {
         result.push(item);
-      } else {
-        i = i + 1;
-        break;
       }
     }
     return result;
@@ -262,7 +253,7 @@ export default class ValueDataManage {
       let head: ValueDataManageItem;
       let tail: ValueDataManageItem;
       if (items.length > 0) {
-        if (items[0]?.indexRange?.min > startIndex) {
+        if (items[0].indexRange.min < startIndex) {
           // 找出头部
           head = items[0];
           items.shift();
