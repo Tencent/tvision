@@ -17,6 +17,8 @@ TVision Charts 是基于 Canvas 的高性能图表库，面向大数据可视化
 
 ## 安装
 
+图表库面向现代浏览器，构建目标为 ES2015，不支持 IE 11。应用如需补齐运行环境缺失的 API，请自行引入相应的 Polyfill。
+
 ```bash
 npm install tvision-charts
 ```

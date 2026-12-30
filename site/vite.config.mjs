@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { createReadStream, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, transformWithEsbuild } from 'vite'
+import { defineConfig, transformWithOxc } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import legacyDemos from './plugin-legacy-demos.mjs'
@@ -19,7 +19,7 @@ const siteDir = fileURLToPath(new URL('.', import.meta.url))
 const resolvePath = relativePath => path.resolve(siteDir, relativePath)
 
 // https://vitejs.dev/config/
-export default ({ command }) => {
+export default ({ command, mode }) => {
   const siteMode = process.env.SITE_MODE ?? 'production'
   if (siteMode !== 'preview' && siteMode !== 'production') {
     throw new Error('SITE_MODE must be "preview" or "production".')
@@ -31,6 +31,8 @@ export default ({ command }) => {
 
   return defineConfig({
     base: '/',
+    // 两个预览服务可同时启动，避免依赖预构建缓存相互覆盖。
+    cacheDir: mode === 'dist' ? 'node_modules/.vite-dist' : 'node_modules/.vite',
     define: {
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false
     },
@@ -38,11 +40,13 @@ export default ({ command }) => {
       dedupe: ['vue', 'react', 'react-dom'],
       extensions: ['.js', '.ts', '.mjs', '.vue', '.jsx', '.tsx'],
       alias: {
-        'tvision-charts/dist/types/export': resolvePath('../packages/tvision-charts/src/export'),
-        'tvision-charts': resolvePath('../packages/tvision-charts/src'),
-        'tvision-charts-component': resolvePath('../packages/tvision-charts-component/src'),
-        'tvision-charts-react': resolvePath('../packages/tvision-charts-react/src'),
-        'tvision-charts-vue-next': resolvePath('../packages/tvision-charts-vue-next/src'),
+        ...(mode === 'dist' ? {} : {
+          'tvision-charts/dist/types/export': resolvePath('../packages/tvision-charts/src/export'),
+          'tvision-charts': resolvePath('../packages/tvision-charts/src'),
+          'tvision-charts-component': resolvePath('../packages/tvision-charts-component/src'),
+          'tvision-charts-react': resolvePath('../packages/tvision-charts-react/src'),
+          'tvision-charts-vue-next': resolvePath('../packages/tvision-charts-vue-next/src')
+        }),
         '@': resolvePath('./src'),
         '@docs': resolvePath('./src/docs'),
         '@consts': resolvePath('./src/consts'),
@@ -53,7 +57,7 @@ export default ({ command }) => {
     },
     build: {
       outDir: '_site',
-      rollupOptions: {
+      rolldownOptions: {
         input: {
           index: path.resolve(siteDir, 'index.html'),
           ...(includeLegacy && {
@@ -103,7 +107,7 @@ export default ({ command }) => {
         enforce: 'pre',
         transform (source, id) {
           if (!isReactSource(id)) return
-          return transformWithEsbuild(source, id, { loader: id.endsWith('.tsx') ? 'tsx' : 'jsx', jsx: 'transform' })
+          return transformWithOxc(source, id, { lang: id.endsWith('.tsx') ? 'tsx' : 'jsx', jsx: { runtime: 'classic' } })
         }
       },
       vueJsx({ exclude: reactSourcePatterns }),

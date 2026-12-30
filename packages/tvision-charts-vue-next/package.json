@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "dev": "pnpm -w dev:site --open /legacy/vue/index.html",
-    "build": "pnpm run typecheck && rimraf ./dist && rollup -c scripts/rollup.config.js --environment NODE_ENV:production && tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
+    "build": "pnpm run typecheck && node ../../common/build-library.mjs && tsc -p ./tsconfig.build.json --declaration --emitDeclarationOnly",
     "typecheck": "vue-tsc -p ./tsconfig.build.json --noEmit",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "pnpm lint --fix"
@@ -24,7 +24,6 @@
     "directory": "packages/tvision-charts-vue-next"
   },
   "dependencies": {
-    "@babel/runtime": "7.21.0",
     "@antv/layout": "0.3.25",
     "ml-matrix": "6.10.4",
     "proj4": "2.8.1",

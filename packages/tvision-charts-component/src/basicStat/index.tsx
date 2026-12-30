@@ -1,6 +1,6 @@
 import React from 'react';
 import { addDefaultOption } from '../common/optionsHelp';
-import { max } from 'lodash';
+import { max } from 'lodash-es';
 import { AxisOptions, GridOptions, Data, ChartRef } from '../_type';
 import { Line } from '../basicLine';
 export interface StatProps {
