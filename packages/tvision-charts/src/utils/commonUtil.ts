@@ -1705,14 +1705,11 @@ interface IFormatterParam {
 export function formatLabel(templateLiterals: string, paramsList: IFormatterParam): string {
   const TPL_VAR_ALIAS = ['a', 'b', 'c', 'd'];
   const $vars = paramsList.$vars || [];
-  let res = templateLiterals;
-
-  for (let k = 0; k < $vars.length; k++) {
-    const val = paramsList[$vars[k]];
-    res = templateLiterals.replace(`{${TPL_VAR_ALIAS[k]}}`, val);
-  }
-
-  return res;
+  // 只匹配原模板，避免把数据中的占位符或 $& 等内容再次解析。
+  return templateLiterals.replace(/\{([a-d])\}/g, (token, alias: string) => {
+    const key = $vars[TPL_VAR_ALIAS.indexOf(alias)];
+    return key === undefined || paramsList[key] === undefined ? token : String(paramsList[key]);
+  });
 }
 
 export function getPointFromRect(rect: Rect): Array<PrimitivePoint> {
