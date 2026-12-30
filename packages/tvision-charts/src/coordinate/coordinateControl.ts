@@ -25,7 +25,7 @@ import PrimitivePoint from '../interface/PrimitivePoint';
 import BasicRenderItem from '../render/BasicRenderItem';
 import { getInverseMatrix, pointMultiplyMatrix } from '../utils/matrixUtil';
 import RotateTextRender from '../render/rotateTextRender';
-import { DEFAULT_FONT_FAMILY, EventNameEnum } from '../utils/constant';
+import { AXIS_DRAW_PIXEL_OFFSET, DEFAULT_FONT_FAMILY, EventNameEnum } from '../utils/constant';
 const { EVENT_IDS, Event } = UserEvent;
 
 export default class CoordinateControl extends BasicRenderItem {
@@ -142,7 +142,7 @@ export default class CoordinateControl extends BasicRenderItem {
     bottomCtx.save();
     // 坐标位移0.5像素的原因：canvas在绘制的时候，整数点坐标在屏幕像素的中间点，
     // 绘制的时候，线条会俩边都占一半，在视觉上看起来是俩个像素的效果。
-    bottomCtx.translate(0.5, 0.5);
+    bottomCtx.translate(AXIS_DRAW_PIXEL_OFFSET, AXIS_DRAW_PIXEL_OFFSET);
     // 设置索引间隔，忽略部分x轴刻度
     this.coordinate.draw(bottomCtx);
     // 恢复save保存时的状态

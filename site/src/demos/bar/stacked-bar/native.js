@@ -9,8 +9,7 @@ export default function mountDemo (container, theme = 'tvision') {
   container.appendChild(chartElement)
 
   const chart = new Chart('bar', chartElement)
-  const options = createOptions()
-  const setTheme = theme => chart.setOption(options, theme)
+  const setTheme = theme => chart.setOption(createOptions(theme), theme)
 
   setTheme(theme)
 

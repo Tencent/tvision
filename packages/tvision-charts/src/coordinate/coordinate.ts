@@ -24,7 +24,7 @@ import {
   calculateRect,
 } from '../utils/drawUtil';
 import { AXIS_TYPE, ChartTypeEnum } from '../utils/constant';
-import AbstractAxis from './AbstractAxis';
+import AbstractAxis, { AxisLineRange } from './AbstractAxis';
 import RotateTextRender from '../render/rotateTextRender';
 import { SeriesMap, AxisClassify } from '../option/optionManager';
 import { createEmptyPaddings, isCategoryAxisConfig } from './AxisUtils';
@@ -295,18 +295,37 @@ export class Coordinate {
    * @param ctx
    */
   public draw(ctx) {
+    // 纵轴的分隔线是横线，只会和横轴的轴线重合；横轴的分隔线是竖线，只会和纵轴的轴线重合。
+    // 与可见轴线重合的分隔线不再绘制，否则两条半透明线叠加后会明显偏深
+    const horizontalAxisLineRanges = this.getAxisLineRanges(this.horizontalAxisArray);
+    const verticalAxisLineRanges = this.getAxisLineRanges(this.verticalAxisArray);
     for (let i = 0; i < this.verticalAxisArray.length; i++) {
       const verticalAxis = this.verticalAxisArray[i];
-      verticalAxis.draw(ctx);
+      verticalAxis.draw(ctx, horizontalAxisLineRanges);
     }
     for (let i = 0; i < this.horizontalAxisArray.length; i++) {
       const horizontalAxis = this.horizontalAxisArray[i];
-      horizontalAxis.draw(ctx);
+      horizontalAxis.draw(ctx, verticalAxisLineRanges);
     }
 
     this.drawThreshold(ctx);
 
     this.needRefreshFlag = false;
+  }
+
+  /**
+   * 汇总一组轴里可见轴线的绘制范围
+   * @param axes 同一方向的轴
+   */
+  private getAxisLineRanges(axes: Array<AbstractAxis>): Array<AxisLineRange> {
+    const ranges: Array<AxisLineRange> = [];
+    quicklyForEach(axes, (axis) => {
+      const range = axis?.getAxisLineRange?.();
+      if (range) {
+        ranges.push(range);
+      }
+    });
+    return ranges;
   }
 
   /**

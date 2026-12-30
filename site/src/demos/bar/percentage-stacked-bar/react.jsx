@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useMemo } from 'react'
 import TvisionCharts from 'tvision-charts-react'
 import { createOptions } from './options'
 
 export default function Demo ({ theme = 'tvision' }) {
-  const [options] = useState(createOptions)
+  const options = useMemo(() => createOptions(theme), [theme])
 
   return (
     <div style={{ height: 350 }}>
