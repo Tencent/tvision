@@ -93,7 +93,7 @@ jobs:
           name: coverage-base
           path: coverage/base
       - name: Publish coverage report
-        uses: RSS1102/test-report-action@v0.1.0
+        uses: RSS1102/test-report-action@v0.1.1
         with:
           tests: coverage/current/tests.json
           coverage: coverage/current/coverage-summary.json

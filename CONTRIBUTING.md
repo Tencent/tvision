@@ -134,7 +134,7 @@ pnpm dev:site
 
 ### PR 覆盖率报告
 
-CI 并行运行目标分支对应提交和 PR 合并预览的用例，由 [Test Report Action v0.1.0](https://github.com/RSS1102/test-report-action/releases/tag/v0.1.0) 汇总结果。在 Actions 运行摘要中查看四项覆盖率，展开图表和通用组件表可查看行覆盖率。下载 `coverage-report` 并解压，打开 `index.html` 可查看源码明细。同仓库 PR 会更新一条报告评论，Fork 和 Dependabot PR 可在 Actions 中查看。
+CI 并行运行目标分支对应提交和 PR 合并预览的用例，由 [Test Report Action v0.1.1](https://github.com/RSS1102/test-report-action/releases/tag/v0.1.1) 汇总结果。在 Actions 运行摘要中查看四项覆盖率，展开图表和通用组件表可查看行覆盖率。下载 `coverage-report` 并解压，打开 `index.html` 可查看源码明细。同仓库 PR 会更新一条报告评论，Fork 和 Dependabot PR 可在 Actions 中查看。
 
 统计范围为 `packages/tvision-charts/src`。组件按 `widget/` 和 `component/` 下的一级目录分组，用合计命中行数除以合计可执行行数。组件进度条表示当前行覆盖率，达到 90% 显示绿色，70% 至不足 90% 显示黄色，低于 70% 显示红色。变化以百分点（pp）表示，缺少可比数据时显示 `—`。
 
