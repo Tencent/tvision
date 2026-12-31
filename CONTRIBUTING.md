@@ -134,7 +134,7 @@ pnpm dev:site
 
 ### PR 覆盖率报告
 
-CI 并行运行目标分支对应提交和 PR 合并预览的用例，由 [Test Report Action v0.1.0](https://github.com/RSS1102/test-report-action/releases/tag/v0.1.0) 汇总结果。在 Actions 运行摘要中查看四项覆盖率，展开图表和通用组件表可查看行覆盖率。下载 `coverage-report` 并解压，打开 `index.html` 可查看源码明细。同仓库 PR 会更新一条报告评论，Fork 和 Dependabot PR 可在 Actions 中查看。
+CI 并行运行目标分支对应提交和 PR 合并预览的用例，由 [Test Report Action v0.1.1](https://github.com/RSS1102/test-report-action/releases/tag/v0.1.1) 汇总结果。在 Actions 运行摘要中查看四项覆盖率，展开图表和通用组件表可查看行覆盖率。下载 `coverage-report` 并解压，打开 `index.html` 可查看源码明细。同仓库 PR 会更新一条报告评论，Fork 和 Dependabot PR 可在 Actions 中查看。
 
 统计范围为 `packages/tvision-charts/src`。组件按 `widget/` 和 `component/` 下的一级目录分组，用合计命中行数除以合计可执行行数。组件进度条表示当前行覆盖率，达到 90% 显示绿色，70% 至不足 90% 显示黄色，低于 70% 显示红色。变化以百分点（pp）表示，缺少可比数据时显示 `—`。
 
@@ -158,7 +158,7 @@ PR 在同一台机器上依次构建目标提交和合并预览的图表源码�
 
 多实例场景以最后一个实例完成绘制为准。`drawMs` 是首轮各实例绘制耗时之和，`updateMs` 先取每次采样中最慢一轮的更新耗时，再取各次采样的中位数。
 
-报告比较首次有效绘制、Canvas 绘制和适用场景的缩放重绘耗时中位数。红色表示耗时增加，同一指标首次和复测均增加超过 15% 且超过 5 ms 才标记回退。单次测量超时上限为 30 秒。压测通过表示场景完成且没有确认回退。性能结果仅作评审参考，采集任务不可用时仍发布覆盖率。原始样本和复测记录可在 Actions 的 `render-benchmarks-<运行次数>` 附件中下载，本地结果写入 `benchmark-results/`。
+报告比较首次有效绘制、Canvas 绘制和适用场景的缩放重绘耗时中位数。采集器和报告共用结果文件中的阈值。耗时减少超过 15% 且超过 5 ms 标绿，同一指标首次和复测都增加超过这两个阈值才标红。其余可比变化标为中性，默认折叠。摘要优先展示失败和回退，每个场景最多一行。单次测量超时上限为 30 秒。压测通过表示场景完成且没有确认回退。性能结果仅作评审参考，采集任务不可用时仍发布覆盖率。原始样本和复测记录可在 Actions 的 `render-benchmarks-<运行次数>` 附件中下载，本地结果写入 `benchmark-results/`。
 
 ### 编写用例
 
