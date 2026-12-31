@@ -1,11 +1,13 @@
 ---
 title: 深色模式
-description: 通过深色主题与 theme-mode 属性为图表和页面配置深色模式。
+description: 为图表切换深色主题，适配深色模式下的展示效果。
 ---
 
-## 图表深色模式
+## 启用深色模式
 
-TVision 图表使用 Canvas 绘制，深色模式通过传入深色主题名启用，推荐使用 `tvision.dark`。图表本身不读取页面样式，需要在 `setOption` 时指定主题。
+TVision 图表通过主题控制配色，传入深色主题名即可启用深色模式，推荐使用 `tvision.dark`。图表不会自动读取页面或系统主题，需要在 `setOption` 的第二个参数或组件 `theme` 属性中指定。
+
+图表不负责设置容器背景，请自行配置与主题匹配的背景色，例如深色模式使用 `#242424`。
 
 ### 原生
 
@@ -15,6 +17,8 @@ import Chart from 'tvision-charts';
 const chart = new Chart('line', document.getElementById('chart'));
 chart.setOption(options, 'tvision.dark');
 ```
+
+切换深浅模式时，使用目标主题名重新调用 `setOption` 即可；Vue 3 和 React 组件更新 `theme` 后会自动切换。
 
 ### Vue 3
 
@@ -31,6 +35,8 @@ const theme = ref('tvision.dark');
 </template>
 ```
 
+修改 `theme` 后组件会自动更新图表主题。
+
 ### React
 
 ```jsx
@@ -38,11 +44,13 @@ import React from 'react';
 import TvisionCharts from 'tvision-charts-react';
 
 export default function App() {
+  const [theme, setTheme] = React.useState('tvision.dark');
+
   return (
     <TvisionCharts
       chartType="line"
       options={options}
-      theme="tvision.dark"
+      theme={theme}
       style={{ height: 320 }}
     />
   );
@@ -58,48 +66,15 @@ export default function App() {
 | `cloud.dark` | 云控制台深色主题 |
 | `cloud3.dark` | TCloud3 深色主题 |
 
-## 跟随页面或系统主题
+## 自定义配色
 
-### 使用 theme-mode
-
-页面可通过设置 `html` 的 `theme-mode` 属性切换深浅模式：
+主题只提供默认配色。如果 `options` 中使用了固定色值，需要按当前主题分别设置浅色和深色值，可使用 `tvision-token` 提供的浅色、深色 token：
 
 ```js
-// 深色模式
-document.documentElement.setAttribute('theme-mode', 'dark');
-// 浅色模式
-document.documentElement.removeAttribute('theme-mode');
+import { COLOR_SERIE_1 as LIGHT_COLOR } from 'tvision-token/esm/light';
+import { COLOR_SERIE_1 as DARK_COLOR } from 'tvision-token/esm/dark';
+
+const barColor = theme === 'tvision.dark' ? DARK_COLOR : LIGHT_COLOR;
 ```
 
-图表不会自动读取 `theme-mode`，需要把当前模式映射为图表主题：
-
-```js
-const isDark = document.documentElement.getAttribute('theme-mode') === 'dark';
-chart.setOption(options, isDark ? 'tvision.dark' : 'tvision');
-```
-
-Vue 和 React 中建议把当前模式保存为响应式状态，再计算传给组件的 `theme`，例如 `siteTheme === 'dark' ? 'tvision.dark' : 'tvision'`。
-
-### 跟随系统偏好
-
-```js
-const media = window.matchMedia('(prefers-color-scheme: dark)');
-
-const syncTheme = () => {
-  chart.setOption(options, media.matches ? 'tvision.dark' : 'tvision');
-};
-
-syncTheme();
-media.addEventListener('change', syncTheme);
-```
-
-## 页面与容器背景
-
-图表不负责设置容器背景，需要为容器设置与主题匹配的背景色，例如站点示例使用的浅色 `#fff` 和深色 `#242424`。TVision 的深色设计 token 可从 `tvision-token/esm/dark` 导入。
-
-## 自定义配色适配
-
-示例配置里如果写了固定色值，需要按当前主题区分深浅配色：
-
-- 在 `options.ts` 中根据传入的 `theme` 判断，例如 `theme === 'tvision.dark'`。
-- 在需要图表实例的绘制逻辑中调用 `chart.optionManager.isDarkTheme()` 判断。
+需要在图表实例中判断当前是否为深色主题时，可调用 `chart.optionManager.isDarkTheme()`。

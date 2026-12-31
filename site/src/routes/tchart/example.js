@@ -72,7 +72,7 @@ export default (prefix) => {
             meta: {
               documentTitle: '深色模式 - TVision',
               title: '深色模式',
-              desc: '配置图表与页面的深色模式'
+              desc: '配置图表的深色模式'
             },
             component: () => import('@/pages/tchart/docs/global/dark-mode.md')
           }
