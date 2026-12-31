@@ -132,6 +132,14 @@ pnpm dev:site
 | `pnpm test:lint` | 仅检查测试代码，按需使用 |
 | `pnpm test:coverage` | 运行全部用例并在根目录 `coverage/` 生成覆盖率报告 |
 
+### PR 覆盖率报告
+
+CI 并行运行目标分支对应提交和 PR 合并预览的用例。在 Actions 运行摘要中查看四项覆盖率，展开图表和通用组件表可查看行覆盖率。下载 `coverage-report` 并解压，打开 `index.html` 可查看源码明细。同仓库 PR 会更新一条报告评论，Fork 和 Dependabot PR 可在 Actions 中查看。
+
+统计范围为 `packages/tvision-charts/src`。组件按 `widget/` 和 `component/` 下的一级目录分组，用合计命中行数除以合计可执行行数。变化以百分点（pp）表示，缺少可比数据时显示 `—`。
+
+报告也可读取 `coverage/performance.json`。其中 `current` 和可选的 `baseline` 沿用 [#30](https://github.com/Tencent/tvision/pull/30) 的 `profile`、`scenarios` 格式。仅当两次采集的环境配置一致时才对比各场景的耗时中位数，单位为毫秒。当前工作流不启动浏览器性能测试。
+
 ### 编写用例
 
 - 从 `vitest` 导入测试 API。默认使用 Node，依赖浏览器 DOM 的用例在首行添加 `// @vitest-environment jsdom`。

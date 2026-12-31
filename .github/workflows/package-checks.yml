@@ -30,7 +30,126 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:typecheck
       - name: Run tests with Istanbul coverage
-        run: pnpm test:coverage
+        run: >-
+          pnpm test:coverage --coverage.reporter=json-summary --coverage.reporter=html
+          --coverage.reporter=text-summary --reporter=default --reporter=json
+          --outputFile.json=vitest-results.json
+      - name: Save test counts
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const results = JSON.parse(readFileSync('vitest-results.json', 'utf8'));
+          writeFileSync('coverage/tests.json', JSON.stringify({
+            passed: results.numPassedTests, files: results.testResults.length,
+          }));
+          JS
+      - uses: actions/upload-artifact@v7
+        id: coverage
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: error
+    outputs:
+      url: ${{ steps.coverage.outputs.artifact-url }}
+
+  coverage-base:
+    name: Coverage (base)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:coverage --coverage.reporter=json-summary
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-base
+          path: coverage/coverage-summary.json
+          if-no-files-found: error
+
+  coverage-report:
+    name: Coverage comparison
+    needs: [unit-tests, coverage-base]
+    if: ${{ !cancelled() && needs.unit-tests.result == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      body: ${{ steps.report.outputs.body }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/testing
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage-report
+          path: coverage/current
+      - uses: actions/download-artifact@v8
+        if: needs.coverage-base.result == 'success'
+        with:
+          name: coverage-base
+          path: coverage/base
+      - run: node --test scripts/testing/report.test.mjs
+      - name: Render coverage report
+        id: report
+        uses: actions/github-script@v9
+        env:
+          DOWNLOAD_URL: ${{ needs.unit-tests.outputs.url }}
+        with:
+          script: |
+            const { readFileSync, existsSync } = require('node:fs');
+            const { pathToFileURL } = require('node:url');
+            const { renderReport } = await import(pathToFileURL('scripts/testing/report.mjs').href);
+            const read = file => JSON.parse(readFileSync(file, 'utf8'));
+            const baseline = 'coverage/base/coverage-summary.json';
+            const performance = 'coverage/current/performance.json';
+            const body = renderReport({
+              tests: read('coverage/current/tests.json'),
+              current: read('coverage/current/coverage-summary.json'),
+              baseline: existsSync(baseline) ? read(baseline) : undefined,
+              base: context.payload.pull_request.base.ref,
+              performance: existsSync(performance) ? read(performance) : undefined,
+              runUrl: `${context.serverUrl}/${process.env.GITHUB_REPOSITORY}/actions/runs/${context.runId}`,
+              downloadUrl: process.env.DOWNLOAD_URL,
+            });
+            await core.summary.addRaw(body).write();
+            core.setOutput('body', body);
+
+  coverage-comment:
+    name: Update coverage comment
+    needs: coverage-report
+    if: >-
+      !cancelled() && needs.coverage-report.result == 'success' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: coverage-comment-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/github-script@v9
+        env:
+          REPORT: ${{ needs.coverage-report.outputs.body }}
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const issue = { ...context.repo, issue_number: pr.number };
+            const marker = '<!-- TVISION_PR_QUALITY -->';
+            const { data } = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
+            if (!process.env.REPORT || data.state !== 'open' || data.head.sha !== pr.head.sha) return;
+            const body = [marker, process.env.REPORT, 'Commit ' + pr.head.sha.slice(0, 7)].join('\n\n');
+            const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
+            const existing = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...issue, body });
+            }
 
   core:
     name: Build (tvision-charts)
