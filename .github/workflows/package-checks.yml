@@ -109,7 +109,7 @@ jobs:
             const performance = 'coverage/current/performance.json';
             const { head } = context.payload.pull_request;
             const body = renderReport({
-              assets: `https://raw.githubusercontent.com/${head.repo.full_name}/${head.sha}/scripts/testing/progress`,
+              assets: `https://raw.githubusercontent.com/${head.repo.full_name}/${head.sha}/scripts/testing`,
               tests: read('coverage/current/tests.json'),
               current: read('coverage/current/coverage-summary.json'),
               baseline: existsSync(baseline) ? read(baseline) : undefined,

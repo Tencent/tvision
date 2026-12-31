@@ -34,15 +34,12 @@ function compare(label, before, after, duration = false) {
   return `| ${label} | ${format(before)} | ${format(after)} | ${difference} |`;
 }
 
-// GitHub Markdown allows image dimensions but strips inline SVG and CSS.
+// Crop one 100-unit window so GitHub rounds only the two outer ends.
 function progress(value, assets) {
   if (value == null) return '—';
-  const color = value >= 90 ? 'green' : value >= 70 ? 'yellow' : 'red';
-  const width = value > 0 && value < 100 ? Math.max(1, Math.min(99, Math.round(value))) : value;
-  const segment = (name, size) => size
-    ? `<img src="${assets}/${name}.svg" width="${size}" height="10" alt="">`
-    : '';
-  return segment(color, width) + segment('track', 100 - width);
+  const y = value >= 90 ? 20 : value >= 70 ? 10 : 0;
+  const x = (100 - value).toFixed(2);
+  return `<img src="${assets}/progress.svg#svgView(viewBox(${x},${y},100,10))" width="100" height="10" alt="">`;
 }
 
 function table(label, base, rows, withProgress = false) {
