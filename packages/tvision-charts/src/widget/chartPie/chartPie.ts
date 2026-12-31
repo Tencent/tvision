@@ -725,7 +725,7 @@ export class ChartPie extends Pipeline implements ElementUI {
       // @ts-ignore
       result.merged = this.data.merged.map(item => ({
         ...item,
-        percent: Math.round(item.value / total * percent * 100) / 100,
+        percent: total === 0 ? 0 : Math.round(item.value / total * percent * 100) / 100,
       }));
     }
     return result;
