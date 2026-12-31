@@ -236,7 +236,7 @@ importers:
         version: 2.2.0(webpack@5.113.0)
       webpack:
         specifier: ^5.64.4
-        version: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+        version: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
       webpack-cli:
         specifier: ^4.9.1
         version: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
@@ -360,7 +360,7 @@ importers:
         version: 2.2.0(webpack@5.113.0)
       webpack:
         specifier: ^5.64.4
-        version: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
+        version: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
       webpack-cli:
         specifier: ^4.9.1
         version: 4.10.0(webpack@5.113.0)
@@ -460,8 +460,8 @@ importers:
         specifier: 0.4.12
         version: 0.4.12(vue@3.5.46(typescript@5.9.3))
       tdesign-vue-next:
-        specifier: 1.20.11
-        version: 1.20.11(vue@3.5.46(typescript@5.9.3))
+        specifier: 1.22.0
+        version: 1.22.0(vue@3.5.46(typescript@5.9.3))
       tvision-charts:
         specifier: workspace:*
         version: link:../packages/tvision-charts
@@ -7117,8 +7117,8 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  tdesign-vue-next@1.20.11:
-    resolution: {integrity: sha512-oL1HYnCjrr0OMN1Ujg5U+4ZA14JALvnUOIwWl1h+VdvI1iJ+GKV1qP60OJTV1OnlCGm6EsjqCzqXhHVtv8PFsQ==}
+  tdesign-vue-next@1.22.0:
+    resolution: {integrity: sha512-pz9nj6TWTI/uYOyLMV7lL1hGLv+ktbPA212ZZKsaRod1cOZQmnakHikHTtiYIkDIVfPce4R4rJAvklTPA1sZBA==}
     engines: {node: '>= 18'}
     peerDependencies:
       vue: '>=3.1.0'
@@ -10321,12 +10321,12 @@ snapshots:
 
   '@webpack-cli/configtest@1.2.0(webpack-cli@4.10.0)(webpack@5.113.0)':
     dependencies:
-      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
       webpack-cli: 4.10.0(webpack@5.113.0)
 
   '@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0)':
     dependencies:
-      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
       webpack-cli: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
       yeoman-environment: 3.19.3(@types/node@22.20.7)
       yeoman-generator: 4.13.0(encoding@0.1.14)
@@ -16039,7 +16039,7 @@ snapshots:
       '@babel/runtime': 7.21.0
       vue: 3.5.46(typescript@5.9.3)
 
-  tdesign-vue-next@1.20.11(vue@3.5.46(typescript@5.9.3)):
+  tdesign-vue-next@1.22.0(vue@3.5.46(typescript@5.9.3)):
     dependencies:
       '@babel/runtime': 7.29.15
       '@popperjs/core': 2.11.8
@@ -16168,7 +16168,7 @@ snapshots:
       micromatch: 4.0.8
       semver: 7.8.6
       typescript: 5.9.3
-      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
 
   ts-node@9.1.1(typescript@4.9.5):
     dependencies:
@@ -16664,7 +16664,7 @@ snapshots:
       import-local: 3.2.0
       interpret: 2.2.0
       rechoir: 0.7.1
-      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
       webpack-merge: 5.10.0
     optionalDependencies:
       '@webpack-cli/generators': 2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0)
@@ -16682,7 +16682,7 @@ snapshots:
       import-local: 3.2.0
       interpret: 2.2.0
       rechoir: 0.7.1
-      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
       webpack-merge: 5.10.0
 
   webpack-merge@5.10.0:
@@ -16756,7 +16756,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 4.10.0(webpack@5.113.0)
+      webpack-cli: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
@@ -16794,7 +16794,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
+      webpack-cli: 4.10.0(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
