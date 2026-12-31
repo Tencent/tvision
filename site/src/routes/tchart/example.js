@@ -52,6 +52,33 @@ export default (prefix) => {
         ]
       },
       {
+        title: '全局配置',
+        children: [
+          {
+            name: 'Theme',
+            title: '主题配置',
+            path: _('global/theme'),
+            meta: {
+              documentTitle: '主题配置 - TVision',
+              title: '主题配置',
+              desc: '通过主题名切换图表配色'
+            },
+            component: () => import('@/pages/tchart/docs/global/theme.md')
+          },
+          {
+            name: 'DarkMode',
+            title: '深色模式',
+            path: _('global/dark-mode'),
+            meta: {
+              documentTitle: '深色模式 - TVision',
+              title: '深色模式',
+              desc: '配置图表与页面的深色模式'
+            },
+            component: () => import('@/pages/tchart/docs/global/dark-mode.md')
+          }
+        ]
+      },
+      {
         title: '图表',
         children: [
           {

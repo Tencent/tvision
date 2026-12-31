@@ -29,4 +29,4 @@
   - Vue 3：`quick-start/vue3.md`（路由 `/tchart/intro/quick-start/vue3`）
   - React：`quick-start/react.md`（路由 `/tchart/intro/quick-start/react`）
 
-配置项的 API 文档位于 `site/src/pages/tchart/docs/option/`，图表使用与设计指南位于 `site/src/pages/tchart/examples/`，两者由 `site/plugin-tdoc/` 渲染，不属于本目录。
+配置项的 API 文档位于 `site/src/pages/tchart/docs/option/`，全局配置文档（主题配置、深色模式）位于 `site/src/pages/tchart/docs/global/`，路由在 `site/src/routes/tchart/example.js` 注册；图表使用与设计指南位于 `site/src/pages/tchart/examples/`，均由 `site/plugin-tdoc/` 渲染，不属于本目录。
