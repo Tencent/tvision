@@ -20,7 +20,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tdesign-icons-vue-next": "0.4.12",
-    "tdesign-vue-next": "1.20.11",
+    "tdesign-vue-next": "1.22.0",
     "tvision-charts": "workspace:*",
     "tvision-charts-component": "workspace:*",
     "tvision-charts-react": "workspace:*",
