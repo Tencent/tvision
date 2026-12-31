@@ -631,7 +631,7 @@ export default class ChartPieGroup extends Pipeline implements ElementUI {
     children.forEach((pieItem: ChartPie) => {
       // 如果花瓣为展示，就计算百分比
       if (pieItem.isVisible() && !pieItem.isWillInvisible()) {
-        pieItem.setPercent(pieItem.getValue() / this.total);
+        pieItem.setPercent(this.total === 0 ? 0 : pieItem.getValue() / this.total);
         if (this.roseType === 'area') {
           angle = (Math.PI * 2) / visibleItemLen;
         } else {
@@ -816,16 +816,11 @@ export default class ChartPieGroup extends Pipeline implements ElementUI {
     });
 
     const last = tmpList.pop();
-    let count = 0;
-    let value = 10000;
-    tmpList.forEach((item) => {
-      const v = Math.round((item.getValue() / all) * 10000);
-      count += v;
-    });
-    if (last) {
-      // 最后一个
-      value -= count;
-      value = value / 100;
+    let value = 0;
+    // 仅在总值非零时，由最后一个扇区补足舍入差额。
+    if (last && all !== 0) {
+      const count = tmpList.reduce((sum, item) => sum + Math.round((item.getValue() / all) * 10000), 0);
+      value = (10000 - count) / 100;
     }
 
     this.hoverList.forEach((id) => {
