@@ -34,8 +34,21 @@ function compare(label, before, after, duration = false) {
   return `| ${label} | ${format(before)} | ${format(after)} | ${difference} |`;
 }
 
-function table(label, base, unit, rows) {
-  return [`| ${label} | ${base} | Current | Change (${unit}) |`, '| :--- | ---: | ---: | ---: |', ...rows].join('\n');
+// GitHub Markdown allows image dimensions but strips inline SVG and CSS.
+function progress(value, assets) {
+  if (value == null) return '—';
+  const color = value >= 90 ? 'green' : value >= 70 ? 'yellow' : 'red';
+  const width = value > 0 && value < 100 ? Math.max(1, Math.min(99, Math.round(value))) : value;
+  const segment = (name, size) => size
+    ? `<img src="${assets}/${name}.svg" width="${size}" height="10" alt="">`
+    : '';
+  return segment(color, width) + segment('track', 100 - width);
+}
+
+function table(label, base, rows, withProgress = false) {
+  const first = withProgress ? `${label} | Progress` : label;
+  const align = withProgress ? ':--- | :---' : ':---';
+  return [`| ${first} | ${base} | Current | Change |`, `| ${align} | ---: | ---: | ---: |`, ...rows].join('\n');
 }
 
 function details(title, rows) {
@@ -62,25 +75,31 @@ function performanceSection({ baseline, current }) {
   }
   if (!rows.length) return '';
   const note = comparable ? '' : 'No matching baseline profile.\n\n';
-  return details('⏱️ Performance', note + table('Scenario · median', 'Baseline', 'ms', rows));
+  return details('⏱️ Performance', note + table('Scenario · median (ms)', 'Baseline', rows));
 }
 
-export function renderReport({ current, baseline, tests, base = 'develop', performance, runUrl, downloadUrl }) {
+export function renderReport({ current, baseline, tests, base = 'develop', assets, performance, runUrl, downloadUrl }) {
   const before = components(baseline ?? {});
   const after = components(current);
   const sections = [
     '## 📊 Test Coverage Report',
     `✅ ${tests.passed} tests passed · ${tests.files} test files`,
     baseline ? '' : 'Baseline unavailable. Changes are omitted.',
-    table('Coverage', base, 'pp', metrics.map(key =>
+    table('Coverage', base, metrics.map(key =>
       compare(key[0].toUpperCase() + key.slice(1), rate(baseline?.total[key]), rate(current.total[key])))),
   ];
   for (const [group, title] of Object.entries(groups)) {
     const keys = [...new Set([...after.keys(), ...before.keys()])].filter(key => key.startsWith(group + '/')).sort();
     if (!keys.length) continue;
-    const rows = keys.map(key => compare(key.split('/')[1], rate(before.get(key)), rate(after.get(key))));
-    sections.push(details(`${title} (${keys.length})`, table('Line coverage', base, 'pp', rows)));
+    const rows = keys.map(key => {
+      const value = rate(after.get(key));
+      const name = key.split('/')[1];
+      const label = assets ? `${name} | ${progress(value, assets)}` : name;
+      return compare(label, rate(before.get(key)), value);
+    });
+    sections.push(details(`${title} (${keys.length})`, table('Line coverage', base, rows, Boolean(assets))));
   }
+  sections.push('_Coverage change in percentage points (pp)._');
   if (performance) sections.push(performanceSection(performance));
   sections.push([
     runUrl && `[📄 Full Coverage Report](${runUrl})`,
