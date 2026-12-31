@@ -1,3 +1,4 @@
+import { workloads, denseMap } from './workloads.mjs';
 import { coordinateZoomReady } from './interaction-ready.mjs';
 import { createOptions as bar } from '../../site/src/demos/bar/group-bar/options';
 import { createOptions as funnel } from '../../site/src/demos/funnel/basic-funnel/options';
@@ -212,6 +213,8 @@ export const representative = {
 };
 
 export const stress = {
+  ...workloads,
+  'map-400x128': { ...representative['map-regions'], ...denseMap },
   'line-100000-unsampled': line(100_000, false, true),
   'line-1000000-unsampled': line(1_000_000, false, true),
   'line-100000-sampled': line(100_000, true, true),

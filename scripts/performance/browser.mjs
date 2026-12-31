@@ -17,12 +17,11 @@ function hasChartPixels(canvas) {
   return false;
 }
 
-async function measureDraw(chart, action, verifyPixels, isReady = () => true) {
+async function measureDraw(chart, action, verifyPixels, isReady = () => true, start = performance.now()) {
   const originalDraw = chart.draw;
   let measurement;
   let drawMs = 0;
   let actionMs;
-  const start = performance.now();
 
   chart.draw = function (...args) {
     const dirty = chart.dataContainer.isDirty() || chart.network?.scrollView.isNeedRepaint();
@@ -52,8 +51,42 @@ async function measureDraw(chart, action, verifyPixels, isReady = () => true) {
   }
 }
 
+// All six instances must paint before a dashboard update is complete.
+async function measureGrid(scenario) {
+  const charts = [];
+  try {
+    for (let i = 0; i < scenario.load; i++) {
+      const cell = document.createElement('div');
+      cell.style.cssText = 'position:absolute;width:320px;height:270px;left:' + (i % 3 * 320) +
+        'px;top:' + (Math.floor(i / 3) * 270) + 'px';
+      container.append(cell);
+      charts.push(new Chart(scenario.type, cell));
+    }
+    const times = [];
+    let drawMs;
+    for (let tick = 0; tick <= scenario.updates; tick++) {
+      const options = charts.map((_, i) => ({ ...scenario.options(i, tick), animation: false }));
+      const start = performance.now();
+      const completed = await Promise.allSettled(charts.map((chart, i) => measureDraw(
+        chart, () => chart.setOption(options[i], 'tvision'), true, undefined, start,
+      )));
+      // Wait for every draw hook to be restored before destroying a failed batch.
+      const failure = completed.find(item => item.status === 'rejected');
+      if (failure) throw failure.reason;
+      const batch = completed.map(item => item.value);
+      times.push(Math.max(...batch.map(item => item.firstDrawMs)));
+      if (!tick) drawMs = batch.reduce((sum, item) => sum + item.drawMs, 0);
+    }
+    return { firstDrawMs: times[0], drawMs, updateMs: Math.max(...times.slice(1)) };
+  } finally {
+    for (const chart of charts) chart.destroy();
+    container.replaceChildren();
+  }
+}
+
 window.runRenderBenchmark = async id => {
   const scenario = scenarios[id];
+  if (scenario.updates) return measureGrid(scenario);
   scenario.register?.(Chart);
   const prepStart = performance.now();
   const options = { ...scenario.options(), animation: false };

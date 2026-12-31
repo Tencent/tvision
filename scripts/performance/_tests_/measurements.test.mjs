@@ -14,6 +14,7 @@ test('only the same metric exceeding both limits twice confirms a regression', (
 });
 
 test('missing baselines, secondary metrics, and equality at either limit do not regress', () => {
+  assert.deepEqual(regressions({ updateMs: 10 }, { updateMs: 20 }, thresholds), ['updateMs']);
   assert.deepEqual(regressions(undefined, { drawMs: 100 }, thresholds), []);
   assert.deepEqual(regressions({ drawMs: 10 }, { drawMs: 15 }, thresholds), []);
   assert.deepEqual(regressions({ drawMs: 100 }, { drawMs: 115 }, thresholds), []);

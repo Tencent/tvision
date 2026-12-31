@@ -144,6 +144,13 @@ jobs:
           baseline: coverage/base/coverage-summary.json
           performance: ${{ steps.benchmarks.outcome == 'success' && hashFiles('benchmarks/performance.json') && 'benchmarks/performance.json' || '' }}
           stress: ${{ steps.benchmarks.outcome == 'success' && hashFiles('benchmarks/stress.json') && 'benchmarks/stress.json' || '' }}
+          metrics: |
+            {
+              "firstDrawMs": { "unit": "ms", "direction": "lower" },
+              "drawMs": { "unit": "ms", "direction": "lower" },
+              "interactionMs": { "unit": "ms", "direction": "lower" },
+              "updateMs": { "unit": "ms", "direction": "lower" }
+            }
           groups: |
             {
               "packages/tvision-charts/src/widget": "📈 Chart Components",

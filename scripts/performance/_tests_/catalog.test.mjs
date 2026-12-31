@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { readdir } from 'node:fs/promises';
+import { test } from 'node:test';
+import { createServer } from 'vite';
+import { workloads, denseMap } from '../workloads.mjs';
+
+test('every chart directory has both regular and stress scenarios', async () => {
+  // Use the same TypeScript demo imports as the browser bundle.
+  const server = await createServer({
+    configFile: false, server: { middlewareMode: true, watch: null, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const { representative, stress } = await server.ssrLoadModule('/scripts/performance/scenarios.mjs');
+    const dirs = await readdir('packages/tvision-charts/src/widget', { withFileTypes: true });
+    const types = dirs.filter(d => d.isDirectory()).map(d => d.name.replace(/^chart/, '').toLowerCase());
+    const ids = new Set();
+    for (const suite of [representative, stress]) {
+      const covered = new Set();
+      for (const [id, scenario] of Object.entries(suite)) {
+        assert.ok(!ids.has(id), 'duplicate scenario ' + id);
+        ids.add(id);
+        covered.add(scenario.type.toLowerCase());
+        const options = scenario.options(0, 0);
+        if (!scenario.graph) assert.ok(options.series.some(s => s.type === scenario.type), id);
+        if (suite === stress) assert.ok(scenario.load > 0, id);
+      }
+      assert.deepEqual([...covered].sort(), types.sort());
+    }
+  } finally {
+    await server.close();
+  }
+});
+
+test('stress fixtures preserve the advertised workloads between iterations', () => {
+  const options = id => workloads[id].options();
+  for (const id of ['bar-10x1000', 'hbar-1000x10', 'line-50x1000', 'scatter-50000', 'heatmap-200x200']) {
+    assert.equal(options(id).series.reduce((n, s) => n + s.data.length, 0), workloads[id].load);
+  }
+  const { data, links } = options('sankey-500').series[0];
+  const nodes = new Set(data.map(node => node.name));
+  assert.equal(nodes.size, 500);
+  assert.equal(links.length, 800);
+  assert.ok(links.every(link => nodes.has(link.source) && nodes.has(link.target)));
+  const regions = denseMap.options().series[0].data.map(d => d.name);
+  denseMap.register({ registerMap(_, geo) {
+    assert.deepEqual(geo.features.map(f => f.properties.name), regions);
+    assert.equal(geo.features.reduce((n, f) => n + f.geometry.coordinates[0].length - 1, 0), denseMap.load);
+  } });
+  for (const scenario of Object.values(workloads).filter(s => s.updates)) {
+    assert.notDeepEqual(scenario.options(0, 0), scenario.options(0, 1));
+    const first = scenario.options(0, 0);
+    first.series[0].data.length = 0;
+    assert.ok(scenario.options(0, 0).series[0].data.length);
+  }
+});
