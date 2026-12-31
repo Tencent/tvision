@@ -38,3 +38,5 @@ yarn.lock
 # Local screenshot exports and internal tooling
 /screenshot-output/
 /.pipeline-tools/
+
+/benchmark-results/

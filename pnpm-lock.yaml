@@ -80,6 +80,9 @@ importers:
       markdown-it:
         specifier: 12.3.2
         version: 12.3.2
+      playwright-core:
+        specifier: 1.58.2
+        version: 1.58.2
       prettier:
         specifier: 2.8.8
         version: 2.8.8
@@ -236,7 +239,7 @@ importers:
         version: 2.2.0(webpack@5.113.0)
       webpack:
         specifier: ^5.64.4
-        version: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+        version: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
       webpack-cli:
         specifier: ^4.9.1
         version: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
@@ -360,7 +363,7 @@ importers:
         version: 2.2.0(webpack@5.113.0)
       webpack:
         specifier: ^5.64.4
-        version: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
+        version: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
       webpack-cli:
         specifier: ^4.9.1
         version: 4.10.0(webpack@5.113.0)
@@ -6066,6 +6069,11 @@ packages:
   pkg-types@2.4.0:
     resolution: {integrity: sha512-07Fys7iVx0X6TcviMOgogM1Lk33ZyqOezMnU79S+kffWqwolG/5W9V8EgQSeYCIfFTYVgssRbnH630Oa2+soBA==}
 
+  playwright-core@1.58.2:
+    resolution: {integrity: sha512-yZkEtftgwS8CsfYo7nm0KE8jsvm6i/PTgVtB8DL726wNf6H2IMsDuxCpJj59KDaxCtSnrWan2AeDqM7JBaultg==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   pngjs@5.0.0:
     resolution: {integrity: sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==}
     engines: {node: '>=10.13.0'}
@@ -10321,12 +10329,12 @@ snapshots:
 
   '@webpack-cli/configtest@1.2.0(webpack-cli@4.10.0)(webpack@5.113.0)':
     dependencies:
-      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
       webpack-cli: 4.10.0(webpack@5.113.0)
 
   '@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0)':
     dependencies:
-      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
       webpack-cli: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
       yeoman-environment: 3.19.3(@types/node@22.20.7)
       yeoman-generator: 4.13.0(encoding@0.1.14)
@@ -14821,6 +14829,8 @@ snapshots:
       exsolve: 1.2.0
       pathe: 2.0.3
 
+  playwright-core@1.58.2: {}
+
   pngjs@5.0.0: {}
 
   posix-character-classes@0.1.1: {}
@@ -16168,7 +16178,7 @@ snapshots:
       micromatch: 4.0.8
       semver: 7.8.6
       typescript: 5.9.3
-      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
 
   ts-node@9.1.1(typescript@4.9.5):
     dependencies:
@@ -16664,7 +16674,7 @@ snapshots:
       import-local: 3.2.0
       interpret: 2.2.0
       rechoir: 0.7.1
-      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
       webpack-merge: 5.10.0
     optionalDependencies:
       '@webpack-cli/generators': 2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0)
@@ -16682,7 +16692,7 @@ snapshots:
       import-local: 3.2.0
       interpret: 2.2.0
       rechoir: 0.7.1
-      webpack: 5.113.0(esbuild@0.28.2)(postcss@8.5.33)(webpack-cli@4.10.0)
+      webpack: 5.113.0(esbuild@0.28.2)(webpack-cli@4.10.0)
       webpack-merge: 5.10.0
 
   webpack-merge@5.10.0:
@@ -16756,7 +16766,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 4.10.0(webpack@5.113.0)
+      webpack-cli: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'
@@ -16794,7 +16804,7 @@ snapshots:
       watchpack: 2.6.4
       webpack-sources: 3.7.1
     optionalDependencies:
-      webpack-cli: 4.10.0(@webpack-cli/generators@2.5.0(@types/node@22.20.7)(encoding@0.1.14)(prettier@2.8.8)(webpack@5.113.0))(webpack@5.113.0)
+      webpack-cli: 4.10.0(webpack@5.113.0)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

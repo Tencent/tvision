@@ -72,9 +72,45 @@ jobs:
           path: coverage/coverage-summary.json
           if-no-files-found: error
 
+  benchmarks:
+    name: Chrome performance and stress
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/performance/_tests_/*.test.mjs
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: benchmark-base
+          sparse-checkout: packages/tvision-charts/src
+          persist-credentials: false
+      - run: pnpm test:perf --base benchmark-base
+        id: performance
+      - run: pnpm test:perf --base benchmark-base --stress
+        if: ${{ !cancelled() && steps.performance.outcome != 'skipped' }}
+        id: stress
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && (steps.performance.outcome == 'success' || steps.stress.outcome == 'success') }}
+        id: upload
+        with:
+          name: render-benchmarks-${{ github.run_attempt }}
+          path: benchmark-results/*.json
+          if-no-files-found: error
+
   coverage-report:
-    name: Coverage comparison
-    needs: [unit-tests, coverage-base]
+    name: Test report
+    needs: [unit-tests, coverage-base, benchmarks]
     if: ${{ !cancelled() && needs.unit-tests.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -92,12 +128,22 @@ jobs:
         with:
           name: coverage-base
           path: coverage/base
-      - name: Publish coverage report
+      - uses: actions/download-artifact@v8
+        id: benchmarks
+        if: needs.benchmarks.outputs.artifact != ''
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.benchmarks.outputs.artifact }}
+          merge-multiple: true
+          path: benchmarks
+      - name: Publish test report
         uses: RSS1102/test-report-action@v0.1.0
         with:
           tests: coverage/current/tests.json
           coverage: coverage/current/coverage-summary.json
           baseline: coverage/base/coverage-summary.json
+          performance: ${{ steps.benchmarks.outcome == 'success' && hashFiles('benchmarks/performance.json') && 'benchmarks/performance.json' || '' }}
+          stress: ${{ steps.benchmarks.outcome == 'success' && hashFiles('benchmarks/stress.json') && 'benchmarks/stress.json' || '' }}
           groups: |
             {
               "packages/tvision-charts/src/widget": "📈 Chart Components",
