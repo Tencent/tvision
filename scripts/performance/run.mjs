@@ -77,11 +77,12 @@ async function render(context, output, source, baseline) {
   const catalogPage = await context.newPage();
   await catalogPage.goto(url);
   await catalogPage.waitForFunction(() => window.renderBenchmarkScenarios);
-  const available = await catalogPage.evaluate(profileName => window.renderBenchmarkScenarios[profileName], suite);
+  const catalog = await catalogPage.evaluate(() => window.renderBenchmarkScenarios);
+  const available = values.stress ? [...catalog.stress, ...catalog.manualStress] : catalog.representative;
   const loads = await catalogPage.evaluate(() => window.renderBenchmarkLoads);
   await catalogPage.close();
   const scenarios = {};
-  const ids = values.scenario ?? available;
+  const ids = values.scenario ?? catalog[suite];
   if (ids.some(id => !available.includes(id))) throw new Error(`无效场景，${suite} 可用：${available.join(', ')}`);
 
   console.log(baseline ? 'Current' : 'Collecting', source, suite, samples);

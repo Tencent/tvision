@@ -149,6 +149,7 @@ jobs:
               "firstDrawMs": { "unit": "ms", "direction": "lower" },
               "drawMs": { "unit": "ms", "direction": "lower" },
               "interactionMs": { "unit": "ms", "direction": "lower" },
+              "resizeMs": { "unit": "ms", "direction": "lower" },
               "updateMs": { "unit": "ms", "direction": "lower" }
             }
           groups: |

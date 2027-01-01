@@ -11,7 +11,7 @@ test('every chart directory has both regular and stress scenarios', async () => 
     optimizeDeps: { noDiscovery: true },
   });
   try {
-    const { representative, stress } = await server.ssrLoadModule('/scripts/performance/scenarios.mjs');
+    const { representative, stress, manualStress } = await server.ssrLoadModule('/scripts/performance/scenarios.mjs');
     const dirs = await readdir('packages/tvision-charts/src/widget', { withFileTypes: true });
     const types = dirs.filter(d => d.isDirectory()).map(d => d.name.replace(/^chart/, '').toLowerCase());
     const ids = new Set();
@@ -23,10 +23,26 @@ test('every chart directory has both regular and stress scenarios', async () => 
         covered.add(scenario.type.toLowerCase());
         const options = scenario.options(0, 0);
         if (!scenario.graph) assert.ok(options.series.some(s => s.type === scenario.type), id);
-        if (suite === stress) assert.ok(scenario.load > 0, id);
+        if (suite === stress) {
+          assert.ok(scenario.load > 0 && scenario.load <= 100_000, id);
+          if (scenario.type === 'line') {
+            assert.equal(options.series.reduce((n, s) => n + s.data.length, 0), scenario.load, id);
+          }
+        }
       }
       assert.deepEqual([...covered].sort(), types.sort());
     }
+    for (const mode of ['sampled', 'unsampled']) {
+      const id = 'line-1000000-' + mode;
+      assert.ok(!ids.has(id));
+      assert.equal(manualStress[id].load, 1_000_000);
+    }
+    assert.deepEqual(stress['line-100000-resize'].widths, [480, 960]);
+    const update = stress['line-100000-update'];
+    const before = update.options().series[0].data;
+    const after = update.replacement().series[0].data;
+    assert.equal(after.length, 100_000);
+    assert.ok(after.every((v, i) => v !== before[i]));
   } finally {
     await server.close();
   }
@@ -34,7 +50,7 @@ test('every chart directory has both regular and stress scenarios', async () => 
 
 test('stress fixtures preserve the advertised workloads between iterations', () => {
   const options = id => workloads[id].options();
-  for (const id of ['bar-10x1000', 'hbar-1000x10', 'line-50x1000', 'scatter-50000', 'heatmap-200x200']) {
+  for (const id of ['bar-10x1000', 'hbar-1000x10', 'line-50x1000', 'line-10x10000', 'scatter-50000', 'heatmap-200x200']) {
     assert.equal(options(id).series.reduce((n, s) => n + s.data.length, 0), workloads[id].load);
   }
   const { data, links } = options('sankey-500').series[0];

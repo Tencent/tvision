@@ -1,4 +1,4 @@
-export const gate = new Set(['firstDrawMs', 'drawMs', 'interactionMs', 'updateMs']);
+export const gate = new Set(['firstDrawMs', 'drawMs', 'interactionMs', 'updateMs', 'resizeMs']);
 
 export function summarize(runs) {
   return Object.fromEntries(Object.keys(runs[0]).map(key => {

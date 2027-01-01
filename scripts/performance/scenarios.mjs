@@ -216,8 +216,20 @@ export const stress = {
   ...workloads,
   'map-400x128': { ...representative['map-regions'], ...denseMap },
   'line-100000-unsampled': line(100_000, false, true),
-  'line-1000000-unsampled': line(1_000_000, false, true),
   'line-100000-sampled': line(100_000, true, true),
-  'line-1000000-sampled': line(1_000_000, true, true),
+  'line-100000-update': {
+    ...line(100_000, false),
+    replacement() {
+      const options = this.options();
+      options.series[0].data = options.series[0].data.map(value => value + 100);
+      return options;
+    },
+  },
+  'line-100000-resize': { ...line(100_000, false), widths: [480, 960] },
   'topo-grid-10000': topology(100),
+};
+
+export const manualStress = {
+  'line-1000000-unsampled': line(1_000_000, false, true),
+  'line-1000000-sampled': line(1_000_000, true, true),
 };

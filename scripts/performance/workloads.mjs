@@ -27,12 +27,25 @@ function tree() {
   }));
 }
 
+function multiLine(count, points) {
+  return {
+    ...scenario('line', count * points, () => ({
+      xAxis: { type: 'category', data: names(points) },
+      yAxis: { type: 'value' },
+      series: list(count, i => ({
+        type: 'line', name: 'L' + i, data: values(points, i), showSymbol: false, sampling: false,
+      })),
+    })),
+    verify(chart) {
+      const lines = chart.dataContainer.getPipelines().filter(item => item.valueArray?.length === points);
+      if (lines.length !== count) throw new Error(`预期 ${count} 条各含 ${points} 点的折线`);
+    },
+  };
+}
+
 export const workloads = {
-  'line-50x1000': scenario('line', 50_000, () => ({
-    xAxis: { type: 'category', data: names(1000) },
-    yAxis: { type: 'value' },
-    series: list(50, i => ({ type: 'line', name: 'L' + i, data: values(1000, i), showSymbol: false })),
-  })),
+  'line-50x1000': multiLine(50, 1000),
+  'line-10x10000': multiLine(10, 10_000),
   'bar-10x1000': scenario('bar', 10_000, () => ({
     xAxis: { type: 'category', data: names(1000) },
     yAxis: { type: 'value' },

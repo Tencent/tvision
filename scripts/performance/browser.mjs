@@ -1,8 +1,8 @@
 import Chart from 'src/chart';
-import { representative, stress } from './scenarios.mjs';
+import { representative, stress, manualStress } from './scenarios.mjs';
 
 const container = document.getElementById('chart');
-const scenarios = { ...representative, ...stress };
+const scenarios = { ...representative, ...stress, ...manualStress };
 const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 function hasChartPixels(canvas) {
@@ -108,6 +108,28 @@ window.runRenderBenchmark = async id => {
     scenario.verify?.(chart);
 
     const metrics = { dataMs, actionMs: first.actionMs, firstDrawMs: first.firstDrawMs, drawMs: first.drawMs };
+    if (scenario.replacement) {
+      const next = { ...scenario.replacement(), animation: false };
+      const data = next.series[0].data;
+      const update = await measureDraw(chart, () => chart.setOption(next, 'tvision'), true);
+      const line = chart.dataContainer.getPipelines().find(item => item.valueArray?.length === data.length);
+      if (!line || !data.every((value, i) => value === line.valueArray[i])) {
+        throw new Error('全量更新后折线数据不一致');
+      }
+      metrics.updateMs = update.firstDrawMs;
+    }
+    if (scenario.widths) {
+      const durations = [];
+      for (const width of scenario.widths) {
+        const resize = await measureDraw(chart, () => {
+          container.style.width = width + 'px';
+          chart.resize();
+        }, true, () => chart.middleCanvas.width === width && scenario.isInteractionReady(chart));
+        scenario.verify(chart);
+        durations.push(resize.firstDrawMs);
+      }
+      metrics.resizeMs = Math.max(...durations);
+    }
     if (scenario.interact) {
       if (scenario.settleBeforeInteraction) {
         await nextFrame();
@@ -126,11 +148,16 @@ window.runRenderBenchmark = async id => {
     return metrics;
   } finally {
     chart.destroy();
+    container.style.removeProperty('width');
     container.replaceChildren();
   }
 };
 
-window.renderBenchmarkScenarios = { representative: Object.keys(representative), stress: Object.keys(stress) };
+window.renderBenchmarkScenarios = {
+  representative: Object.keys(representative),
+  stress: Object.keys(stress),
+  manualStress: Object.keys(manualStress),
+};
 
 window.renderBenchmarkLoads = Object.fromEntries(
   Object.entries(scenarios).map(([id, scenario]) => [id, scenario.load]),
