@@ -132,6 +132,69 @@ pnpm dev:site
 | `pnpm test:lint` | 仅检查测试代码，按需使用 |
 | `pnpm test:coverage` | 运行全部用例并在根目录 `coverage/` 生成覆盖率报告 |
 
+### PR 覆盖率报告
+
+CI 并行运行目标分支对应提交和 PR 合并预览的用例，由 [Test Report Action](https://github.com/RSS1102/test-report-action/pull/3) 汇总结果。在 Actions 运行摘要中查看四项覆盖率，展开图表和通用组件表可查看行覆盖率。下载 `coverage-report` 并解压，打开 `index.html` 可查看源码明细。同仓库 PR 会更新一条报告评论，Fork 和 Dependabot PR 可在 Actions 中查看。
+
+统计范围为 `packages/tvision-charts/src`。组件按 `widget/` 和 `component/` 下的一级目录分组，用合计命中行数除以合计可执行行数。组件进度条表示当前行覆盖率，达到 90% 显示绿色，70% 至不足 90% 显示黄色，低于 70% 显示红色。变化以百分点（pp）表示，缺少可比数据时显示 `—`。
+
+### 图表性能与压测
+
+安装 Chrome 后可按需选择命令。
+
+| 命令 | 运行范围 |
+| --- | --- |
+| `pnpm test:perf` | 常规性能测试 |
+| `pnpm test:stress` | 专项压测，兼容原命令 `pnpm test:perf --stress` |
+| `pnpm test:benchmark` | 常规性能测试和默认压测 |
+| `pnpm test:all` | 先运行 Vitest 覆盖率测试，通过后运行两套浏览器测试 |
+
+通过 `PERF_CHROME_PATH` 可指定浏览器路径。默认通过 Git 获取 `origin/develop`，用 tar 临时解出图表源码，与本地源码同机对比。离线时可用 `--base <目标版本的仓库目录>` 指定基线，或用 `--current-only` 只测当前源码。单独运行性能或压测时可用 `--scenario` 选择场景，例如 `pnpm test:perf --scenario line-10000`。
+
+PR 通过 `pnpm test:benchmark --base benchmark-base` 在同一台机器上分别构建目标提交和合并预览的图表源码，每个版本只构建一次。两套测试共用 Chrome 进程，每套测试的每个版本使用独立浏览器上下文。每套测试完成后立即写入对应的 JSON 报告，运行结束后清理临时构建目录。Actions 摘要分别记录构建、Chrome 启动和各套测试耗时。Vitest 覆盖率任务继续独立运行。
+
+Chrome 视口为 960 × 540，设备像素比为 1，关闭动画。18 个常规场景各预热 2 次、采样 7 次。29 个默认专项压测场景各预热 1 次、采样 3 次。两套场景分别覆盖 `src/widget` 下的 18 个组件。新增组件时请同时注册两类场景，用 `node --test scripts/performance/_tests_/*.test.mjs` 检查。
+
+| 组件 | 专项压测输入 |
+| --- | --- |
+| Line | 高频锯齿未采样 5 万点首绘、缩放、全量更新和尺寸变化，开启采样 10 万点首绘与缩放，另测 50 条线 × 1,000 点和 10 条线 × 10,000 点 |
+| Bar、HBar | 10 系列 × 1,000 类目，1,000 行 × 10 个值 |
+| Pie、Funnel、Radar | 500 个扇区，200 层漏斗，50 组 × 50 维 |
+| Scatter、HeatMap | 5 万散点，4 万个值分入 200 × 200 个桶 |
+| Gauge、LiquidFill | 每种图表各 6 个实例，首绘后连续更新 5 轮 |
+| Sankey、Topo | 500 节点与 800 条边，1 万节点网格 |
+| Treemap、Flame、SwimLane | 各 1 万个叶节点或事件 |
+| Wordcloud、WordcloudShape | 1,000 个词，500 个词加圆形遮罩 |
+| Map | 400 个区域，每个区域 128 个顶点，并执行缩放 |
+
+高频锯齿折线默认未采样场景为 5 万点，开启采样及业务趋势、尖峰单系列场景保持 10 万点。以下 10 万点未采样锯齿和百万点场景仅手动执行，可单独指定其中一个场景。
+
+```sh
+pnpm test:stress --scenario line-100000-unsampled --scenario line-100000-update --scenario line-100000-resize
+pnpm test:perf --stress --scenario line-1000000-sampled --scenario line-1000000-unsampled
+```
+
+保留原来的高频锯齿折线（单系列 `line-50000-*`、`line-100000-*`）和多系列负载。另加 6 组可重复的模拟业务数据，输入与系统时间无关。
+
+| 模型 | 特征 | 场景 |
+| --- | --- | --- |
+| `line-trend-*` | 缓慢趋势叠加小幅波动 | 10 万点开关采样的首绘和缩放、未采样 Resize、50 条线 × 1,000 点 |
+| `line-spike-*` | 趋势上叠加短时尖峰 | 10 万点未采样全量更新、10 条线 × 10,000 点 |
+
+折线全量更新用 `setOption` 替换当前场景的全部数据，记录重绘耗时 `updateMs`。调整尺寸时，画布宽度从 960 px 缩到 480 px 再恢复到 960 px，每次采样取两次重绘中较慢的一次作为 `resizeMs`。
+
+多实例场景以最后一个实例完成绘制为准。`drawMs` 是首轮各实例绘制耗时之和，`updateMs` 先取每次采样中最慢一轮的更新耗时，再取各次采样的中位数。
+
+常规测试在同一实例上依次执行首绘、更新、Resize 和适用的缩放。Topo 清空并重新添加移动过的节点和连线，校验数量与位置。其他组件通过 `setOption` 更新数据并回读对应字段。Resize 执行 960 → 480 → 960 px，分别取两次操作的最大耗时与最大绘制次数。Line、Bar、HeatMap 校验坐标范围变化，Map 校验视口，Topo 校验缩放比例。其他组件的缩放列显示 `—`。
+
+常规场景分别记录 `firstDrawCount`、`updateDrawCount`、`resizeDrawCount` 和 `interactionDrawCount`。首绘耗时截至第一帧有效绘制，其他操作耗时截至观测窗口内最后一次数据层或网络层绘制完成。计数包含处理中间坐标事件时触发的重绘。Actions 摘要按组件显示耗时中位数（毫秒）和次数中位数。
+
+专项压测的 `drawCount` 统计主要操作触发的数据层或网络层重绘次数。含缩放、更新或 Resize 的场景只统计该操作，其他场景统计初始绘制。首帧耗时仍截止到首次有效绘制，计数持续到待处理的坐标轴和坐标变换事件清空。Resize 取两个方向的最大次数，多实例更新取各轮各实例的最大次数，最终报告样本中位数。
+
+PR 评论展开明细可查看次数。Actions 的 Draw counts 摘要列出常规测试中次数增加的操作及专项压测中位数大于 1 的场景，次数增加时发出独立警告。多次绘制提示需要排查，不能单凭次数判断组件有缺陷。Action 的变色规则统一使用耗时阈值，判断次数变化请看摘要中的实际数值。
+
+报告比较首次有效绘制、Canvas 绘制和适用场景的缩放、更新与尺寸变化重绘耗时中位数。采集器和报告共用结果文件中的阈值。每个场景先测基线 A，再测当前版本 B。任一耗时指标变化超过 15% 且超过 5 ms 时，只对该场景按 B、A 顺序各复测一次，复用构建产物，每次使用新页面。每轮独立判断，连续两轮显著变慢标红，连续两轮显著改善标绿，两轮结论不同标黄（Unstable）。若两个版本的浏览器构建产物文件名和字节完全一致，显著耗时变化统一标黄，仍保留复测和超时信息。表格展示首轮中位数及变化率，两侧 JSON 场景下的 `retry` 保存复测样本和中位数。其余可比变化标为中性，默认折叠。摘要优先展示失败、回退和波动，每个场景最多一行。单次测量超时上限为 30 秒。压测通过表示场景完成且没有确认回退。性能结果仅作评审参考，采集任务不可用时仍发布覆盖率。原始样本和复测记录可在 Actions 的 `render-benchmarks-<运行次数>` 附件中下载，本地结果写入 `benchmark-results/`。
+
 ### 编写用例
 
 - 从 `vitest` 导入测试 API。默认使用 Node，依赖浏览器 DOM 的用例在首行添加 `// @vitest-environment jsdom`。

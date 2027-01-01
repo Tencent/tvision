@@ -30,7 +30,144 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:typecheck
       - name: Run tests with Istanbul coverage
-        run: pnpm test:coverage
+        run: >-
+          pnpm test:coverage --coverage.reporter=json-summary --coverage.reporter=html
+          --coverage.reporter=text-summary --reporter=default --reporter=json
+          --outputFile.json=vitest-results.json
+      - name: Save test counts
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const results = JSON.parse(readFileSync('vitest-results.json', 'utf8'));
+          writeFileSync('coverage/tests.json', JSON.stringify({
+            passed: results.numPassedTests, files: results.testResults.length,
+          }));
+          JS
+      - uses: actions/upload-artifact@v7
+        id: coverage
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: error
+    outputs:
+      url: ${{ steps.coverage.outputs.artifact-url }}
+
+  coverage-base:
+    name: Coverage (base)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:coverage --coverage.reporter=json-summary
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-base
+          path: coverage/coverage-summary.json
+          if-no-files-found: error
+
+  benchmarks:
+    name: Chrome performance and stress
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/performance/_tests_/*.test.mjs
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: benchmark-base
+          sparse-checkout: packages/tvision-charts/src
+          persist-credentials: false
+      - run: pnpm test:benchmark --base benchmark-base
+        id: benchmark
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.benchmark.outcome != 'skipped' && hashFiles('benchmark-results/*.json') != '' }}
+        id: upload
+        with:
+          name: render-benchmarks-${{ github.run_attempt }}
+          path: benchmark-results/*.json
+          if-no-files-found: error
+
+  coverage-report:
+    name: Test report
+    needs: [unit-tests, coverage-base, benchmarks]
+    if: ${{ !cancelled() && needs.unit-tests.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    concurrency:
+      group: coverage-comment-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage-report
+          path: coverage/current
+      - uses: actions/download-artifact@v8
+        if: needs.coverage-base.result == 'success'
+        with:
+          name: coverage-base
+          path: coverage/base
+      - uses: actions/download-artifact@v8
+        id: benchmarks
+        if: needs.benchmarks.outputs.artifact != ''
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.benchmarks.outputs.artifact }}
+          merge-multiple: true
+          path: benchmarks
+      - name: Publish test report
+        uses: RSS1102/test-report-action@48be7ea098b66897ff22ab7d9be38c8c731093c5 # PR #3
+        with:
+          coverage-description: 对比单元测试覆盖率，变化值以百分点（pp）表示。展开明细可查看各组件的行覆盖率。
+          performance-description: 对比常规场景下的首绘、数据更新、尺寸变化和缩放耗时及绘制次数。耗时越低越好，🟡 表示两轮结论不一致或相同产物耗时波动。
+          stress-description: 对比大数据量、多系列和复杂布局下的渲染性能，🟡 表示两轮结论不一致或相同产物耗时波动，🔴 表示两轮均回退。
+          tests: coverage/current/tests.json
+          coverage: coverage/current/coverage-summary.json
+          baseline: coverage/base/coverage-summary.json
+          performance: ${{ steps.benchmarks.outcome == 'success' && hashFiles('benchmarks/performance.json') && 'benchmarks/performance.json' || '' }}
+          stress: ${{ steps.benchmarks.outcome == 'success' && hashFiles('benchmarks/stress.json') && 'benchmarks/stress.json' || '' }}
+          metrics: |
+            {
+              "firstDrawMs": { "unit": "ms", "direction": "lower" },
+              "drawMs": { "unit": "ms", "direction": "lower" },
+              "interactionMs": { "unit": "ms", "direction": "lower" },
+              "firstDrawCount": { "unit": "draws", "direction": "lower" },
+              "updateDrawCount": { "unit": "draws", "direction": "lower" },
+              "resizeDrawCount": { "unit": "draws", "direction": "lower" },
+              "interactionDrawCount": { "unit": "draws", "direction": "lower" },
+              "drawCount": { "unit": "draws", "direction": "lower" },
+              "resizeMs": { "unit": "ms", "direction": "lower" },
+              "updateMs": { "unit": "ms", "direction": "lower" }
+            }
+          groups: |
+            {
+              "packages/tvision-charts/src/widget": "📈 Chart Components",
+              "packages/tvision-charts/src/component": "🧩 Shared Components"
+            }
+          download: ${{ needs.unit-tests.outputs.url }}
+          comment: >-
+            ${{ github.event.pull_request.head.repo.full_name == github.repository &&
+                github.actor != 'dependabot[bot]' }}
+          marker: TVISION_PR_QUALITY
+          token: ${{ github.token }}
 
   core:
     name: Build (tvision-charts)
