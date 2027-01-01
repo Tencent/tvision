@@ -95,13 +95,10 @@ jobs:
           path: benchmark-base
           sparse-checkout: packages/tvision-charts/src
           persist-credentials: false
-      - run: pnpm test:perf --base benchmark-base
-        id: performance
-      - run: pnpm test:perf --base benchmark-base --stress
-        if: ${{ !cancelled() && steps.performance.outcome != 'skipped' }}
-        id: stress
+      - run: pnpm test:benchmark --base benchmark-base
+        id: benchmark
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && (steps.performance.outcome == 'success' || steps.stress.outcome == 'success') }}
+        if: ${{ !cancelled() && steps.benchmark.outcome != 'skipped' && hashFiles('benchmark-results/*.json') != '' }}
         id: upload
         with:
           name: render-benchmarks-${{ github.run_attempt }}

@@ -140,9 +140,20 @@ CI 并行运行目标分支对应提交和 PR 合并预览的用例，由 [Test 
 
 ### 图表性能与压测
 
-安装 Chrome 后运行 `pnpm test:perf`，加 `--stress` 切换到压测。通过 `PERF_CHROME_PATH` 可指定浏览器路径。默认只测当前源码，传入 `--base <目标版本的仓库目录>` 时同时生成基线。可用 `--scenario line-10000` 选择单个性能场景。
+安装 Chrome 后可按需选择命令。
 
-PR 在同一台机器上依次构建目标提交和合并预览的图表源码，共用当前依赖和场景。Chrome 视口为 960 × 540，设备像素比为 1，关闭动画。18 个常规场景各预热 2 次、采样 7 次。29 个默认专项压测场景各预热 1 次、采样 3 次。两套场景分别覆盖 `src/widget` 下的 18 个组件。新增组件时请同时注册两类场景，用 `node --test scripts/performance/_tests_/*.test.mjs` 检查。
+| 命令 | 运行范围 |
+| --- | --- |
+| `pnpm test:perf` | 常规性能测试 |
+| `pnpm test:stress` | 专项压测，兼容原命令 `pnpm test:perf --stress` |
+| `pnpm test:benchmark` | 常规性能测试和默认压测 |
+| `pnpm test:all` | 先运行 Vitest 覆盖率测试，通过后运行两套浏览器测试 |
+
+通过 `PERF_CHROME_PATH` 可指定浏览器路径。默认只测当前源码，传入 `--base <目标版本的仓库目录>` 时同时生成基线。单独运行性能或压测时可用 `--scenario` 选择场景，例如 `pnpm test:perf --scenario line-10000`。
+
+PR 通过 `pnpm test:benchmark --base benchmark-base` 在同一台机器上分别构建目标提交和合并预览的图表源码，每个版本只构建一次。两套测试共用 Chrome 进程，每套测试的每个版本使用独立浏览器上下文。每套测试完成后立即写入对应的 JSON 报告，运行结束后清理临时构建目录。Actions 摘要分别记录构建、Chrome 启动和各套测试耗时。Vitest 覆盖率任务继续独立运行。
+
+Chrome 视口为 960 × 540，设备像素比为 1，关闭动画。18 个常规场景各预热 2 次、采样 7 次。29 个默认专项压测场景各预热 1 次、采样 3 次。两套场景分别覆盖 `src/widget` 下的 18 个组件。新增组件时请同时注册两类场景，用 `node --test scripts/performance/_tests_/*.test.mjs` 检查。
 
 | 组件 | 专项压测输入 |
 | --- | --- |

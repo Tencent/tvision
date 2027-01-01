@@ -1,31 +1,36 @@
 import { chromium } from 'playwright-core';
-import { build } from 'vite';
-import { appendFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { withBundles } from './build.mjs';
 import { drawWarnings, regressions, summarize } from './measurements.mjs';
 
 const { values } = parseArgs({
   options: {
     base: { type: 'string' },
+    all: { type: 'boolean' },
     stress: { type: 'boolean' },
     scenario: { type: 'string', multiple: true },
     samples: { type: 'string' },
   },
 });
-const suite = values.stress ? 'stress' : 'representative';
-const samples = Number(values.samples ?? (values.stress ? 3 : 7));
-if (!Number.isInteger(samples) || samples < 3) throw new Error('--samples 必须是不小于 3 的整数');
+if (values.all && (values.stress || values.scenario)) {
+  throw new Error('--all 不能与 --stress 或 --scenario 同时使用');
+}
+const suites = values.all ? ['representative', 'stress'] : [values.stress ? 'stress' : 'representative'];
+if (values.samples !== undefined && (!Number.isInteger(Number(values.samples)) || Number(values.samples) < 3)) {
+  throw new Error('--samples 必须是不小于 3 的整数');
+}
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const folder = path.dirname(fileURLToPath(import.meta.url));
+const dir = path.join(root, 'benchmark-results');
 const viewport = { width: 960, height: 540 };
 const url = 'http://127.0.0.1:48764';
 const threshold = { ratio: 0.15, milliseconds: 5 };
 
-async function measureScenario(page, id) {
+async function measureScenario(page, id, { samples, suite }) {
   const run = async () => {
     let timer;
     try {
@@ -39,35 +44,23 @@ async function measureScenario(page, id) {
       clearTimeout(timer);
     }
   };
-  for (let i = 0; i < (values.stress ? 1 : 2); i++) await run();
+  for (let i = 0; i < (suite === 'stress' ? 1 : 2); i++) await run();
   const measured = [];
   for (let i = 0; i < samples; i++) measured.push(await run());
   return { samples: measured, median: summarize(measured) };
 }
 
-async function collect(browser, source, baseline) {
-  const output = await mkdtemp(path.join(os.tmpdir(), 'tvision-render-perf-'));
+async function collect(browser, bundle, profile, baseline) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   try {
-    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
-    try {
-      return await render(context, output, source, baseline);
-    } finally {
-      await context.close();
-    }
+    return await render(context, bundle, profile, baseline);
   } finally {
-    await rm(output, { recursive: true, force: true });
+    await context.close();
   }
 }
 
-async function render(context, output, source, baseline) {
-  const buildResult = await build({
-    configFile: false, root: folder, publicDir: false,
-    resolve: { alias: { src: path.resolve(source, 'packages/tvision-charts/src') } },
-    build: { outDir: output, reportCompressedSize: false, chunkSizeWarningLimit: 2_000 },
-    logLevel: 'error',
-  });
-  const outputs = Array.isArray(buildResult) ? buildResult : [buildResult];
-  const assets = new Set(['index.html', ...outputs.flatMap(item => item.output.map(asset => asset.fileName))]);
+async function render(context, { output, source, assets }, profile, baseline) {
+  const { suite, samples } = profile;
   await context.route('**/*', async route => {
     const request = new URL(route.request().url());
     const file = request.pathname.slice(1) || 'index.html';
@@ -78,7 +71,7 @@ async function render(context, output, source, baseline) {
   await catalogPage.goto(url);
   await catalogPage.waitForFunction(() => window.renderBenchmarkScenarios);
   const catalog = await catalogPage.evaluate(() => window.renderBenchmarkScenarios);
-  const available = values.stress ? [...catalog.stress, ...catalog.manualStress] : catalog.representative;
+  const available = suite === 'stress' ? [...catalog.stress, ...catalog.manualStress] : catalog.representative;
   const loads = await catalogPage.evaluate(() => window.renderBenchmarkLoads);
   await catalogPage.close();
   const scenarios = {};
@@ -93,11 +86,11 @@ async function render(context, output, source, baseline) {
     try {
       await page.goto(url);
       await page.waitForFunction(() => window.runRenderBenchmark);
-      let result = await measureScenario(page, id);
+      let result = await measureScenario(page, id, profile);
       const fixed = baseline?.[id]?.median;
       let failed = regressions(fixed, result.median, threshold);
       if (failed.length) {
-        const retry = await measureScenario(page, id);
+        const retry = await measureScenario(page, id, profile);
         result = { ...retry, initial: result };
         failed = regressions(fixed, retry.median, threshold, result.initial.median);
       }
@@ -115,20 +108,21 @@ async function render(context, output, source, baseline) {
   return scenarios;
 }
 
-const browser = await chromium.launch(process.env.PERF_CHROME_PATH
-  ? { executablePath: process.env.PERF_CHROME_PATH }
-  : { channel: 'chrome' });
-try {
-  // Both builds use the same harness, fixtures, installed dependencies and browser.
+function resultFile(suite) {
+  return path.join(dir, suite === 'stress' ? 'stress.json' : 'performance.json');
+}
+
+async function runSuite(browser, bundles, suite) {
+  const samples = Number(values.samples ?? (suite === 'stress' ? 3 : 7));
   const profile = {
     chrome: browser.version(), os: os.platform(), cpu: os.cpus()[0]?.model,
     viewport, deviceScaleFactor: 1, samples, suite, scenarios: values.scenario,
   };
-  const baseline = values.base ? { profile, scenarios: await collect(browser, values.base) } : undefined;
-  const current = { profile, scenarios: await collect(browser, root, baseline?.scenarios) };
-  const dir = path.join(root, 'benchmark-results');
-  await mkdir(dir, { recursive: true });
-  const file = path.join(dir, values.stress ? 'stress.json' : 'performance.json');
+  const baseline = bundles.baseline
+    ? { profile, scenarios: await collect(browser, bundles.baseline, profile) }
+    : undefined;
+  const current = { profile, scenarios: await collect(browser, bundles.current, profile, baseline?.scenarios) };
+  const file = resultFile(suite);
   await writeFile(file, JSON.stringify({ baseline, current, threshold }, null, 2));
   console.log(file);
   const warnings = drawWarnings(baseline, current);
@@ -141,6 +135,46 @@ try {
     }
     if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, rows.join('\n') + '\n');
   }
-} finally {
-  await browser.close();
+}
+
+const timings = [];
+function elapsed(stage, start) {
+  const seconds = ((performance.now() - start) / 1000).toFixed(2);
+  timings.push(`| ${stage} | ${seconds} s |`);
+  console.log(`[benchmark] ${stage} ${seconds} s`);
+}
+
+await mkdir(dir, { recursive: true });
+if (process.env.GITHUB_ACTIONS) {
+  for (const suite of suites) await rm(resultFile(suite), { force: true });
+}
+const start = performance.now();
+await withBundles(values.base, root, async bundles => {
+  elapsed(bundles.baseline ? 'Build base + current' : 'Build current', start);
+  const launch = performance.now();
+  const browser = await chromium.launch(process.env.PERF_CHROME_PATH
+    ? { executablePath: process.env.PERF_CHROME_PATH }
+    : { channel: 'chrome' });
+  try {
+    elapsed('Chrome launch', launch);
+    for (const suite of suites) {
+      const begin = performance.now();
+      try {
+        await runSuite(browser, bundles, suite);
+      } catch (error) {
+        // A failed suite must not discard the other suite's report.
+        console.error(suite, error);
+        process.exitCode = 1;
+      } finally {
+        elapsed(suite, begin);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+elapsed('Total', start);
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const rows = ['### Benchmark timings', '', '| Stage | Duration |', '| --- | ---: |', ...timings];
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, '\n' + rows.join('\n') + '\n');
 }
