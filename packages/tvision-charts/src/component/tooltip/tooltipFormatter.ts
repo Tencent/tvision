@@ -48,9 +48,9 @@ export const getDefaultTooltipFormatter: DefaultTooltipFormatter = (style, data)
     }
     if (!data.length) return '';
     const paddingTop = index > 0 ? TOOLTIP_ITEM_MARGIN_VERTICAL : 0;
-    const value = data.pop(); // 最后一个固定为value
+    const value = data[data.length - 1];
     return `<tr style="font-size:${TOOLTIP_TEXT_FONT_SIZE}px;line-height:1;color:${style.textColor};vertical-align:bottom;">
-      ${data.map(item => `<td style="vertical-align:middle;padding-top:${paddingTop}px">
+      ${data.slice(0, -1).map(item => `<td style="vertical-align:middle;padding-top:${paddingTop}px">
         <span style="vertical-align:middle;">${item}</span>
       </td>`).join('')}
       <td style="vertical-align:middle;padding-top:${paddingTop}px;color:${style.valueColor}">
