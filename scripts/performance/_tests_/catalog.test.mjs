@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createServer } from 'vite';
-import { workloads, denseMap } from '../workloads.mjs';
+import { workloads, denseMap, trend, spike } from '../workloads.mjs';
 
 test('every chart directory has both regular and stress scenarios', async () => {
   // Use the same TypeScript demo imports as the browser bundle.
@@ -38,6 +38,14 @@ test('every chart directory has both regular and stress scenarios', async () => 
       assert.equal(manualStress[id].load, 1_000_000);
     }
     assert.deepEqual(stress['line-100000-resize'].widths, [480, 960]);
+    const resize = stress['line-trend-100000-resize'];
+    assert.deepEqual(resize.widths, stress['line-100000-resize'].widths);
+    const data = scenario => scenario.options().series[0].data;
+    assert.deepEqual(data(resize), data(stress['line-trend-100000-sampled']));
+    assert.deepEqual(data(resize), data(stress['line-trend-100000-unsampled']));
+    assert.equal(data(stress['line-100000-resize'])[100], (100 * 37 % 257) + 30 * Math.sin(2));
+    const spikes = stress['line-spike-100000-update'];
+    assert.deepEqual(spikes.replacement().series[0].data, Array.from({ length: 100_000 }, (_, i) => spike(i + 137)));
     const update = stress['line-100000-update'];
     const before = update.options().series[0].data;
     const after = update.replacement().series[0].data;
@@ -69,4 +77,15 @@ test('stress fixtures preserve the advertised workloads between iterations', () 
     first.series[0].data.length = 0;
     assert.ok(scenario.options(0, 0).series[0].data.length);
   }
+});
+
+test('business workloads use deterministic, distinct series with isolated peaks', () => {
+  for (const [id, signal] of [['line-trend-50x1000', trend], ['line-spike-10x10000', spike]]) {
+    const { series } = workloads[id].options();
+    assert.notDeepEqual(series[0].data, series[1].data);
+    assert.deepEqual(series[1].data, series[1].data.map((_, i) => signal(i, 1)));
+  }
+  assert.equal(spike(0), trend(0));
+  assert.ok(spike(500) - trend(500) > 89);
+  assert.equal(spike(510), trend(510));
 });

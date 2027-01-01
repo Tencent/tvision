@@ -20,6 +20,7 @@ function hasChartPixels(canvas) {
 async function measureDraw(chart, action, verifyPixels, isReady = () => true, start = performance.now()) {
   const originalDraw = chart.draw;
   let measurement;
+  let drawCount = 0;
   let drawMs = 0;
   let actionMs;
 
@@ -27,7 +28,9 @@ async function measureDraw(chart, action, verifyPixels, isReady = () => true, st
     const dirty = chart.dataContainer.isDirty() || chart.network?.scrollView.isNeedRepaint();
     const beforeDraw = performance.now();
     const result = originalDraw.apply(this, args);
-    if (!dirty || measurement) return result;
+    if (!dirty) return result;
+    drawCount++;
+    if (measurement) return result;
     const afterDraw = performance.now();
     drawMs += afterDraw - beforeDraw;
     if (isReady() && (!verifyPixels || hasChartPixels(chart.middleCanvas))) {
@@ -39,10 +42,17 @@ async function measureDraw(chart, action, verifyPixels, isReady = () => true, st
   try {
     action();
     actionMs = performance.now() - start;
-    while (!measurement) {
+    // Keep the first valid frame timestamp, but drain queued axis work before
+    // starting a new operation so its draws cannot leak into the next count.
+    const pendingAxis = () => {
+      const pending = chart.eventHandler.batchEventMap;
+      return pending.xAxisChange || pending.coordinateChange;
+    };
+    while (!measurement || pendingAxis()) {
       if (performance.now() - start > 20_000) throw new Error('Timeout waiting for Canvas draw');
       await nextFrame();
     }
+    measurement.drawCount = drawCount;
     // Wait for a rendering opportunity before starting the next phase.
     await nextFrame();
     return { ...measurement, actionMs };
@@ -64,6 +74,7 @@ async function measureGrid(scenario) {
     }
     const times = [];
     let drawMs;
+    let drawCount = 0;
     for (let tick = 0; tick <= scenario.updates; tick++) {
       const options = charts.map((_, i) => ({ ...scenario.options(i, tick), animation: false }));
       const start = performance.now();
@@ -75,9 +86,10 @@ async function measureGrid(scenario) {
       if (failure) throw failure.reason;
       const batch = completed.map(item => item.value);
       times.push(Math.max(...batch.map(item => item.firstDrawMs)));
+      if (tick) drawCount = Math.max(drawCount, ...batch.map(item => item.drawCount));
       if (!tick) drawMs = batch.reduce((sum, item) => sum + item.drawMs, 0);
     }
-    return { firstDrawMs: times[0], drawMs, updateMs: Math.max(...times.slice(1)) };
+    return { firstDrawMs: times[0], drawMs, drawCount, updateMs: Math.max(...times.slice(1)) };
   } finally {
     for (const chart of charts) chart.destroy();
     container.replaceChildren();
@@ -108,6 +120,8 @@ window.runRenderBenchmark = async id => {
     scenario.verify?.(chart);
 
     const metrics = { dataMs, actionMs: first.actionMs, firstDrawMs: first.firstDrawMs, drawMs: first.drawMs };
+    // Count dirty draws for the scenario's primary operation.
+    metrics.drawCount = first.drawCount;
     if (scenario.replacement) {
       const next = { ...scenario.replacement(), animation: false };
       const data = next.series[0].data;
@@ -117,18 +131,20 @@ window.runRenderBenchmark = async id => {
         throw new Error('全量更新后折线数据不一致');
       }
       metrics.updateMs = update.firstDrawMs;
+      metrics.drawCount = update.drawCount;
     }
     if (scenario.widths) {
-      const durations = [];
+      const resizes = [];
       for (const width of scenario.widths) {
         const resize = await measureDraw(chart, () => {
           container.style.width = width + 'px';
           chart.resize();
         }, true, () => chart.middleCanvas.width === width && scenario.isInteractionReady(chart));
         scenario.verify(chart);
-        durations.push(resize.firstDrawMs);
+        resizes.push(resize);
       }
-      metrics.resizeMs = Math.max(...durations);
+      metrics.resizeMs = Math.max(...resizes.map(row => row.firstDrawMs));
+      metrics.drawCount = Math.max(...resizes.map(row => row.drawCount));
     }
     if (scenario.interact) {
       if (scenario.settleBeforeInteraction) {
@@ -144,6 +160,7 @@ window.runRenderBenchmark = async id => {
       );
       scenario.verifyInteraction?.(chart, interaction);
       metrics.interactionMs = update.firstDrawMs;
+      metrics.drawCount = update.drawCount;
     }
     return metrics;
   } finally {

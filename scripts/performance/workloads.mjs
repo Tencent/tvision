@@ -27,13 +27,25 @@ function tree() {
   }));
 }
 
-function multiLine(count, points) {
+// Phase shifts give each series its own repeatable signal.
+export function trend(i, series = 0) {
+  const t = i + series * 137;
+  return 45 + 18 * Math.sin(t / 450) + 6 * Math.sin(t / 73) + 0.6 * Math.sin(t * 1.31);
+}
+
+export function spike(i, series = 0) {
+  const distance = Math.abs((i + series * 101) % 997 - 500);
+  return trend(i, series) + 90 * Math.max(0, 1 - distance / 8);
+}
+
+function multiLine(count, points, signal) {
   return {
     ...scenario('line', count * points, () => ({
       xAxis: { type: 'category', data: names(points) },
       yAxis: { type: 'value' },
       series: list(count, i => ({
-        type: 'line', name: 'L' + i, data: values(points, i), showSymbol: false, sampling: false,
+        type: 'line', name: 'L' + i, data: signal ? list(points, j => signal(j, i)) : values(points, i),
+        showSymbol: false, sampling: false,
       })),
     })),
     verify(chart) {
@@ -46,6 +58,8 @@ function multiLine(count, points) {
 export const workloads = {
   'line-50x1000': multiLine(50, 1000),
   'line-10x10000': multiLine(10, 10_000),
+  'line-trend-50x1000': multiLine(50, 1000, trend),
+  'line-spike-10x10000': multiLine(10, 10_000, spike),
   'bar-10x1000': scenario('bar', 10_000, () => ({
     xAxis: { type: 'category', data: names(1000) },
     yAxis: { type: 'value' },

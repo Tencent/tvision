@@ -1,4 +1,4 @@
-import { workloads, denseMap } from './workloads.mjs';
+import { workloads, denseMap, trend, spike } from './workloads.mjs';
 import { coordinateZoomReady } from './interaction-ready.mjs';
 import { createOptions as bar } from '../../site/src/demos/bar/group-bar/options';
 import { createOptions as funnel } from '../../site/src/demos/funnel/basic-funnel/options';
@@ -45,13 +45,15 @@ function zoomedDemo(type, options, valueAxis = false) {
   };
 }
 
-function line(points, sampling, interact = false) {
+const zigzag = i => (i * 37 % 257) + 30 * Math.sin(i / 50);
+
+function line(points, sampling, interact = false, signal = zigzag) {
   return {
     load: points,
     type: 'line',
     options: () => {
       const labels = Array.from({ length: points }, (_, i) => String(i));
-      const data = labels.map((_, i) => (i * 37 % 257) + 30 * Math.sin(i / 50));
+      const data = labels.map((_, i) => signal(i));
       return {
         xAxis: { type: 'category', data: labels },
         yAxis: { type: 'value' },
@@ -212,20 +214,33 @@ export const representative = {
   },
 };
 
+function lineResize(signal) {
+  return { ...line(100_000, false, false, signal), widths: [480, 960] };
+}
+
+function lineUpdate(signal) {
+  return {
+    ...line(100_000, false, false, signal),
+    replacement() {
+      const options = this.options();
+      options.series[0].data = options.series[0].data.map((value, i) =>
+        signal === zigzag ? value + 100 : signal(i + 137));
+      return options;
+    },
+  };
+}
+
 export const stress = {
   ...workloads,
   'map-400x128': { ...representative['map-regions'], ...denseMap },
   'line-100000-unsampled': line(100_000, false, true),
   'line-100000-sampled': line(100_000, true, true),
-  'line-100000-update': {
-    ...line(100_000, false),
-    replacement() {
-      const options = this.options();
-      options.series[0].data = options.series[0].data.map(value => value + 100);
-      return options;
-    },
-  },
-  'line-100000-resize': { ...line(100_000, false), widths: [480, 960] },
+  'line-100000-update': lineUpdate(zigzag),
+  'line-100000-resize': lineResize(zigzag),
+  'line-trend-100000-unsampled': line(100_000, false, true, trend),
+  'line-trend-100000-sampled': line(100_000, true, true, trend),
+  'line-trend-100000-resize': lineResize(trend),
+  'line-spike-100000-update': lineUpdate(spike),
   'topo-grid-10000': topology(100),
 };
 

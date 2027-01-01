@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { regressions, summarize } from '../measurements.mjs';
+import { drawWarnings, regressions, summarize } from '../measurements.mjs';
 
 const thresholds = { ratio: 0.15, milliseconds: 5 };
 
@@ -31,4 +31,16 @@ test('medians are calculated independently for every measured phase', () => {
   ];
   assert.deepEqual(summarize(samples), { firstDrawMs: 80, drawMs: 15 });
   assert.deepEqual(summarize(samples.slice(1)), { firstDrawMs: 132.5, drawMs: 27.5 });
+});
+
+test('warn on one extra draw and surface existing multiple draws independently of timing gates', () => {
+  const result = drawCount => ({ median: { drawCount } });
+  const baseline = { scenarios: { zoom: result(1), resize: result(3) } };
+  const current = { scenarios: { zoom: result(2), resize: result(3), first: result(1), failed: { error: 'timeout' } } };
+  assert.deepEqual(drawWarnings(baseline, current), [
+    { id: 'zoom', before: 1, count: 2, change: 'increased' },
+    { id: 'resize', before: 3, count: 3, change: 'multiple draws' },
+  ]);
+  assert.equal(drawWarnings(undefined, current)[0].change, 'multiple draws');
+  assert.deepEqual(regressions({ drawCount: 1 }, { drawCount: 9 }, thresholds), []);
 });

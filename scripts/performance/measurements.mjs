@@ -19,3 +19,16 @@ export function regressions(baseline, current, thresholds, initial = current) {
         && value - before > thresholds.milliseconds);
   });
 }
+
+// Draw counts are diagnostic. Never apply millisecond thresholds to them.
+export function drawWarnings(baseline, current) {
+  const warnings = [];
+  for (const [id, scenario] of Object.entries(current.scenarios)) {
+    const count = scenario.median?.drawCount;
+    const before = baseline?.scenarios[id]?.median?.drawCount;
+    if (!(count > 1)) continue;
+    const change = count > before ? 'increased' : 'multiple draws';
+    warnings.push({ id, before, count, change });
+  }
+  return warnings;
+}

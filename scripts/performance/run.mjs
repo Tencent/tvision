@@ -1,11 +1,11 @@
 import { chromium } from 'playwright-core';
 import { build } from 'vite';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { regressions, summarize } from './measurements.mjs';
+import { drawWarnings, regressions, summarize } from './measurements.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -131,6 +131,16 @@ try {
   const file = path.join(dir, values.stress ? 'stress.json' : 'performance.json');
   await writeFile(file, JSON.stringify({ baseline, current, threshold }, null, 2));
   console.log(file);
+  const warnings = drawWarnings(baseline, current);
+  if (warnings.length) {
+    const rows = ['### ' + suite + ' · Draw counts', '', '| Scenario | Base | Current | Note |', '| --- | ---: | ---: | --- |'];
+    for (const { id, before, count, change } of warnings) {
+      rows.push(`| ${id} | ${before ?? '—'} | ${count} | ${change} |`);
+      const prefix = process.env.GITHUB_ACTIONS && count > before ? '::warning::' : '';
+      console.warn(`${prefix}${id} · ${change} (${before ?? '—'} → ${count})`);
+    }
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, rows.join('\n') + '\n');
+  }
 } finally {
   await browser.close();
 }
