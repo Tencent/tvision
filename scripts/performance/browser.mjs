@@ -1,4 +1,5 @@
 import Chart from 'src/chart';
+import { prepareUpdate } from './operations.mjs';
 import { representative, stress, manualStress } from './scenarios.mjs';
 
 const container = document.getElementById('chart');
@@ -23,6 +24,7 @@ async function measureDraw(chart, action, verifyPixels, isReady = () => true, st
   let drawCount = 0;
   let drawMs = 0;
   let actionMs;
+  let lastDrawMs;
 
   chart.draw = function (...args) {
     const dirty = chart.dataContainer.isDirty() || chart.network?.scrollView.isNeedRepaint();
@@ -30,8 +32,9 @@ async function measureDraw(chart, action, verifyPixels, isReady = () => true, st
     const result = originalDraw.apply(this, args);
     if (!dirty) return result;
     drawCount++;
-    if (measurement) return result;
     const afterDraw = performance.now();
+    lastDrawMs = afterDraw - start;
+    if (measurement) return result;
     drawMs += afterDraw - beforeDraw;
     if (isReady() && (!verifyPixels || hasChartPixels(chart.middleCanvas))) {
       measurement = { drawMs, firstDrawMs: afterDraw - start };
@@ -52,10 +55,10 @@ async function measureDraw(chart, action, verifyPixels, isReady = () => true, st
       if (performance.now() - start > 20_000) throw new Error('Timeout waiting for Canvas draw');
       await nextFrame();
     }
-    measurement.drawCount = drawCount;
-    // Wait for a rendering opportunity before starting the next phase.
+    // Freeze before the spacer frame so ongoing animations cannot add a draw.
+    const result = { ...measurement, actionMs, lastDrawMs, drawCount };
     await nextFrame();
-    return { ...measurement, actionMs };
+    return result;
   } finally {
     chart.draw = originalDraw;
   }
@@ -120,8 +123,17 @@ window.runRenderBenchmark = async id => {
     scenario.verify?.(chart);
 
     const metrics = { dataMs, actionMs: first.actionMs, firstDrawMs: first.firstDrawMs, drawMs: first.drawMs };
-    // Count dirty draws for the scenario's primary operation.
-    metrics.drawCount = first.drawCount;
+    const regular = Object.hasOwn(representative, id);
+    if (regular) {
+      metrics.firstDrawCount = first.drawCount;
+      const update = prepareUpdate(scenario, chart);
+      const result = await measureDraw(chart, update.apply, true);
+      update.verify();
+      metrics.updateMs = result.lastDrawMs;
+      metrics.updateDrawCount = result.drawCount;
+    } else {
+      metrics.drawCount = first.drawCount;
+    }
     if (scenario.replacement) {
       const next = { ...scenario.replacement(), animation: false };
       const data = next.series[0].data;
@@ -133,18 +145,19 @@ window.runRenderBenchmark = async id => {
       metrics.updateMs = update.firstDrawMs;
       metrics.drawCount = update.drawCount;
     }
-    if (scenario.widths) {
+    if (regular || scenario.widths) {
       const resizes = [];
-      for (const width of scenario.widths) {
+      for (const width of scenario.widths ?? [480, 960]) {
         const resize = await measureDraw(chart, () => {
           container.style.width = width + 'px';
           chart.resize();
-        }, true, () => chart.middleCanvas.width === width && scenario.isInteractionReady(chart));
-        scenario.verify(chart);
+        }, true, () => chart.middleCanvas.width === width && !chart.eventHandler.batchEventMap.sizeChange
+          && (scenario.isInteractionReady?.(chart) ?? true));
+        scenario.verify?.(chart);
         resizes.push(resize);
       }
-      metrics.resizeMs = Math.max(...resizes.map(row => row.firstDrawMs));
-      metrics.drawCount = Math.max(...resizes.map(row => row.drawCount));
+      metrics.resizeMs = Math.max(...resizes.map(row => regular ? row.lastDrawMs : row.firstDrawMs));
+      metrics[regular ? 'resizeDrawCount' : 'drawCount'] = Math.max(...resizes.map(row => row.drawCount));
     }
     if (scenario.interact) {
       if (scenario.settleBeforeInteraction) {
@@ -159,8 +172,8 @@ window.runRenderBenchmark = async id => {
         () => scenario.isInteractionReady?.(chart) ?? true,
       );
       scenario.verifyInteraction?.(chart, interaction);
-      metrics.interactionMs = update.firstDrawMs;
-      metrics.drawCount = update.drawCount;
+      metrics.interactionMs = regular ? update.lastDrawMs : update.firstDrawMs;
+      metrics[regular ? 'interactionDrawCount' : 'drawCount'] = update.drawCount;
     }
     return metrics;
   } finally {

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { withBundles } from './build.mjs';
-import { drawWarnings, regressions, summarize } from './measurements.mjs';
+import { drawWarnings, operationTable, regressions, summarize } from './measurements.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -125,7 +125,10 @@ async function runSuite(browser, bundles, suite) {
   const file = resultFile(suite);
   await writeFile(file, JSON.stringify({ baseline, current, threshold }, null, 2));
   console.log(file);
-  const warnings = drawWarnings(baseline, current);
+  if (suite === 'representative' && process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, operationTable(current));
+  }
+  const warnings = drawWarnings(baseline, current).filter(row => suite === 'stress' || row.change === 'increased');
   if (warnings.length) {
     const rows = ['### ' + suite + ' · Draw counts', '', '| Scenario | Base | Current | Note |', '| --- | ---: | ---: | --- |'];
     for (const { id, before, count, change } of warnings) {

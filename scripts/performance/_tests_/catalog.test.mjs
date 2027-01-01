@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createServer } from 'vite';
+import { prepareUpdate } from '../operations.mjs';
 import { workloads, denseMap, trend, spike } from '../workloads.mjs';
 
 test('every chart directory has both regular and stress scenarios', async () => {
@@ -12,6 +13,22 @@ test('every chart directory has both regular and stress scenarios', async () => 
   });
   try {
     const { representative, stress, manualStress } = await server.ssrLoadModule('/scripts/performance/scenarios.mjs');
+    const zoom = Object.values(representative).filter(s => s.interact);
+    assert.deepEqual(zoom.map(s => s.type).sort(), ['bar', 'heatMap', 'line', 'map', 'topo']);
+    assert.ok(zoom.every(s => s.verifyInteraction));
+    for (const scenario of Object.values(representative)) {
+      if (scenario.graph) continue;
+      let current = scenario.options();
+      const update = prepareUpdate(scenario, {
+        getOption: () => current,
+        setOption: next => { current = next; },
+        dataContainer: { getPipelines: () => [{ valueArray: current.series[0].data }] },
+      });
+      assert.throws(update.verify, /未按预期更新/, scenario.type);
+      update.apply();
+      assert.equal(current.animation, false);
+      update.verify();
+    }
     const dirs = await readdir('packages/tvision-charts/src/widget', { withFileTypes: true });
     const types = dirs.filter(d => d.isDirectory()).map(d => d.name.replace(/^chart/, '').toLowerCase());
     const ids = new Set();

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { drawWarnings, regressions, summarize } from '../measurements.mjs';
+import { drawWarnings, operationTable, regressions, summarize } from '../measurements.mjs';
 
 const thresholds = { ratio: 0.15, milliseconds: 5 };
 
@@ -43,4 +43,19 @@ test('warn on one extra draw and surface existing multiple draws independently o
   ]);
   assert.equal(drawWarnings(undefined, current)[0].change, 'multiple draws');
   assert.deepEqual(regressions({ drawCount: 1 }, { drawCount: 9 }, thresholds), []);
+});
+
+test('each operation has its own count and unsupported zoom has no measurement', () => {
+  const median = {
+    firstDrawMs: 20, firstDrawCount: 3, updateMs: 19, updateDrawCount: 2, resizeMs: 35, resizeDrawCount: 3,
+  };
+  const current = { scenarios: { pie: { median }, failed: { error: 'timeout' } } };
+  const baseline = { scenarios: { pie: { median: { ...median, updateDrawCount: 1 } } } };
+  const warnings = drawWarnings(baseline, current);
+  assert.deepEqual(warnings.filter(w => w.change === 'increased'), [
+    { id: 'pie · updateDrawCount', before: 1, count: 2, change: 'increased' },
+  ]);
+  const table = operationTable(current);
+  assert.ok(table.includes('| pie | 20.0 / 3 | 19.0 / 2 | 35.0 / 3 | — |'));
+  assert.ok(table.includes('| failed | Failed |'));
 });

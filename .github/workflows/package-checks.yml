@@ -146,6 +146,10 @@ jobs:
               "firstDrawMs": { "unit": "ms", "direction": "lower" },
               "drawMs": { "unit": "ms", "direction": "lower" },
               "interactionMs": { "unit": "ms", "direction": "lower" },
+              "firstDrawCount": { "unit": "draws", "direction": "lower" },
+              "updateDrawCount": { "unit": "draws", "direction": "lower" },
+              "resizeDrawCount": { "unit": "draws", "direction": "lower" },
+              "interactionDrawCount": { "unit": "draws", "direction": "lower" },
               "drawCount": { "unit": "draws", "direction": "lower" },
               "resizeMs": { "unit": "ms", "direction": "lower" },
               "updateMs": { "unit": "ms", "direction": "lower" }
